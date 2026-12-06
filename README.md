@@ -210,7 +210,7 @@ proof system ([docs/20-format8.md](docs/20-format8.md)); the transfer has no for
 | conjectured | 126 bits | 182 bits |
 | zero knowledge | yes | yes |
 | attestation verifier | | 1.5 ms |
-| on-chain gas | | not yet measured: the final layer is not built |
+| on-chain verifier | | 866,612 execution gas and 56.8 kB of calldata for an attestation-sized proof at the on-chain set; the 330k validation target is not yet met ([docs/20 §8](docs/20-format8.md)) |
 
 The format 7 rows at 4 threads ran beside other compilation and read about 10 s slower than an idle
 run (43 s for the transfer). CI runs the harness on every push to `main` and publishes the table in

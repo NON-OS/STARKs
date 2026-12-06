@@ -100,3 +100,28 @@ The attestation, one slot of a 256-slot tree, on one thread:
 | summed soundness | 78.3 bits | 100.39 bits |
 
 Most of format 8's prover time is its four grinds.
+
+## 8. On chain
+
+`evm/` holds a format 8 verifier in Solidity with Yul for the query work, compiled with solc 0.8.28
+and measured on titanoboa's local EVM under Prague rules; it is a pure static call (Keccak, the
+modexp precompile, arithmetic). It accepts the pinned proof in `spec/evm8/attest` and refuses a moved
+word, a flipped byte and a cut proof (`evm/tests`). The measurement set is
+`stark_params::points::EVM8_ATTEST`: rate 2^-12, 13 queries after a 28-bit grind, four-ary Merkle
+trees, 105.5 summed bits.
+
+| step | execution gas |
+|---|---:|
+| the first complete verifier, Solidity throughout | 1,909,529 |
+| periodic columns and each query in Yul | 1,315,208 |
+| an F_p³ draw from one squeeze | 1,288,028 |
+| four-ary trees, rate 2^-12, 13 queries | 1,020,774 |
+| modexp powers, a straight-line fold, switch-placed levels | 858,576 |
+| split into one file a concern | 866,612 |
+
+Of the last figure about 354k is the attestation circuit at z, whose nine periodic columns and
+Poseidon round a final-layer circuit designed for the EVM does not need, and about 39k is each query.
+A bare four-ary Merkle level costs about 250 gas, so 13 queries' paths alone are near 130k. The
+projected floor for one transfer is 400k to 450k, above the 330k a validateUserOp may spend: a
+transparent verifier at 100 provable bits does not fit that budget, and settlement is designed around
+it (an aggregator check once a bundle, verification in the execution phase, or the direct path).
