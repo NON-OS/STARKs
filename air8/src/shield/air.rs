@@ -42,13 +42,27 @@ impl TransferAir {
         if !ok {
             return None;
         }
-        let (exprs, sets, which) = super::instantiate(words);
-        Some(TransferAir {
+        Some(Self::rules_for(words, words))
+    }
+
+    /// The AIR for `words` with the asset id forced to `id` whatever words
+    /// 48 to 52 say: a dishonest prover's, for tests that a proof made under
+    /// the wrong id is refused by the AIR `new` builds.
+    pub fn with_forced_id(words: &[u64], id: u64) -> Option<TransferAir> {
+        let air = Self::new(words)?;
+        let mut w = words.to_vec();
+        w.push(id);
+        Some(Self::rules_for(&air.words, &w))
+    }
+
+    fn rules_for(words: &[u64], rule_words: &[u64]) -> TransferAir {
+        let (exprs, sets, which) = super::instantiate(rule_words);
+        TransferAir {
             words: words.to_vec(),
             exprs,
             sets,
             which,
-        })
+        }
     }
 }
 

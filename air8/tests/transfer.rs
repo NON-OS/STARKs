@@ -168,3 +168,25 @@ fn one_eth_note_pays_everything_only_in_eth() {
         }
     }
 }
+
+/// The asset id is not the prover's: notes hashed as ETH, one paying
+/// everything, published with a token's asset words, make a proof valid for
+/// an AIR whose id is forced to 0, and the AIR the words give refuses it.
+#[test]
+fn a_token_proof_with_the_id_forced_to_zero_is_refused() {
+    let mut w = witness();
+    w.asset = [Fp::ZERO; 5];
+    (w.inputs[0].dummy, w.inputs[0].v, w.inputs[0].seed) = (true, 0, d([3; 4]));
+    w.inputs[1].v = 1000;
+    (w.outputs[0].v, w.outputs[1].v, w.outputs[2].v) = (600, 0, 385);
+    let (paths, _) = sparse(&[(5, w.cm_in(0)), (9, w.cm_in(1))], 32, 0);
+    w.inputs[0].siblings = paths[0].clone();
+    w.inputs[1].siblings = paths[1].clone();
+    let mut words = w.words();
+    words[48..53].copy_from_slice(&[7, 8, 9, 10, 11]);
+    let forced = TransferAir::with_forced_id(&words, 0).unwrap();
+    let proof = prove(&forced, &trace(&w), &P, b"forged").expect("proves under id 0");
+    assert_eq!(verify(&forced, &proof, &P), Ok(()));
+    let honest = TransferAir::new(&words).unwrap();
+    assert!(verify(&honest, &proof, &P).is_err());
+}
