@@ -28,6 +28,7 @@ mod proof_wire;
 
 pub mod attest;
 pub mod format8;
+pub mod gate;
 mod program;
 pub mod statements;
 
