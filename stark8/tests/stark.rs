@@ -1,0 +1,143 @@
+// NONOS Operating System (AGPL-3.0-or-later)
+//! End to end: honest traces prove and verify at degree 1 and degree 7; a
+//! broken trace is refused by the prover; a false public input, a moved claim
+//! and a moved row are refused by the verifier.
+
+use stark8::air::{Air, Boundary};
+use stark8::field::Field;
+use stark8::stark::{prove, verify, Params, ProveError, Refusal};
+use stark8::Fp;
+
+const P: Params = Params {
+    log_blowup: 3,
+    queries: 20,
+    query_grind: 4,
+    commit_grind: 2,
+    deep_grind: 2,
+    final_log: 2,
+};
+
+/// Two columns, (a, b) → (b, a + b), a power-of-x step in a third: x' = x^7 + a.
+struct Fib {
+    log_rows: u32,
+    pow7: bool,
+    out: Fp,
+}
+
+impl Air for Fib {
+    fn width(&self) -> usize {
+        3
+    }
+    fn log_rows(&self) -> u32 {
+        self.log_rows
+    }
+    fn max_degree(&self) -> usize {
+        if self.pow7 {
+            7
+        } else {
+            1
+        }
+    }
+    fn constraints(&self) -> usize {
+        3
+    }
+    fn eval<F: Field>(&self, c: &[F], n: &[F], out: &mut [F]) {
+        out[0] = n[0] - c[1];
+        out[1] = n[1] - c[0] - c[1];
+        let x2 = c[2].square();
+        out[2] = if self.pow7 {
+            n[2] - x2 * x2 * x2 * c[2] - c[0]
+        } else {
+            n[2] - c[2] - c[0]
+        };
+    }
+    fn boundaries(&self) -> Vec<Boundary> {
+        let last = (1 << self.log_rows) - 1;
+        vec![
+            Boundary {
+                column: 0,
+                row: 0,
+                value: Fp::ONE,
+            },
+            Boundary {
+                column: 1,
+                row: 0,
+                value: Fp::ONE,
+            },
+            Boundary {
+                column: 2,
+                row: 0,
+                value: Fp::new(3),
+            },
+            Boundary {
+                column: 1,
+                row: last,
+                value: self.out,
+            },
+        ]
+    }
+    fn statement(&self) -> Vec<u8> {
+        self.out.value().to_le_bytes().to_vec()
+    }
+}
+
+fn trace(log_rows: u32, pow7: bool) -> Vec<Vec<Fp>> {
+    let n = 1 << log_rows;
+    let mut cols = vec![vec![Fp::ZERO; n]; 3];
+    let (mut a, mut b, mut x) = (Fp::ONE, Fp::ONE, Fp::new(3));
+    for i in 0..n {
+        cols[0][i] = a;
+        cols[1][i] = b;
+        cols[2][i] = x;
+        x = if pow7 { x.pow(7) + a } else { x + a };
+        (a, b) = (b, a + b);
+    }
+    cols
+}
+
+fn air(log_rows: u32, pow7: bool) -> Fib {
+    let t = trace(log_rows, pow7);
+    Fib {
+        log_rows,
+        pow7,
+        out: t[1][(1 << log_rows) - 1],
+    }
+}
+
+#[test]
+fn honest_traces_verify() {
+    for pow7 in [false, true] {
+        let a = air(8, pow7);
+        let proof = prove(&a, &trace(8, pow7), &P).expect("an honest trace proves");
+        assert_eq!(verify(&a, &proof, &P), Ok(()), "pow7 = {pow7}");
+    }
+}
+
+#[test]
+fn a_broken_trace_does_not_prove() {
+    let a = air(6, true);
+    let mut t = trace(6, true);
+    t[2][9] = t[2][9] + Fp::ONE;
+    assert_eq!(prove(&a, &t, &P), Err(ProveError::Unsatisfied));
+}
+
+#[test]
+fn false_statements_and_tampering_are_refused() {
+    let a = air(6, true);
+    let proof = prove(&a, &trace(6, true), &P).unwrap();
+    let lie = Fib {
+        out: a.out + Fp::ONE,
+        ..air(6, true)
+    };
+    assert!(verify(&lie, &proof, &P).is_err());
+    let mut bad = proof.clone();
+    bad.trace_z[1] = bad.trace_z[1] + stark8::Fp3::ONE;
+    assert_eq!(verify(&a, &bad, &P), Err(Refusal::OutOfDomain));
+    let mut bad = proof.clone();
+    bad.trace_rows[0].values[0] = bad.trace_rows[0].values[0] + Fp::ONE;
+    assert_eq!(verify(&a, &bad, &P), Err(Refusal::Path));
+    let mut bad = proof.clone();
+    bad.comp_rows.pop();
+    assert_eq!(verify(&a, &bad, &P), Err(Refusal::Shape));
+    assert!(verify(&a, &proof, &Params { queries: 21, ..P }).is_err());
+}
