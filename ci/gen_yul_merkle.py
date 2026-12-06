@@ -22,6 +22,11 @@ from yul_merkle import BODY
 
 OUT = os.path.join(ROOT, "evm", "src", "T1Merkle.sol")
 M = "0x" + "FF" * 25 + "00" * 7
+# Scratch past the output array (0x80, OFFS words): the sorted keys, one
+# leaf's bytes, then the queue.
+KEYS = 0x80 + 32 * OFFS
+LEAF = KEYS + 32 * Q
+QUEUE = LEAF + 32 * -(-max(WIDTHS) // 32)
 
 
 def pruned(used):
@@ -45,12 +50,12 @@ def text():
     assert Q <= 32, "a key's low five bits name its query"
     cmp = pruned(Q)
     pad = " " * 20
-    sort = "\n".join(f"{pad}{{ let a := mload({0x2400 + 32 * i}) let b := mload({0x2400 + 32 * j}) "
-                     f"if gt(a, b) {{ mstore({0x2400 + 32 * i}, b) mstore({0x2400 + 32 * j}, a) }} }}"
+    sort = "\n".join(f"{pad}{{ let a := mload({KEYS + 32 * i}) let b := mload({KEYS + 32 * j}) "
+                     f"if gt(a, b) {{ mstore({KEYS + 32 * i}, b) mstore({KEYS + 32 * j}, a) }} }}"
                      for i, j in cmp)
     cases = "\n".join(f"                case {t} {{ d := {DEPTHS[t]} lw := {WIDTHS[t]} r := {ROOTS[t]} }}"
                       for t in range(TREES))
-    return BODY.substitute(trees=TREES, ncmp=len(cmp), q=Q, noffs=OFFS, head=HEAD, first=FIRST, m=M,
+    return BODY.substitute(keys=hex(KEYS), leaf=hex(LEAF), queue=hex(QUEUE), queue1=hex(QUEUE + 32), trees=TREES, ncmp=len(cmp), q=Q, noffs=OFFS, head=HEAD, first=FIRST, m=M,
                            cases=cases, sort=sort)
 
 

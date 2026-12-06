@@ -1,6 +1,7 @@
 # NONOS Operating System (AGPL-3.0-or-later)
 """The Solidity of ci/gen_yul_merkle.py ($-substituted). Scratch: the keys at
-0x2400, a leaf's bytes at 0x2800, the queue from 0x4000; 0 and 32 hold a
+$keys, a leaf's bytes at $leaf, the queue from $queue, all past the output
+array Solidity allocates at 0x80; 0 and 32 hold a
 node's children while they hash."""
 
 from string import Template
@@ -18,10 +19,13 @@ pragma solidity 0.8.28;
 contract T1Merkle {
     function check(bytes calldata proof, uint256[$q] calldata pos) external pure returns (uint256[$noffs] memory out) {
         assembly ("memory-safe") {
+            // The scratch below assumes the output array at 0x80, where Solidity
+            // allocates it; refuse to run otherwise.
+            if iszero(eq(out, 0x80)) { revert(0, 0) }
             let base := proof.offset
             let plen := proof.length
             let at := $head
-            let top := 0x4000
+            let top := $queue
             let pd := 0
             for { let t := 0 } lt(t, $trees) { t := add(t, 1) } {
                 // Each tree's depth, leaf width and root's offset in the head.
@@ -35,24 +39,24 @@ $cases
                 // the one before has its keys.
                 if iszero(eq(d, pd)) {
                     for { let k := 0 } lt(k, $q) { k := add(k, 1) } {
-                        mstore(add(0x2400, shl(5, k)), or(shl(5, and(calldataload(add(pos, shl(5, k))), sub(shl(d, 1), 1))), k))
+                        mstore(add($keys, shl(5, k)), or(shl(5, and(calldataload(add(pos, shl(5, k))), sub(shl(d, 1), 1))), k))
                     }
 $sort
                     pd := d
                 }
-                // The queue at 0x4000, cleared of the last tree's nodes: each node two
+                // The queue at $queue, cleared of the last tree's nodes: each node two
                 // words, its digest's 25 bytes and then its heap index (2^d + i), a
                 // level ascending and then the level above, so a node's sibling, if
                 // queued, is next.
-                calldatacopy(0x4000, calldatasize(), sub(top, 0x4000))
-                let qw := 0x4000
+                calldatacopy($queue, calldatasize(), sub(top, $queue))
+                let qw := $queue
                 let prev := not(0)
                 for { let k := 0 } lt(k, $q) { k := add(k, 1) } {
-                    let key := mload(add(0x2400, shl(5, k)))
+                    let key := mload(add($keys, shl(5, k)))
                     let v := shr(5, key)
                     if iszero(eq(v, prev)) {
-                        calldatacopy(0x2800, add(base, at), lw)
-                        mstore(qw, and(keccak256(0x2800, lw), $m))
+                        calldatacopy($leaf, add(base, at), lw)
+                        mstore(qw, and(keccak256($leaf, lw), $m))
                         mstore(add(qw, 32), add(shl(d, 1), v))
                         qw := add(qw, 64)
                         at := add(at, lw)
@@ -63,8 +67,8 @@ $sort
                 // Pop a node; its sibling is the next node or the wire's next digest;
                 // push the parent. The walk ends at heap index 1, the root. Reads past
                 // the proof are refused once, by the length check at the end.
-                let qr := 0x4000
-                let i := mload(0x4020)
+                let qr := $queue
+                let i := mload($queue1)
                 for {} gt(i, 1) {} {
                     let b := shl(5, and(i, 1))
                     mstore(b, mload(qr))
