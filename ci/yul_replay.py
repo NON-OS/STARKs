@@ -111,9 +111,10 @@ $words
             }
             calldatacopy(0x1c21, add(base, $at_last), $lw) s := absorb(s, $lw)
             s := grind(s, add(base, $at_qn), $query_grind)
-            for { let k := 0 } lt(k, $q) { k := add(k, 1) } {
-                mstore(add(out, add($at_pos, shl(5, k))), and(shr(192, squeeze(s, k)), $lmask))
-            }
+            // The query positions, straight-line: the state and the tag set once,
+            // each counter written in place.
+            mstore(0x1d00, s) mstore8(0x1d20, 1)
+$qpos
             // The static array's ABI encoding is its words: return them as they
             // stand, not through a copy.
             return(out, $outb)

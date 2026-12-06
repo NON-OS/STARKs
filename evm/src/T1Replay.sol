@@ -171,9 +171,35 @@ contract T1Replay {
             }
             calldatacopy(0x1c21, add(base, 2769), 1536) s := absorb(s, 1536)
             s := grind(s, add(base, 4305), 24)
-            for { let k := 0 } lt(k, 26) { k := add(k, 1) } {
-                mstore(add(out, add(6144, shl(5, k))), and(shr(192, squeeze(s, k)), 262143))
-            }
+            // The query positions, straight-line: the state and the tag set once,
+            // each counter written in place.
+            mstore(0x1d00, s) mstore8(0x1d20, 1)
+            mstore(0x1d21, 0x0) mstore(add(out, 6144), and(shr(192, keccak256(0x1d00, 41)), 262143))
+            mstore(0x1d21, 0x1000000000000000000000000000000000000000000000000) mstore(add(out, 6176), and(shr(192, keccak256(0x1d00, 41)), 262143))
+            mstore(0x1d21, 0x2000000000000000000000000000000000000000000000000) mstore(add(out, 6208), and(shr(192, keccak256(0x1d00, 41)), 262143))
+            mstore(0x1d21, 0x3000000000000000000000000000000000000000000000000) mstore(add(out, 6240), and(shr(192, keccak256(0x1d00, 41)), 262143))
+            mstore(0x1d21, 0x4000000000000000000000000000000000000000000000000) mstore(add(out, 6272), and(shr(192, keccak256(0x1d00, 41)), 262143))
+            mstore(0x1d21, 0x5000000000000000000000000000000000000000000000000) mstore(add(out, 6304), and(shr(192, keccak256(0x1d00, 41)), 262143))
+            mstore(0x1d21, 0x6000000000000000000000000000000000000000000000000) mstore(add(out, 6336), and(shr(192, keccak256(0x1d00, 41)), 262143))
+            mstore(0x1d21, 0x7000000000000000000000000000000000000000000000000) mstore(add(out, 6368), and(shr(192, keccak256(0x1d00, 41)), 262143))
+            mstore(0x1d21, 0x8000000000000000000000000000000000000000000000000) mstore(add(out, 6400), and(shr(192, keccak256(0x1d00, 41)), 262143))
+            mstore(0x1d21, 0x9000000000000000000000000000000000000000000000000) mstore(add(out, 6432), and(shr(192, keccak256(0x1d00, 41)), 262143))
+            mstore(0x1d21, 0xa000000000000000000000000000000000000000000000000) mstore(add(out, 6464), and(shr(192, keccak256(0x1d00, 41)), 262143))
+            mstore(0x1d21, 0xb000000000000000000000000000000000000000000000000) mstore(add(out, 6496), and(shr(192, keccak256(0x1d00, 41)), 262143))
+            mstore(0x1d21, 0xc000000000000000000000000000000000000000000000000) mstore(add(out, 6528), and(shr(192, keccak256(0x1d00, 41)), 262143))
+            mstore(0x1d21, 0xd000000000000000000000000000000000000000000000000) mstore(add(out, 6560), and(shr(192, keccak256(0x1d00, 41)), 262143))
+            mstore(0x1d21, 0xe000000000000000000000000000000000000000000000000) mstore(add(out, 6592), and(shr(192, keccak256(0x1d00, 41)), 262143))
+            mstore(0x1d21, 0xf000000000000000000000000000000000000000000000000) mstore(add(out, 6624), and(shr(192, keccak256(0x1d00, 41)), 262143))
+            mstore(0x1d21, 0x10000000000000000000000000000000000000000000000000) mstore(add(out, 6656), and(shr(192, keccak256(0x1d00, 41)), 262143))
+            mstore(0x1d21, 0x11000000000000000000000000000000000000000000000000) mstore(add(out, 6688), and(shr(192, keccak256(0x1d00, 41)), 262143))
+            mstore(0x1d21, 0x12000000000000000000000000000000000000000000000000) mstore(add(out, 6720), and(shr(192, keccak256(0x1d00, 41)), 262143))
+            mstore(0x1d21, 0x13000000000000000000000000000000000000000000000000) mstore(add(out, 6752), and(shr(192, keccak256(0x1d00, 41)), 262143))
+            mstore(0x1d21, 0x14000000000000000000000000000000000000000000000000) mstore(add(out, 6784), and(shr(192, keccak256(0x1d00, 41)), 262143))
+            mstore(0x1d21, 0x15000000000000000000000000000000000000000000000000) mstore(add(out, 6816), and(shr(192, keccak256(0x1d00, 41)), 262143))
+            mstore(0x1d21, 0x16000000000000000000000000000000000000000000000000) mstore(add(out, 6848), and(shr(192, keccak256(0x1d00, 41)), 262143))
+            mstore(0x1d21, 0x17000000000000000000000000000000000000000000000000) mstore(add(out, 6880), and(shr(192, keccak256(0x1d00, 41)), 262143))
+            mstore(0x1d21, 0x18000000000000000000000000000000000000000000000000) mstore(add(out, 6912), and(shr(192, keccak256(0x1d00, 41)), 262143))
+            mstore(0x1d21, 0x19000000000000000000000000000000000000000000000000) mstore(add(out, 6944), and(shr(192, keccak256(0x1d00, 41)), 262143))
             // The static array's ABI encoding is its words: return them as they
             // stand, not through a copy.
             return(out, 6976)
