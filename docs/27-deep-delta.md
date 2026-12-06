@@ -1,8 +1,8 @@
 # 27. DEEP with one extra challenge: soundness note
 
-Status: approved in principle, not implemented. This note states the change and its soundness;
-the figures are decided in Lean (`Shield.T1.delta_summed_bits`). Nothing changes until a
-coordinated re-pin of format 8.
+Status: implemented in format 8 (`stark8::stark::deep`), every pinned format 8 proof re-emitted.
+This note states the change and its soundness; the figures are decided in Lean
+(`Shield.T1.delta_summed_bits`).
 
 ## 1. The change
 

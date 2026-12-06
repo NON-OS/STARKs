@@ -15,16 +15,16 @@ proof in `spec/t1` by `evm/tests/test_t1_verifier.py` on a local EVM; nothing is
 | wire | compact, version 2: each distinct leaf once, one multiproof a tree |
 | soundness | 101.708 summed bits, Johnson radius, BCIKS20, proved in Lean (`lean/Shield/T1.lean`, `t1_summed_bits`, no axioms); every grind one nonce and credited in full |
 
-`spec/t1/proof.bin` (58,660 bytes) is written by `t1lab`'s `emit_t1_transfer`, deterministically,
+`spec/t1/proof.bin` (58,410 bytes) is written by `t1lab`'s `emit_t1_transfer`, deterministically,
 with its words, every challenge drawn (`kat.txt`) and its shape. The reference verifier reads the
-compact wire too (`ref/compact.py`); `python3 ref/t1.py` accepts the proof, reproduces its 140
+compact wire too (`ref/compact.py`); `python3 ref/t1.py` accepts the proof, reproduces its 90
 draws and refuses a byte flipped in each part. CI runs it.
 
 ## 2. What the contract checks
 
 1. The transcript (`t1_replay.vy`): the statement, words below p and amounts below 2^61, every
-   root, claim and nonce absorbed as its wire bytes, the three grinds; it draws alpha, z, the 110
-   gammas, the two betas and the 26 positions.
+   root, claim and nonce absorbed as its wire bytes, the three grinds; it draws alpha, z, the 59
+   gammas and delta, the two betas and the 26 positions.
 2. The multiproofs (`t1_merkle.vy`): each of the four trees reaches its root from its distinct
    leaves, sorted by a generated network (`t1_sort.vy`); nothing is left over.
 3. DEEP (`t1_rows.vy`, `t1_deep.vy`): every claim and opened value below p; per query, the trace
@@ -51,16 +51,16 @@ checked against its Vyper counterpart's output, end to end on `spec/t1` and on t
 
 | part | Vyper | Yul | Vyper / Yul |
 |---|---:|---:|---:|
-| transcript | 200,527 | 108,314 | 1.85 |
-| multiproofs, 4 trees | 889,202 | 472,161 | 1.88 |
-| DEEP: row sums and values | 742,836 | 467,610 | 1.59 |
+| transcript | 140,081 | 73,123 | 1.92 |
+| multiproofs, 4 trees | 883,264 | 468,635 | 1.88 |
+| DEEP: row sums and values | 631,420 | 378,202 | 1.67 |
 | FRI, 52 folds and the last layer (64 coefficients) | 689,349 | 471,443 | 1.46 |
 | composition at z | 640,219 | 481,619 | 1.33 |
-| calls between parts, the proof's copy | 177,127 | 138,348 | |
-| **E, one verify call** | **3,339,260** | **2,139,495** | **1.56** |
+| calls between parts, the proof's copy | 171,527 | 134,763 | |
+| **E, one verify call** | **3,155,860** | **2,007,785** | **1.57** |
 
-The call's calldata is 60,868 bytes, 2,180 of them zero. At EIP-7623 the transaction costs
-21,000 + max(4z + 16n + E, 10z + 40n): **4,307,988** gas in Vyper, **3,108,223** in Yul; execution
+The call's calldata is 60,612 bytes, 2,185 of them zero. At EIP-7623 the transaction costs
+21,000 + max(4z + 16n + E, 10z + 40n): **4,120,432** gas in Vyper, **2,972,357** in Yul; execution
 binds, not the floor. Vyper is more than 15% over Yul, so both are reported.
 
 The cost is Vyper's, not the arithmetic's. Every dynamic array index is bounds-checked and every
@@ -81,7 +81,9 @@ above its subtrahend, only a twiddle's product is reduced, and every output stay
 the extension multiplications of the Horner in r that follows take unreduced. In Yul the first
 butterflies read the leaf from calldata and check each value below p, so the leaf is not copied.
 DEEP's sums take each extension product inline and unreduced: a coordinate of a product of
-canonical values is below 2^131, the 110 claims' sum below 2^138, a row's below 2^136.
+canonical values is below 2^131, the 110 claims' sum below 2^138, a row's below 2^136. A row's
+sum against the gammas serves z and gz alike, since the gz terms are weighted by delta times the
+same gammas ([27-deep-delta.md](27-deep-delta.md)): one sum a query instead of two.
 
 Each tree's multiproof is one queue of nodes by heap index (2^d + i): a node's sibling is the next
 queued node or the wire's next digest, the parent goes to the back, and the walk ends at index 1.
@@ -92,22 +94,22 @@ share the sort.
 
 ## 4. The prover
 
-The pinned statement proves in 19.09 s on one thread, 7.77 s on four and 9.12 s on eight, with a
+The pinned statement proves in 12.24 s on one thread, 6.20 s on four and 7.00 s on eight, with a
 49 MB peak, on a 4-core machine (eight threads oversubscribe it). The grinds search every core for
 the least nonce (`stark8::grind`), so a proof's bytes do not depend on the core count; CI
 reproduces `spec/t1` at one thread and at four. A grind's time is the statement's luck: about
 2^24 + 3 2^20 Keccak calls are expected, divided among the cores, and this statement's least
-nonces took 40.3M (its query nonce is 35,152,834). The rest of the prover runs on one core.
+nonces took 21.2M (its query nonce is 20,110,768). The rest of the prover runs on one core.
 
 | threads | measured, this statement | expected, any statement |
 |---:|---:|---:|
-| 1 | 19.09 s | 11.4 s |
-| 4 | 7.77 s | 5.7 s |
-| 8 (4 cores) | 9.12 s | 5.7 s |
+| 1 | 12.24 s | 11.4 s |
+| 4 | 6.20 s | 5.7 s |
+| 8 (4 cores) | 7.00 s | 5.7 s |
 
 The expected column is the prover without grinds, 3.8 s on one core (`t1_row` at grinds 0), plus
-the expected 19.92M Keccak calls (2^24 + 3 2^20) at 2.64M a second a core, the rate the measured
-run implies, divided among the cores; past the core count, threads add nothing.
+the expected 19.92M Keccak calls (2^24 + 3 2^20) at about 2.64M a second a core, the rate the
+measured runs imply, divided among the cores; past the core count, threads add nothing.
 
 ## 5. Against T1
 

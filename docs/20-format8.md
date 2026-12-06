@@ -24,7 +24,9 @@ The transcript order, which prover and verifier both follow (`stark8/src/stark/`
 3. compute the composition H on a coset domain of at least its degree, one coset of n points at a
    time; cut it at stride s = n − (q + 1) into masked chunks; commit them beside a mask G; draw z
    outside the trace and commitment domains;
-4. absorb the trace at z and gz and every chunk at z; grind; draw independent DEEP coefficients;
+4. absorb the trace at z and gz and every chunk at z; grind; draw the DEEP coefficients, γ for each
+   column (shared by z and gz), γ'' for each chunk, then δ, which weights the gz terms
+   ([27-deep-delta.md](27-deep-delta.md));
 5. run FRI at radix 8 on the DEEP polynomial plus G, a grind before each folding challenge and
    before the query draw; send the last layer as coefficients;
 6. open the trace and composition rows at every query position.
@@ -55,7 +57,7 @@ fold, and the query phase. At the caps:
 |---|---:|
 | composition, C/\|F\| | 182.0 |
 | out of domain, d·n/\|F\| | 169.0 |
-| DEEP, one line, after 20 bits | 123.0 |
+| DEEP, two lines (γ, then δ), after 20 bits | 122.0 |
 | each of 6 folds, a degree-7 curve, after 20 bits | 120.2 |
 | queries, (√ρ (1 + 1/2m))^54 after 20 bits, m = 64 | 100.4 |
 | **sum (Johnson radius, BCIKS20)** | **100.39** |
