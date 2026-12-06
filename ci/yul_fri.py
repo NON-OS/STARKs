@@ -31,10 +31,9 @@ contract T1Fri {
             // fold's slots at $buf, the last layer's $nlast coefficients at $lastp.
 $tbl
             let bad := 0
-            for { let j := 0 } lt(j, $nlast) { j := add(j, 1) } {
-                let v := shr(192, calldataload(add(add(base, $at_last), shl(3, j))))
-                bad := or(bad, iszero(lt(v, 0xFFFFFFFF00000001)))
-                mstore(add($lastp, shl(5, j)), v)
+            {
+                let la := add(base, $at_last)
+$lastload
             }
             for { let k := 0 } lt(k, $q) { k := add(k, 1) } {
                 let e0 := calldataload(add($es, mul(96, k)))

@@ -154,7 +154,11 @@ def text():
         layers += [" " * 4 + ln for ln in fold_body]
         layers.append(pad8 + "}")
 
-    return HEAD.substitute(offs=offs, pos=pos, es=es, betas=betas, tbl=tbl, tbl0=hex(TBL0), buf=hex(BUF), lastp=hex(last),
+    # The last layer's coefficients, each checked below p and stored,
+    # straight-line.
+    lastload = "\n".join(f"                {{ let v := shr(192, calldataload(add(la, {8 * j}))) bad := or(bad, gt(v, {P - 1})) "
+                         f"mstore({last + 32 * j}, v) }}" for j in range(3 * LAST))
+    return HEAD.substitute(lastload=lastload, offs=offs, pos=pos, es=es, betas=betas, tbl=tbl, tbl0=hex(TBL0), buf=hex(BUF), lastp=hex(last),
                            s3=S3, noffs=OFFS, q=Q, nes=3 * Q, nbetas=3 * FOLDS,
                            nlast=3 * LAST, at_last=AT["LAST"], folds=FOLDS, eysh=3 * FOLDS,
                            eymask=(1 << (LOG_L - 3 * FOLDS)) - 1, horner=horner, nlast_c=LAST, lastb=LAST_BLOCK,
