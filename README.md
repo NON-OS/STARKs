@@ -108,7 +108,7 @@ proof system ([docs/20-format8.md](docs/20-format8.md)); the transfer's format 8
 | zero knowledge | yes | yes |
 | attestation verifier | | 1.5 ms |
 | on-chain verifier (measurement instrument) | | 872,780 execution gas and 57.7 kB of calldata for an attestation-sized proof at the on-chain set ([docs/22](docs/22-format8-on-chain.md)) |
-| one transfer, one transaction | | 4,120,432 gas in Vyper, 2,972,357 in Yul, at 101.708 summed bits, proved in Lean (`lean/Shield/T1.lean`, no axioms), and 60.6 kB of calldata; 600k not reached ([docs/25](docs/25-t1-verifier.md)) |
+| one transfer, one transaction | | 4,069,640 gas in Vyper, 2,909,659 in Yul, at 101.708 summed bits, proved in Lean (`lean/Shield/T1.lean`, no axioms), and 60.6 kB of calldata; 600k not reached ([docs/25](docs/25-t1-verifier.md)) |
 | reference verifier | | Python, run differentially against the gate in CI ([ref/](ref/README.md)) |
 | T1 prover, the pinned statement | | 12.24 s on 1 thread, 6.20 s on 4; expected 11.4 s and 5.7 s for any statement, 49 MB peak ([docs/25](docs/25-t1-verifier.md) section 4) |
 

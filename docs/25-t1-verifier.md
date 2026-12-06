@@ -55,12 +55,12 @@ checked against its Vyper counterpart's output, end to end on `spec/t1` and on t
 | multiproofs, 4 trees | 883,264 | 468,635 | 1.88 |
 | DEEP: row sums and values | 631,420 | 378,202 | 1.67 |
 | FRI, 52 folds and the last layer (64 coefficients) | 689,349 | 471,443 | 1.46 |
-| composition at z | 640,219 | 481,619 | 1.33 |
+| composition at z | 589,427 | 418,921 | 1.41 |
 | calls between parts, the proof's copy | 171,527 | 134,763 | |
-| **E, one verify call** | **3,155,860** | **2,007,785** | **1.57** |
+| **E, one verify call** | **3,105,068** | **1,945,087** | **1.60** |
 
 The call's calldata is 60,612 bytes, 2,185 of them zero. At EIP-7623 the transaction costs
-21,000 + max(4z + 16n + E, 10z + 40n): **4,120,432** gas in Vyper, **2,972,357** in Yul; execution
+21,000 + max(4z + 16n + E, 10z + 40n): **4,069,640** gas in Vyper, **2,909,659** in Yul; execution
 binds, not the floor. Vyper is more than 15% over Yul, so both are reported.
 
 The cost is Vyper's, not the arithmetic's. Every dynamic array index is bounds-checked and every
@@ -84,6 +84,12 @@ DEEP's sums take each extension product inline and unreduced: a coordinate of a 
 canonical values is below 2^131, the 110 claims' sum below 2^138, a row's below 2^136. A row's
 sum against the gammas serves z and gz alike, since the gz terms are weighted by delta times the
 same gammas ([27-deep-delta.md](27-deep-delta.md)): one sum a query instead of two.
+
+A row set's divisor, the product of z - pt over its points, is the polynomial prod (X - pt), whose
+coefficients are field constants, evaluated at z: z's powers are computed once and each divisor is
+three lazy sums of base-by-extension products, three multiplications a term instead of nine. In
+Yul every sum and difference of the composition is reduced lazily, each temporary carrying a bound
+in multiples of p (`ci/yulexpr.py`).
 
 Each tree's multiproof is one queue of nodes by heap index (2^d + i): a node's sibling is the next
 queued node or the wire's next digest, the parent goes to the back, and the walk ends at index 1.
