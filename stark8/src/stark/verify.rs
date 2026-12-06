@@ -96,8 +96,9 @@ pub fn verify<A: Air>(air: &A, proof: &Proof, p: &Params) -> Result<(), Refusal>
     };
     let m = 1usize << (d.log_l() - crate::fri::FOLD_LOG);
     for ((&(pos, ref vals), tr), cr) in layer0.iter().zip(&proof.trace_rows).zip(&proof.comp_rows) {
-        if !path_ok(&proof.trace_root, pos, leaf(&tr.values), &tr.path)
-            || !path_ok(&proof.comp_root, pos, leaf(&cr.values), &cr.path)
+        let (ln, a) = (d.log_l(), p.log_arity);
+        if !path_ok(&proof.trace_root, pos, leaf(&tr.values), &tr.path, ln, a)
+            || !path_ok(&proof.comp_root, pos, leaf(&cr.values), &cr.path, ln, a)
         {
             return Err(Refusal::Path);
         }

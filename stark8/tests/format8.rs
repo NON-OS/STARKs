@@ -27,6 +27,7 @@ fn the_verifier_holds_the_constants_file() {
     assert_eq!(get("commit_grind"), FORMAT8.commit_grind as u64);
     assert_eq!(get("deep_grind"), FORMAT8.deep_grind as u64);
     assert_eq!(get("final_log"), FORMAT8.final_log as u64);
+    assert_eq!(get("merkle_log_arity"), FORMAT8.log_arity as u64);
     assert_eq!(get("max_log_domain"), MAX_LOG_DOMAIN as u64);
     assert_eq!(get("max_log_rows"), MAX_LOG_ROWS as u64);
     assert_eq!(get("max_degree"), MAX_DEGREE as u64);

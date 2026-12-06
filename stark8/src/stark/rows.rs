@@ -23,7 +23,7 @@ pub fn row_at(cols: &[Vec<Fp>], x: Fp) -> Vec<Fp> {
 
 /// The tree over L whose leaf i hashes every column's value at L's i-th point.
 /// Coset j of L is `s ω_L^j <ω_n>`, the points `j + 2^b k`.
-pub fn commit(cols: &[Vec<Fp>], d: &Domains) -> Tree {
+pub fn commit(cols: &[Vec<Fp>], d: &Domains, log_arity: u32) -> Tree {
     let (n, b) = (d.n(), 1usize << d.log_blowup);
     let w_l = Fp::root_of_unity(d.log_l());
     let mut leaves = vec![[0u8; 32]; n * b];
@@ -39,7 +39,7 @@ pub fn commit(cols: &[Vec<Fp>], d: &Domains) -> Tree {
         }
         shift = shift * w_l;
     }
-    Tree::new(leaves)
+    Tree::new(leaves, log_arity)
 }
 
 /// One opened row: the values and the path, at a query's position in L.

@@ -60,16 +60,17 @@ pub fn decode(bytes: &[u8], s: &Shape) -> Option<Proof> {
     let commit_nonces = (0..s.folds).map(|_| r.u64()).collect::<Option<Vec<_>>>()?;
     let last = r.fp3s(s.last)?;
     let query_nonce = r.u64()?;
-    let ln = s.log_l as usize;
+    let ln = s.log_l;
+    let len = |depth: u32| crate::merkle::path_len(depth, s.log_arity);
     let (mut trace_rows, mut comp_rows, mut openings) = (Vec::new(), Vec::new(), Vec::new());
     for _ in 0..s.queries {
         trace_rows.push(RowOpening {
             values: r.fps(s.width)?,
-            path: r.digests(ln)?,
+            path: r.digests(len(ln))?,
         });
         comp_rows.push(RowOpening {
             values: r.fps(3 * s.chunks + 3)?,
-            path: r.digests(ln)?,
+            path: r.digests(len(ln))?,
         });
         let layers = (0..s.folds)
             .map(|l| {
@@ -77,7 +78,7 @@ pub fn decode(bytes: &[u8], s: &Shape) -> Option<Proof> {
                 let values: [Fp3; RADIX] = v.try_into().ok()?;
                 Some(Opening {
                     values,
-                    path: r.digests(ln - 3 - 3 * l)?,
+                    path: r.digests(len(ln - 3 - 3 * l as u32))?,
                 })
             })
             .collect::<Option<Vec<_>>>()?;

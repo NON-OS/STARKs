@@ -105,7 +105,8 @@ impl Transcript {
     pub fn draw_fp3(&mut self) -> Fp3 {
         loop {
             let b = self.squeeze();
-            let w = |i: usize| u64::from_be_bytes(b[8 * i..8 * i + 8].try_into().unwrap_or([0xFF; 8]));
+            let w =
+                |i: usize| u64::from_be_bytes(b[8 * i..8 * i + 8].try_into().unwrap_or([0xFF; 8]));
             if (0..3).all(|i| w(i) < P) {
                 return Fp3::new(Fp::new(w(0)), Fp::new(w(1)), Fp::new(w(2)));
             }

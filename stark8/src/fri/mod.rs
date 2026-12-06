@@ -41,6 +41,8 @@ pub struct Params {
     pub queries: usize,
     pub commit_grind: u32,
     pub query_grind: u32,
+    /// Every Merkle node groups 2^log_arity children.
+    pub log_arity: u32,
 }
 
 impl Params {

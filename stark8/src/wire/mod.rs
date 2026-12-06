@@ -41,6 +41,8 @@ pub struct Shape {
     pub log_l: u32,
     pub folds: usize,
     pub last: usize,
+    /// Every Merkle node groups 2^log_arity children.
+    pub log_arity: u32,
 }
 
 impl Shape {
@@ -55,6 +57,7 @@ impl Shape {
             log_l: d.log_l(),
             folds: f.folds() as usize,
             last: 1 << f.last_log_degree(),
+            log_arity: p.log_arity,
         })
     }
 
@@ -62,8 +65,9 @@ impl Shape {
     pub fn bytes(&self) -> usize {
         let (w, k, q, ln) = (self.width, self.chunks, self.queries, self.log_l as usize);
         let head = 5 + 64 + 24 * (2 * w + k) + 8 + 40 * self.folds + 24 * self.last + 8;
-        let rows = 8 * w + 8 * (3 * k + 3) + 64 * ln;
-        let fri: usize = (0..self.folds).map(|l| 192 + 32 * (ln - 3 - 3 * l)).sum();
+        let path = |depth: usize| 32 * crate::merkle::path_len(depth as u32, self.log_arity);
+        let rows = 8 * w + 8 * (3 * k + 3) + 2 * path(ln);
+        let fri: usize = (0..self.folds).map(|l| 192 + path(ln - 3 - 3 * l)).sum();
         head + q * (rows + fri)
     }
 }

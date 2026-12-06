@@ -15,6 +15,7 @@ const P: Params = Params {
     commit_grind: 2,
     deep_grind: 2,
     final_log: 2,
+    log_arity: 1,
 };
 
 /// Two columns, (a, b) → (b, a + b), a power-of-x step in a third: x' = x^7 + a.

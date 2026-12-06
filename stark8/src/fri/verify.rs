@@ -63,10 +63,18 @@ pub fn verify(
         for (l, o) in opens.iter().enumerate() {
             let m = 1usize << (log - super::FOLD_LOG);
             let (i, k) = (idx % m, idx / m);
-            if o.path.len() != (log - super::FOLD_LOG) as usize {
+            let depth = log - super::FOLD_LOG;
+            if o.path.len() != crate::merkle::path_len(depth, p.log_arity) {
                 return Err(Refusal::Shape);
             }
-            if !path_ok(&proof.roots[l], i, leaf(&leaf_row(&o.values)), &o.path) {
+            if !path_ok(
+                &proof.roots[l],
+                i,
+                leaf(&leaf_row(&o.values)),
+                &o.path,
+                depth,
+                p.log_arity,
+            ) {
                 return Err(Refusal::Path);
             }
             if expected.is_some_and(|e| e != o.values[k]) {

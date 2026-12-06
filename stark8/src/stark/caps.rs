@@ -16,6 +16,7 @@ pub const FORMAT8: Params = Params {
     commit_grind: 20,
     deep_grind: 20,
     final_log: 3,
+    log_arity: 1,
 };
 
 /// The largest trace: 2^19 rows.

@@ -14,6 +14,7 @@ const P: Params = Params {
     queries: 24,
     commit_grind: 4,
     query_grind: 6,
+    log_arity: 1,
 };
 
 /// Evaluations of a random polynomial of `deg` coefficients over F_p³.
@@ -50,6 +51,15 @@ fn shape_of_the_schedule() {
 fn a_low_degree_function_is_accepted() {
     let d = 1 << (P.log_n - P.rate_bits);
     assert_eq!(run(evals(d, 11)), Ok(()));
+    let four = Params { log_arity: 2, ..P };
+    let (proof, _) = prove(
+        evals(d, 13),
+        Fp::GENERATOR,
+        &four,
+        &mut Transcript::new(b"fri"),
+    );
+    assert!(verify(&proof, Fp::GENERATOR, &four, &mut Transcript::new(b"fri")).is_ok());
+    assert!(verify(&proof, Fp::GENERATOR, &P, &mut Transcript::new(b"fri")).is_err());
     assert_eq!(run(evals(d / 3, 5)), Ok(()));
 }
 

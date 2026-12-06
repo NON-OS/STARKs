@@ -39,12 +39,14 @@ pub struct Params {
     pub deep_grind: u32,
     /// The last FRI layer's degree is below 2^final_log at most.
     pub final_log: u32,
+    /// Every Merkle node groups 2^log_arity children: 1 binary, 2 four-ary.
+    pub log_arity: u32,
 }
 
 impl Params {
     /// The bytes that name this set in the transcript.
-    pub fn identity(&self) -> [u8; 24] {
-        let mut b = [0u8; 24];
+    pub fn identity(&self) -> [u8; 28] {
+        let mut b = [0u8; 28];
         let v = [
             self.log_blowup,
             self.queries as u32,
@@ -52,6 +54,7 @@ impl Params {
             self.commit_grind,
             self.deep_grind,
             self.final_log,
+            self.log_arity,
         ];
         for (i, x) in v.iter().enumerate() {
             b[4 * i..4 * i + 4].copy_from_slice(&x.to_be_bytes());
@@ -67,6 +70,7 @@ impl Params {
             queries: self.queries,
             commit_grind: self.commit_grind,
             query_grind: self.query_grind,
+            log_arity: self.log_arity,
         }
     }
 }

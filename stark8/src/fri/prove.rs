@@ -47,6 +47,7 @@ pub fn prove(evals: Vec<Fp3>, shift: Fp, p: &Params, t: &mut Transcript) -> (Pro
             (0..m)
                 .map(|i| leaf(&leaf_row(&gather(&layer, i))))
                 .collect(),
+            p.log_arity,
         );
         t.absorb(&tree.root());
         roots.push(tree.root());
