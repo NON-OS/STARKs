@@ -196,6 +196,14 @@ jobs:
       # The pinned T1 transfer proof (compact wire, 25-byte digests):
       # accepted, every draw reproduced, tampering refused.
       - run: python3 ref/t1.py
+      # The T1 prover's grinds search every core for the least nonce, so
+      # one thread and four reproduce spec/t1 byte for byte.
+      - run: cargo build --release -p t1lab --bin emit_t1_transfer
+      - run: |
+          for n in 1 4; do
+            NONOS_PROVER_THREADS=$n target/release/emit_t1_transfer "t1-$n" >/dev/null
+            diff -r spec/t1 "t1-$n"
+          done
 
   reproducible:
     name: format 8 builds, clean, reproducible

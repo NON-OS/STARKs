@@ -7,6 +7,6 @@ publish = false
 description = "Measurements toward one transfer in one transaction: each lever proved, encoded and verified"
 
 [dependencies]
-stark8 = { path = "../stark8" }
+stark8 = { path = "../stark8", features = ["std"] }
 air8 = { path = "../air8" }
 stark_params = { path = "../stark_params" }
