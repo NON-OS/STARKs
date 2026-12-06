@@ -9,13 +9,10 @@ indexed at run time.
 Writes evm/vyper/periodic_at.vy; with --check, exits 1 if it differs."""
 
 import os
-import re
-import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, "evm", "vyper", "transfer_rules.vy")
+from vygen import MASK, P, ROOT, batch_inverse, emit, scalar, source, table
+
 OUT = os.path.join(ROOT, "evm", "vyper", "periodic_at.vy")
-MASK = 2**64 - 1
 HEAD = '''# pragma version 0.4.3
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # NONOS Operating System
@@ -59,15 +56,10 @@ def periodic(z: uint256[3]) -> uint256[42]:
 '''
 
 
-def table(src, name):
-    body = re.search(name + r": constant\(uint256\[\d+\]\) = \[(.*?)\]", src, re.S).group(1)
-    return [int(x, 0) for x in body.replace("\n", "").split(",") if x.strip()]
-
-
 def text():
-    src = open(SRC).read()
+    src = source()
     slots = table(src, "PER_SLOTS")
-    n = int(re.search(r"PER_TERMS_N: constant\(uint256\) = (\d+)", src).group(1))
+    n = scalar(src, "PER_TERMS_N")
     terms = [(w >> (80 * i)) & (2**80 - 1) for w in table(src, "PER_TERMS") for i in range(3)][:n]
     cols = 1 + max(t >> 72 for t in terms)
     out = []
@@ -77,13 +69,7 @@ def text():
         out.append(f"    d{k}_0: uint256 = ({v}0 + {P - (s & MASK)}) % P")
         out.append(f"    d{k}_1: uint256 = {v}1")
         out.append(f"    d{k}_2: uint256 = {v}2")
-        out += [f"    p{k}_{c}: uint256 = r{c}" for c in range(3)]
-        out.append(f"    r0, r1, r2 = f3.mul3(r0, r1, r2, d{k}_0, d{k}_1, d{k}_2)")
-    out.append("    r0, r1, r2 = f3.inv3(r0, r1, r2)")
-    for k in reversed(range(len(slots))):
-        out += [f"    e{c} = d{k}_{c}" for c in range(3)]
-        out.append(f"    d{k}_0, d{k}_1, d{k}_2 = f3.mul3(p{k}_0, p{k}_1, p{k}_2, r0, r1, r2)")
-        out.append("    r0, r1, r2 = f3.mul3(r0, r1, r2, e0, e1, e2)")
+    out += batch_inverse(list(range(len(slots))), lambda k: f"d{k}_0, d{k}_1, d{k}_2")
     out.append("    # Bound: c_i and each inverse below p: products below 2^128, a column's")
     out.append("    # sum of at most 64 below 2^134.")
     out += [f"    a{c}_{j}: uint256 = 0" for c in range(cols) for j in range(3)]
@@ -98,15 +84,5 @@ def text():
     return HEAD + "\n".join(out) + "\n"
 
 
-P = 18446744069414584321
-
-
-def main():
-    t = text()
-    if "--check" in sys.argv:
-        sys.exit(0 if os.path.exists(OUT) and open(OUT).read() == t else 1)
-    open(OUT, "w").write(t)
-
-
 if __name__ == "__main__":
-    main()
+    emit([(OUT, text())])

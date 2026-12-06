@@ -202,6 +202,7 @@ def inverses(z: uint256[3]) -> uint256[66]:
     d43_0: uint256 = (z0 + 2918066347908041477) % P
     d43_1: uint256 = z1
     d43_2: uint256 = z2
+    o: uint256[66] = empty(uint256[66])
     p22_0: uint256 = r0
     p22_1: uint256 = r1
     p22_2: uint256 = r2
@@ -291,7 +292,6 @@ def inverses(z: uint256[3]) -> uint256[66]:
     p43_2: uint256 = r2
     r0, r1, r2 = f3.mul3(r0, r1, r2, d43_0, d43_1, d43_2)
     r0, r1, r2 = f3.inv3(r0, r1, r2)
-    o: uint256[66] = empty(uint256[66])
     e0 = d43_0
     e1 = d43_1
     e2 = d43_2

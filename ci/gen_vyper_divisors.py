@@ -11,14 +11,10 @@ z^n - 1, z - 1 and each Z_S(z), each half in one batch) and divisors.vy
 if any differs."""
 
 import os
-import re
-import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, "evm", "vyper", "transfer_rules.vy")
-OUT = os.path.join(ROOT, "evm", "vyper", "divisors.vy")
-OUT_INV = [os.path.join(ROOT, "evm", "vyper", f"divisors_inv{h}.vy") for h in (1, 2)]
-P = 18446744069414584321
+from vygen import MASK, P, ROOT, batch_inverse, emit, source, table
+
+OUT = [os.path.join(ROOT, "evm", "vyper", f) for f in ("divisors_inv1.vy", "divisors_inv2.vy", "divisors.vy")]
 G = 17492915097719143606  # a generator of the 2^12 roots of unity
 N, Q = 4096, 26
 EXEMPT = 2 * Q + 3  # the last rows, where the transitions are not enforced
@@ -65,8 +61,9 @@ HEAD = '''# pragma version 0.4.3
 @notice Written by ci/gen_vyper_divisors.py. H(z) from the transitions'
         batch acc, the row sets' sums, the power of alpha after them, the
         boundary column's claim tz[50] and the inverses divisors_inv1.vy
-        and divisors_inv2.vy give, in that order: acc Z_exempt(z) / (z^n - 1), each set's sum over Z_S(z),
-        alpha^k tz[50] / (z - 1). Inputs must be canonical: f3 is unchecked.
+        and divisors_inv2.vy give, in that order: acc Z_exempt(z) / (z^n -
+        1), each set's sum over Z_S(z), alpha^k tz[50] / (z - 1). Inputs
+        must be canonical: f3 is unchecked.
 """
 
 import f3
@@ -94,11 +91,6 @@ def rest(z: uint256[3], tz: uint256[153], acc: uint256[3], sets: uint256[126], p
 '''
 
 
-def table(src, name):
-    body = re.search(name + r": constant\(uint256\[\d+\]\) = \[(.*?)\]", src, re.S).group(1)
-    return [int(x, 0) for x in body.replace("\n", "").split(",") if x.strip()]
-
-
 def inverses(h, lo, hi, divs):
     """Contract h: divisors lo to hi - 1, each built from z, then inverted."""
     out = []
@@ -108,25 +100,18 @@ def inverses(h, lo, hi, divs):
                 f"    d{k}_2: uint256 = {'n2' if k == 0 else 'z2'}"]
         for p in rest:
             out.append(f"    d{k}_0, d{k}_1, d{k}_2 = f3.mul3(d{k}_0, d{k}_1, d{k}_2, (z0 + {P - p}) % P, z1, z2)")
-    for k in range(lo, hi):
-        out += [f"    p{k}_{c}: uint256 = r{c}" for c in range(3)]
-        out.append(f"    r0, r1, r2 = f3.mul3(r0, r1, r2, d{k}_0, d{k}_1, d{k}_2)")
-    out.append("    r0, r1, r2 = f3.inv3(r0, r1, r2)")
     w = 3 * (hi - lo)
     out.append(f"    o: uint256[{w}] = empty(uint256[{w}])")
-    for k in reversed(range(lo, hi)):
-        j = 3 * (k - lo)
-        out += [f"    e{c} = d{k}_{c}" for c in range(3)]
-        out.append(f"    o[{j}], o[{j + 1}], o[{j + 2}] = f3.mul3(p{k}_0, p{k}_1, p{k}_2, r0, r1, r2)")
-        out.append("    r0, r1, r2 = f3.mul3(r0, r1, r2, e0, e1, e2)")
+    j = lambda k: 3 * (k - lo)  # noqa: E731
+    out += batch_inverse(list(range(lo, hi)), lambda k: f"o[{j(k)}], o[{j(k) + 1}], o[{j(k) + 2}]")
     out.append("    return o")
     return INV_HEAD.format(w=w, h=h, lo=lo, hi=hi - 1) + "\n".join(out) + "\n"
 
 
 def text():
-    src = open(SRC).read()
+    src = source()
     starts = table(src, "SET_START")
-    pts = [(w >> (64 * i)) & (2**64 - 1) for w in table(src, "SET_POINTS") for i in range(4)]
+    pts = [(w >> (64 * i)) & MASK for w in table(src, "SET_POINTS") for i in range(4)]
     count = len(starts) + 1
     # Each divisor as its first factor's first coordinate and the points of
     # the factors after it: z^n - 1, z - 1, then Z_S(z).
@@ -149,13 +134,5 @@ def text():
     return invs + [rest]
 
 
-def main():
-    pairs = list(zip(OUT_INV + [OUT], text()))
-    if "--check" in sys.argv:
-        sys.exit(0 if all(os.path.exists(p) and open(p).read() == t for p, t in pairs) else 1)
-    for p, t in pairs:
-        open(p, "w").write(t)
-
-
 if __name__ == "__main__":
-    main()
+    emit(list(zip(OUT, text())))

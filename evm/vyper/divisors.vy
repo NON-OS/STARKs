@@ -6,8 +6,9 @@
 @notice Written by ci/gen_vyper_divisors.py. H(z) from the transitions'
         batch acc, the row sets' sums, the power of alpha after them, the
         boundary column's claim tz[50] and the inverses divisors_inv1.vy
-        and divisors_inv2.vy give, in that order: acc Z_exempt(z) / (z^n - 1), each set's sum over Z_S(z),
-        alpha^k tz[50] / (z - 1). Inputs must be canonical: f3 is unchecked.
+        and divisors_inv2.vy give, in that order: acc Z_exempt(z) / (z^n -
+        1), each set's sum over Z_S(z), alpha^k tz[50] / (z - 1). Inputs
+        must be canonical: f3 is unchecked.
 """
 
 import f3

@@ -10,11 +10,9 @@ stays within 24,576 bytes.
 Writes evm/vyper/rules_part<k>.vy; with --check, exits 1 if any differs."""
 
 import os
-import re
-import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, "evm", "vyper", "transfer_rules.vy")
+from vygen import ROOT, emit, scalar, source, table
+
 PARTS = 4
 HEAD = '''# pragma version 0.4.3
 # SPDX-License-Identifier: AGPL-3.0-or-later
@@ -49,15 +47,10 @@ def part(tz: uint256[153], tgz: uint256[153], words: uint256[66], alpha: uint256
 '''
 
 
-def table(src, name):
-    body = re.search(name + r": constant\(uint256\[\d+\]\) = \[(.*?)\]", src, re.S).group(1)
-    return [int(x, 0) for x in body.replace("\n", "").split(",") if x.strip()]
-
-
 def rules():
     """Each rule as (ops, set)."""
-    src = open(SRC).read()
-    n = int(re.search(r"OPS: constant\(uint256\) = (\d+)", src).group(1))
+    src = source()
+    n = scalar(src, "OPS")
     ops = [(w >> (16 * i)) & 0xFFFF for w in table(src, "PROG") for i in range(16)][:n]
     consts = [(w >> (64 * i)) & (2**64 - 1) for w in table(src, "CONSTS") for i in range(4)]
     out, cur = [], []
@@ -112,15 +105,8 @@ def part(k, rs, consts, first):
 def main():
     rs, consts = rules()
     per = -(-len(rs) // PARTS)
-    bad = 0
-    for k in range(PARTS):
-        text = part(k, rs[k * per:(k + 1) * per], consts, k * per)
-        path = os.path.join(ROOT, "evm", "vyper", f"rules_part{k + 1}.vy")
-        if "--check" in sys.argv:
-            bad += not os.path.exists(path) or open(path).read() != text
-        else:
-            open(path, "w").write(text)
-    sys.exit(1 if bad else 0)
+    emit([(os.path.join(ROOT, "evm", "vyper", f"rules_part{k + 1}.vy"),
+           part(k, rs[k * per:(k + 1) * per], consts, k * per)) for k in range(PARTS)])
 
 
 if __name__ == "__main__":
