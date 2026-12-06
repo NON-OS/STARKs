@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Member: `prove`, `tree`.
+
 mod prove;
 mod tree;
 

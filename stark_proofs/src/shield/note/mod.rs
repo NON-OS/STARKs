@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Note: `edges`, `limbs`, `parts`.
+
 mod edges;
 mod limbs;
 mod parts;

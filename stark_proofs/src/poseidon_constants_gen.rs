@@ -1,5 +1,9 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for poseidon constants gen:
+//! - gen poseidon constants
+//! - note commitment is deterministic and binding
+
 // Emit the concrete Poseidon-Goldilocks constants from the REAL kernel code, for
 // the Solidity hasher to hardcode and KAT-gate. BLAKE3 has no EVM opcode, so the
 // contract cannot regenerate the round constants on-chain; it pins these numbers

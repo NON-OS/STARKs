@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Satisfies: `satisfies`.
+
 use crate::crypto::stark::air::Air;
 use crate::crypto::stark::field::Fp;
 use alloc::vec::Vec;

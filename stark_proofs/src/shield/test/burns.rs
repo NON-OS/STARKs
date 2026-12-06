@@ -1,5 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for burns:
+//! - destroying value rejects
+
 use super::fixture::{owned, plain, secret};
 use super::satisfies::satisfies;
 use super::scenario::build;

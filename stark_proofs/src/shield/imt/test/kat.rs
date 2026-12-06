@@ -1,5 +1,11 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for kat:
+//! - the leaf matches the published vector
+//! - the sentinel matches the published vector
+//! - the empty leaf matches the published vector
+//! - the genesis root matches the published vector
+
 use crate::crypto::stark::air::RATE;
 use crate::crypto::stark::field::Fp;
 use crate::shield::imt::hash::{empty_leaf, genesis_root, hasher, hex, leaf_hash, pack};

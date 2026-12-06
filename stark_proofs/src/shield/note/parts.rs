@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Parts: the owner digest a deposit hands the pool: `compress(spend_pk, blinding)`, the inner of the two compressions `note_parts` chains.
+
 use super::limbs::{quads, Note, POOL_LOG_ROUNDS};
 use crate::crypto::stark::air::{MultiMembership, Opening, Poseidon, RATE};
 use crate::crypto::stark::field::Fp;

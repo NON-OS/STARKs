@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Shield: `agg`, `batch`, `imt`, `join`, `key`, `live`, `live_seed`, `live_test`, `live_transfer_test`, `value_wrap_test`, `shape_rows_test`, `member`, `note`, `witness_wire`, `witness_wire_test`, `perm`, `wide`, `wire`, `wire_class`, `wire_pack`, `test`.
+
 pub mod agg;
 pub mod batch;
 pub mod imt;

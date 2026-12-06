@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Witnessed: one changed leaf and the siblings the prover supplies for its path.
+
 use crate::crypto::stark::air::{Poseidon, RATE};
 use crate::crypto::stark::field::Fp;
 use alloc::collections::BTreeMap;

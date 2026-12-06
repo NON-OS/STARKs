@@ -1,5 +1,17 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for fri tests:
+//! - the domain generator has the right order
+//! - an honest low degree codeword verifies
+//! - an honest codeword on a coset verifies
+//! - honest proofs verify across sizes
+//! - a high degree codeword is rejected
+//! - a forged constant final layer is rejected
+//! - a tampered opening is rejected
+//! - the extension fold faithfully extends the base fold
+//! - a constant codeword folds to a constant in the extension
+//! - the extension fold chain halves each layer
+
 use crate::crypto::stark::field::{Fp, Fp2};
 use crate::crypto::stark::fri::{
     fold_ext, fold_first, fold_layer, fri_prove, fri_verify, root_of_unity,

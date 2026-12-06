@@ -1,5 +1,12 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for fri ext tests:
+//! - an honest low degree codeword verifies
+//! - honest proofs verify on a coset across sizes
+//! - a high degree codeword is rejected
+//! - a tampered opening is rejected
+//! - a forged grinding nonce is rejected
+
 use crate::crypto::stark::field::{Fp, Fp2};
 use crate::crypto::stark::fri::root_of_unity;
 use crate::crypto::stark::fri_ext::{fri_prove_ext, fri_verify_ext};

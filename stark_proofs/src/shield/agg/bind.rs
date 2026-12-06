@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Bind: the lanes a node's effect is made of, in the order it holds them: two retired notes, then two created ones.
+
 use super::read::absorbed_at;
 use crate::crypto::stark::air::{Cell, RATE};
 use crate::shield::join::publics::{NF0, NF1, OUT_CM0, OUT_CM1};

@@ -1,5 +1,10 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for test:
+//! - honest claims hold
+//! - a repeated or falling position is refused
+//! - every rule bites
+
 use super::air::{ActivityCount, SLOTS};
 use crate::air::spec::Air;
 use crate::field::Fp;

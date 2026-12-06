@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Merge: the chain as a subtree sees it: every leaf, in order.
+
 use super::leaf::Leaf;
 use super::order::cmp;
 use alloc::vec::Vec;

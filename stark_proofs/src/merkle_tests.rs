@@ -1,5 +1,14 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for merkle tests:
+//! - honest openings always verify
+//! - a tampered leaf is rejected
+//! - a tampered path or root is rejected
+//! - a path of the wrong length is rejected
+//! - distinct leaf sets give distinct roots
+//! - extension openings verify and tampering fails
+//! - base and extension leaves are domain separated
+
 use crate::crypto::stark::field::{Fp, Fp2};
 use crate::crypto::stark::merkle::{verify_path, verify_path_ext, MerkleTree};
 

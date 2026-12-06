@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Join: `assoc`, `bind`, `bind_asset`, `bind_index`, `bind_key`, `bind_note`, `bind_publics`, `bind_range`, `build`, `index`, `intent`, `keys`, `notes`, `parts`, `pool`, `publics`, `settle`, `shape`, `stack`, `terms`.
+
 mod assoc;
 mod bind;
 mod bind_asset;

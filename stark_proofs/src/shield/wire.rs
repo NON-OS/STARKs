@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Wire: identity over `cols` with the named cells transposed, so a satisfying grand product forces them equal.
+
 use crate::crypto::stark::air::{GpGroup, UNDRAWN};
 use alloc::vec::Vec;
 

@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Leaf: nullifier set leaf: the key, the neighbour it points at, and whether it is the last.
+
 use crate::crypto::stark::air::RATE;
 use crate::crypto::stark::field::Fp;
 

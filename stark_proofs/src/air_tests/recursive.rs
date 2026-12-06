@@ -1,5 +1,13 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for recursive:
+//! - the recursive fri verifier is one money grade stark
+//! - money grade fiat shamir challenge derivation
+//! - the money grade stark proves deep consistency
+//! - the money grade stark rejects a wrong deep value
+//! - the full recursive verifier is one money grade stark
+//! - gen recursive selftest
+
 use crate::crypto::stark::air::{Air, Poseidon, RATE};
 use crate::crypto::stark::field::Fp;
 

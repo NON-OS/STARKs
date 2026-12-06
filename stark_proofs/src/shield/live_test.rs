@@ -1,5 +1,14 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for live test:
+//! - both notes open to the anchor the spend proves against
+//! - the first spend satisfies
+//! - a note this secret does not own is unspendable
+//! - a note the opening did not prove is unspendable
+//! - a note retired under the wrong position is unspendable
+//! - a nullifier key from another secret is refused
+//! - a spend against a published association set satisfies
+
 use super::live::*;
 use crate::crypto::stark::air::RATE;
 use crate::crypto::stark::field::Fp;

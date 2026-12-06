@@ -1,5 +1,13 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for read:
+//! - the read returns the words the transcript absorbed
+//! - a state lane at the absorb row is not the public
+//! - reading one word over composes a different effect
+//! - changing a published note moves the cell
+//! - every public of the real assembly is where the read looks
+//! - different publics squeeze a different challenge
+
 use crate::crypto::stark::air::{Air, Poseidon, TranscriptCheck, RATE};
 use crate::crypto::stark::field::Fp;
 use crate::recursion_assembly::inner::LOG_ROUNDS;

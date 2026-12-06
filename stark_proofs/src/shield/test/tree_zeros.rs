@@ -1,5 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for tree zeros:
+//! - an empty pool root is the zeros chain
+
 use super::fixture::hasher;
 use crate::crypto::stark::air::RATE;
 use crate::crypto::stark::field::Fp;

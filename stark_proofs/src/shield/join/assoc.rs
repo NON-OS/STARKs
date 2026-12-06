@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Assoc: what each input's association walk reached, for the live gate.
+
 use super::pool::Witnessed;
 use crate::crypto::stark::air::{Poseidon, ShieldRegion, RATE};
 use crate::crypto::stark::field::Fp;

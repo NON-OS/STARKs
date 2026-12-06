@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Bind publics: every word is tied to the cell that computes it.
+
 use super::bind::Layout;
 use super::publics::{
     ASSET_ID, ASSOC_ROOT, FEE, INPUT_SUM_HI, INPUT_SUM_LO, NF0, NF1, NOTE_ROOT, OUT_CM0, OUT_CM1,

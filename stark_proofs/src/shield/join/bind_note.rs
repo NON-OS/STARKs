@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Bind note: each note stays a chained compress tree, its committed value limbs are the balance row's limbs, and each spent note is the leaf both trees walk from.
+
 use super::bind::Layout;
 use crate::crypto::stark::air::RATE;
 use crate::shield::note::{cm_row, note_edges, public_row};

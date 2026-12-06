@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Pack: classes are placed into groups no wider than `cap`, first fit.
+
 use crate::crypto::stark::air::{GpGroup, UNDRAWN};
 use alloc::vec::Vec;
 

@@ -1,5 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for membership:
+//! - a deposited note reaches the pool root
+
 use super::fixture::{hasher, plain};
 use super::satisfies::satisfies;
 use crate::shield::member::{note_member, PoolTree};

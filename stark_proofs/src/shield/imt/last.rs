@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Last: exactly one leaf is last, and it holds the largest key.
+
 use super::leaf::Leaf;
 use super::order::cmp;
 use core::cmp::Ordering;

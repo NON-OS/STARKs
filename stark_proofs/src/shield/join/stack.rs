@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Stack: a digest as the raw limbs a region row carries.
+
 use super::assoc::{assoc_membership, assoc_membership_against};
 use super::keys::key_hierarchies;
 use super::notes::note_regions;

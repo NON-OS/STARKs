@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Bind key: the key that retires a note is the key that note committed to, and the commitment it absorbs is the one membership authenticated.
+
 use super::bind::Layout;
 use crate::crypto::stark::air::RATE;
 use crate::shield::key::{absorbed_cm_row, domain_zero_cells, nullifier_edges, spend_pk_row};

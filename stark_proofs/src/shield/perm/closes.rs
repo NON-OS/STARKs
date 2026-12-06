@@ -1,5 +1,9 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for closes:
+//! - the product closes on a satisfied class
+//! - the product does not close on a violated class
+
 use crate::crypto::stark::air::{Cell, WirePermutation, WiredPermutationArg};
 use crate::crypto::stark::field::Fp;
 

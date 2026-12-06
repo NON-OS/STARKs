@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Trace: every row the same: the transition relates one row's own cells, so a region of any height states the same thing.
+
 use super::super::super::field::Fp;
 use super::air::{ActivityCount, SLOTS};
 use alloc::vec;

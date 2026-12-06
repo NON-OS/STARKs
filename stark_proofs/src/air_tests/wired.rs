@@ -1,5 +1,15 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for wired:
+//! - the wired recursive verifier binds stages
+//! - the wired recursive verifier rejects a stage mismatch
+//! - gen recursive public selftest
+//! - the full wired recursive verifier binds the value flow
+//! - the full wired recursive verifier rejects a rebound value
+//! - the full wired recursive verifier rejects an off transcript fold
+//! - gen wired recursive public selftest
+//! - a hostile length prefix is refused without overallocating
+
 use crate::crypto::stark::air::{
     Poseidon, RATE,
 };

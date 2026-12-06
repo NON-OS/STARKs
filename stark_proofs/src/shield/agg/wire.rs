@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Wire: the state carry composes transitions; the tree decides which transitions exist.
+
 use super::effect::Effect;
 use super::state::Carried;
 use crate::crypto::stark::air::{Poseidon, RATE};

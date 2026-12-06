@@ -1,5 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for conserves:
+//! - a conserving owned join split satisfies
+
 use super::satisfies::satisfies;
 use super::scenario::balanced;
 use crate::shield::key::Break;

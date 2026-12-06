@@ -1,5 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for membership scope:
+//! - a tampered path walks away from the root
+
 use super::fixture::{hasher, plain};
 use crate::shield::member::{note_member, PoolTree};
 use crate::shield::note::note_parts;

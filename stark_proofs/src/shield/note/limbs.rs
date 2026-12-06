@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Limbs: the pool hash: 1 << 5 rounds, matching FULL_ROUNDS in PoseidonGoldilocks.sol.
+
 use crate::crypto::stark::air::{NOTE_DOMAIN, NOTE_LIMBS, RATE};
 use crate::crypto::stark::field::Fp;
 

@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Edges: lanes 0..4 spend_pk, lanes 4..8 blinding.
+
 use super::limbs::POOL_LOG_ROUNDS;
 use crate::crypto::stark::air::RATE;
 use alloc::vec::Vec;

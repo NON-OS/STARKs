@@ -1,5 +1,13 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for wire:
+//! - a batch the tree can make has roots
+//! - a batch retiring one note twice has none
+//! - a batch retiring a spent note has none
+//! - the order the transfers arrive in cannot reach the roots
+//! - dropping a retired note moves the root
+//! - a batch past the trees capacity has none
+
 use crate::crypto::stark::air::{Poseidon, RATE};
 use crate::crypto::stark::field::Fp;
 use crate::shield::agg::{realised, Effect};

@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Node: a child as its parent sees it: the proof was verified, and this is the transition that proof exposed.
+
 use super::chain::chain;
 use super::state::Node;
 

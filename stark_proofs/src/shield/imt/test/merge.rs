@@ -1,5 +1,12 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for merge:
+//! - a range starting where the last one ended merges
+//! - a range interleaving with the last one merges
+//! - two ranges both starting from the pre batch chain do not merge
+//! - a range starting from a doctored chain does not merge
+//! - merging is associative
+
 use crate::crypto::stark::air::RATE;
 use crate::crypto::stark::field::Fp;
 use crate::shield::imt::{stitch, Leaf, Range, State};

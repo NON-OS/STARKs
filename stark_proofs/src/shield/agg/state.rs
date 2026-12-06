@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! State: what settleAggregate swaps: the note tree, where the next leaf lands, and the nullifier set.
+
 use crate::crypto::stark::air::RATE;
 use crate::crypto::stark::field::Fp;
 

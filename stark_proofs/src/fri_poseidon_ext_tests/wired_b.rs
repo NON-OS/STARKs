@@ -1,5 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for wired b:
+//! - the full verifier computation and fold are wired into one proof
+
 use crate::crypto::stark::field::Fp;
 use crate::crypto::stark::fri::root_of_unity;
 

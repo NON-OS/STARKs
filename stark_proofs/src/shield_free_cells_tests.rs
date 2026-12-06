@@ -1,12 +1,13 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-// The same question as free_wired_cells, asked of the circuit that guards the
-// pool rather than of the outer.
-//
-// A wired cell that no region constrains, in a class with a partner, in a
-// group that holds a second such cell, is a cell a prover could move without
-// any rule noticing. The join-split is held to having none, independently of
-// how the copy constraint's challenges are drawn: defence in depth on the
-// statement the pool pays out on.
+
+//! The same question as free_wired_cells, asked of the circuit that guards the
+//! pool rather than of the outer.
+//!
+//! A wired cell that no region constrains, in a class with a partner, in a
+//! group that holds a second such cell, is a cell a prover could move without
+//! any rule noticing. The join-split is held to having none, independently of
+//! how the copy constraint's challenges are drawn: defence in depth on the
+//! statement the pool pays out on.
 
 use crate::crypto::stark::air::Air;
 use crate::crypto::stark::field::Fp;

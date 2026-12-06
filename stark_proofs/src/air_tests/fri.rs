@@ -1,5 +1,14 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for fri:
+//! - a full fri query verifies
+//! - a copy constraint verifies
+//! - a violated copy constraint is rejected
+//! - a permutation argument verifies
+//! - a non permutation is rejected
+//! - a membership proof for a wrong root is rejected
+//! - a fiat shamir transcript verifies
+
 use crate::crypto::stark::air::{
     stark_prove, stark_verify, CopyConstraint, FiatShamir,     MerkleMembership, MultiMembership, Permutation, Poseidon, RATE, WIDTH,
 };

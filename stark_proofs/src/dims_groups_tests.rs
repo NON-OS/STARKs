@@ -1,7 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-// dims probe: what sets the recursion's constraint degree, and therefore its
-// evaluation domain. The widest running product wins, and pack lets a class
-// wider than the cap through un-split on purpose, so the cap is not the answer.
+
+//! dims probe: what sets the recursion's constraint degree, and therefore its
+//! evaluation domain. The widest running product wins, and pack lets a class
+//! wider than the cap through un-split on purpose, so the cap is not the answer.
 use crate::crypto::stark::air::Air;
 use crate::recursion_assembly::{assemble, Tamper};
 

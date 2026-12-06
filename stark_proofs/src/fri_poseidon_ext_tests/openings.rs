@@ -1,5 +1,14 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for openings:
+//! - a real poseidon merkle opening verifies in circuit
+//! - the merkle witness form authenticates the real opening
+//! - the full query opening set authenticates in circuit
+//! - the deep x product chain matches native
+//! - the index point region derives the real deep x
+//! - the real poseidon deep consistency verifies in circuit
+//! - the deep witness form verifies the real consistency
+
 use crate::crypto::stark::field::{Fp, Fp2};
 
 extern crate alloc;

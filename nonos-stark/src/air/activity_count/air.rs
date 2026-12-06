@@ -1,5 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! The activity-count statement's row: each claimed slot's live bit, position,
+//! walked root and the week's root, with the gaps and the count between them.
+
 use super::super::super::field::Felt;
 use alloc::vec::Vec;
 

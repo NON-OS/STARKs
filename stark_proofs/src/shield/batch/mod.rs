@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Batch: `assemble`, `build`, `uniform`.
+
 mod assemble;
 mod build;
 mod uniform;

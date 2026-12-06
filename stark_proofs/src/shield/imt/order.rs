@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Order: the order the contract compares in: the four limbs as one 256 bit integer, little endian.
+
 use crate::crypto::stark::air::RATE;
 use crate::crypto::stark::field::Fp;
 use core::cmp::Ordering;

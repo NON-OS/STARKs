@@ -1,5 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for deep:
+//! - a trace value off its opening rejects
+
 use crate::recursion_assembly::{assemble_capped, Tamper};
 use crate::witness_satisfies::satisfies;
 

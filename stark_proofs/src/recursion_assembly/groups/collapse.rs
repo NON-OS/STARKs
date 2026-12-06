@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Collapse: a running product over k wired columns carries degree k+1, so one group over the whole trace width costs as much evaluation domain as it saves in columns.
+
 use super::bind::Bind;
 use super::pack::pack;
 use super::uf::Uf;

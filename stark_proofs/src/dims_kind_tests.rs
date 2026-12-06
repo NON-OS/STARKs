@@ -1,6 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-// Probe: do same-kind regions carry identical periodic columns across queries?
-// If they do, 164 regions collapse to 9 kinds and the periodic count with them.
+
+//! Probe: do same-kind regions carry identical periodic columns across queries?
+//! If they do, 164 regions collapse to 9 kinds and the periodic count with them.
 use crate::crypto::stark::air::Air;
 use crate::recursion_assembly::{deep, fri, inner, points, Tamper};
 

@@ -1,5 +1,13 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for compose:
+//! - the join split compose formula matches compose ext
+//! - the real poseidon compose at z verifies in circuit
+//! - the real poseidon compose at z rejects a wrong value
+//! - the transcript sponge reproduces the stark challenges
+//! - the real poseidon transcript derivation verifies in circuit
+//! - the transcript witness form proves the same sponge without pinning
+
 use crate::crypto::stark::field::Fp;
 use crate::crypto::stark::fri::root_of_unity;
 

@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Intent: the claimed tuple, and the region that pins it.
+
 use super::publics::Intent;
 use super::settle::{address_limbs, Settle};
 use super::stack::Stack;

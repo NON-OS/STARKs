@@ -1,5 +1,11 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for encoding:
+//! - the leaf cannot alias a note commitment
+//! - the tag follows the payload and the rest is zero
+//! - the sentinel is last and points nowhere
+//! - every field moves the encoding
+
 use crate::crypto::stark::air::{NOTE_DOMAIN, NOTE_LIMBS, RATE};
 use crate::crypto::stark::field::Fp;
 use crate::shield::imt::{Leaf, IMT_LEAF_DOMAIN, IMT_LEAF_LIMBS};

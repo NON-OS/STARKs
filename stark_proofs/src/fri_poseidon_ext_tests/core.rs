@@ -1,5 +1,11 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for core:
+//! - a poseidon committed stark proves and verifies
+//! - a tampered poseidon committed stark is rejected
+//! - a poseidon committed join split core proves and verifies
+//! - the real poseidon fri fold chain verifies in circuit
+
 use crate::crypto::stark::air::Poseidon;
 use crate::crypto::stark::fri_poseidon_ext::FriProofExtP;
 use crate::crypto::stark::field::{Fp, Fp2};

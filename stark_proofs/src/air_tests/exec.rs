@@ -1,5 +1,13 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for exec:
+//! - an honest squaring execution verifies
+//! - an honest fibonacci execution verifies
+//! - an honest sbox chain verifies
+//! - an honest permutation chain verifies
+//! - a corrupted permutation step is rejected
+//! - a wrong permutation output is rejected
+
 use crate::crypto::stark::air::{
     stark_prove, stark_verify, Fibonacci, Permutation2, PowerChain,
     Squaring,

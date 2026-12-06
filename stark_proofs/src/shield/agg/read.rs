@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Read: where inner public word `i` sits in the assembled trace.
+
 use super::effect::Effect;
 use crate::crypto::stark::air::{INJECT, RATE};
 use crate::crypto::stark::field::Fp;

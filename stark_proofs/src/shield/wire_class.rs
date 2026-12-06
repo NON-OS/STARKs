@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Wire class: a set of cells a binding forces equal.
+
 use crate::crypto::stark::air::{Cell, GpGroup, UNDRAWN};
 use alloc::vec::Vec;
 

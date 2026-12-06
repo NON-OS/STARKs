@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Bind: first row of each spent note's position recovery chain.
+
 use super::bind_asset::asset_classes;
 use super::bind_index::index_classes;
 use super::bind_key::key_classes;

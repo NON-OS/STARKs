@@ -1,5 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for not owner:
+//! - a secret cannot spend a note it does not key
+
 use super::fixture::{plain, secret};
 use super::satisfies::satisfies;
 use super::scenario::build;

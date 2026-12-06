@@ -1,5 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for periodic:
+//! - a periodic column off the composed point rejects
+
 use crate::recursion_assembly::{assemble_capped, Tamper};
 use crate::witness_satisfies::satisfies;
 

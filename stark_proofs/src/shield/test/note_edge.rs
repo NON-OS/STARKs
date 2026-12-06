@@ -1,5 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for note edge:
+//! - an unchained compress tree is not a commitment
+
 use super::satisfies::satisfies;
 use super::scenario::balanced;
 use crate::shield::key::Break;

@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Index: the pool proves a note's position through its path directions; the nullifier hashes that position as a scalar.
+
 use crate::crypto::stark::air::{IndexScalar, ShieldRegion};
 use crate::crypto::stark::field::Fp;
 use crate::shield::key::Break;

@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Parts: which tie to cut, so a reject fires through one binding and nothing else.
+
 use super::derive::derive;
 use super::domain::tag;
 use crate::crypto::stark::air::{MultiMembership, Opening, Poseidon, RATE};

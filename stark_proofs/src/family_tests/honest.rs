@@ -1,5 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for honest:
+//! - the capped assembly satisfies every binding
+
 use crate::recursion_assembly::{assemble_capped, Tamper};
 use crate::witness_satisfies::satisfies;
 

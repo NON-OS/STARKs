@@ -1,5 +1,9 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for wired a:
+//! - the transcript and compose are wired into one proof
+//! - the transcript compose and deep are wired into one proof
+
 use crate::crypto::stark::field::Fp;
 use crate::crypto::stark::fri::root_of_unity;
 

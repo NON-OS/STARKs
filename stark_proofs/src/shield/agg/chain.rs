@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Chain: two children compose when the second started where the first ended.
+
 use super::state::{Carried, Node};
 
 /// Two children compose when the second started where the first ended.

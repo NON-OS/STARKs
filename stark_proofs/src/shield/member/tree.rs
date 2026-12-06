@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tree: goldilocksIncrementalTree.TREE_DEPTH.
+
 use crate::crypto::stark::air::{Poseidon, RATE};
 use crate::crypto::stark::field::Fp;
 use alloc::vec::Vec;

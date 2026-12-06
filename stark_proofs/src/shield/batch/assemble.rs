@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Assemble: every binding this circuit carries, as emitted, and the trace span they are addressed in.
+
 use super::uniform::price_uniform;
 use crate::crypto::stark::air::{ShieldRegion, WiredMultiGen};
 use crate::crypto::stark::field::Fp;

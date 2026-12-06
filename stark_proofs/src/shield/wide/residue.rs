@@ -1,5 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for residue:
+//! - a clearing product runs past the field
+
 use crate::crypto::stark::air::{wide_mul, LIMB_BITS, N_OUT};
 use crate::crypto::stark::field::P;
 

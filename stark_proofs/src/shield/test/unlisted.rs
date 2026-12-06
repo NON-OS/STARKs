@@ -1,5 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for unlisted:
+//! - a listed note cannot stand in for the spent one
+
 use super::satisfies::satisfies;
 use super::scenario::balanced;
 use crate::shield::key::Break;

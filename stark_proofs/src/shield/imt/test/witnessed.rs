@@ -1,5 +1,13 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for witnessed:
+//! - co ancestral paths agreeing on the shared node fold
+//! - a dense cluster of paths folds
+//! - scattered paths fold
+//! - co ancestral paths disagreeing on the shared node do not
+//! - a lone path with a wrong sibling does not
+//! - a single path folds
+
 use crate::crypto::stark::air::RATE;
 use crate::crypto::stark::field::Fp;
 use crate::shield::imt::hash::hasher;

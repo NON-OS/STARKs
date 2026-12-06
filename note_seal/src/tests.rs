@@ -1,5 +1,18 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for tests:
+//! - the layout is the specified one
+//! - the payee opens its note
+//! - another payee opens nothing
+//! - a blob is bound to its leaf
+//! - every byte is authenticated
+//! - another version or length is skipped
+//! - the tag is per note
+//! - a non canonical blinding is refused
+//! - an address with a non canonical key is refused
+//! - fresh randomness seals and opens
+//! - the vector
+
 use super::format::P;
 use super::*;
 use sha3::{Digest, Sha3_256};

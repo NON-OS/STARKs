@@ -1,5 +1,16 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for ext:
+//! - compose ext faithfully extends compose
+//! - the money grade stark verifies a fibonacci trace
+//! - a tampered money grade trace is rejected
+//! - the money grade stark proves value conservation
+//! - the money grade stark rejects inflation
+//! - the money grade stark proves a poseidon preimage
+//! - a money grade poseidon forged digest is rejected
+//! - the money grade stark proves merkle membership
+//! - a money grade membership for a wrong root is rejected
+
 use crate::crypto::stark::air::{
     MerkleMembership, Poseidon, RATE,
 };

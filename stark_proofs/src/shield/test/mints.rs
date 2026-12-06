@@ -1,5 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for mints:
+//! - creating value from nothing rejects
+
 use super::fixture::{owned, plain, secret};
 use super::satisfies::satisfies;
 use super::scenario::build;

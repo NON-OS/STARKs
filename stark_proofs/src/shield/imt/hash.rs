@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Hash: the leaf hash: the two keys in the first compression, the rest in the second, and those two compressed together.
+
 use super::leaf::Leaf;
 use crate::crypto::stark::air::{Poseidon, RATE};
 use crate::crypto::stark::field::Fp;

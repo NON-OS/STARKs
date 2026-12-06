@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Fixture: a note the holder of `sk` can spend: its committed spend key is the one that secret derives.
+
 use crate::crypto::stark::air::{Poseidon, RATE};
 use crate::crypto::stark::field::Fp;
 use crate::shield::key::derive;

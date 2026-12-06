@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Intents: `intent`.
+
 use super::fixture::{owned, plain, secret};
 use crate::shield::join::address_from_u64;
 use crate::shield::join::{intent_parts, IntentParts, Settle, Spend};

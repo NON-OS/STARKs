@@ -1,5 +1,15 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for insert:
+//! - keys in separate gaps take existing low leaves
+//! - sort adjacent keys chain instead of colliding
+//! - a repeated key has no chain
+//! - an unsorted batch has no chain
+//! - a run past the last leaf chains
+//! - a key below the sentinel has no chain
+//! - a chained batch writes distinct leaves
+//! - two same gap keys claiming the pre batch leaf are refused
+
 use crate::crypto::stark::air::RATE;
 use crate::crypto::stark::field::Fp;
 use crate::shield::imt::{chain, writes_are_distinct, Leaf, Low, Step};

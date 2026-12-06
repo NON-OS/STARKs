@@ -1,13 +1,14 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-// The consistency check runs at FRI's positions and reads FRI's codeword.
-//
-// Format 4 tied the DEEP value to FRI's first root but drew the consistency
-// positions from the STARK transcript before any nonce, so re-blinding the
-// proof re-rolled them for free and the check was not ground. Format 5 draws
-// one set of positions, in FRI's transcript after its nonce, seeded by the
-// STARK transcript, and reads the DEEP value from FRI's own layer-zero
-// opening. These build the forgeries each half of that rules out and check
-// the refusal names the check that caught it.
+
+//! The consistency check runs at FRI's positions and reads FRI's codeword.
+//!
+//! Format 4 tied the DEEP value to FRI's first root but drew the consistency
+//! positions from the STARK transcript before any nonce, so re-blinding the
+//! proof re-rolled them for free and the check was not ground. Format 5 draws
+//! one set of positions, in FRI's transcript after its nonce, seeded by the
+//! STARK transcript, and reads the DEEP value from FRI's own layer-zero
+//! opening. These build the forgeries each half of that rules out and check
+//! the refusal names the check that caught it.
 
 use crate::crypto::stark::air::replay_pre::replay_comp_z_pre;
 use crate::crypto::stark::air::{

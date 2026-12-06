@@ -1,5 +1,11 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for settle:
+//! - the limbs of an address split at 48 bit boundaries
+//! - an address above p in its low bits keeps its own limbs
+//! - limbs no address produces are refused
+//! - a small address lands in the low limb
+
 use crate::crypto::stark::air::RATE;
 use crate::crypto::stark::field::Fp;
 

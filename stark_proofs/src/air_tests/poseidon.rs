@@ -1,5 +1,20 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for poseidon:
+//! - poseidon hashing diffuses and is deterministic
+//! - an honest poseidon preimage verifies
+//! - a wrong poseidon digest is rejected
+//! - a corrupted poseidon round is rejected
+//! - a nonzero capacity initialization is rejected
+//! - honest executions prove across sizes
+//! - a corrupted squaring transition is rejected
+//! - a corrupted fibonacci transition is rejected
+//! - a corrupted sbox step is rejected
+//! - a wrong sbox output is rejected
+//! - a wrong boundary seed is rejected
+//! - a tampered trace opening is rejected
+//! - and 2 more
+
 use crate::crypto::stark::air::{
     stark_prove, stark_verify, Fibonacci, Poseidon, PowerChain,
     Squaring, RATE, WIDTH,

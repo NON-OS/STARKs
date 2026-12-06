@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Publics: the frozen intent tuple in the order settleBatch decodes it.
+
 use crate::crypto::stark::air::RATE;
 use crate::crypto::stark::field::Fp;
 use alloc::vec::Vec;

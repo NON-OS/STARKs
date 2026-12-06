@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Fold: a tree small enough to hold whole, for arguing about what a batch update does.
+
 use crate::crypto::stark::air::{Poseidon, RATE};
 use crate::crypto::stark::field::Fp;
 use alloc::collections::BTreeMap;

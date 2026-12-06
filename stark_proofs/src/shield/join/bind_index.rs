@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Bind index: the position a note is retired under is the position the pool authenticated.
+
 use super::bind::Layout;
 use crate::crypto::stark::air::{IndexScalar, RATE, WIDTH};
 use crate::shield::note::POOL_LOG_ROUNDS;

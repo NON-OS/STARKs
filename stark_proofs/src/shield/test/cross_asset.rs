@@ -1,5 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for cross asset:
+//! - value cannot cross between assets
+
 use super::fixture::{owned, secret};
 use super::scenario::build;
 use crate::shield::key::Break;

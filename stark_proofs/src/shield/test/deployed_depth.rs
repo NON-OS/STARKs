@@ -1,5 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for deployed depth:
+//! - the bindings hold at the deployed depth
+
 use super::depth::DEPLOYED;
 use super::fixture::{owned, plain, secret};
 use super::satisfies::satisfies;

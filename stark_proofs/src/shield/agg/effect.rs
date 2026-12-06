@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Effect: what a verified transfer published: the two notes it retires and the two it creates.
+
 use super::state::{Carried, Node};
 use crate::crypto::stark::air::{Poseidon, RATE};
 use crate::crypto::stark::field::Fp;

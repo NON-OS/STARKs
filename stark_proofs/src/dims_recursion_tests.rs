@@ -1,6 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-// dims probe: the RECURSION assembly, the verifier that checks a join-split proof
-// inside a proof. This is not the transfer circuit; see dims_transfer_tests.
+
+//! dims probe: the RECURSION assembly, the verifier that checks a join-split proof
+//! inside a proof. This is not the transfer circuit; see dims_transfer_tests.
 use crate::crypto::stark::air::Air;
 use crate::recursion_assembly::{assemble, Tamper};
 

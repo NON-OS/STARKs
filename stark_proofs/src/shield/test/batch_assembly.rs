@@ -1,5 +1,10 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for batch assembly:
+//! - a two intent batch settles under one proof
+//! - a tampered word in the second intent rejects
+//! - intents priced apart reject
+
 use super::satisfies::satisfies;
 use super::intents::intent;
 use crate::shield::batch::assemble;

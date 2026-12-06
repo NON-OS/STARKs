@@ -1,5 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for commitment:
+//! - the circuit commitment is the pool commitment
+
 use super::fixture::{hasher, plain};
 use crate::shield::note::note_parts;
 

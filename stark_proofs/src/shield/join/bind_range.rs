@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Bind range: each cell the balance region bounds is the first cell of its segment in the range region, so the segment's bits decompose that cell and no other.
+
 use super::bind::Layout;
 use super::terms::balance_shape;
 use crate::crypto::stark::air::LimbRange;

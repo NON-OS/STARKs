@@ -1,5 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for commitment binding:
+//! - every limb moves the commitment
+
 use super::fixture::plain;
 use crate::shield::note::note_parts;
 

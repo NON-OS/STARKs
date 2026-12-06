@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Set: the nullifier set, small enough to hold whole, for arguing about what a batch does to its root.
+
 use super::fold::Tree;
 use super::hash::{empty_leaf, leaf_hash};
 use super::insert::{chain, writes_are_distinct, Low};

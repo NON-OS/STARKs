@@ -1,5 +1,9 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for double spend:
+//! - a note cannot be retired under a foreign index
+//! - a note cannot be retired under a flipped bit zero
+
 use super::scenario::balanced;
 use crate::shield::key::Break;
 use crate::witness_satisfies::satisfies;

@@ -1,5 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for key vector:
+//! - the circuit derives the published vector
+
 use super::fixture::hasher;
 use crate::crypto::stark::air::RATE;
 use crate::crypto::stark::field::Fp;

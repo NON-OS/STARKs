@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Edges: every lane of the key hierarchy's absorbed words that is zero, in the assembly's coordinates.
+
 use crate::crypto::stark::air::RATE;
 use crate::shield::note::POOL_LOG_ROUNDS;
 use alloc::vec::Vec;

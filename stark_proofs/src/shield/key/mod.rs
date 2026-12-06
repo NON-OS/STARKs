@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Key: `derive`, `domain`, `edges`, `parts`.
+
 mod derive;
 mod domain;
 mod edges;

@@ -1,5 +1,9 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for batch price:
+//! - a batch clears at one price
+//! - an intent priced apart from the batch rejects
+
 use super::satisfies::satisfies;
 use super::scenario::intent_at_price;
 use crate::shield::batch::batch;

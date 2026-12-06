@@ -1,5 +1,10 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for wire pack:
+//! - one binding is enforced
+//! - a redundant overlap that drops a binding is caught
+//! - three cells in one class are all enforced
+
 use super::wire_class::Class;
 use crate::crypto::stark::air::{Cell, GpGroup, UNDRAWN};
 use alloc::vec::Vec;

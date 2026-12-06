@@ -1,9 +1,10 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-// What a transfer costs, at the tree depth the pool deploys.
-//
-// The roundtrip gate builds a minimal instance, which is right for checking that
-// a forgery rejects through the permutation and wrong for any statement about
-// what a spend costs. This runs the deployed depth and proves it.
+
+//! What a transfer costs, at the tree depth the pool deploys.
+//!
+//! The roundtrip gate builds a minimal instance, which is right for checking that
+//! a forgery rejects through the permutation and wrong for any statement about
+//! what a spend costs. This runs the deployed depth and proves it.
 use crate::crypto::stark::air::{stark_prove_ext, stark_verify_ext, Air};
 use crate::shield::key::Break;
 use crate::shield::test::scenario::{balanced, balanced_deployed};

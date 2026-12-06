@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Uniform: settleBatch caps a batch at this many intents.
+
 use crate::shield::wire_class::{pair, Class};
 use crate::shield::join::publics::{CLEARING_PRICE, WORDS};
 use alloc::vec::Vec;

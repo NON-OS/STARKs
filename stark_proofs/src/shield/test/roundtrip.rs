@@ -1,5 +1,9 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for roundtrip:
+//! - a private transfer proves and verifies
+//! - a stolen note has no proof
+
 use super::scenario::balanced;
 use crate::crypto::stark::air::{stark_prove_ext, stark_verify_ext};
 use crate::shield::key::Break;

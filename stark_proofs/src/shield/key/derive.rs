@@ -1,5 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for derive:
+//! - the live note derives from its secret
+
 use super::domain::{position_word, tag, NULL_DOMAIN, SPEND_DOMAIN};
 use crate::crypto::stark::air::{Poseidon, RATE};
 use crate::crypto::stark::field::Fp;

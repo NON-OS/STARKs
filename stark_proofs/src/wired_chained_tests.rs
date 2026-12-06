@@ -1,9 +1,10 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-// The wiring argued as one chained permutation instead of as packed groups.
-// The algebra is proven in the engine's chained_product module. What is proven
-// here is that the lanes, accumulator columns, sigma placement, selector and
-// boundary agree with each other, on an assembly small enough to read a
-// failure off.
+
+//! The wiring argued as one chained permutation instead of as packed groups.
+//! The algebra is proven in the engine's chained_product module. What is proven
+//! here is that the lanes, accumulator columns, sigma placement, selector and
+//! boundary agree with each other, on an assembly small enough to read a
+//! failure off.
 
 use crate::crypto::stark::air::{Air, AirExt, GpGroup, WiredMultiExt};
 use crate::crypto::stark::field::{Felt, Fp, Fp2};

@@ -1,5 +1,10 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for bind:
+//! - the effect binding lays
+//! - every class reaches the absorbed cell
+//! - two children bind to different cells
+
 use crate::crypto::stark::air::{classes_are_layable, Cell, INJECT, RATE};
 use crate::shield::agg::{cells, effect_classes, LANES};
 use crate::shield::join::publics::WORDS;

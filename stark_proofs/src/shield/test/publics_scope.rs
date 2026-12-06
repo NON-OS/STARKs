@@ -1,5 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for publics scope:
+//! - settlement terms are transcript bound not constraint bound
+
 use super::satisfies::satisfies;
 use super::scenario::balanced_flip;
 use crate::shield::join::publics::{CLEARING_PRICE, RECIPIENT};

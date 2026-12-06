@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Insert: where a key enters the chain: either between two leaves already there, or after the value the batch inserted just before it.
+
 use super::leaf::Leaf;
 use super::order::cmp;
 use crate::crypto::stark::air::RATE;

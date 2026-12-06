@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Prove: the constraints do not enforce membership: a tampered path is honest arithmetic that walks elsewhere.
+
 use crate::crypto::stark::air::{Air, MultiMembership, Opening, Poseidon, RATE};
 use crate::crypto::stark::field::Fp;
 use crate::shield::note::POOL_LOG_ROUNDS;

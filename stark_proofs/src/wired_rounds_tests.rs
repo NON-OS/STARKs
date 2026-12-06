@@ -1,11 +1,12 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-// The copy constraint argued at a point the prover could not aim at.
-//
-// The region columns are committed, beta and gamma come out of the transcript
-// against that root, and only then are the permutation columns built and
-// committed. A full prove and verify over that shape is what these check, plus
-// the two ways it could be got wrong: a verifier that draws the challenges
-// somewhere else, and a proof that claims the row splits somewhere else.
+
+//! The copy constraint argued at a point the prover could not aim at.
+//!
+//! The region columns are committed, beta and gamma come out of the transcript
+//! against that root, and only then are the permutation columns built and
+//! committed. A full prove and verify over that shape is what these check, plus
+//! the two ways it could be got wrong: a verifier that draws the challenges
+//! somewhere else, and a proof that claims the row splits somewhere else.
 
 use crate::crypto::stark::air::{
     stark_prove_ext_rounds, stark_verify_ext_rounds, Air, AirExt, GpGroup, StarkProofExtRounds,

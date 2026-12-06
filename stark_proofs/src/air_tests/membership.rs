@@ -1,5 +1,10 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for membership:
+//! - a merkle membership proof verifies
+//! - the capsule attestation gate accepts enrolled and rejects forged
+//! - the capsule attestation holds at money grade soundness
+
 use crate::crypto::stark::air::{
     stark_prove, stark_verify,     MerkleMembership, Poseidon, RATE, WIDTH,
 };

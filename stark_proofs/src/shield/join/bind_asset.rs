@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Bind asset: limb two of the public quad is the note's asset.
+
 use super::bind::Layout;
 use crate::crypto::stark::air::Cell;
 use crate::shield::note::public_row;

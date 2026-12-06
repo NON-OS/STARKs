@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Domain: published in spec/shield-key-hierarchy.json, which the wallet and the client derive against.
+
 use crate::crypto::stark::air::RATE;
 use crate::crypto::stark::field::Fp;
 

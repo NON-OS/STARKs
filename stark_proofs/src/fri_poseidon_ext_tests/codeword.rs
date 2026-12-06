@@ -1,5 +1,12 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for codeword:
+//! - gen publics bound reference
+//! - a poseidon committed stark holds at deployment blowup
+//! - a low degree poseidon ext codeword verifies
+//! - a high degree poseidon ext codeword is rejected
+//! - a tampered final layer is rejected
+
 use crate::crypto::stark::field::{Fp, Fp2};
 use crate::crypto::stark::fri_poseidon_ext::{fri_prove_poseidon_ext, fri_verify_poseidon_ext};
 

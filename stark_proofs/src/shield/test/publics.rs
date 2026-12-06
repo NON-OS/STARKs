@@ -1,5 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for publics:
+//! - every derived word is bound to its computed cell
+
 use super::satisfies::satisfies;
 use super::scenario::{balanced, balanced_flip};
 use crate::shield::join::publics::{

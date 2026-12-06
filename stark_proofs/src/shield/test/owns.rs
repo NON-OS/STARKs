@@ -1,5 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for owns:
+//! - a key cannot retire a note it does not open
+
 use super::satisfies::satisfies;
 use super::scenario::balanced;
 use crate::shield::key::Break;

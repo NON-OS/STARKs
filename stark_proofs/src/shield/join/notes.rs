@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Notes: `Notes`, `note_regions`.
+
 use crate::crypto::stark::air::{ShieldRegion, RATE};
 use crate::crypto::stark::field::Fp;
 use crate::shield::key::Break;

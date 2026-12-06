@@ -1,5 +1,15 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for monolith:
+//! - the whole fri verification is one stark
+//! - the monolith rejects an uncommitted fold
+//! - the monolith rejects a split challenge set
+//! - the fan out wiring is robust under fuzzing
+//! - both fold inputs are bound to committed openings
+//! - a fold with an uncommitted second input is rejected
+//! - every layer input is a committed opening
+//! - an uncommitted layer input is rejected
+
 use crate::crypto::stark::air::{
     stark_prove, stark_verify, Air, MultiMembership, Poseidon, TraceFold, Wired, RATE,
 };

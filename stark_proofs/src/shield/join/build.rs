@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Build: one intent is a batch of one, so the layout lives in a single place.
+
 use super::parts::{intent_parts, intent_parts_anchored, Spend};
 use super::pool::Witnessed;
 use super::settle::Settle;

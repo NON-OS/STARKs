@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Build: the batch public surface: one intent tuple per region, with the clearing price tied across all of them.
+
 use super::uniform::price_uniform;
 use crate::crypto::stark::air::{AirExt, Publics, WiredMultiExt};
 use crate::crypto::stark::field::Fp;

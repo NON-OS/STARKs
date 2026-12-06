@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Depth: the deployed tree depth.
+
 /// The deployed tree depth. Used where the convention itself is under test,
 /// and by the intent vector, which a client builds the same spend against.
 pub const DEPLOYED: usize = 32;

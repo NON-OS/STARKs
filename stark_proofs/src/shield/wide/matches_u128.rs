@@ -1,5 +1,9 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for matches u128:
+//! - the limb schedule is the true product
+//! - every limb stays within the base
+
 use crate::crypto::stark::air::{wide_mul, LIMB_BITS, N_OUT};
 
 fn recompose(out: &[u64; N_OUT]) -> u128 {

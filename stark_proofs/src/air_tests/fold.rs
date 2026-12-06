@@ -1,5 +1,13 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for fold:
+//! - an in circuit fold verifies
+//! - a corrupted in circuit fold is rejected
+//! - a fold bound to its challenge source verifies
+//! - a fold using the wrong challenge is rejected
+//! - a fold bound to both its challenge and opening verifies
+//! - a fold bound to a wrong opening is rejected
+
 use crate::crypto::stark::air::{
     stark_prove, stark_verify, Air, MultiMembership, Permutation2, Poseidon,
     Squaring, TraceFold, Wired, RATE,

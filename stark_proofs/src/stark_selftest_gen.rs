@@ -1,5 +1,9 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for stark selftest gen:
+//! - gen stark selftest
+//! - gen join split selftest
+
 // Emit a REAL serialized money-grade STARK proof and its parameters, so the
 // Solidity verifier author has an exact byte layout + a self-test vector to parse.
 // The layout is documented in spec/stark-serialization.md and produced here from

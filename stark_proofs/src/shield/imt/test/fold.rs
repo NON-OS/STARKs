@@ -1,5 +1,14 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for fold:
+//! - two siblings both reach the root
+//! - a dense cluster all reaches the root
+//! - scattered changes all reach the root
+//! - a cluster beside strays reaches the root
+//! - the order the changes arrive in cannot reach the root
+//! - dropping any one change moves the root
+//! - an empty change set leaves the root
+
 use crate::crypto::stark::air::RATE;
 use crate::crypto::stark::field::Fp;
 use crate::shield::imt::hash::hasher;

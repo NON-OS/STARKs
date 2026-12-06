@@ -1,5 +1,13 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for effect:
+//! - a lift exposing the induced transition holds
+//! - a lift exposing someone elses transition does not
+//! - a lift swapping the outputs does not
+//! - a lift that does not advance the index does not
+//! - two lifted children compose
+//! - two lifted children from one state do not compose
+
 use crate::crypto::stark::air::{Poseidon, RATE};
 use crate::crypto::stark::field::Fp;
 use crate::shield::agg::{combine, induced, lift, Carried, Effect, Verified};

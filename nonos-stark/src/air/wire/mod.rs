@@ -1,5 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Format 7's wire: the proof types of each proof family and their
+//! serialization and deserialization.
+
 pub(in crate::air) mod deserialize;
 pub(in crate::air) mod deserialize_ext;
 pub(in crate::air) mod serialize;

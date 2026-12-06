@@ -1,5 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! A union-find over column indices, with path compression, for grouping wired
+//! columns into classes.
+
 use alloc::vec::Vec;
 
 pub struct Uf(Vec<usize>);

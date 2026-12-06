@@ -1,5 +1,12 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for last:
+//! - one last leaf holding the largest key is well formed
+//! - a second last leaf rejects
+//! - a last leaf that is not the maximum rejects
+//! - a set with no last leaf rejects
+//! - a last leaf pointing somewhere rejects
+
 use crate::crypto::stark::air::RATE;
 use crate::crypto::stark::field::Fp;
 use crate::shield::imt::{excludes, last_is_the_maximum, Leaf};

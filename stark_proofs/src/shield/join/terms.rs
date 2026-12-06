@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Terms: the balance region's shape: two spent notes, two created, then the public amount and the fee, then padding.
+
 use crate::crypto::stark::air::{Leg, LimbRange, ValueBalance};
 use crate::crypto::stark::field::Fp;
 use alloc::vec::Vec;

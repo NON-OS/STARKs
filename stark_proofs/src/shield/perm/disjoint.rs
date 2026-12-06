@@ -1,5 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for disjoint:
+//! - overlapping classes are rejected
+
 use crate::crypto::stark::air::{classes_are_disjoint, Cell};
 
 /// Necessary, not sufficient. It proves classes do not collide; enforcement is

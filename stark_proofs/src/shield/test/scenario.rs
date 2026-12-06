@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Scenario: 1000 + 2000 spent, 1500 + 1200 created, 200 out publicly, 100 in fees.
+
 use super::fixture::{owned, plain, secret};
 use crate::shield::batch::assemble;
 use crate::shield::join::address_from_u64;

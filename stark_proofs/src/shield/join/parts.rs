@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Parts: balance, four notes, two memberships, two positions, two key hierarchies, two association memberships, one live gate per input, the tuple, and the range region over the balance limbs.
+
 use super::intent::publics_region;
 use super::settle::Settle;
 use super::stack::{stack_anchored, Anchor};

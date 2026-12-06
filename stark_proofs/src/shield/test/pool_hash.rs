@@ -1,5 +1,11 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for pool hash:
+//! - the permutation is frozen to the deployed digest
+//! - the published known answers hold
+//! - the pool hash is frozen to the deployed digest
+//! - the commitment nests the owner under the public quad
+
 use super::fixture::hasher;
 use crate::crypto::stark::air::{NOTE_DOMAIN, NOTE_LIMBS, RATE};
 use crate::crypto::stark::field::Fp;

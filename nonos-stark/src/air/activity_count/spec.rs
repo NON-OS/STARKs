@@ -1,5 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! The activity-count statement as an `Air`: its trace shape, window and
+//! degree, and the transition and boundary constraints over `ActivityCount`'s row.
+
 use super::super::super::field::{Fp, Fp2};
 use super::super::spec::{Air, AirExt};
 use super::air::ActivityCount;

@@ -1,5 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Pool: what each input's walk reached.
+
 use crate::crypto::stark::air::{Poseidon, ShieldRegion, RATE};
 use crate::crypto::stark::field::Fp;
 use crate::shield::member::{note_member, PoolTree};

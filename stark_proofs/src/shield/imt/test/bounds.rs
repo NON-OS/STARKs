@@ -1,5 +1,12 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for bounds:
+//! - a key between its neighbours is excluded
+//! - a key equal to the low leaf is not
+//! - a key equal to the next leaf is not
+//! - a key above the last leaf is excluded
+//! - the order reads the high limb first
+
 use crate::crypto::stark::air::RATE;
 use crate::crypto::stark::field::Fp;
 use crate::shield::imt::excludes;

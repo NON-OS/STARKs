@@ -1,5 +1,13 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
+//! Tests for chain:
+//! - a child starting where the last ended composes
+//! - two children both starting from the same state do not
+//! - a child agreeing on only part of the state does not
+//! - a child starting at the wrong index does not
+//! - composing is associative
+//! - the root exposes the pair the contract binds
+
 use crate::crypto::stark::air::RATE;
 use crate::crypto::stark::field::Fp;
 use crate::shield::agg::{chain, leaf, Carried};
