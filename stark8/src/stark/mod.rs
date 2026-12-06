@@ -16,7 +16,7 @@ mod verify;
 pub mod zk;
 
 pub use caps::FORMAT8;
-pub(crate) use prove::admit;
+pub(crate) use prove::domains_of;
 pub use prove::{prove, ProveError};
 pub use verify::{verify, Refusal};
 

@@ -29,7 +29,7 @@ pub enum Refusal {
 }
 
 pub fn verify<A: Air>(air: &A, proof: &Proof, p: &Params) -> Result<(), Refusal> {
-    let d = super::admit(air, p).ok_or(Refusal::Shape)?;
+    let d = super::domains_of(air, p).ok_or(Refusal::Shape)?;
     let w = air.width();
     let shape = proof.trace_z.len() == w
         && proof.trace_gz.len() == w

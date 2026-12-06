@@ -20,7 +20,7 @@ pub enum ProveError {
 
 /// The domains of `air` under `p`, if format 8 admits it: within the caps,
 /// periodic columns that fit, and no boundary on a random row.
-pub(crate) fn admit<A: Air>(air: &A, p: &Params) -> Option<Domains> {
+pub(crate) fn domains_of<A: Air>(air: &A, p: &Params) -> Option<Domains> {
     let d = Domains::new(air.log_rows(), air.max_degree(), p.log_blowup, p.queries)?;
     let real = d.exempt().start;
     let ok = super::caps::admits(air, p)
@@ -44,7 +44,7 @@ pub fn prove<A: Air>(
     p: &Params,
     entropy: &[u8],
 ) -> Result<Proof, ProveError> {
-    let d = admit(air, p).ok_or(ProveError::Shape)?;
+    let d = domains_of(air, p).ok_or(ProveError::Shape)?;
     if trace.len() != air.width() || trace.iter().any(|c| c.len() != d.n()) {
         return Err(ProveError::Shape);
     }
