@@ -149,6 +149,36 @@ fn main() {
         "    bytes internal constant PERIODIC = hex\"{}\";",
         blob(per.iter().flatten().copied())
     );
+    let omega = Fp::root_of_unity(d.log_l());
+    let pows = |base: Fp| (0..d.log_l()).map(move |b| base.pow(1u64 << b));
+    let sh = stark8::stark::domain::SHIFT;
+    let layers = |base: Fp| (0..=s.folds as u32).map(move |l| base.pow(8u64.pow(l)));
+    let tables = [
+        (
+            "ω_L^(2^b) for b < LOG_L: powers of the domain root by bits",
+            "OMEGA_POW",
+            blob(pows(omega)),
+        ),
+        (
+            "ω_L^(-2^b) for b < LOG_L",
+            "OMEGA_INV_POW",
+            blob(pows(omega.inv())),
+        ),
+        (
+            "s^(8^l) for l up to FOLDS: each FRI layer's coset shift",
+            "SHIFT_POW",
+            blob(layers(sh)),
+        ),
+        (
+            "s^(-8^l) for l up to FOLDS",
+            "SHIFT_INV_POW",
+            blob(layers(sh.inv())),
+        ),
+    ];
+    for (doc, name, hexes) in tables {
+        let _ = writeln!(c, "    /// {doc}, 8-byte big-endian.");
+        let _ = writeln!(c, "    bytes internal constant {name} = hex\"{hexes}\";");
+    }
     let _ = writeln!(
         c,
         "    /// The Poseidon MDS matrix, row by row, 8-byte big-endian."
