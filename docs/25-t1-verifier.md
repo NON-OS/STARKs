@@ -100,22 +100,25 @@ share the sort.
 
 ## 4. The prover
 
-The pinned statement proves in 12.24 s on one thread, 6.20 s on four and 7.00 s on eight, with a
-49 MB peak, on a 4-core machine (eight threads oversubscribe it). The grinds search every core for
-the least nonce (`stark8::grind`), so a proof's bytes do not depend on the core count; CI
-reproduces `spec/t1` at one thread and at four. A grind's time is the statement's luck: about
-2^24 + 3 2^20 Keccak calls are expected, divided among the cores, and this statement's least
-nonces took 21.2M (its query nonce is 20,110,768). The rest of the prover runs on one core.
+The pinned statement proves in 11.80 s on one thread, 3.32 s on four and 3.89 s on eight, with a
+49 MB peak, on a 4-core machine (eight threads oversubscribe it). With the `std` feature (or its
+alias `parallel`) the prover runs on every core: the grinds search for the least nonce
+(`stark8::grind`), and the trace and composition commitments, the quotient over the evaluation
+domain, DEEP over L and every Merkle level are computed a coset or a block at a time on separate
+threads and joined in order (`stark8::par`). Each piece is independent work, so a proof's bytes do
+not depend on the thread count; CI reproduces `spec/t1` at one thread and at four. A grind's time is
+the statement's luck: about 2^24 + 3 2^20 Keccak calls are expected, divided among the cores, and
+this statement's least nonces took 21.2M (its query nonce is 20,110,768).
 
 | threads | measured, this statement | expected, any statement |
 |---:|---:|---:|
-| 1 | 12.24 s | 11.4 s |
-| 4 | 6.20 s | 5.7 s |
-| 8 (4 cores) | 7.00 s | 5.7 s |
+| 1 | 11.80 s | 11.4 s |
+| 4 | 3.32 s | 3.1 s |
+| 8 (4 cores) | 3.89 s | 3.1 s |
 
-The expected column is the prover without grinds, 3.8 s on one core (`t1_row` at grinds 0), plus
-the expected 19.92M Keccak calls (2^24 + 3 2^20) at about 2.64M a second a core, the rate the
-measured runs imply, divided among the cores; past the core count, threads add nothing.
+The expected column is the prover without grinds (`t1_row` at grinds 0: 3.85 s on one thread, 1.23 s
+on four) plus the expected 19.92M Keccak calls (2^24 + 3 2^20) at about 2.64M a second a core,
+divided among the cores; past the core count, threads add nothing.
 
 ## 5. Against T1
 

@@ -9,8 +9,8 @@ EIP-7623 total, and the prover's time and peak memory.
 Prints a Markdown table. Given t1lab's emit_t1_transfer binary (cargo build
 --release -p t1lab --bin emit_t1_transfer), it also proves spec/t1's
 statement at 1, 4 and 8 threads (NONOS_PROVER_THREADS) and reports each
-wall time and peak memory; the grinds use every thread, the rest of the
-prover one. Nothing leaves the machine: no network, no chain."""
+wall time and peak memory; the prover uses every thread it is given
+(stark8::grind, stark8::par), the proof's bytes the same at each. Nothing leaves the machine: no network, no chain."""
 import json
 import os
 import subprocess
