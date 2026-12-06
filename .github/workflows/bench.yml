@@ -1,17 +1,20 @@
 # NONOS Operating System (AGPL-3.0-or-later)
-# The benchmark table, apart from the verdict: it takes the longest, and
-# only the newest commit's table matters, so a newer push replaces it.
+# The benchmark table, apart from the verdict: it takes the longest, so it
+# runs nightly on main's head, on demand and on release tags, never on a
+# push to main, where a run cut short would mark the commit as failed.
 
 name: bench
 
 on:
-  push:
-    branches: [main]
+  schedule:
+    - cron: "43 2 * * *"
   workflow_dispatch:
+  push:
+    tags: ["v*"]
 
 concurrency:
   group: bench
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 env:
   CARGO_TERM_COLOR: always
@@ -28,4 +31,8 @@ jobs:
       # Prover time and peak memory by threads and memory limit, proof sizes,
       # clean and incremental builds, on the hosted 4-core runner; the README's
       # benchmark section is updated from this table.
-      - run: python3 ci/bench.py --root . | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: python3 ci/bench.py --root . | tee bench.md | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bench-table
+          path: bench.md
