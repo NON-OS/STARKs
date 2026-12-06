@@ -92,11 +92,12 @@ for the transfer AIR, checked against the Python reference for a token and for E
 The periodic columns are straight-line too (`ci/gen_vyper_periodic.py`), in barycentric form over
 their 122 nonzero values: one batch inversion of 36 points instead of 512 Horner steps. The
 divisors are straight-line as well (`ci/gen_vyper_divisors.py`): every point a literal, the 44
-inverses in two batches, one contract each.
+inverses in two batches, one contract each. So are the transitions (`ci/gen_vyper_transitions.py`):
+one contract per Poseidon2 lane, and one for the other 33 constraints and the batch by Horner.
 
 | part | gas |
 |---|---:|
 | 14 periodic columns | 71,856 |
-| 49 transition constraints (two Poseidon2 lanes) | 407,449 |
+| 49 transition constraints (two Poseidon2 lanes) | 166,888 |
 | 214 row rules over 42 row sets | 317,874 |
 | divisors, batch inversion, boundary | 237,129 |

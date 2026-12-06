@@ -1,6 +1,7 @@
 # NONOS Operating System (AGPL-3.0-or-later)
-"""The Vyper composition at z (vyper/periodic_at.vy, vyper/ood_harness.vy, the
-rules_part contracts, divisors_inv1.vy, divisors_inv2.vy, then divisors.vy)
+"""The Vyper composition at z (vyper/periodic_at.vy, p2_lane.vy for each lane,
+transitions.vy, the rules_part contracts, divisors_inv1.vy, divisors_inv2.vy,
+then divisors.vy)
 against the Python reference's (ref/stark.py, ref/transfer_air.py) on random
 claims and words, for a token and for ETH; its execution gas is reported."""
 import os
@@ -41,7 +42,8 @@ def reference(air, z, tz, tgz, alpha):
 
 def test_the_composition_at_z_is_the_references():
     per_c = boa.load(os.path.join(ROOT, "vyper", "periodic_at.vy"))
-    a = boa.load(os.path.join(ROOT, "vyper", "ood_harness.vy"))
+    lane = boa.load(os.path.join(ROOT, "vyper", "p2_lane.vy"))
+    a = boa.load(os.path.join(ROOT, "vyper", "transitions.vy"))
     inv = [boa.load(os.path.join(ROOT, "vyper", f"divisors_inv{h}.vy")) for h in (1, 2)]
     b = boa.load(os.path.join(ROOT, "vyper", "divisors.vy"))
     parts = [boa.load(os.path.join(ROOT, "vyper", f"rules_part{k}.vy")) for k in range(1, 5)]
@@ -56,8 +58,12 @@ def test_the_composition_at_z_is_the_references():
         flat = lambda xs: [c for x in xs for c in x]
         per = per_c.periodic(list(z))
         gp = per_c._computation.get_gas_used()
-        acc, pw = a.transitions(list(per), flat(tz), flat(tgz), list(alpha))
-        ga = a._computation.get_gas_used()
+        lanes, ga = [], 0
+        for i in range(2):
+            lanes += list(lane.lane(flat(tz)[24 * i:24 * i + 24], flat(tgz)[24 * i:24 * i + 24], list(per)))
+            ga += lane._computation.get_gas_used()
+        acc, pw = a.transitions(lanes, list(per), flat(tz), flat(tgz), list(alpha))
+        ga += a._computation.get_gas_used()
         sets, gr = [0] * 126, 0
         for c in parts:
             sets, pw = c.part(flat(tz), flat(tgz), words, list(alpha), pw, sets)
