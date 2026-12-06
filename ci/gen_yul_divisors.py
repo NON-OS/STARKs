@@ -43,7 +43,9 @@ def inverses(h, lo, hi, divs):
     """A row set's divisor is prod (z - pt) = sum c_k z^k with c_k in F_p: z's
     powers once, then each divisor three lazy sums of base-by-extension
     products (each below 2^128, at most 62 of them below 2^134)."""
-    k = YulCode({"z": 4}, call=True)
+    # Products by a call to MUL3 where inline ones would pass the code limit
+    # (the first half); the second half fits inline.
+    k = YulCode({"z": 4}, call=h == 1)
     z = ["z[0]", "z[1]", "z[2]"]
     top = max(len(d) for d in divs[lo:hi] if d)
     pw = [["1", "0", "0"], k.temp([k.y(e) for e in z])]
