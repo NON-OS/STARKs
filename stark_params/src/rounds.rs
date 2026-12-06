@@ -87,7 +87,7 @@ impl Report {
         let out_of_domain = f - log2(degree);
         let deep = line + p.deep_grind as f64;
         let fold = line - log2((radix - 1) as f64) + p.commit_grind as f64;
-        let query = p.queries as f64 * query_bits_each(p) + p.query_grind as f64;
+        let query = p.queries as f64 * query_bits_each(p) + p.query_credit() as f64;
         let rounds = [
             (composition, Round::Composition),
             (out_of_domain, Round::OutOfDomain),
@@ -105,7 +105,7 @@ impl Report {
             .iter()
             .fold(folds as f64 * exp2(-fold), |acc, &b| acc + exp2(-b));
         let total = -log2(sum);
-        let capacity = (p.queries * p.rate_bits + p.query_grind) as f64;
+        let capacity = (p.queries * p.rate_bits + p.query_credit()) as f64;
         let conjectured = capacity.min(f - p.log_domain as f64 + p.commit_grind as f64);
         Report {
             composition,

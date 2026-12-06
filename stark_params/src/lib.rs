@@ -49,6 +49,10 @@ pub struct Params {
     pub queries: u32,
     /// Proof-of-work bits before the query draw.
     pub query_grind: u32,
+    /// log2 of the chained nonces the query grind is searched as. A prover
+    /// that wants a fresh draw keeps all but the last, so the grind is
+    /// credited at `query_grind - query_chunks_log` bits (NKA-2026-016).
+    pub query_chunks_log: u32,
     /// Proof-of-work bits before each folding challenge.
     pub commit_grind: u32,
     /// Proof-of-work bits before the DEEP batching coefficients.
@@ -68,6 +72,12 @@ pub struct Params {
 }
 
 impl Params {
+    /// The query grind's bits as a re-drawing prover pays them: the last of
+    /// its chained nonces only.
+    pub fn query_credit(&self) -> u32 {
+        self.query_grind.saturating_sub(self.query_chunks_log)
+    }
+
     /// log2 |F| for the challenge field.
     pub fn field_bits(&self) -> f64 {
         self.ext_degree as f64 * log2(self.modulus as f64)

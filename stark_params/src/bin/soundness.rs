@@ -54,6 +54,7 @@ fn main() {
             fold_log: fl,
             queries: 1,
             query_grind: g,
+            query_chunks_log: 0,
             commit_grind: g,
             deep_grind: g,
             log_trace: lt,

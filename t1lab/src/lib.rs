@@ -19,6 +19,7 @@ pub fn calc_of<A: Air>(air: &A, p: &Params) -> stark_params::Params {
         fold_log: stark8::fri::FOLD_LOG,
         queries: p.queries as u32,
         query_grind: p.query_grind,
+        query_chunks_log: 0,
         commit_grind: p.commit_grind,
         deep_grind: p.deep_grind,
         log_trace: air.log_rows(),
