@@ -104,3 +104,6 @@ pub fn verify(
     }
     rest.is_empty() && known.len() == 1 && known[0].1 == *root
 }
+
+mod paths;
+pub use paths::{compress, expand};

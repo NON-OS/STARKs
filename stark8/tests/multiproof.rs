@@ -73,3 +73,30 @@ fn one_index_with_two_leaves_is_refused() {
     ));
     assert!(!verify(&t.root(), &[], &[], 4, node));
 }
+
+#[test]
+fn compress_and_expand_invert_each_other() {
+    use stark8::multiproof::{compress, distinct, expand};
+    let mut s = 0x2545_f491_4f6c_dd1du64;
+    for d in 1..=10u32 {
+        let leaves: Vec<_> = (0..1u64 << d).map(|i| leaf(&[Fp::new(i)])).collect();
+        let t = Tree::new(leaves.clone(), 1);
+        for _ in 0..20 {
+            let q = 1 + (rng(&mut s) % 16) as usize;
+            let raw: Vec<usize> = (0..q).map(|_| (rng(&mut s) % (1 << d)) as usize).collect();
+            let idx = distinct(&raw);
+            let paths: Vec<_> = idx.iter().map(|&i| t.path(i)).collect();
+            let m = compress(&idx, &paths, d);
+            assert_eq!(m, open(&t, &raw));
+            let claims: Vec<_> = idx.iter().map(|&i| (i, leaves[i])).collect();
+            assert_eq!(expand(&claims, &m, d, node), Some(paths));
+            let mut short = m.clone();
+            if short.pop().is_some() {
+                assert_eq!(expand(&claims, &short, d, node), None);
+            }
+            let mut long = m.clone();
+            long.push([7; 32]);
+            assert_eq!(expand(&claims, &long, d, node), None);
+        }
+    }
+}
