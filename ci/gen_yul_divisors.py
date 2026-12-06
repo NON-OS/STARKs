@@ -31,9 +31,24 @@ def minus(k, z, pt):
     return k.temp([f"addmod({k.y(z[0])}, {PI - pt}, {P})", k.y(z[1]), k.y(z[2])])
 
 
+def coeffs(pts):
+    """The coefficients of prod (X - pt) over pts, mod p, constant first."""
+    c = [1]
+    for pt in pts:
+        c = [((c[i - 1] if i else 0) - pt * (c[i] if i < len(c) else 0)) % PI for i in range(len(c) + 1)]
+    return c
+
+
 def inverses(h, lo, hi, divs):
+    """A row set's divisor is prod (z - pt) = sum c_k z^k with c_k in F_p: z's
+    powers once, then each divisor three lazy sums of base-by-extension
+    products (each below 2^128, at most 62 of them below 2^134)."""
     k = YulCode({"z": 4}, call=True)
     z = ["z[0]", "z[1]", "z[2]"]
+    top = max(len(d) for d in divs[lo:hi] if d)
+    pw = [["1", "0", "0"], k.temp([k.y(e) for e in z])]
+    for _ in range(2, top + 1):
+        pw.append(k.temp([k.y(e) for e in k.mul(pw[-1], pw[1])]))
     ds = []
     for d in divs[lo:hi]:
         if d is None:
@@ -42,10 +57,16 @@ def inverses(h, lo, hi, divs):
                 n = k.mul(n, n)
             ds.append(k.sub(n, ["1", "0", "0"]))
             continue
-        v = minus(k, z, d[0])
-        for pt in d[1:]:
-            v = k.mul(v, minus(k, z, pt))
-        ds.append(v)
+        c = coeffs(d)
+        out = []
+        for co in range(3):
+            terms = [f"mul({ck}, {pw[i][co]})" for i, ck in enumerate(c) if ck and pw[i][co] != "0"]
+            terms = [t.replace(f"mul({c[0]}, 1)", str(c[0])) for t in terms]
+            e = terms[0] if terms else "0"
+            for t in terms[1:]:
+                e = f"add({e}, {t})"
+            out.append(f"mod({e}, {P})")
+        ds.append(k.temp(out))
     vals = [e for v in k.inverse_all(ds) for e in v]
     return contract(f"T1Inverses{h}", f"The inverses of the composition's divisors {lo} to {hi - 1} at z",
                     "inverses(uint256[3] calldata)", f"uint256[{len(vals)}] memory", k, vals, "view")
