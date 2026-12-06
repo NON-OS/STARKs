@@ -50,9 +50,10 @@ over 2^23, with proximity parameter m = 3 and challenges in F_p², is
 | each FRI fold, radix 8 | a curve of degree 7 | 21 bits | 80.1 | `Shield.RoundByRound.radix8_fold_needs_21` |
 | query draw, point A | (7/48)^19 | 28 bits | 80.8 | `Shield.Launch` |
 
-So point A is **80.8 bits on the query phase and 80.1 bits provable**, set by the fold rounds.
-For A′ and B the published figure is the smaller of the query phase and 80.1 ([16-grind-handoff.md](16-grind-handoff.md)).
-For the attestation the query phase is about 100 bits and the fold rounds keep it at 80.
+So point A's weakest round is 80.1 bits (the folds; 80.8 on the query phase), and **every round's
+error summed is 78.05 bits**: format 7's figure is 78, not 80. For A′ and B the weakest round is
+the smaller of the query phase and 80.1 ([16-grind-handoff.md](16-grind-handoff.md)), summed
+78.08 and 77.95. For the attestation the query phase is about 100 bits; summed, 78.29.
 
 **Under the 2025 proximity gaps.** Ben-Sasson, Carmon, Haböck, Kopparty and Saraf (November 2025,
 a preprint) prove a threshold linear in the domain. Under it a single line clears 87 bits and a
