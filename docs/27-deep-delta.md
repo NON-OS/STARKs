@@ -47,6 +47,12 @@ The added term is a / (|K| 2^g_DEEP) = 129^7 2^38 / (3 p^3 2^20) at T1, 2^-126.5
 gap bound itself is unchanged: the same threshold a, the same radius, the same field. Only the
 number of times the DEEP round charges it moves, from one to two.
 
+**Assumption D, named for review.** Step 2 and step 1 both use BCIKS20's correlated agreement
+(their Theorem 1.6) as a count of bad challenges that holds for challenges from any subset of the
+code's field: here F_p^3 inside K'. This is the first item of the audit scope's assumptions
+([23-format8-audit.md](23-format8-audit.md) section 4) and is to be checked before anything else in
+this note.
+
 ## 3. Figures at T1
 
 | | today | with delta |

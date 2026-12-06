@@ -50,18 +50,25 @@ The protocol is in [20-format8.md](20-format8.md), zero knowledge and the wire i
 
 ## 4. Assumptions
 
+Check first: **assumption D (DEEP with one extra challenge, [27-deep-delta.md](27-deep-delta.md)).**
+BCIKS20's correlated agreement for lines and affine spaces (their Theorem 1.6) is a count
+statement: it holds when the challenges are drawn from a subset of the code's field, here
+F_p^3 inside K' = F_p^3[Y]/(Y^2 - r), the field over which the 2-interleaved code is Reed-Solomon.
+The DEEP batch with gamma_i and delta gamma_i rests on it; nothing else in format 8 does.
+
 - Keccak-256 behaves as a random oracle for Fiat-Shamir, the leaf salts and the grinds.
 - The proximity-gaps bound of BCIKS20 up to the Johnson radius, with m = 64. The capacity heuristic
   printed beside it assumes a conjecture that is disproved (ePrint 2025/2046, 2026/782) and is not
   a security level.
 - Grinds are charged at their bits: a prover with 2^g more work than the honest one gains g bits on
-  the round a grind precedes, and no more.
+  the round a grind precedes, and no more. Every format 8 grind is one nonce, so a fresh draw after
+  it costs 2^g; a grind chained in 2^c pieces is credited at g - c (NKA-2026-016,
+  `Shield.T1.Grind.credit`).
 
 ## 5. Not yet built
 
-- The single-transfer statement and its AIR, and the Vyper verifier.
-- One transfer in one transaction under 600k gas: the measured floor at 100 provable bits is about
-  1.3M to 1.5M ([22-format8-on-chain.md](22-format8-on-chain.md)).
+- One transfer in one transaction under 600k gas: the T1 verifier ([25-t1-verifier.md](25-t1-verifier.md))
+  measures 3.11M (Yul) and 4.31M (Vyper) in total at 101.708 bits, calldata alone 0.95M.
 - Prover figures on a low-end laptop core and an ARM board.
 - A machine-checked statement of the zero-knowledge simulator.
 
