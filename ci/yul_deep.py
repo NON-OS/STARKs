@@ -34,18 +34,7 @@ $tbl
             // B = sum gamma_(w+i) tgz_i.
             {
                 let a0 := 0 let a1 := 0 let a2 := 0 let b0 := 0 let b1 := 0 let b2 := 0
-                for { let i := 0 } lt(i, $n) { i := add(i, 1) } {
-                    let at := add(base, add(55, mul(24, i)))
-                    let c0 := shr(192, calldataload(at))
-                    let c1 := shr(192, calldataload(add(at, 8)))
-                    let c2 := shr(192, calldataload(add(at, 16)))
-                    bad := or(bad, iszero(and(and(lt(c0, 0xFFFFFFFF00000001), lt(c1, 0xFFFFFFFF00000001)), lt(c2, 0xFFFFFFFF00000001))))
-                    let g := add($gam, mul(96, i))
-                    let u0, u1, u2 := mul3(calldataload(g), calldataload(add(g, 32)), calldataload(add(g, 64)), c0, c1, c2)
-                    switch and(iszero(lt(i, $w)), lt(i, $w2))
-                    case 1 { b0 := add(b0, u0) b1 := add(b1, u1) b2 := add(b2, u2) }
-                    default { a0 := add(a0, u0) a1 := add(a1, u1) a2 := add(a2, u2) }
-                }
+$claims
                 mstore(0x2800, mod(a0, 0xFFFFFFFF00000001)) mstore(0x2820, mod(a1, 0xFFFFFFFF00000001)) mstore(0x2840, mod(a2, 0xFFFFFFFF00000001))
                 mstore(0x2860, mod(b0, 0xFFFFFFFF00000001)) mstore(0x2880, mod(b1, 0xFFFFFFFF00000001)) mstore(0x28a0, mod(b2, 0xFFFFFFFF00000001))
             }

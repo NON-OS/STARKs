@@ -29,6 +29,34 @@ def gam(i, c):
     return f"calldataload({GAM + 32 * (3 * i + c)})"
 
 
+def acc3(acc, a, b):
+    """Yul adding a b in F_p[X]/(X^3 - 2) to acc, unreduced: each coordinate
+    of a product of canonical values is below 2^131."""
+    (a0, a1, a2), (b0, b1, b2) = a, b
+    return (f"{acc[0]} := add({acc[0]}, add(mul({a0}, {b0}), shl(1, add(mul({a1}, {b2}), mul({a2}, {b1}))))) "
+            f"{acc[1]} := add({acc[1]}, add(add(mul({a0}, {b1}), mul({a1}, {b0})), shl(1, mul({a2}, {b2})))) "
+            f"{acc[2]} := add({acc[2]}, add(add(mul({a0}, {b2}), mul({a1}, {b1})), mul({a2}, {b0})))")
+
+
+def claims():
+    """The claims, canonical: A = sum gamma_i tz_i + sum gamma_(2w+j) cz_j and
+    B = sum gamma_(w+i) tgz_i, unreduced (110 terms below 2^138), stored
+    reduced at 0x2800. Two loops, A's ranges and B's, so neither branches."""
+    pad, out = " " * 16, []
+    for acc, lo, hi, skip in ((("a0", "a1", "a2"), 0, 2 * W + K, (W, 2 * W)), (("b0", "b1", "b2"), W, 2 * W, None)):
+        step = f"i := add(i, 1) if eq(i, {skip[0]}) {{ i := {skip[1]} }}" if skip else "i := add(i, 1)"
+        out.append(f"{pad}for {{ let i := {lo} }} lt(i, {hi}) {{ {step} }} {{")
+        out.append(f"{pad}    let at := add(base, add(55, mul(24, i)))")
+        out.append(f"{pad}    let c0 := shr(192, calldataload(at)) let c1 := shr(192, calldataload(add(at, 8))) "
+                   f"let c2 := shr(192, calldataload(add(at, 16)))")
+        out.append(f"{pad}    bad := or(bad, or(or(gt(c0, {P - 1}), gt(c1, {P - 1})), gt(c2, {P - 1})))")
+        out.append(f"{pad}    let g := add({GAM}, mul(96, i))")
+        out.append(f"{pad}    let g0 := calldataload(g) let g1 := calldataload(add(g, 32)) let g2 := calldataload(add(g, 64))")
+        out.append(f"{pad}    " + acc3(acc, ("g0", "g1", "g2"), ("c0", "c1", "c2")))
+        out.append(f"{pad}}}")
+    return out
+
+
 def rows():
     """Per query k at trace leaf o and composition leaf oc: x = sum gamma_i
     v_i, y = sum gamma_(w+i) v_i over the trace row, x += sum gamma_(2w+j)
@@ -47,9 +75,7 @@ def rows():
                    f"let h1 := shr(192, calldataload(add(oc, {24 + 24 * j}))) "
                    f"let h2 := shr(192, calldataload(add(oc, {32 + 24 * j})))")
         out.append(f"{pad}  bad := or(bad, iszero(and(and(lt(h0, {PX}), lt(h1, {PX})), lt(h2, {PX}))))")
-        out.append(f"{pad}  let u0, u1, u2 := mul3({gam(2 * W + j, 0)}, {gam(2 * W + j, 1)}, "
-                   f"{gam(2 * W + j, 2)}, h0, h1, h2)")
-        out.append(f"{pad}  x0 := add(x0, u0) x1 := add(x1, u1) x2 := add(x2, u2) }}")
+        out.append(f"{pad}  " + acc3(("x0", "x1", "x2"), [gam(2 * W + j, c) for c in range(3)], ("h0", "h1", "h2")) + " }")
     out.append(f"{pad}let row := add(0x3000, mul(288, k))")
     out.append(f"{pad}mstore(row, mod(x0, {PX})) mstore(add(row, 32), mod(x1, {PX})) "
                f"mstore(add(row, 64), mod(x2, {PX}))")
@@ -64,7 +90,7 @@ def rows():
 
 def text():
     tbl = "\n".join(f"            mstore({0x1000 + 32 * i}, {v})" for i, v in enumerate(TBL))
-    return HEAD.substitute(tbl=tbl, rows="\n".join(rows()), offs=OFFS, pos=POS, z=Z, gam=GAM, noffs=t1shape.OFFS,
+    return HEAD.substitute(tbl=tbl, rows="\n".join(rows()), claims="\n".join(claims()), offs=OFFS, pos=POS, z=Z, gam=GAM, noffs=t1shape.OFFS,
                            shift=SHIFT, g12=pow(7, (P - 1) >> 12, P), q=Q, w=W, w2=2 * W,
                            n=2 * W + K, qq=2 * Q)
 
