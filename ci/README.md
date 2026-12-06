@@ -9,6 +9,7 @@ differs.
 | `gen_yul_*.py`, `yul_*.py`, `yulexpr.py` | the generated Yul parts |
 | `t1shape.py` | every count the generators take from `spec/t1/shape.txt` |
 | `one_home.py` | each published quantity has one home |
+| `docs_standard.py` | module headers, READMEs, NatSpec and no em dash; long files reported |
 | `vector_agree.py`, `emit_agree.py` | pinned vectors agree across emitters |
 | `reproduce8.py` | the format 8 binaries build byte for byte from two clean trees |
 | `bench.py` | the prover benchmark table in the README |

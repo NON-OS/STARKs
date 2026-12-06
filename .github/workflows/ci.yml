@@ -35,6 +35,10 @@ jobs:
       # The Zig client pins the key hierarchy and the intent's offsets that the
       # circuit emits.
       - run: python3 ci/vector_agree.py --root .
+      # Every Rust file has a module header, every crate and verifier
+      # directory a README, every Vyper contract its NatSpec, and nothing an
+      # em dash.
+      - run: python3 ci/docs_standard.py --root .
 
   build:
     name: build
