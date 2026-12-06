@@ -206,6 +206,18 @@ jobs:
       # Challenge by challenge, the reference draws what the engine drew.
       - run: python3 ref/kat.py
 
+  reproducible:
+    name: format 8 builds, clean, reproducible
+    needs: hygiene
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      # The prover and verifier binaries, built clean twice from two source
+      # trees, byte for byte the same, each build within two minutes.
+      - run: python3 ci/reproduce8.py --limit 120
+
   fuzz8:
     name: fuzz the format 8 decoder and verifier
     needs: hygiene
