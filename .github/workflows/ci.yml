@@ -155,3 +155,17 @@ jobs:
         run: |
           ! grep -q "sorryAx" build.log
           ! grep -rnE "^[^-]*\b(sorry|native_decide)\b|^axiom " . --include='*.lean'
+
+  soundness:
+    name: soundness calculator
+    needs: hygiene
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: rustup target add x86_64-unknown-none
+      # The published figures, reproduced; the calculator itself without std.
+      - run: cargo test -p stark_params
+      - run: cargo build -p stark_params --lib --no-default-features --target x86_64-unknown-none
+      - run: cargo run -q -p stark_params --bin soundness >> "$GITHUB_STEP_SUMMARY"
