@@ -8,7 +8,7 @@ use super::expr::{Rules, E};
 use super::hash::CM;
 use super::layout::*;
 use super::program::{
-    absorb, accumulate, asset, digest, input, k, level, nf_tag, output_is, start, Win,
+    absorb, accumulate, asset_id, digest, input, k, level, nf_tag, output_is, start, Win,
 };
 use stark8::Fp;
 
@@ -32,24 +32,19 @@ pub fn nullifier(r: &mut Rules, lane: usize, words: &[u64]) {
 }
 
 /// Output j's commitment on `lane` from block c: pk and rho from the
-/// witness lanes, the value from its register, the asset from the words.
+/// witness lanes, the value from its register, the asset id from the words.
 pub fn commit(r: &mut Rules, lane: usize, c: usize, j: usize, words: &[u64]) {
     let win = |b| Win { lane, c: b };
     let w = |b, i| win(b).w(lane, i);
-    let a = asset(words, j < 2);
-    start(r, &win(c), k(CM), 14, core::array::from_fn(|i| w(c, i)));
+    let id = k(asset_id(words, j < 2));
+    start(r, &win(c), k(CM), 10, core::array::from_fn(|i| w(c, i)));
     absorb(
         r,
         &win(c + 1),
-        [E::Cur(V + 2 + j), a[0].clone(), a[1].clone(), a[2].clone()],
+        [E::Cur(V + 2 + j), id, w(c + 1, 0), w(c + 1, 1)],
     );
-    absorb(
-        r,
-        &win(c + 2),
-        [a[3].clone(), a[4].clone(), w(c + 2, 0), w(c + 2, 1)],
-    );
-    absorb(r, &win(c + 3), [w(c + 3, 0), w(c + 3, 1), k(0), k(0)]);
-    output_is(r, lane, c + 3, digest(words, public::CM[j]), None);
+    absorb(r, &win(c + 2), [w(c + 2, 0), w(c + 2, 1), k(0), k(0)]);
+    output_is(r, lane, c + 2, digest(words, public::CM[j]), None);
 }
 
 /// The subtree [cm0, cm1, cm2, 0] and the insert: A walks the empty slot to
@@ -108,9 +103,10 @@ pub fn insert(r: &mut Rules, words: &[u64]) {
     r.at(output_row(last), E::Cur(ACC[0]).minus(k(words[public::N])));
 }
 
-/// Each value's range-check segment ends equal to it, and the two assets
-/// balance: input 0 and the deposit pay outputs 0 and 1 and the payout;
-/// input 1 pays output 2, the fee and the tip.
+/// Each value's range-check segment ends equal to it, and the assets
+/// balance. In the token, input 0 and the deposit pay outputs 0 and 1 and the
+/// payout; in ETH, input 1 pays output 2, the fee and the tip. When the
+/// transfer asset is ETH the two are one asset and the sum balances.
 pub fn values(r: &mut Rules, words: &[u64]) {
     for j in 0..VALUES {
         r.at(64 * j + 63, E::Cur(RACC).minus(E::Cur(V + j)));
@@ -123,6 +119,10 @@ pub fn values(r: &mut Rules, words: &[u64]) {
         .minus(v(3))
         .minus(w(public::AMOUNT_OUT));
     let b = v(1).minus(v(4)).minus(w(public::FEE)).minus(w(public::TIP));
-    r.at(0, a);
-    r.at(0, b);
+    if asset_id(words, true) == 1 {
+        r.at(0, a);
+        r.at(0, b);
+    } else {
+        r.at(0, a.plus(b));
+    }
 }

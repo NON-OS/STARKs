@@ -4,7 +4,7 @@
 //! formed as its rule says, its witness lanes and bit set on the load row
 //! before it, the registers on every row, the range check's segments.
 
-use super::hash::{Digest, CM, NF, NF_DUMMY, NK as TAG_NK, PK as TAG_PK};
+use super::hash::{id_of, Digest, CM, NF, NF_DUMMY, NK as TAG_NK, PK as TAG_PK};
 use super::layout::*;
 use super::witness::Witness;
 use crate::p2;
@@ -77,28 +77,20 @@ pub fn trace(w: &Witness) -> Vec<Vec<Fp>> {
     let mut acc_rows: [Vec<(usize, Fp, Fp)>; 2] = [Vec::new(), Vec::new()];
     for (lane, rows) in acc_rows.iter_mut().enumerate() {
         let x = &w.inputs[lane];
-        let a = if lane == 0 { w.asset } else { [Fp::ZERO; 5] };
         t.wit(lane, NK_BLOCK, &w.sk, None);
         let mut s = t.block(lane, NK_BLOCK, st(w.sk, head(TAG_NK, 4)));
         s = t.block(lane, PK_BLOCK, st(lo(&s), head(TAG_PK, 4)));
-        s = t.block(lane, CM_BLOCK, st(lo(&s), head(CM, 14)));
+        s = t.block(lane, CM_BLOCK, st(lo(&s), head(CM, 10)));
+        let id = Fp::new(if lane == 0 { id_of(&w.asset) } else { 0 });
+        t.wit(lane, CM_BLOCK + 1, &x.rho[..2], None);
         s = t.block(
             lane,
             CM_BLOCK + 1,
-            st([Fp::new(x.v), a[0], a[1], a[2]], hi(&s)),
+            st([Fp::new(x.v), id, x.rho[0], x.rho[1]], hi(&s)),
         );
-        t.wit(lane, CM_BLOCK + 2, &x.rho[..2], None);
-        s = t.block(
-            lane,
-            CM_BLOCK + 2,
-            st([a[3], a[4], x.rho[0], x.rho[1]], hi(&s)),
-        );
-        t.wit(lane, CM_BLOCK + 3, &x.rho[2..], None);
-        s = t.block(
-            lane,
-            CM_BLOCK + 3,
-            st([x.rho[2], x.rho[3], Fp::ZERO, Fp::ZERO], hi(&s)),
-        );
+        t.wit(lane, CM_BLOCK + 2, &x.rho[2..], None);
+        let tail = [x.rho[2], x.rho[3], Fp::ZERO, Fp::ZERO];
+        s = t.block(lane, CM_BLOCK + 2, st(tail, hi(&s)));
         let (mut acc, mut wt) = (Fp::ZERO, Fp::ONE);
         for l in 0..DEPTH {
             let (c, b) = (PATH_BLOCK + l, x.pos >> l & 1 == 1);

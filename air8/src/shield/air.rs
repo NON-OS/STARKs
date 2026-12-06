@@ -15,7 +15,7 @@ use stark8::field::Field;
 use stark8::Fp;
 
 /// The periodic columns after p2's: the last row of a 64-row segment, and
-/// its first two rows (whose bits are zero, so a value is below 2^62).
+/// its first three rows (whose bits are zero, so a value is below 2^61).
 const LAST: usize = p2::PERIODIC;
 const HEAD: usize = p2::PERIODIC + 1;
 
@@ -27,9 +27,18 @@ pub struct TransferAir {
 }
 
 impl TransferAir {
-    /// The AIR for the 66 public words; None if any is not below p.
+    /// The AIR for the 66 public words; None if any is not below p, or the
+    /// fee, tip or a public amount is not below 2^61 (`VALUE_LIMIT`).
     pub fn new(words: &[u64]) -> Option<TransferAir> {
-        let ok = words.len() == public::WORDS && words.iter().all(|&w| w < stark8::fp::P);
+        let amounts = [
+            public::FEE,
+            public::TIP,
+            public::AMOUNT_IN,
+            public::AMOUNT_OUT,
+        ];
+        let ok = words.len() == public::WORDS
+            && words.iter().all(|&w| w < stark8::fp::P)
+            && amounts.iter().all(|&i| words[i] < VALUE_LIMIT);
         if !ok {
             return None;
         }
@@ -87,7 +96,7 @@ impl Air for TransferAir {
         let mut cols = p2::periodic();
         let one = |b: bool| if b { Fp::ONE } else { Fp::ZERO };
         cols.push((0..64).map(|r| one(r == 63)).collect());
-        cols.push((0..64).map(|r| one(r < 2)).collect());
+        cols.push((0..64).map(|r| one(r < 3)).collect());
         cols
     }
     fn row_sets(&self) -> Vec<Vec<usize>> {

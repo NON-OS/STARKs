@@ -40,9 +40,9 @@ def pk(nk_):
     return sponge(PK, nk_)
 
 
-def cm(v, asset, pk_, rho):
-    """asset: five 32-bit limbs, low first; zero for ETH."""
-    return sponge(CM, list(pk_) + [v] + list(asset) + list(rho))
+def cm(v, asset_id, pk_, rho):
+    """asset_id: 0 for ETH, 1 for the pool's token."""
+    return sponge(CM, list(pk_) + [v, asset_id] + list(rho))
 
 
 def nf(nk_, cm_, pos):
@@ -59,7 +59,7 @@ def main():
     for c in v["notes"]:
         k = nk(c["sk"])
         p = pk(k)
-        m = cm(c["v"], c["asset"], p, c["rho"])
+        m = cm(c["v"], c["id"], p, c["rho"])
         ok &= [k, p, m, nf(k, m, c["pos"])] == [c["nk"], c["pk"], c["cm"], c["nf"]]
     ok &= all(nf_dummy(c["seed"]) == c["nf"] for c in v["dummies"])
     print("shield vectors agree" if ok else "shield vectors DIFFER")

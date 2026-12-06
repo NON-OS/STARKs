@@ -33,10 +33,15 @@ pub const VALUES: usize = 5;
 pub const POS: [usize; 2] = [47, 48];
 /// Each input's dummy flag.
 pub const DUMMY: [usize; 2] = [49, 50];
-/// The range check: a bit and its accumulator, one 64-row segment a value.
+/// The range check: a bit and its accumulator, one 64-row segment a value,
+/// the first three bits zero so every value is below 2^61.
 pub const RBIT: usize = 51;
 pub const RACC: usize = 52;
 pub const COLUMNS: usize = 53;
+/// Every value, fee, tip and public amount is below this, so six of them
+/// sum below p and conservation in the field is conservation in the
+/// integers.
+pub const VALUE_LIMIT: u64 = 1 << 61;
 
 pub const REGISTERS: [usize; 21] = [
     NK,
@@ -63,19 +68,19 @@ pub const REGISTERS: [usize; 21] = [
 ];
 
 /// The schedule, by block. Both lanes spend their input over `SPEND`
-/// blocks: nk, pk, the four cm absorptions, 32 levels, nf's three.
+/// blocks: nk, pk, the three cm absorptions, 32 levels, nf's three.
 pub const NK_BLOCK: usize = 0;
 pub const PK_BLOCK: usize = 1;
 pub const CM_BLOCK: usize = 2;
-pub const PATH_BLOCK: usize = 6;
+pub const PATH_BLOCK: usize = 5;
 pub const DEPTH: usize = 32;
 pub const NF_BLOCK: usize = PATH_BLOCK + DEPTH;
 pub const SPEND: usize = NF_BLOCK + 3;
 /// Output commitments: A's outputs 0 and 1, B's output 2.
-pub const OUT_BLOCKS: [usize; 3] = [SPEND, SPEND + 4, SPEND];
+pub const OUT_BLOCKS: [usize; 3] = [SPEND, SPEND + 3, SPEND];
 /// The subtree: A node(cm0, cm1) and B node(cm2, 0) together, then B
 /// node(those two).
-pub const SUB_BLOCK: usize = SPEND + 8;
+pub const SUB_BLOCK: usize = SPEND + 6;
 pub const TOP_BLOCK: usize = SUB_BLOCK + 1;
 /// The insert: 30 levels above the subtree, A and B together.
 pub const INSERT_BLOCK: usize = TOP_BLOCK + 1;

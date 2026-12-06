@@ -8,7 +8,6 @@
 use super::expr::{Rules, E};
 use super::hash::{NF, NF_DUMMY};
 use super::layout::*;
-use alloc::vec::Vec;
 use stark8::Fp;
 
 /// The window a block's input rule reads.
@@ -119,18 +118,11 @@ pub fn reg4(col: usize) -> [E; 4] {
     core::array::from_fn(|i| E::Cur(col + i))
 }
 
-/// The asset's five limbs: the transfer asset A's public words, or ETH's
-/// zeros.
-pub fn asset(words: &[u64], transfer: bool) -> Vec<E> {
-    (0..5)
-        .map(|i| {
-            k(if transfer {
-                words[public::ASSET + i]
-            } else {
-                0
-            })
-        })
-        .collect()
+/// A note's asset id: the transfer asset's (1 for the token, 0 for ETH)
+/// for a note in it, ETH's 0 otherwise.
+pub fn asset_id(words: &[u64], transfer: bool) -> u64 {
+    let a = &words[public::ASSET..public::ASSET + 5];
+    (transfer && a.iter().any(|&x| x != 0)) as u64
 }
 
 /// The nullifier's tag: NF, or NF_DUMMY for a dummy.

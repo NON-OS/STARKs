@@ -105,8 +105,8 @@ fn an_honest_transfer_proves_and_verifies() {
 
 /// Every public word the circuit constrains is enforced: the trace of one
 /// transfer does not prove another's words. The words it only binds (chain,
-/// pool, payee, counterparty, the ciphertext's hash) leave it provable, and
-/// the transcript binds them.
+/// pool, payee, the asset's address beyond its id, counterparty, the
+/// ciphertext's hash) leave it provable, and the transcript binds them.
 #[test]
 fn every_constrained_word_is_enforced() {
     use air8::shield::layout::public::*;
@@ -117,7 +117,6 @@ fn every_constrained_word_is_enforced() {
     for at in [R_OLD, R_MEM, R_NEW, NF[0], NF[1], CM[0], CM[1], CM[2]] {
         constrained.extend(at..at + 4);
     }
-    constrained.extend(ASSET..ASSET + 5);
     for i in 0..WORDS {
         let mut words = w.words();
         words[i] = (words[i] + 1) % stark8::fp::P;
@@ -154,4 +153,43 @@ fn unbalanced_values_do_not_prove() {
     w.outputs[1].v += 1;
     let air = TransferAir::new(&w.words()).unwrap();
     assert!(prove(&air, &trace(&w), &P, b"unbalanced").is_err());
+}
+
+#[test]
+fn values_are_below_2_61() {
+    use air8::shield::layout::{public, VALUE_LIMIT};
+    let mut w = witness();
+    // An output of 2^61, balanced, does not prove.
+    (w.inputs[0].v, w.outputs[0].v, w.outputs[1].v) = (VALUE_LIMIT + 100, VALUE_LIMIT, 100);
+    let air = TransferAir::new(&w.words()).unwrap();
+    assert!(prove(&air, &trace(&w), &P, b"limit").is_err());
+    // A fee of 2^61 is refused before any proof.
+    let mut words = witness().words();
+    words[public::FEE] = VALUE_LIMIT;
+    assert!(TransferAir::new(&words).is_none());
+}
+
+#[test]
+fn an_eth_transfer_balances_as_one_asset_and_both_inputs_may_be_dummies() {
+    let mut w = witness();
+    w.asset = [Fp::ZERO; 5];
+    // Input 1 alone pays more than output 2, the fee and the tip; input 0
+    // covers less than outputs 0 and 1: only the sum balances.
+    (w.inputs[0].v, w.inputs[1].v) = (400, 400);
+    let (paths, _) = sparse(&[(5, w.cm_in(0)), (9, w.cm_in(1))], 32, 0);
+    w.inputs[0].siblings = paths[0].clone();
+    w.inputs[1].siblings = paths[1].clone();
+    let air = TransferAir::new(&w.words()).unwrap();
+    let proof = prove(&air, &trace(&w), &P, b"eth").expect("proves");
+    assert_eq!(verify(&air, &proof, &P), Ok(()));
+    let mut w = witness();
+    for i in 0..2 {
+        (w.inputs[i].dummy, w.inputs[i].v, w.inputs[i].seed) = (true, 0, d([i as u64; 4]));
+    }
+    (w.amount_in, w.fee, w.tip) = (785, 0, 0);
+    w.outputs[2].v = 0;
+    w.amount_in = 500;
+    let air = TransferAir::new(&w.words()).unwrap();
+    let proof = prove(&air, &trace(&w), &P, b"deposit").expect("a deposit proves");
+    assert_eq!(verify(&air, &proof, &P), Ok(()));
 }

@@ -3,10 +3,10 @@
 //!
 //!     emit_shield <out-dir>
 //!
-//! writes `vectors.json`: notes (sk, v, asset, rho, pos and the nk, pk, cm,
+//! writes `vectors.json`: notes (sk, v, asset id, rho, pos and the nk, pk, cm,
 //! nf they give) and dummy nullifiers, every element a canonical integer.
 
-use air8::shield::hash::{cm, nf, nf_dummy, nk, pk, Asset, Digest};
+use air8::shield::hash::{cm, nf, nf_dummy, nk, pk, Digest};
 use stark8::Fp;
 
 fn list(v: &[Fp]) -> String {
@@ -24,27 +24,19 @@ fn main() {
         std::process::exit(2)
     });
     let m = stark8::fp::P - 1;
-    let nox: Asset = [
-        0x1111_2222,
-        0x3333_4444,
-        0x5555_6666,
-        0x7777_8888,
-        0x9999_aaaa,
-    ]
-    .map(Fp::new);
-    let notes: [(Digest, u64, Asset, Digest, u64); 3] = [
-        (d([1, 2, 3, 4]), 0, [Fp::ZERO; 5], d([5, 6, 7, 8]), 0),
+    let notes: [(Digest, u64, u64, Digest, u64); 3] = [
+        (d([1, 2, 3, 4]), 0, 0, d([5, 6, 7, 8]), 0),
         (
             d([m, m - 1, 7, 1 << 40]),
-            (1 << 62) - 1,
-            nox,
+            (1 << 61) - 1,
+            1,
             d([9, m, 11, 12]),
             (1 << 32) - 1,
         ),
         (
             d([42, 0, 0, 1]),
             1_000_000_000,
-            nox,
+            1,
             d([0, 0, 0, 0]),
             4 * 77 + 2,
         ),
@@ -52,10 +44,10 @@ fn main() {
     let mut rows = Vec::new();
     for (sk, v, a, rho, pos) in notes {
         let (k, p) = (nk(&sk), pk(&nk(&sk)));
-        let c = cm(v, &a, &p, &rho);
+        let c = cm(v, a, &p, &rho);
         rows.push(format!(
-            "{{\"sk\": {}, \"v\": {v}, \"asset\": {}, \"rho\": {}, \"pos\": {pos}, \"nk\": {}, \"pk\": {}, \"cm\": {}, \"nf\": {}}}",
-            list(&sk), list(&a), list(&rho), list(&k), list(&p), list(&c), list(&nf(&k, &c, pos))
+            "{{\"sk\": {}, \"v\": {v}, \"id\": {a}, \"rho\": {}, \"pos\": {pos}, \"nk\": {}, \"pk\": {}, \"cm\": {}, \"nf\": {}}}",
+            list(&sk), list(&rho), list(&k), list(&p), list(&c), list(&nf(&k, &c, pos))
         ));
     }
     let dummies: Vec<String> = [d([0, 0, 0, 0]), d([3, 1, 4, 1])]

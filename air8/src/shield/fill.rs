@@ -4,7 +4,7 @@
 //! insert, every unused block (a permutation of zero, so each lane's step
 //! holds everywhere), the registers, the accumulators and the range check.
 
-use super::hash::{Digest, CM};
+use super::hash::{id_of, Digest, CM};
 use super::layout::*;
 use super::trace::{head, hi, level, lo, st, State, T};
 use super::witness::Witness;
@@ -14,16 +14,19 @@ use stark8::Fp;
 /// Output j's commitment on `lane` from block c.
 fn commit(t: &mut T, w: &Witness, lane: usize, c: usize, j: usize) -> State {
     let o = &w.outputs[j];
-    let a = if j < 2 { w.asset } else { [Fp::ZERO; 5] };
+    let id = Fp::new(if j < 2 { id_of(&w.asset) } else { 0 });
     t.wit(lane, c, &o.pk, None);
-    let mut s = t.block(lane, c, st(o.pk, head(CM, 14)));
-    s = t.block(lane, c + 1, st([Fp::new(o.v), a[0], a[1], a[2]], hi(&s)));
-    t.wit(lane, c + 2, &o.rho[..2], None);
-    s = t.block(lane, c + 2, st([a[3], a[4], o.rho[0], o.rho[1]], hi(&s)));
-    t.wit(lane, c + 3, &o.rho[2..], None);
+    let mut s = t.block(lane, c, st(o.pk, head(CM, 10)));
+    t.wit(lane, c + 1, &o.rho[..2], None);
+    s = t.block(
+        lane,
+        c + 1,
+        st([Fp::new(o.v), id, o.rho[0], o.rho[1]], hi(&s)),
+    );
+    t.wit(lane, c + 2, &o.rho[2..], None);
     t.block(
         lane,
-        c + 3,
+        c + 2,
         st([o.rho[2], o.rho[3], Fp::ZERO, Fp::ZERO], hi(&s)),
     )
 }
@@ -36,8 +39,8 @@ pub(super) fn rest(t: &mut T, w: &Witness, acc: &mut [Vec<(usize, Fp, Fp)>; 2]) 
     commit(t, w, 0, OUT_BLOCKS[0], 0);
     commit(t, w, 0, OUT_BLOCKS[1], 1);
     commit(t, w, 1, OUT_BLOCKS[2], 2);
-    (SPEND..SPEND + 8).for_each(|c| used[0][c] = true);
-    (SPEND..SPEND + 4).for_each(|c| used[1][c] = true);
+    (SPEND..SPEND + 6).for_each(|c| used[0][c] = true);
+    (SPEND..SPEND + 3).for_each(|c| used[1][c] = true);
     let z: Digest = [Fp::ZERO; 4];
     let a = t.block(0, SUB_BLOCK, st(w.cm_out(0), w.cm_out(1)));
     let b = t.block(1, SUB_BLOCK, st(w.cm_out(2), z));
@@ -69,7 +72,7 @@ pub(super) fn rest(t: &mut T, w: &Witness, acc: &mut [Vec<(usize, Fp, Fp)>; 2]) 
 }
 
 /// Registers on every row, accumulators held between load rows, and each
-/// value's 62 bits, highest first, in its segment.
+/// value's 61 bits, highest first, in its segment.
 fn registers(t: &mut T, w: &Witness, acc: &[Vec<(usize, Fp, Fp)>; 2]) {
     let n = 1usize << LOG_ROWS;
     let nk = w.nk();
@@ -106,7 +109,7 @@ fn registers(t: &mut T, w: &Witness, acc: &[Vec<(usize, Fp, Fp)>; 2]) {
     }
     for (j, &v) in vals.iter().enumerate() {
         let mut racc = Fp::ZERO;
-        for k in 2..64 {
+        for k in 3..64 {
             let bit = Fp::new(v >> (63 - k) & 1);
             racc = racc + racc + bit;
             t.set(RBIT, 64 * j + k, bit);

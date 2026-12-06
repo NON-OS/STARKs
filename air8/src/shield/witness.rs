@@ -2,7 +2,7 @@
 
 //! What the prover knows, and the public words it gives.
 
-use super::hash::{cm, nf, nf_dummy, nk, node, pk, Asset, Digest};
+use super::hash::{cm, id_of, nf, nf_dummy, nk, node, pk, Asset, Digest};
 use super::layout::{public, DEPTH, INSERT_DEPTH};
 pub use super::tree::{sparse, walk};
 use alloc::vec::Vec;
@@ -52,14 +52,14 @@ impl Witness {
 
     /// Input i's commitment: in the transfer asset for input 0, ETH for 1.
     pub fn cm_in(&self, i: usize) -> Digest {
-        let a = if i == 0 { self.asset } else { [Fp::ZERO; 5] };
-        cm(self.inputs[i].v, &a, &pk(&self.nk()), &self.inputs[i].rho)
+        let id = if i == 0 { id_of(&self.asset) } else { 0 };
+        cm(self.inputs[i].v, id, &pk(&self.nk()), &self.inputs[i].rho)
     }
 
     pub fn cm_out(&self, j: usize) -> Digest {
         let o = &self.outputs[j];
-        let a = if j < 2 { self.asset } else { [Fp::ZERO; 5] };
-        cm(o.v, &a, &o.pk, &o.rho)
+        let id = if j < 2 { id_of(&self.asset) } else { 0 };
+        cm(o.v, id, &o.pk, &o.rho)
     }
 
     pub fn nf(&self, i: usize) -> Digest {

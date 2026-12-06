@@ -6,7 +6,7 @@
 use super::expr::{Rules, E};
 use super::hash::{CM, NK as TAG_NK, PK as TAG_PK};
 use super::layout::*;
-use super::program::{absorb, accumulate, asset, digest, k, level, output_is, reg4, start, Win};
+use super::program::{absorb, accumulate, asset_id, digest, k, level, output_is, reg4, start, Win};
 
 /// Spending input `lane`: nk, pk, cm, the path to R_mem, nf.
 pub fn spend(r: &mut Rules, lane: usize, words: &[u64]) {
@@ -28,27 +28,12 @@ pub fn spend(r: &mut Rules, lane: usize, words: &[u64]) {
         4,
         core::array::from_fn(|i| o(PK_BLOCK, i)),
     );
-    start(
-        r,
-        &win(CM_BLOCK),
-        k(CM),
-        14,
-        core::array::from_fn(|i| o(CM_BLOCK, i)),
-    );
-    let a = asset(words, lane == 0);
-    let c3 = CM_BLOCK + 1;
-    absorb(
-        r,
-        &win(c3),
-        [E::Cur(V + lane), a[0].clone(), a[1].clone(), a[2].clone()],
-    );
-    absorb(
-        r,
-        &win(c3 + 1),
-        [a[3].clone(), a[4].clone(), w(c3 + 1, 0), w(c3 + 1, 1)],
-    );
-    absorb(r, &win(c3 + 2), [w(c3 + 2, 0), w(c3 + 2, 1), k(0), k(0)]);
-    output_is(r, lane, c3 + 2, reg4(CMI[lane]), None);
+    let o3 = |i| o(CM_BLOCK, i);
+    start(r, &win(CM_BLOCK), k(CM), 10, core::array::from_fn(o3));
+    let (c1, id) = (CM_BLOCK + 1, k(asset_id(words, lane == 0)));
+    absorb(r, &win(c1), [E::Cur(V + lane), id, w(c1, 0), w(c1, 1)]);
+    absorb(r, &win(c1 + 1), [w(c1 + 1, 0), w(c1 + 1, 1), k(0), k(0)]);
+    output_is(r, lane, c1 + 1, reg4(CMI[lane]), None);
     for l in 0..DEPTH {
         let c = PATH_BLOCK + l;
         level(r, &win(c), core::array::from_fn(|i| o(c, i)), lane);
