@@ -21,7 +21,10 @@ from yul_fri import HEAD
 OUT = os.path.join(ROOT, "evm", "src", "T1Fri.sol")
 
 
-TBL0, BUF, PX = 0x1000, 0x2800, "0xFFFFFFFF00000001"
+# The tables from 0x80, where Solidity would allocate (this part allocates
+# nothing), the fold's slots after them.
+TBL0, PX = 0x80, "0xFFFFFFFF00000001"
+BUF = TBL0 + 32 * len(TBL)
 # Last-layer coefficients a term of its sum (text()).
 LAST_BLOCK = 4
 
