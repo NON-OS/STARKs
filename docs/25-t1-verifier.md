@@ -54,13 +54,13 @@ checked against its Vyper counterpart's output, end to end on `spec/t1` and on t
 | transcript | 200,527 | 108,314 | 1.85 |
 | multiproofs, 4 trees | 889,202 | 472,161 | 1.88 |
 | DEEP: row sums and values | 810,044 | 508,162 | 1.59 |
-| FRI, 52 folds and the last layer (64 coefficients) | 827,246 | 662,055 | 1.25 |
+| FRI, 52 folds and the last layer (64 coefficients) | 689,349 | 471,443 | 1.46 |
 | composition at z | 640,219 | 481,619 | 1.33 |
 | calls between parts, the proof's copy | 177,127 | 138,348 | |
-| **E, one verify call** | **3,544,365** | **2,370,659** | **1.50** |
+| **E, one verify call** | **3,406,468** | **2,180,047** | **1.56** |
 
 The call's calldata is 60,868 bytes, 2,180 of them zero. At EIP-7623 the transaction costs
-21,000 + max(4z + 16n + E, 10z + 40n): **4,513,093** gas in Vyper, **3,339,387** in Yul; execution
+21,000 + max(4z + 16n + E, 10z + 40n): **4,375,196** gas in Vyper, **3,148,775** in Yul; execution
 binds, not the floor. Vyper is more than 15% over Yul, so both are reported.
 
 The cost is Vyper's, not the arithmetic's. Every dynamic array index is bounds-checked and every
@@ -72,8 +72,14 @@ values to memory, and the longest without the optimizer.
 
 The final degree is 2^6, not 2^3: one fold fewer removes a tree, its 26 openings and its
 multiproof, and the last layer's 56 extra coefficients cost 1,344 bytes; the proof shrinks from
-64,674 bytes to 58,660, E by 115,952 gas in Vyper and 178,176 in Yul, at the same 101.71 bits. In
-the Yul FRI the last layer's Horner is unrolled at constant addresses, one `mod` a step.
+64,674 bytes to 58,660, E by 115,952 gas in Vyper and 178,176 in Yul, at the same 101.71 bits. The
+last layer is three sums over its point's powers, unrolled at constant indices and reduced
+once (each product is below 2^128, the 64 below 2^134).
+
+A fold's inverse DFT is reduced lazily: a sum is a plain add, a difference adds the multiple of p
+above its subtrahend, only a twiddle's product is reduced, and every output stays below 8p, which
+the extension multiplications of the Horner in r that follows take unreduced. In Yul the first
+butterflies read the leaf from calldata and check each value below p, so the leaf is not copied.
 
 Each tree's multiproof is one queue of nodes by heap index (2^d + i): a node's sibling is the next
 queued node or the wire's next digest, the parent goes to the back, and the walk ends at index 1.
