@@ -43,12 +43,16 @@ node `compress(left, right)` (`PoolTree`).
 
 ## 3. Points
 
-| point | queries | rate | query grind (8 chunks) | DEEP grind | fold grind | conjectured | provable |
-|---|---:|---|---:|---:|---:|---:|---:|
-| A | 19 | 2^-6 | 28 | 19 | 21 | 142 | 80.1 (query phase 80.8) |
-| A′ | 18 | 2^-6 | 31 | 19 | 21 | 139 | see docs/16 |
-| B | 17 | 2^-6 | 33 | 19 | 21 | 135 | see docs/16 |
-| attestation | 26 | 2^-6 | 28 | 19 | 21 | 184 | 80 (query phase about 100) |
+| point | queries | rate | query grind (8 chunks) | DEEP grind | fold grind | query capacity | weakest round | summed | conjectured |
+|---|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| A | 19 | 2^-6 | 28 | 19 | 21 | 142 | 80.1 | 78.05 | 126 |
+| A′ | 18 | 2^-6 | 31 | 19 | 21 | 139 | 80.1 | 78.08 | 126 |
+| B | 17 | 2^-6 | 33 | 19 | 21 | 135 | 80.1 | 77.95 | 126 |
+| attestation | 26 | 2^-6 | 28 | 19 | 21 | 184 | 80.1 | 78.29 | 126 |
+
+The summed column adds every round's error, the conjectured column caps the query capacity at
+a fold's |F|/N over F_p², both by `stark_params`. Format 8 (`spec/format8/params.txt`,
+[docs/20](docs/20-format8.md)) is at 100.39 summed and 182 conjectured.
 
 Held in `nonos-stark/src/fri_ext/grind.rs` (`QUERY_SHAPES`, `ATTEST_SHAPE`, `DEEP_GRIND_BITS`,
 `COMMIT_GRIND_BITS`, `GRIND_CHUNKS`). Every point uses extra blowup 5, so rate 2^-6, and a radix-8

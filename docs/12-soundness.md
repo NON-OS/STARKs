@@ -4,6 +4,11 @@ What a verifier's acceptance proves, at the parameters the code proves at. Every
 Lean theorem that decides it, and a figure that rests on a preprint or a conjecture says so.
 Zero knowledge is its own file, [12-zero-knowledge.md](12-zero-knowledge.md).
 
+This page states format 7 round by round. Summed over every round, as `stark_params` computes,
+its points are at 77.95 to 78.29 bits, and the F_p² folds cap the conjectured figure at 126 bits;
+the 142 to 184 in Section 1 are query capacities. Format 8, at 100.39 summed bits, is
+[20-format8.md](20-format8.md).
+
 ## 1. The points
 
 Every statement in this repository is proven on the deployed transcript ([17-transcript.md](17-transcript.md))

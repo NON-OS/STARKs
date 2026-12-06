@@ -17,7 +17,8 @@ the query count and the query grind; everything before the grind is identical.
 | B | `0x03` | 17 | 33 | 8 x 30 | 80.2 | a helper, optionally |
 
 Every other round is the same in all three (docs/12 Section 1), so the declared minimum of each
-shape is the smaller of its query phase and 80.1.
+shape is the smaller of its query phase and 80.1, the weakest round; summed over every round each
+shape is near 78 bits (`stark_params`).
 
 ## Choosing late, and binding the choice
 
