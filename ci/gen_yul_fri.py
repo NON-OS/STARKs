@@ -2,7 +2,9 @@
 """The T1 verifier's FRI checks in Yul, a measurement beside evm/vyper/t1_fri.vy:
 the same layers, folds and last layer, read from calldata. The fold's inverse
 DFT is the radix-2 network of ci/vyq_fold.py, its values in memory slots at
-constant offsets, clear of Yul's stack limit.
+constant offsets, clear of Yul's stack limit, reduced lazily; its first
+butterflies read the leaf from calldata and check each value below p, and
+the Horner in r that follows is inline.
 
     python3 ci/gen_yul_fri.py [--check]
 
@@ -26,39 +28,64 @@ def m(i):
     return f"mload({BUF + 32 * i})"
 
 
-def fft(slots, w, fresh, lines):
-    """out[j] = sum_k slots[k] w^(jk) on memory slots; returns the outputs."""
+def fft(slots, w, fresh, lines, bound):
+    """out[j] = sum_k slots[k] w^(jk) on memory slots, reduced lazily: a sum
+    is a plain add, a difference adds the multiple of p above its subtrahend,
+    and only a twiddle's product is reduced. bound[s] is slot s's bound in
+    multiples of p. A slot named ("in", a) is the leaf's value at calldata
+    offset o + a, read and checked below p where it is first used."""
     n = len(slots)
     if n == 1:
         return slots
-    e = fft(slots[0::2], w * w % P, fresh, lines)
-    o = fft(slots[1::2], w * w % P, fresh, lines)
+    e = fft(slots[0::2], w * w % P, fresh, lines, bound)
+    o = fft(slots[1::2], w * w % P, fresh, lines, bound)
     out = [None] * n
     for j in range(n // 2):
         c = pow(w, j, P)
-        t = m(o[j]) if c == 1 else f"mulmod({m(o[j])}, {c}, {PX})"
         a, b = fresh(), fresh()
-        lines.append(f"mstore({BUF + 32 * a}, addmod({m(e[j])}, {t}, {PX}))")
-        lines.append(f"mstore({BUF + 32 * b}, addmod({m(e[j])}, sub({PX}, {t}), {PX}))")
+        if isinstance(e[j], tuple):
+            # The first butterflies: two canonical inputs, read from calldata.
+            lines.append(f"{{ let x := shr(192, calldataload(add(o, {e[j][1]}))) "
+                         f"let y := shr(192, calldataload(add(o, {o[j][1]}))) "
+                         f"bad := or(bad, or(gt(x, {P - 1}), gt(y, {P - 1}))) "
+                         f"mstore({BUF + 32 * a}, add(x, y)) mstore({BUF + 32 * b}, add(x, sub({PX}, y))) }}")
+            bound[a] = bound[b] = 2
+        else:
+            tv, tb = (m(o[j]), bound[o[j]]) if c == 1 else (f"mulmod({m(o[j])}, {c}, {PX})", 1)
+            lines.append(f"{{ let x := {m(e[j])} let y := {tv} mstore({BUF + 32 * a}, add(x, y)) "
+                         f"mstore({BUF + 32 * b}, add(x, sub({tb * P}, y))) }}")
+            bound[a] = bound[b] = bound[e[j]] + tb
         out[j], out[j + n // 2] = a, b
     return out
 
 
+def mul3(x, y, out):
+    """Yul for out := x y in F_p[X]/(X^3 - 2), each product below 2^134."""
+    (a0, a1, a2), (b0, b1, b2) = x, y
+    return (f"{out[0]} := mod(add(mul({a0}, {b0}), shl(1, add(mul({a1}, {b2}), mul({a2}, {b1})))), {PX}) "
+            f"{out[1]} := mod(add(add(mul({a0}, {b1}), mul({a1}, {b0})), shl(1, mul({a2}, {b2}))), {PX}) "
+            f"{out[2]} := mod(add(add(mul({a0}, {b2}), mul({a1}, {b1})), mul({a2}, {b0})), {PX})")
+
+
 def fold():
-    """Yul folding slots 0..23 (value k, coordinate c at 3k + c) with r into e."""
-    n = [24]
+    """Yul folding the leaf at o (value k, coordinate c at 16 + 8 (3k + c))
+    with r into e. The inverse DFT's outputs stay below 8p and the Horner's
+    running value below 9p, so every product is below 2^134."""
+    n, bound = [24], {}
 
     def fresh():
         n[0] += 1
         return n[0] - 1
     lines, g = [], []
     for c in range(3):
-        g.append(fft([3 * k + c for k in range(8)], vyq_fold.ZETA_INV, fresh, lines))
-    lines += [f"e{c} := {m(g[c][7])}" for c in range(3)]
+        g.append(fft([("in", 16 + 8 * (3 * k + c)) for k in range(8)], vyq_fold.ZETA_INV, fresh, lines, bound))
+    assert max(bound.values()) * P < 1 << 67
+    lines.append(" ".join(f"e{c} := {m(g[c][7])}" for c in range(3)))
     for j in reversed(range(7)):
-        lines.append("e0, e1, e2 := mul3(e0, e1, e2, r0, r1, r2)")
-        lines += [f"e{c} := addmod(e{c}, {m(g[c][j])}, {PX})" for c in range(3)]
-    lines += [f"e{c} := mulmod(e{c}, {vyq_fold.INV8}, {PX})" for c in range(3)]
+        lines.append("{ let t0 := 0 let t1 := 0 let t2 := 0 "
+                     + mul3(("e0", "e1", "e2"), ("r0", "r1", "r2"), ("t0", "t1", "t2")) + " "
+                     + " ".join(f"e{c} := add(t{c}, {m(g[c][j])})" for c in range(3)) + " }")
+    lines.append(" ".join(f"e{c} := mulmod(e{c}, {vyq_fold.INV8}, {PX})" for c in range(3)))
     return lines, n[0]
 
 
@@ -71,15 +98,21 @@ def text():
     # Calldata: selector, the proof's pointer, then offs, pos, es and betas in place.
     offs, pos = 36, 36 + 32 * OFFS
     es, betas = pos + 32 * Q, pos + 32 * 4 * Q
-    # Horner, unrolled at constant addresses: h y + c < 2^129, one mod a step.
-    horner = "\n".join(f"{' ' * 16}h{c} := mod(add(mul(h{c}, y), mload({last + 96 * j + 32 * c})), {PX})"
-                        for j in reversed(range(LAST - 1)) for c in range(3))
+    # The last layer, unrolled at constant addresses: three lazy sums over
+    # the powers of y, each reduced once.
+    pad = " " * 16
+    hl = [pad + " ".join(f"let h{c} := mload({last + 32 * c})" for c in range(3)), pad + "let yj := y"]
+    for j in range(1, LAST):
+        hl.append(pad + " ".join(f"h{c} := add(h{c}, mul(mload({last + 96 * j + 32 * c}), yj))" for c in range(3)))
+        if j < LAST - 1:
+            hl.append(f"{pad}yj := mulmod(yj, y, {PX})")
+    hl.append(pad + " ".join(f"h{c} := mod(h{c}, {PX})" for c in range(3)))
+    horner = "\n".join(hl)
     sinvs = "".join(f"                        switch l case {l} {{ xi := {SINV[l]} }}\n" for l in range(1, FOLDS))
     return HEAD.substitute(offs=offs, pos=pos, es=es, betas=betas, tbl=tbl, tbl0=hex(TBL0), buf=hex(BUF), lastp=hex(last),
-                           h0=last + 96 * (LAST - 1), h1=last + 96 * (LAST - 1) + 32, h2=last + 96 * (LAST - 1) + 64,
                            s3=S3, sinv0=SINV[0], sinvs=sinvs, noffs=OFFS, q=Q, nes=3 * Q, nbetas=3 * FOLDS,
                            nlast=3 * LAST, at_last=AT["LAST"], folds=FOLDS, eysh=3 * FOLDS,
-                           eymask=(1 << (LOG_L - 3 * FOLDS)) - 1, horner=horner,
+                           eymask=(1 << (LOG_L - 3 * FOLDS)) - 1, horner=horner, nlast_c=LAST,
                            fold="\n".join(pad + ln for ln in body))
 
 if __name__ == "__main__":

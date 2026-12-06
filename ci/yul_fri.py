@@ -47,11 +47,6 @@ $tbl
                         let t := calldataload(add(add(o, 16), mul(24, and(shr(sub(15, mul(3, l)), p), 7))))
                         bad := or(bad, iszero(and(and(eq(shr(192, t), e0), eq(and(shr(128, t), 0xFFFFFFFFFFFFFFFF), e1)), eq(and(shr(64, t), 0xFFFFFFFFFFFFFFFF), e2))))
                     }
-                    for { let i := 0 } lt(i, 24) { i := add(i, 1) } {
-                        let v := shr(192, calldataload(add(add(o, 16), shl(3, i))))
-                        bad := or(bad, iszero(lt(v, 0xFFFFFFFF00000001)))
-                        mstore(add($buf, shl(5, i)), v)
-                    }
                     let r0 := 0
                     let r1 := 0
                     let r2 := 0
@@ -68,14 +63,12 @@ $sinvs                        xi := mulmod(xi, mload(add($tbl0, shl(5, and(ex, 6
                     }
 $fold
                 }
-                // The last layer at its point, by Horner.
+                // The last layer at its point: sum_j c_j y^j, each product below 2^128
+                // and the $nlast_c of them below 2^134, so one mod a coordinate.
                 let ey := shl($eysh, and(p, $eymask))
                 let y := mulmod($s3, mload(add($tbl0, shl(5, and(ey, 63)))), 0xFFFFFFFF00000001)
                 y := mulmod(y, mload(add($tbl0, shl(5, add(64, and(shr(6, ey), 63))))), 0xFFFFFFFF00000001)
                 y := mulmod(y, mload(add($tbl0, shl(5, add(128, shr(12, ey))))), 0xFFFFFFFF00000001)
-                let h0 := mload($h0)
-                let h1 := mload($h1)
-                let h2 := mload($h2)
 $horner
                 bad := or(bad, iszero(and(and(eq(h0, e0), eq(h1, e1)), eq(h2, e2))))
             }
