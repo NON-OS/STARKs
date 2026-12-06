@@ -11,6 +11,7 @@ difference adds the multiple of p above its subtrahend while the bound stays
 at most LAZY; a product's operands are then below 2^70, its terms below
 2^140, and it reduces. `out` reduces a value before it leaves the part."""
 
+import heapq
 import re
 
 P = "0xFFFFFFFF00000001"
@@ -23,7 +24,39 @@ class YulCode:
         """call: extension products by a call to MUL3, smaller code than
         inline, where few calldata arguments leave the stack room."""
         self.lines, self.next, self.arrays, self.aid, self.call = [], slots, arrays, aid, call
+        self.base = slots
         self.bound = {}
+
+    def compact(self, text):
+        """text with this builder's slots renumbered by liveness: a slot's
+        address is reused once the line holding its last read is done, never
+        within one line, so a statement's reads all precede its writes. The
+        code is straight-line; memory, whose cost is quadratic, ends at the
+        most slots live at once rather than at every temporary ever made."""
+        lo, hi = self.base, self.next
+        slot = re.compile(r"(mload|mstore)\((\d+)")
+        lines = text.split("\n")
+        last = {}
+        for n, ln in enumerate(lines):
+            for op, a in slot.findall(ln):
+                if lo <= int(a) < hi:
+                    last[int(a)] = n
+        new, free, top = {}, [], lo
+        for n, ln in enumerate(lines):
+            for op, a in slot.findall(ln):
+                a = int(a)
+                if lo <= a < hi and a not in new:
+                    assert op == "mstore", f"slot {a} read before it is written"
+                    if free:
+                        new[a] = heapq.heappop(free)
+                    else:
+                        new[a], top = top, top + 32
+            lines[n] = slot.sub(lambda m: f"{m.group(1)}({new.get(int(m.group(2)), int(m.group(2)))}"
+                                if lo <= int(m.group(2)) < hi else m.group(0), ln)
+            for a, end in last.items():
+                if end == n:
+                    heapq.heappush(free, new[a])
+        return "\n".join(lines)
 
     def b(self, e):
         """The bound of a value, in multiples of p."""

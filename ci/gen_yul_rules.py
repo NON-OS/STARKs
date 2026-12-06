@@ -44,7 +44,7 @@ def part(k_, rs, consts, first):
     aid = "".join(f"or(calldataload({words + 32 * i}), " for i in range(48, 52))
     aid += f"calldataload({words + 32 * 52})" + ")" * 4
     body = "\n".join(" " * 12 + ln for ln in k.lines)
-    return f'''// SPDX-License-Identifier: AGPL-3.0-or-later
+    return k.compact(f'''// SPDX-License-Identifier: AGPL-3.0-or-later
 // NONOS Operating System
 pragma solidity 0.8.28;
 
@@ -64,7 +64,7 @@ contract T1Rules{k_ + 1} {{
         }}
     }}
 }}
-'''
+''')
 
 
 def main():
