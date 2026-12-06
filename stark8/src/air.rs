@@ -29,8 +29,14 @@ pub trait Air {
     fn max_degree(&self) -> usize;
     /// The number of transition constraints `eval` writes.
     fn constraints(&self) -> usize;
-    /// Write every transition constraint's value on the window (`cur`, `next`).
-    fn eval<F: Field>(&self, cur: &[F], next: &[F], out: &mut [F]);
+    /// Write every transition constraint's value on the window (`cur`, `next`),
+    /// with the periodic columns' values at `cur`'s row.
+    fn eval<F: Field>(&self, cur: &[F], next: &[F], periodic: &[F], out: &mut [F]);
+    /// Columns fixed by the AIR that repeat with a power-of-two period
+    /// dividing the row count: round constants, selectors. None by default.
+    fn periodic(&self) -> Vec<Vec<Fp>> {
+        Vec::new()
+    }
     /// The boundary constraints, which carry the statement's public inputs.
     fn boundaries(&self) -> Vec<Boundary>;
     /// The bytes that bind a proof to this statement: the AIR's identity and

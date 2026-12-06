@@ -41,7 +41,7 @@ impl Air for Fib {
     fn constraints(&self) -> usize {
         3
     }
-    fn eval<F: Field>(&self, c: &[F], n: &[F], out: &mut [F]) {
+    fn eval<F: Field>(&self, c: &[F], n: &[F], _: &[F], out: &mut [F]) {
         out[0] = n[0] - c[1];
         out[1] = n[1] - c[0] - c[1];
         let x2 = c[2].square();

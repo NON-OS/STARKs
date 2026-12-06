@@ -8,6 +8,7 @@
 mod compose;
 pub mod deep;
 pub mod domain;
+pub mod periodic;
 mod prove;
 pub mod rows;
 mod verify;
@@ -98,6 +99,9 @@ pub(crate) fn start<A: Air>(air: &A, p: &Params) -> Transcript {
             .collect::<Vec<u8>>(),
     );
     t.absorb(&air.statement());
+    for col in air.periodic() {
+        t.absorb_fp(&col);
+    }
     t
 }
 

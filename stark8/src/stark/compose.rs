@@ -47,6 +47,7 @@ pub fn chunks<A: Air>(
     let (n, e) = (d.n(), 1usize << d.log_eval_blowup);
     let w_e = Fp::root_of_unity(d.log_rows + d.log_eval_blowup);
     let g_last = d.g().pow(n as u64 - 1);
+    let per = super::periodic::coeffs(&air.periodic());
     let bounds = air.boundaries();
     let rows: Vec<Fp> = bounds.iter().map(|b| d.g().pow(b.row as u64)).collect();
     let (nc, mut h) = (air.constraints(), vec![Fp3::ZERO; n * e]);
@@ -54,6 +55,8 @@ pub fn chunks<A: Air>(
     let mut sigma = SHIFT;
     for j in 0..e {
         let cols: Vec<Vec<Fp>> = trace.iter().map(|c| coset_evals(c, sigma, n)).collect();
+        let per_c = super::periodic::on_coset(&per, sigma, n);
+        let mut pv = vec![Fp::ZERO; per.len()];
         let (xn1, _) = transition_divisor(sigma, n, g_last);
         let zinv = xn1.inv();
         let mut xs = Vec::with_capacity(n);
@@ -72,7 +75,10 @@ pub fn chunks<A: Air>(
                 cur[c] = col[k];
                 nxt[c] = col[(k + 1) % n];
             }
-            air.eval(&cur, &nxt, &mut out);
+            for (v, col) in pv.iter_mut().zip(&per_c) {
+                *v = col[k % col.len()];
+            }
+            air.eval(&cur, &nxt, &pv, &mut out);
             let t = (xs[k] - g_last) * zinv;
             let mut acc = Fp3::ZERO;
             for (c, &v) in out.iter().enumerate() {

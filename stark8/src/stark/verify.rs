@@ -53,8 +53,13 @@ pub fn verify<A: Air>(air: &A, proof: &Proof, p: &Params) -> Result<(), Refusal>
     let gz = z.scale(d.g());
 
     // H(z) from the claims, against Σ z^{jn} H_j(z).
+    let per = air.periodic();
+    if !super::periodic::fits(&per, d.n()) {
+        return Err(Refusal::Shape);
+    }
+    let per_z = super::periodic::at(&super::periodic::coeffs(&per), z, d.n());
     let mut c = vec![Fp3::ZERO; air.constraints()];
-    air.eval(&proof.trace_z, &proof.trace_gz, &mut c);
+    air.eval(&proof.trace_z, &proof.trace_gz, &per_z, &mut c);
     let g_last = d.g().pow(d.n() as u64 - 1);
     let (zn1, zg) = transition_divisor(z, d.n(), g_last);
     let tf = zg * zn1.inv();
