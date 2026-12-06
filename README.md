@@ -206,7 +206,9 @@ proof system ([docs/20-format8.md](docs/20-format8.md)); the transfer has no for
 | conjectured | 126 bits | 182 bits |
 | zero knowledge | yes | yes |
 | attestation verifier | | 1.5 ms |
-| on-chain verifier | | 866,612 execution gas and 56.8 kB of calldata for an attestation-sized proof at the on-chain set; the 330k validation target is not yet met ([docs/20 §8](docs/20-format8.md)) |
+| on-chain verifier (measurement instrument) | | 872,780 execution gas and 57.7 kB of calldata for an attestation-sized proof at the on-chain set ([docs/22](docs/22-format8-on-chain.md)) |
+| one transfer, one transaction | | about 1.3M to 1.5M gas at 100 provable bits, floor term binding; 600k not reached ([docs/22](docs/22-format8-on-chain.md)) |
+| reference verifier | | Python, run differentially against the gate in CI ([ref/](ref/README.md)) |
 
 The format 7 rows at 4 threads ran beside other compilation and read about 10 s slower than an idle
 run (43 s for the transfer). CI runs the harness on every push to `main` and publishes the table in

@@ -1,0 +1,46 @@
+# Format 8 on chain
+
+The protocol is in `20-format8.md`, the wire in `21-format8-zk-wire.md`.
+
+## The measurement instrument
+
+`evm/` holds a format 8 verifier in Solidity with Yul for the query work, compiled with solc 0.8.28
+and measured on titanoboa's local EVM under Prague rules; it is a pure static call (Keccak, the
+modexp precompile, arithmetic). It accepts the pinned proof in `spec/evm8/attest` and refuses a moved
+word, a flipped byte and a cut proof (`evm/tests`). The measurement set is
+`stark_params::points::EVM8_ATTEST`: rate 2^-12, 13 queries after a 28-bit grind, four-ary Merkle
+trees, 105.5 summed bits. The deliverable verifier is to be written in Vyper 0.4.3; this one measures.
+
+| step | execution gas |
+|---|---:|
+| the first complete verifier, Solidity throughout | 1,909,529 |
+| periodic columns and each query in Yul | 1,315,208 |
+| an F_p³ draw from one squeeze | 1,288,028 |
+| four-ary trees, rate 2^-12, 13 queries | 1,020,774 |
+| modexp powers, a straight-line fold, switch-placed levels | 858,576 |
+| split into one file a concern | 866,612 |
+| salted leaves, 16 bytes an opening | 872,780 |
+
+Of the last figure about 354k is the attestation circuit at z, whose nine periodic columns and
+Poseidon round a final-layer circuit designed for the EVM does not need, and about 39k is each query.
+
+## One transfer, one transaction
+
+A transaction carrying B bytes of proof and record and spending E in execution costs
+max(21000 + 16·B + E, 21000 + 40·B) under the calldata floor of EIP-7623. Proof bytes, measured on
+proved, encoded and verified attestation proofs (six entropies each, `stark8::wire`):
+
+| set | queries | version 1 | compact |
+|---|---:|---:|---:|
+| format 8, rate 2^-3 | 54 | 112,677 | 64,191 |
+| rate 2^-8 | 20 | 54,797 | 41,559 |
+| rate 2^-10 | 16 | 48,173 | 38,162 |
+| rate 2^-12 | 13 | 42,693 | 35,215 |
+
+At 100 provable bits the Johnson bound gives about b/2 bits a query; with the query grind capped at
+what a low-end laptop core does in under ten seconds (about 24 bits) and the rate at 2^-12, 13
+queries remain, each opening about four trees. With a 1,762-byte record, the floor term alone is
+40 · 37.0 kB ≈ 1.48M gas compact, about 1.31M with a Merkle cap and 25-byte digests (not built:
+both change the commitment). One transfer in one transaction under 600k total is out of reach at
+100 provable bits; what binds is the calldata floor times the query count times the bytes a query
+opens.
