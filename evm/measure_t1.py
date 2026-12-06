@@ -50,7 +50,9 @@ def main():
     words = json.load(open(os.path.join(SPEC, "words.json")))["words"]
     rows = []
     alpha, z, gammas, betas, pos = (c := v("t1_replay")).replay(proof[:3002], words)
-    rows.append(("transcript", gas(c), None))
+    y, _ = deploy("src/T1Replay.sol", "T1Replay", via_ir=False)
+    y.replay(proof, words)
+    rows.append(("transcript", gas(c), gas(y)))
     offs = (c := v("t1_merkle")).check(proof, pos)
     y, _ = deploy("src/T1Merkle.sol", "T1Merkle")
     y.check(proof, pos)

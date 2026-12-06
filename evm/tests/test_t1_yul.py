@@ -101,3 +101,28 @@ def test_deep_agrees_and_costs(chain):
         bad[at:at + 8] = (2**64 - 1).to_bytes(8, "big")
         with boa.reverts():
             yul.deep(bytes(bad), offs, pos, list(z), list(gammas))
+
+
+def test_the_transcript_agrees_and_costs():
+    import json
+    pr = proof()
+    words = json.load(open(os.path.join(SPEC, "words.json")))["words"]
+    yul, size = deploy("src/T1Replay.sol", "T1Replay", via_ir=False)
+    out = list(yul.replay(pr, words))
+    ga = gas(yul)
+    kat = [[int(x) for x in ln.split()[1:]] for ln in open(os.path.join(SPEC, "kat.txt"))]
+    assert out == [x for row in kat for x in row]
+    vy = boa.load(os.path.join(ROOT, "vyper", "t1_replay.vy"))
+    vy.replay(pr[:3002], words)
+    gb = vy._computation.get_gas_used()
+    print(f"\ntranscript: Yul {ga} gas ({size} B), Vyper {gb} gas, Vyper / Yul {gb / ga:.2f}")
+    for at in (0, 2700, 2998):
+        bad = bytearray(pr)
+        bad[at] ^= 1
+        with boa.reverts():
+            yul.replay(bytes(bad), words)
+    for i, v in ((3, 2**64 - 2**32 + 1), (44, 2**61)):
+        w = list(words)
+        w[i] = v
+        with boa.reverts():
+            yul.replay(pr, w)
