@@ -14,7 +14,8 @@ or refusal class fails the build.
 | `wire.py` | the version 1 decoder | `stark8/src/wire` |
 | `merkle.py` | salted leaves, paths at any arity | `stark8/src/merkle.rs` |
 | `fri.py` | radix-8 FRI | `stark8/src/fri` |
-| `stark.py` | domains, caps, the verifier | `stark8/src/stark` |
+| `shape.py` | domains, caps, row constraints, the transcript's opening | `stark8/src/stark/domain.rs`, `caps.rs`, `rowsets.rs` |
+| `stark.py` | the verifier | `stark8/src/stark/verify.rs` |
 | `attest.py` | the attestation AIR | `air8/src/attest` |
 | `verify8.py` | one proof from the command line | `nox_verify::format8` |
 | `differential.py` | the differential test | `nox_verify/src/bin/verify8_cases.rs` |

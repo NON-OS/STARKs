@@ -7,44 +7,7 @@ import fri
 import merkle
 from field import (GENERATOR as SHIFT, P, add3, base, inv, inv3, mul3, pow3,
                    root_of_unity, scale3, sub3)
-from keccak import keccak256
-from transcript import Transcript, be64
-
-
-def domains(air, p):
-    """The shape format 8 gives `air` under `p` (the set and its caps), or
-    None beyond the caps."""
-    lr, md, q = air.log_rows, air.max_degree, p["queries"]
-    n, zk = 1 << lr, 2 * q + 2
-    stride = n - (q + 1)
-    caps = (1 <= lr <= p["max_log_rows"] and lr + p["log_blowup"] <= p["max_log_domain"]
-            and 1 <= md <= p["max_degree"]
-            and air.constraints + len(air.boundaries()) <= p["max_constraints"])
-    if not caps or stride <= 0 or n < zk + 2:
-        return None
-    if any(len(c) & (len(c) - 1) or len(c) > n for c in air.periodic()):
-        return None
-    if any(r > n - zk - 1 or c >= air.width for c, r, _ in air.boundaries()):
-        return None
-    deg = max(md * (n - 1) + zk + 1 - n, n - 2)
-    log_l = lr + p["log_blowup"]
-    log_d = log_l - p["log_blowup"]
-    folds = min(-(-max(log_d - p["final_log"], 0) // 3), log_d // 3)
-    return {"n": n, "zk": zk, "stride": stride, "chunks": -(-(deg + 1) // stride),
-            "log_l": log_l, "folds": folds, "last": 1 << (log_d - 3 * folds)}
-
-
-def start(air, p):
-    t = Transcript(b"NONOS-STARK8")
-    keys = ("log_blowup", "queries", "query_grind", "commit_grind", "deep_grind",
-            "final_log", "log_arity")
-    t.absorb(b"".join(p[k].to_bytes(4, "big") for k in keys))
-    t.absorb(b"".join(be64(v) for v in (air.width, air.log_rows, air.max_degree,
-                                        air.constraints)))
-    t.absorb(air.statement())
-    t.absorb(keccak256(b"".join(be64(len(c)) + b"".join(be64(v) for v in c)
-                                for c in air.periodic())))
-    return t
+from shape import domains, row_constraints, row_sets, start
 
 
 def periodic_at(cols, x, n):
@@ -75,7 +38,8 @@ def verify(air, pr, p, rec=lambda name, v: None):
     bounds = air.boundaries()
     a1, alpha = t.draw_fp3(), [(1, 0, 0)]
     rec("alpha", a1)
-    for _ in range(air.constraints + len(bounds) - 1):
+    rc = row_constraints(air)
+    for _ in range(air.constraints + len(rc) + len(bounds) - 1):
         alpha.append(mul3(alpha[-1], a1))
     t.absorb(pr["comp_root"])
     while True:
@@ -94,7 +58,18 @@ def verify(air, pr, p, rec=lambda name, v: None):
     h = (0, 0, 0)
     for ci, ai in zip(c, alpha):
         h = add3(h, mul3(mul3(ai, ci), tf))
-    for (col, row, val), ai in zip(bounds, alpha[air.constraints:]):
+    if rc:
+        per = periodic_at(air.periodic(), z, n)
+        vals = air.eval_rows(pr["trace_z"], pr["trace_gz"], per)
+        zs = []
+        for st in row_sets(air):
+            v = (1, 0, 0)
+            for r in st:
+                v = mul3(v, sub3(z, base(pow(g, r, P))))
+            zs.append(inv3(v))
+        for v, k, ai in zip(vals, rc, alpha[air.constraints:]):
+            h = add3(h, mul3(mul3(ai, v), zs[k]))
+    for (col, row, val), ai in zip(bounds, alpha[air.constraints + len(rc):]):
         num = sub3(pr["trace_z"][col], base(val))
         h = add3(h, mul3(mul3(ai, num), inv3(sub3(z, base(pow(g, row, P))))))
     zs, acc = pow3(z, d["stride"]), (0, 0, 0)
