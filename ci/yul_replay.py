@@ -1,6 +1,7 @@
 # NONOS Operating System (AGPL-3.0-or-later)
 """The Solidity of ci/gen_yul_replay.py ($-substituted). The transcript
-buffer is at 0x3000: the state, the domain byte, then the data."""
+buffer is at 0x1c00, past the output array Solidity allocates at 0x80
+(which the part checks): the state, the domain byte, then the data."""
 
 from string import Template
 
@@ -17,11 +18,11 @@ contract T1Replay {
     function replay(bytes calldata proof, uint256[66] calldata words) external view returns (uint256[$nout] memory out) {
         assembly ("memory-safe") {
             function absorb(s, len) -> t {
-                // The data is already at 0x3021.
-                mstore(0x3000, s) mstore8(0x3020, 0) t := keccak256(0x3000, add(33, len))
+                // The data is already at 0x1c21.
+                mstore(0x1c00, s) mstore8(0x1c20, 0) t := keccak256(0x1c00, add(33, len))
             }
             function squeeze(s, i) -> b {
-                mstore(0x3100, s) mstore8(0x3120, 1) mstore(0x3121, shl(192, i)) b := keccak256(0x3100, 41)
+                mstore(0x1d00, s) mstore8(0x1d20, 1) mstore(0x1d21, shl(192, i)) b := keccak256(0x1d00, 41)
             }
             function draw3(s, i0) -> x0, x1, x2, i {
                 i := i0
@@ -34,10 +35,10 @@ contract T1Replay {
                 }
             }
             function grind(s, at, bits) -> t {
-                calldatacopy(0x3121, at, 8)
-                mstore(0x3100, s) mstore8(0x3120, 2)
-                if shr(sub(256, bits), keccak256(0x3100, 41)) { revert(0, 0) }
-                calldatacopy(0x3021, at, 8)
+                calldatacopy(0x1d21, at, 8)
+                mstore(0x1d00, s) mstore8(0x1d20, 2)
+                if shr(sub(256, bits), keccak256(0x1d00, 41)) { revert(0, 0) }
+                calldatacopy(0x1c21, at, 8)
                 t := absorb(s, 8)
             }
             function mul3(a0, a1, a2, b0, b1, b2) -> c0, c1, c2 {
@@ -50,19 +51,20 @@ contract T1Replay {
                 for { let j := 0 } lt(j, k) { j := add(j, 1) } { a0, a1, a2 := mul3(a0, a1, a2, a0, a1, a2) }
                 r := and(eq(a0, 1), iszero(or(a1, a2)))
             }
+            if iszero(eq(out, 0x80)) { revert(0, 0) }
             let base := add(36, calldataload(4))
             if or(lt(calldataload(add(4, calldataload(4))), $head1), iszero(eq(shr(216, calldataload(base)), 0x4e4f583802))) { revert(0, 0) }
             // The statement: words below p, the four amounts below 2^61.
-            mstore(0x3021, 0x4e4f4e4f532d5452414e534645522d3800000000000000000000000000000000)
+            mstore(0x1c21, 0x4e4f4e4f532d5452414e534645522d3800000000000000000000000000000000)
 $words
             let s := absorb($prefix, 544)
-            mstore(0x3021, $per) s := absorb(s, 32)
-            mstore(0x3021, $rows) s := absorb(s, 32)
-            mstore(0x303a, 0) calldatacopy(0x3021, add(base, 5), 25) s := absorb(s, 32)
+            mstore(0x1c21, $per) s := absorb(s, 32)
+            mstore(0x1c21, $rows) s := absorb(s, 32)
+            mstore(0x1c3a, 0) calldatacopy(0x1c21, add(base, 5), 25) s := absorb(s, 32)
             let i := 0
             let a0, a1, a2, _i := draw3(s, 0)
             mstore(out, a0) mstore(add(out, 32), a1) mstore(add(out, 64), a2)
-            mstore(0x303a, 0) calldatacopy(0x3021, add(base, 30), 25) s := absorb(s, 32)
+            mstore(0x1c3a, 0) calldatacopy(0x1c21, add(base, 30), 25) s := absorb(s, 32)
             // z, off the trace domain and the evaluation coset.
             for {} 1 {} {
                 let z0, z1, z2, j := draw3(s, i)
@@ -77,20 +79,20 @@ $words
                 if off { mstore(add(out, 96), z0) mstore(add(out, 128), z1) mstore(add(out, 160), z2) break }
                 if gt(i, 64) { revert(0, 0) }
             }
-            calldatacopy(0x3021, add(base, $at_tz), $tw) s := absorb(s, $tw)
-            calldatacopy(0x3021, add(base, $at_tgz), $tw) s := absorb(s, $tw)
-            calldatacopy(0x3021, add(base, $at_cz), $cw) s := absorb(s, $cw)
+            calldatacopy(0x1c21, add(base, $at_tz), $tw) s := absorb(s, $tw)
+            calldatacopy(0x1c21, add(base, $at_tgz), $tw) s := absorb(s, $tw)
+            calldatacopy(0x1c21, add(base, $at_cz), $cw) s := absorb(s, $cw)
             s := grind(s, add(base, $at_dn), $deep_grind)
             // DEEP's coefficients: the state and the squeeze tag set once, each
             // block's counter written in place; a block with a word at or above
             // p is skipped, as draw3 does.
-            mstore(0x3100, s) mstore8(0x3120, 1)
+            mstore(0x1d00, s) mstore8(0x1d20, 1)
             {
                 let o := add(out, 192)
                 let end := add(o, $gbytes)
                 for { i := 0 } lt(o, end) { i := add(i, 1) } {
-                    mstore(0x3121, shl(192, i))
-                    let b := keccak256(0x3100, 41)
+                    mstore(0x1d21, shl(192, i))
+                    let b := keccak256(0x1d00, 41)
                     let g0 := shr(192, b)
                     let g1 := and(shr(128, b), 0xFFFFFFFFFFFFFFFF)
                     let g2 := and(shr(64, b), 0xFFFFFFFFFFFFFFFF)
@@ -101,13 +103,13 @@ $words
                 }
             }
             for { let l := 0 } lt(l, $folds) { l := add(l, 1) } {
-                mstore(0x303a, 0) calldatacopy(0x3021, add(base, add($at_fr, mul(25, l))), 25) s := absorb(s, 32)
+                mstore(0x1c3a, 0) calldatacopy(0x1c21, add(base, add($at_fr, mul(25, l))), 25) s := absorb(s, 32)
                 s := grind(s, add(base, add($at_cn, shl(3, l))), $commit_grind)
                 let b0, b1, b2, j := draw3(s, 0)
                 let o := add(out, add($at_betas, mul(96, l)))
                 mstore(o, b0) mstore(add(o, 32), b1) mstore(add(o, 64), b2)
             }
-            calldatacopy(0x3021, add(base, $at_last), $lw) s := absorb(s, $lw)
+            calldatacopy(0x1c21, add(base, $at_last), $lw) s := absorb(s, $lw)
             s := grind(s, add(base, $at_qn), $query_grind)
             for { let k := 0 } lt(k, $q) { k := add(k, 1) } {
                 mstore(add(out, add($at_pos, shl(5, k))), and(shr(192, squeeze(s, k)), $lmask))
