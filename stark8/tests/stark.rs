@@ -140,3 +140,44 @@ fn false_statements_and_tampering_are_refused() {
     assert_eq!(verify(&a, &bad, &P), Err(Refusal::Shape));
     assert!(verify(&a, &proof, &Params { queries: 21, ..P }).is_err());
 }
+
+/// An AIR past the caps is refused by both sides, whatever its trace.
+struct Wide(Fib);
+
+impl Air for Wide {
+    fn width(&self) -> usize {
+        self.0.width()
+    }
+    fn log_rows(&self) -> u32 {
+        self.0.log_rows()
+    }
+    fn max_degree(&self) -> usize {
+        stark8::stark::caps::MAX_DEGREE + 1
+    }
+    fn constraints(&self) -> usize {
+        self.0.constraints()
+    }
+    fn eval<F: Field>(&self, c: &[F], n: &[F], p: &[F], out: &mut [F]) {
+        self.0.eval(c, n, p, out)
+    }
+    fn boundaries(&self) -> Vec<Boundary> {
+        self.0.boundaries()
+    }
+    fn statement(&self) -> Vec<u8> {
+        self.0.statement()
+    }
+}
+
+#[test]
+fn an_air_beyond_the_caps_is_refused() {
+    let a = air(6, false);
+    let proof = prove(&a, &trace(6, false), &P).unwrap();
+    assert_eq!(
+        verify(&Wide(air(6, false)), &proof, &P),
+        Err(Refusal::Shape)
+    );
+    assert_eq!(
+        prove(&Wide(air(6, false)), &trace(6, false), &P),
+        Err(ProveError::Shape)
+    );
+}

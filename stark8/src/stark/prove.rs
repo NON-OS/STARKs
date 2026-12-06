@@ -21,7 +21,8 @@ pub enum ProveError {
 /// Prove that `trace` (columns of 2^log_rows values) satisfies `air`.
 pub fn prove<A: Air>(air: &A, trace: &[Vec<Fp>], p: &Params) -> Result<Proof, ProveError> {
     let d = Domains::new(air.log_rows(), air.max_degree(), p.log_blowup);
-    let bad_periodic = !super::periodic::fits(&air.periodic(), d.n());
+    let bad_periodic =
+        !super::periodic::fits(&air.periodic(), d.n()) || !super::caps::admits(air, p);
     if bad_periodic || trace.len() != air.width() || trace.iter().any(|c| c.len() != d.n()) {
         return Err(ProveError::Shape);
     }

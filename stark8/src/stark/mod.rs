@@ -5,6 +5,7 @@
 //! claims at z and gz, grind, draw independent DEEP coefficients, and run FRI
 //! on the DEEP polynomial over L.
 
+pub mod caps;
 mod compose;
 pub mod deep;
 pub mod domain;
@@ -13,6 +14,7 @@ mod prove;
 pub mod rows;
 mod verify;
 
+pub use caps::FORMAT8;
 pub use prove::{prove, ProveError};
 pub use verify::{verify, Refusal};
 

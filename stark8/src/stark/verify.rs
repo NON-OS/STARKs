@@ -29,6 +29,9 @@ pub enum Refusal {
 }
 
 pub fn verify<A: Air>(air: &A, proof: &Proof, p: &Params) -> Result<(), Refusal> {
+    if !super::caps::admits(air, p) {
+        return Err(Refusal::Shape);
+    }
     let d = Domains::new(air.log_rows(), air.max_degree(), p.log_blowup);
     let w = air.width();
     let shape = proof.trace_z.len() == w
