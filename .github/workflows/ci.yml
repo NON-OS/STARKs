@@ -169,3 +169,19 @@ jobs:
       - run: cargo test -p stark_params
       - run: cargo build -p stark_params --lib --no-default-features --target x86_64-unknown-none
       - run: cargo run -q -p stark_params --bin soundness >> "$GITHUB_STEP_SUMMARY"
+
+  format8:
+    name: format 8 engine
+    needs: hygiene
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: rustup target add x86_64-unknown-none
+      # Field, transform, Keccak and FRI against their references; the
+      # protocol end to end with honest, broken and tampered proofs.
+      - run: cargo test --release -p stark8
+      # A kernel and a bootloader link it: nothing may reach for std.
+      - run: cargo build --release -p stark8 --lib --target x86_64-unknown-none
