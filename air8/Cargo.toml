@@ -10,11 +10,10 @@ name = "air8"
 
 [dependencies]
 stark8 = { path = "../stark8" }
-# Poseidon's MDS matrix and round constants have one home, the engine's
-# Poseidon; this crate reads them from it and never restates them.
-nonos-stark = { path = "../nonos-stark", default-features = false }
 
 [dev-dependencies]
 # The format 7 statement, to hold the format 8 circuit to the same leaf,
 # compression and root.
 stark_proofs = { path = "../stark_proofs", features = ["fri8"] }
+# Format 7's Poseidon, to hold the pinned constants to it.
+nonos-stark = { path = "../nonos-stark", default-features = false }

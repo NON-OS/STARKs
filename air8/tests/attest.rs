@@ -107,6 +107,31 @@ fn a_witness_for_another_slot_does_not_make_a_trace() {
 
 #[test]
 fn the_pinned_poseidon_constants_are_the_engines() {
+    use nonos_stark::air::Poseidon as Engine;
+    use nonos_stark::field::Fp as Fp7;
+    use std::fmt::Write;
     let pinned = include_str!("../../spec/attest8/poseidon.txt");
     assert_eq!(air8::poseidon::Params::new().as_text(), pinned);
+    // Format 7's matrix, read off its round on unit vectors with zero
+    // constants (M · sbox(e_i) = M e_i, as 1^7 = 1), and its constants.
+    let e = Engine::new(air8::poseidon::LOG_ROUNDS, [Fp7::ZERO; 4]);
+    let cols: Vec<_> = (0..8)
+        .map(|i| {
+            let mut unit = [Fp7::ZERO; 8];
+            unit[i] = Fp7::ONE;
+            e.round_with_rc(&unit, &[Fp7::ZERO; 8])
+        })
+        .collect();
+    let mut text = String::new();
+    for j in 0..8 {
+        for (i, col) in cols.iter().enumerate() {
+            let _ = writeln!(text, "mds {j} {i} {}", col[j].to_u64());
+        }
+    }
+    for r in 0..air8::poseidon::ROUNDS {
+        for (i, v) in e.round_constant(r).iter().enumerate() {
+            let _ = writeln!(text, "rc {r} {i} {}", v.to_u64());
+        }
+    }
+    assert_eq!(text, pinned);
 }

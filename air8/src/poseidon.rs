@@ -1,15 +1,13 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
-//! Poseidon over Goldilocks, width 8, x^7, every round full, as the engine
-//! defines it (`nonos_stark::air::Poseidon`), read into format 8 types.
+//! Poseidon over Goldilocks, width 8, x^7, every round full, the permutation
+//! format 7's engine defines (`nonos_stark::air::Poseidon`).
 //!
-//! The round constants are read by round. The MDS matrix is read off the
-//! engine's own round function: a round on the unit vector e_i with zero
-//! constants is M · sbox(e_i) = M e_i, column i, since 1^7 = 1. So no constant
-//! is restated here, and the two engines cannot drift.
+//! The matrix and the round constants are read from their pinned text,
+//! `spec/attest8/poseidon.txt`, one `mds <row> <col> <value>` or
+//! `rc <round> <lane> <value>` line each. A test holds that text to format 7's
+//! engine, so this crate needs no part of it to build.
 
-use nonos_stark::air::Poseidon as Engine;
-use nonos_stark::field::Fp as Fp7;
 use stark8::field::Field;
 use stark8::Fp;
 
@@ -25,24 +23,32 @@ pub struct Params {
     pub rc: [[Fp; WIDTH]; ROUNDS],
 }
 
-fn to8(x: Fp7) -> Fp {
-    Fp::new(x.to_u64())
-}
+/// The pinned constants.
+const TEXT: &str = include_str!("../../spec/attest8/poseidon.txt");
 
 impl Params {
+    /// The constants of `TEXT`. Every entry is present exactly once in the
+    /// pinned file; a test holds it to the engine and to `as_text`.
     pub fn new() -> Params {
-        let e = Engine::new(LOG_ROUNDS, [Fp7::ZERO; RATE]);
-        let mut mds = [[Fp::ZERO; WIDTH]; WIDTH];
-        for i in 0..WIDTH {
-            let mut unit = [Fp7::ZERO; WIDTH];
-            unit[i] = Fp7::ONE;
-            let col = e.round_with_rc(&unit, &[Fp7::ZERO; WIDTH]);
-            for (j, v) in col.iter().enumerate() {
-                mds[j][i] = to8(*v);
+        let mut p = Params {
+            mds: [[Fp::ZERO; WIDTH]; WIDTH],
+            rc: [[Fp::ZERO; WIDTH]; ROUNDS],
+        };
+        for line in TEXT.lines() {
+            let mut w = line.split(' ');
+            let (kind, a, b, v) = (w.next(), w.next(), w.next(), w.next());
+            let num = |x: Option<&str>| x.and_then(|t| t.parse::<u64>().ok());
+            let (Some(a), Some(b), Some(v)) = (num(a), num(b), num(v)) else {
+                continue;
+            };
+            let (a, b, v) = (a as usize, b as usize, Fp::new(v));
+            match kind {
+                Some("mds") if a < WIDTH && b < WIDTH => p.mds[a][b] = v,
+                Some("rc") if a < ROUNDS && b < WIDTH => p.rc[a][b] = v,
+                _ => {}
             }
         }
-        let rc = core::array::from_fn(|r| e.round_constant(r).map(to8));
-        Params { mds, rc }
+        p
     }
 
     /// One round: x^7 on every lane, the matrix, then `rc`.
