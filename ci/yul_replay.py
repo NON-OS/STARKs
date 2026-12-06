@@ -54,12 +54,7 @@ contract T1Replay {
             if or(lt(calldataload(add(4, calldataload(4))), $head1), iszero(eq(shr(216, calldataload(base)), 0x4e4f583802))) { revert(0, 0) }
             // The statement: words below p, the four amounts below 2^61.
             mstore(0x3021, 0x4e4f4e4f532d5452414e534645522d3800000000000000000000000000000000)
-            for { let i := 0 } lt(i, 66) { i := add(i, 1) } {
-                let w := calldataload(add(36, shl(5, i)))
-                if iszero(lt(w, 0xFFFFFFFF00000001)) { revert(0, 0) }
-                if and(iszero(lt(i, 44)), lt(i, 48)) { if shr(61, w) { revert(0, 0) } }
-                mstore(add(0x3031, shl(3, i)), shl(192, w))
-            }
+$words
             let s := absorb($prefix, 544)
             mstore(0x3021, $per) s := absorb(s, 32)
             mstore(0x3021, $rows) s := absorb(s, 32)

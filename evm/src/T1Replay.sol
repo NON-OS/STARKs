@@ -48,12 +48,74 @@ contract T1Replay {
             if or(lt(calldataload(add(4, calldataload(4))), 4314), iszero(eq(shr(216, calldataload(base)), 0x4e4f583802))) { revert(0, 0) }
             // The statement: words below p, the four amounts below 2^61.
             mstore(0x3021, 0x4e4f4e4f532d5452414e534645522d3800000000000000000000000000000000)
-            for { let i := 0 } lt(i, 66) { i := add(i, 1) } {
-                let w := calldataload(add(36, shl(5, i)))
-                if iszero(lt(w, 0xFFFFFFFF00000001)) { revert(0, 0) }
-                if and(iszero(lt(i, 44)), lt(i, 48)) { if shr(61, w) { revert(0, 0) } }
-                mstore(add(0x3031, shl(3, i)), shl(192, w))
-            }
+            let bad := 0
+            { let w := calldataload(36) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12337, shl(192, w)) }
+            { let w := calldataload(68) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12345, shl(192, w)) }
+            { let w := calldataload(100) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12353, shl(192, w)) }
+            { let w := calldataload(132) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12361, shl(192, w)) }
+            { let w := calldataload(164) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12369, shl(192, w)) }
+            { let w := calldataload(196) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12377, shl(192, w)) }
+            { let w := calldataload(228) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12385, shl(192, w)) }
+            { let w := calldataload(260) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12393, shl(192, w)) }
+            { let w := calldataload(292) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12401, shl(192, w)) }
+            { let w := calldataload(324) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12409, shl(192, w)) }
+            { let w := calldataload(356) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12417, shl(192, w)) }
+            { let w := calldataload(388) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12425, shl(192, w)) }
+            { let w := calldataload(420) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12433, shl(192, w)) }
+            { let w := calldataload(452) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12441, shl(192, w)) }
+            { let w := calldataload(484) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12449, shl(192, w)) }
+            { let w := calldataload(516) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12457, shl(192, w)) }
+            { let w := calldataload(548) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12465, shl(192, w)) }
+            { let w := calldataload(580) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12473, shl(192, w)) }
+            { let w := calldataload(612) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12481, shl(192, w)) }
+            { let w := calldataload(644) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12489, shl(192, w)) }
+            { let w := calldataload(676) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12497, shl(192, w)) }
+            { let w := calldataload(708) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12505, shl(192, w)) }
+            { let w := calldataload(740) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12513, shl(192, w)) }
+            { let w := calldataload(772) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12521, shl(192, w)) }
+            { let w := calldataload(804) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12529, shl(192, w)) }
+            { let w := calldataload(836) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12537, shl(192, w)) }
+            { let w := calldataload(868) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12545, shl(192, w)) }
+            { let w := calldataload(900) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12553, shl(192, w)) }
+            { let w := calldataload(932) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12561, shl(192, w)) }
+            { let w := calldataload(964) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12569, shl(192, w)) }
+            { let w := calldataload(996) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12577, shl(192, w)) }
+            { let w := calldataload(1028) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12585, shl(192, w)) }
+            { let w := calldataload(1060) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12593, shl(192, w)) }
+            { let w := calldataload(1092) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12601, shl(192, w)) }
+            { let w := calldataload(1124) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12609, shl(192, w)) }
+            { let w := calldataload(1156) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12617, shl(192, w)) }
+            { let w := calldataload(1188) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12625, shl(192, w)) }
+            { let w := calldataload(1220) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12633, shl(192, w)) }
+            { let w := calldataload(1252) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12641, shl(192, w)) }
+            { let w := calldataload(1284) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12649, shl(192, w)) }
+            { let w := calldataload(1316) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12657, shl(192, w)) }
+            { let w := calldataload(1348) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12665, shl(192, w)) }
+            { let w := calldataload(1380) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12673, shl(192, w)) }
+            { let w := calldataload(1412) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12681, shl(192, w)) }
+            { let w := calldataload(1444) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) bad := or(bad, shr(61, w)) mstore(12689, shl(192, w)) }
+            { let w := calldataload(1476) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) bad := or(bad, shr(61, w)) mstore(12697, shl(192, w)) }
+            { let w := calldataload(1508) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) bad := or(bad, shr(61, w)) mstore(12705, shl(192, w)) }
+            { let w := calldataload(1540) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) bad := or(bad, shr(61, w)) mstore(12713, shl(192, w)) }
+            { let w := calldataload(1572) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12721, shl(192, w)) }
+            { let w := calldataload(1604) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12729, shl(192, w)) }
+            { let w := calldataload(1636) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12737, shl(192, w)) }
+            { let w := calldataload(1668) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12745, shl(192, w)) }
+            { let w := calldataload(1700) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12753, shl(192, w)) }
+            { let w := calldataload(1732) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12761, shl(192, w)) }
+            { let w := calldataload(1764) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12769, shl(192, w)) }
+            { let w := calldataload(1796) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12777, shl(192, w)) }
+            { let w := calldataload(1828) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12785, shl(192, w)) }
+            { let w := calldataload(1860) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12793, shl(192, w)) }
+            { let w := calldataload(1892) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12801, shl(192, w)) }
+            { let w := calldataload(1924) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12809, shl(192, w)) }
+            { let w := calldataload(1956) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12817, shl(192, w)) }
+            { let w := calldataload(1988) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12825, shl(192, w)) }
+            { let w := calldataload(2020) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12833, shl(192, w)) }
+            { let w := calldataload(2052) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12841, shl(192, w)) }
+            { let w := calldataload(2084) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12849, shl(192, w)) }
+            { let w := calldataload(2116) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12857, shl(192, w)) }
+            if bad { revert(0, 0) }
             let s := absorb(0xc42d3b81a1cc2d2a1097812622a56e4b331e526a1aa0c29a533f02607b64612d, 544)
             mstore(0x3021, 0xa79c920ecced3373c6505326ad64388ac6849ebb20717de96778ea72348760f2) s := absorb(s, 32)
             mstore(0x3021, 0x3bf9775768b05c8b7cf9b7b0f38c9b6ffc049b8e43a01906022296d414161975) s := absorb(s, 32)
