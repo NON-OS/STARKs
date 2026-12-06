@@ -81,9 +81,13 @@ def verify(air, pr, p, rec=lambda name, v: None):
         t.absorb_fp3(xs)
     if not t.check_grind(pr["deep_nonce"], p["deep_grind"]):
         return "grind"
-    gammas = [t.draw_fp3() for _ in range(2 * w + d["chunks"])]
+    # gamma for each column, shared by z and gz, gamma'' for each chunk, then
+    # delta (docs/27-deep-delta.md).
+    gammas = [t.draw_fp3() for _ in range(w + d["chunks"])]
     for x in gammas:
         rec("gamma", x)
+    delta = t.draw_fp3()
+    rec("delta", delta)
     try:
         layer0 = fri.verify(pr, SHIFT, d["log_l"], d["folds"], p["queries"],
                             p["commit_grind"], p["query_grind"], p["log_arity"], t, rec,
@@ -102,11 +106,11 @@ def verify(air, pr, p, rec=lambda name, v: None):
         a = b = (0, 0, 0)
         for i in range(w):
             a = add3(a, mul3(gammas[i], sub3(base(tr[i]), pr["trace_z"][i])))
-            b = add3(b, mul3(gammas[w + i], sub3(base(tr[i]), pr["trace_gz"][i])))
+            b = add3(b, mul3(gammas[i], sub3(base(tr[i]), pr["trace_gz"][i])))
         for j in range(d["chunks"]):
             hj = tuple(cr[3 * j:3 * j + 3])
-            a = add3(a, mul3(gammas[2 * w + j], sub3(hj, pr["comp_z"][j])))
-        dx = add3(add3(mul3(a, inv3(sub3(x, z))), mul3(b, inv3(sub3(x, gz)))),
+            a = add3(a, mul3(gammas[w + j], sub3(hj, pr["comp_z"][j])))
+        dx = add3(add3(mul3(a, inv3(sub3(x, z))), mul3(delta, mul3(b, inv3(sub3(x, gz))))),
                   tuple(cr[-3:]))
         if dx != vals[pos // m]:
             return "deep"

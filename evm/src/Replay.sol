@@ -18,10 +18,21 @@ library Replay {
     uint256 internal constant LAST = FN + 8 * K.FOLDS;
     uint256 internal constant QN = LAST + 24 * K.LAST;
 
-    /// The independent DEEP coefficients: γ for t(z), γ' for t(gz), γ'' for the chunks.
+    /// The DEEP coefficients as drawn (docs/27-deep-delta.md): γ for each
+    /// column, γ'' for each chunk, then δ; laid out as γ for t(z), δ γ for
+    /// t(gz) and γ'' for the chunks, the weights the sums below read.
     function gammas(uint256 t) internal pure returns (uint256[] memory g) {
         g = new uint256[](3 * (2 * W + K.CHUNKS));
-        for (uint256 i = 0; i < 2 * W + K.CHUNKS; i++) (g[3 * i], g[3 * i + 1], g[3 * i + 2]) = T.drawFp3(t);
+        for (uint256 i = 0; i < W; i++) (g[3 * i], g[3 * i + 1], g[3 * i + 2]) = T.drawFp3(t);
+        for (uint256 j = 0; j < K.CHUNKS; j++) {
+            uint256 k = 3 * (2 * W + j);
+            (g[k], g[k + 1], g[k + 2]) = T.drawFp3(t);
+        }
+        (uint256 d0, uint256 d1, uint256 d2) = T.drawFp3(t);
+        for (uint256 i = 0; i < W; i++) {
+            uint256 j = 3 * (W + i);
+            (g[j], g[j + 1], g[j + 2]) = Field.mul3(d0, d1, d2, g[3 * i], g[3 * i + 1], g[3 * i + 2]);
+        }
     }
 
     /// The DEEP sum's constant parts: a = Σ γ t(z) + Σ γ'' H'(z), b = Σ γ' t(gz).
