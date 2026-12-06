@@ -50,24 +50,6 @@ jobs:
       - run: cargo build --release --workspace --features parallel
       - run: cargo build --release --workspace --all-targets --features parallel --exclude nox_verify
 
-  circuits:
-    name: circuits (${{ matrix.build }})
-    needs: hygiene
-    runs-on: ubuntu-latest
-    # Every suite proves real statements with their real grinds; on a hosted
-    # runner that is hours, so the job takes the runner's limit.
-    timeout-minutes: 360
-    strategy:
-      fail-fast: false
-      matrix:
-        build: ["parallel fri8", "parallel not_before", "parallel claim"]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-      - run: cargo test --release -p stark_proofs --features "${{ matrix.build }}" --lib
-      - run: cargo test --release -p nox_prover --features "${{ matrix.build }}"
-
   no_std:
     name: prove path without std
     needs: hygiene
@@ -205,6 +187,8 @@ jobs:
       - run: python3 ref/differential.py target/release/verify8_cases 96
       # Challenge by challenge, the reference draws what the engine drew.
       - run: python3 ref/kat.py
+      # Poseidon2 and the empty tree, against the pinned vectors.
+      - run: python3 ref/poseidon2.py
 
   reproducible:
     name: format 8 builds, clean, reproducible

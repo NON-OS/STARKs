@@ -1,0 +1,34 @@
+# NONOS Operating System (AGPL-3.0-or-later)
+# Format 7's circuit suites, which prove real statements with their real
+# grinds: hours on a hosted runner. Format 7 (78 summed bits) is being
+# retired; these run nightly and on demand, off main's required checks.
+
+name: format7
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  circuits:
+    name: circuits (${{ matrix.build }})
+    runs-on: ubuntu-latest
+    # Every suite proves real statements with their real grinds; on a hosted
+    # runner that is hours, so the job takes the runner's limit.
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        build: ["parallel fri8", "parallel not_before", "parallel claim"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --release -p stark_proofs --features "${{ matrix.build }}" --lib
+      - run: cargo test --release -p nox_prover --features "${{ matrix.build }}"
