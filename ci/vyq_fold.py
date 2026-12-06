@@ -17,37 +17,47 @@ ZETA_INV = inv(root_of_unity(3))
 INV8 = inv(8)
 
 
-def fft(names, w, tag):
-    """out[j] = sum_k names[k] w^(jk), radix 2: (lines, outputs)."""
+def fft(names, w, tag, bound=None):
+    """out[j] = sum_k names[k] w^(jk), radix 2: (lines, outputs). Reduced
+    lazily: a sum is a plain add, a difference adds the multiple of p above
+    its subtrahend, and only a twiddle's product is reduced; bound[name] is a
+    value's bound in multiples of p, inputs below p."""
+    bound = {} if bound is None else bound
     n = len(names)
     if n == 1:
         return [], names
-    le, e = fft(names[0::2], w * w % P, tag + "e")
-    lo, o = fft(names[1::2], w * w % P, tag + "o")
+    le, e = fft(names[0::2], w * w % P, tag + "e", bound)
+    lo, o = fft(names[1::2], w * w % P, tag + "o", bound)
     lines, out = le + lo, [None] * n
     for j in range(n // 2):
         c = pow(w, j, P)
-        t = o[j] if c == 1 else f"(unsafe_mul({o[j]}, {c}) % P)"
+        t, tb = (o[j], bound.get(o[j], 1)) if c == 1 else (f"(unsafe_mul({o[j]}, {c}) % P)", 1)
         a, b = f"{tag}{j}", f"{tag}{j + n // 2}"
-        lines.append(f"{a}: uint256 = unsafe_add({e[j]}, {t}) % P")
-        lines.append(f"{b}: uint256 = unsafe_sub(unsafe_add({e[j]}, P), {t}) % P")
+        lines.append(f"{a}: uint256 = unsafe_add({e[j]}, {t})")
+        lines.append(f"{b}: uint256 = unsafe_sub(unsafe_add({e[j]}, {tb * P}), {t})")
+        bound[a] = bound[b] = bound.get(e[j], 1) + tb
         out[j], out[j + n // 2] = a, b
     return lines, out
 
 
 def fold(v, pad):
     """Statements folding the 24 locals v (eight values, three coordinates
-    each) with r = (r0, r1, r2) into (f0, f1, f2), declared before."""
-    lines, g = [], []
+    each) with r = (r0, r1, r2) into (f0, f1, f2), declared before. The
+    inverse DFT's outputs stay below 8p and the Horner's running value below
+    9p, so each product in its inline multiplication is below 2^134."""
+    lines, g, bound = [], [], {}
     for c in range(3):
-        ls, out = fft([v[3 * k + c] for k in range(8)], ZETA_INV, f"q{c}_")
+        ls, out = fft([v[3 * k + c] for k in range(8)], ZETA_INV, f"q{c}_", bound)
         lines += ls
         g.append(out)
+    assert max(bound.values()) * P < 1 << 67
     # Horner in r from g_7, then times 1/8.
     lines += [f"f{c} = {g[c][7]}" for c in range(3)]
     for j in reversed(range(7)):
-        lines.append("f0, f1, f2 = f3.mul3(f0, f1, f2, r0, r1, r2)")
-        lines += [f"f{c} = unsafe_add(f{c}, {g[c][j]}) % P" for c in range(3)]
+        lines += [f"h{j}_0: uint256 = unsafe_add(unsafe_mul(f0, r0), unsafe_mul(2, unsafe_add(unsafe_mul(f1, r2), unsafe_mul(f2, r1)))) % P",
+                  f"h{j}_1: uint256 = unsafe_add(unsafe_add(unsafe_mul(f0, r1), unsafe_mul(f1, r0)), unsafe_mul(2, unsafe_mul(f2, r2))) % P",
+                  f"h{j}_2: uint256 = unsafe_add(unsafe_add(unsafe_mul(f0, r2), unsafe_mul(f1, r1)), unsafe_mul(f2, r0)) % P"]
+        lines += [f"f{c} = unsafe_add(h{j}_{c}, {g[c][j]})" for c in range(3)]
     lines += [f"f{c} = unsafe_mul(f{c}, {INV8}) % P" for c in range(3)]
     return [pad + ln for ln in lines]
 
@@ -64,4 +74,4 @@ def check():
                                "_mul": lambda a, b: a * b}, env)
     for j in range(8):
         want = sum(env[f"x{k}"] * pow(ZETA_INV, j * k, P) for k in range(8)) % P
-        assert env[out[j]] == want, f"output {j}"
+        assert env[out[j]] % P == want, f"output {j}"
