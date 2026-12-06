@@ -89,9 +89,12 @@ This is a commitment change and is not part of the pinned set.
 for the transfer AIR, checked against the Python reference for a token and for ETH
 (`evm/tests/test_transfer_ood.py`). The 214 row rules are straight-line code that
 `ci/gen_vyper_rules.py` writes from air8's program, in four contracts within 24,576 bytes each.
+The periodic columns are straight-line too (`ci/gen_vyper_periodic.py`), in barycentric form over
+their 122 nonzero values: one batch inversion of 36 points instead of 512 Horner steps.
 
 | part | gas |
 |---|---:|
-| 49 transition constraints (two Poseidon2 lanes) | 858,141 |
+| 14 periodic columns | 71,856 |
+| 49 transition constraints (two Poseidon2 lanes) | 407,449 |
 | 214 row rules over 42 row sets | 317,874 |
 | divisors, batch inversion, boundary | 536,956 |

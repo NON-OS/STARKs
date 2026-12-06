@@ -1,7 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! The transfer AIR's row rules and periodic columns as a Vyper module, for
 //! the on-chain verifier: every rule a short program for a stack machine,
-//! every row set its points g^r, every periodic column its coefficients.
+//! every row set its points g^r, every periodic column its nonzero values in
+//! barycentric form.
 //!
 //!     emit_vyper_transfer > evm/vyper/transfer_rules.vy
 //!
@@ -107,6 +108,45 @@ fn pack(v: &[String]) -> Vec<String> {
         .collect()
 }
 
+/// Each column's nonzero values as barycentric terms: the distinct points
+/// (w_m^i, and whether m is 64) as slots, and (c_i, slot, column).
+fn barycentric(cols: &[Vec<Fp>]) -> (Vec<String>, Vec<(u64, usize, usize)>) {
+    let (mut slots, mut terms) = (Vec::<(u64, bool)>::new(), Vec::new());
+    for (c, col) in cols.iter().enumerate() {
+        let m = col.len();
+        assert!(m == 32 || m == 64, "periods 32 and 64 only");
+        let w = Fp::root_of_unity(m.trailing_zeros());
+        let inv_m = Fp::new(m as u64).inv();
+        for (i, v) in col.iter().enumerate().filter(|(_, v)| **v != Fp::ZERO) {
+            let pt = (w.pow(i as u64).value(), m == 64);
+            let k = slots.iter().position(|s| *s == pt).unwrap_or_else(|| {
+                slots.push(pt);
+                slots.len() - 1
+            });
+            terms.push(((*v * w.pow(i as u64) * inv_m).value(), k, c));
+        }
+    }
+    let slots = slots
+        .iter()
+        .map(|&(p, b)| (p as u128 | (b as u128) << 64).to_string())
+        .collect();
+    (slots, terms)
+}
+
+fn pack_terms(t: &[(u64, usize, usize)]) -> Vec<String> {
+    t.chunks(3)
+        .map(|c| {
+            let e = |&(v, k, col): &(u64, usize, usize)| v as u128 | (k as u128) << 64 | (col as u128) << 72;
+            let x: Vec<u128> = c.iter().map(e).collect();
+            let (a, b, d) = (x[0], *x.get(1).unwrap_or(&0), *x.get(2).unwrap_or(&0));
+            // a at bit 0, b at bit 80, d at bit 160, as (hi, lo) halves.
+            let lo = a | (b << 80);
+            let hi = (b >> 48) | (d << 32);
+            decimal(hi, lo)
+        })
+        .collect()
+}
+
 fn array(name: &str, ty: &str, v: &[String]) -> String {
     format!(
         "{name}: constant({ty}[{}]) = [\n    {},\n]\n",
@@ -145,34 +185,32 @@ fn main() {
         starts.push(pts.len().to_string());
     }
     let air = air8::shield::air::TransferAir::new(&[0u64; WORDS]).expect("words");
-    let per = stark8::stark::periodic::coeffs(&air.periodic());
-    let per_flat: Vec<String> = per
-        .iter()
-        .flatten()
-        .map(|c| c.value().to_string())
-        .collect();
+    let (slots, terms) = barycentric(&air.periodic());
     let consts_s: Vec<String> = consts.iter().map(u64::to_string).collect();
     println!("# pragma version 0.4.3\n# SPDX-License-Identifier: AGPL-3.0-or-later\n# NONOS Operating System");
     println!("\"\"\"\n@title The transfer AIR's row rules and periodic columns (generated)\n@notice Written by air8's emit_vyper_transfer from the rules themselves; a test\n        holds this file to it. Ops are 16 bits, sixteen a word, low first.\n\"\"\"\n");
     println!(
-        "OPS: constant(uint256) = {}\nRULES: constant(uint256) = {}\nSETS: constant(uint256) = {}",
+        "OPS: constant(uint256) = {}\nRULES: constant(uint256) = {}\nSETS: constant(uint256) = {}\nPER_SLOTS_N: constant(uint256) = {}\nPER_TERMS_N: constant(uint256) = {}",
         ops.len(),
         which.len(),
-        sets.len()
+        sets.len(),
+        slots.len(),
+        terms.len()
     );
     println!("{}", array("PROG", "uint256", &packed));
     println!(
-        "PROG_WORDS: constant(uint256) = {}\nCONSTS_WORDS: constant(uint256) = {}\nPOINTS_WORDS: constant(uint256) = {}\nPERIODIC_WORDS: constant(uint256) = {}\n",
+        "PROG_WORDS: constant(uint256) = {}\nCONSTS_WORDS: constant(uint256) = {}\nPOINTS_WORDS: constant(uint256) = {}\nPER_TERMS_WORDS: constant(uint256) = {}\n",
         packed.len(),
         pack(&consts_s).len(),
         pack(&pts).len(),
-        pack(&per_flat).len()
+        terms.len().div_ceil(3)
     );
     println!("# Index a copy of a table, not the table: Vyper rebuilds a constant array\n# in memory at every dynamic index.");
-    println!("# CONSTS, SET_POINTS and PERIODIC hold four field elements a word, low first.");
+    println!("# CONSTS and SET_POINTS hold four field elements a word, low first.");
     println!("{}", array("CONSTS", "uint256", &pack(&consts_s)));
     println!("{}", array("SET_START", "uint256", &starts));
     println!("{}", array("SET_POINTS", "uint256", &pack(&pts)));
-    println!("# Periodic columns: twelve of period 32, then two of period 64, low first.");
-    print!("{}", array("PERIODIC", "uint256", &pack(&per_flat)));
+    println!("# Periodic columns: column c of period m at z is (z^n - 1) times the sum, over\n# its nonzero values v_i, of c_i / (z^(n/m) - w_m^i), c_i = v_i w_m^i / m.\n# PER_SLOTS: w_m^i, plus 2^64 when m = 64 (the point is then z^64, else z^128).\n# PER_TERMS: three terms a word at bits 0, 80, 160: c_i, slot << 64, column << 72.");
+    println!("{}", array("PER_SLOTS", "uint256", &slots));
+    print!("{}", array("PER_TERMS", "uint256", &pack_terms(&terms)));
 }

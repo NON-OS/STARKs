@@ -2,7 +2,7 @@
 """The generated rule program (vyper/transfer_rules.vy) run by a small
 interpreter in Python equals the reference's rules (ref/transfer_inst.py)
 value for value on random windows and words, each rule over the same row
-set; the periodic coefficients interpolate the reference's columns."""
+set; the periodic terms are the reference's columns in barycentric form."""
 import os
 import random
 import re
@@ -19,10 +19,10 @@ from transfer_rules import asset_id  # noqa: E402
 def constants():
     src = open(os.path.join(ROOT, "vyper", "transfer_rules.vy")).read()
     out = {}
-    for name in ("PROG", "CONSTS", "SET_START", "SET_POINTS", "PERIODIC"):
+    for name in ("PROG", "CONSTS", "SET_START", "SET_POINTS", "PER_SLOTS", "PER_TERMS"):
         body = re.search(name + r": constant\(uint256\[\d+\]\) = \[(.*?)\]", src, re.S).group(1)
         out[name] = [int(x, 0) for x in body.replace("\n", "").split(",") if x.strip()]
-    for name in ("CONSTS", "SET_POINTS", "PERIODIC"):
+    for name in ("CONSTS", "SET_POINTS"):
         out[name] = [(w >> (64 * i)) & (2**64 - 1) for w in out[name] for i in range(4)]
     return out
 
@@ -61,12 +61,25 @@ def test_the_program_is_the_rules():
             assert pts == [pow(g, r, P) for r in st]
 
 
-def test_the_periodic_coefficients_interpolate_the_columns():
-    k, cols = constants(), periodic()
-    flat, at = k["PERIODIC"], 0
-    for col in cols:
+def test_the_periodic_terms_are_the_columns():
+    """At random y, (y^m - 1) sum c_i / (y - w_m^i) over a column's terms
+    equals its values' interpolant; slot points are the w_m^i."""
+    k, cols, rng = constants(), periodic(), random.Random(6)
+    slots = k["PER_SLOTS"]
+    terms = [(w >> (80 * i)) & (2**80 - 1) for w in k["PER_TERMS"] for i in range(3)]
+    terms = [(t & (2**64 - 1), (t >> 64) & 255, t >> 72) for t in terms if t]
+    for c, col in enumerate(cols):
         m = len(col)
-        c, at = flat[at:at + m], at + m
         w = root_of_unity(m.bit_length() - 1)
-        for j in range(m):
-            assert sum(ci * pow(w, i * j, P) for i, ci in enumerate(c)) % P == col[j]
+        y = rng.randrange(P)
+        mine = [(cv, slots[s]) for cv, s, cc in terms if cc == c]
+        assert all((s >> 64) == (m == 64) for _, s in mine)
+        got = sum(cv * pow(y - (s & (2**64 - 1)), P - 2, P) for cv, s in mine) * (pow(y, m, P) - 1) % P
+        want = 0
+        for i, v in enumerate(col):
+            li = 1
+            for j in range(m):
+                if j != i:
+                    li = li * (y - pow(w, j, P)) * pow(pow(w, i, P) - pow(w, j, P), P - 2, P) % P
+            want = (want + v * li) % P
+        assert got == want

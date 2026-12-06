@@ -12,17 +12,16 @@
 import f3
 import transfer_rules as R
 import transfer_step as S
-import transfer_periodic as PER
 
 P: constant(uint256) = 18446744069414584321
 
 
 @internal
 @view
-def transitions(z: uint256[3], tz: uint256[153], tgz: uint256[153], alpha: uint256[3]) -> (uint256[3], uint256[3]):
+def transitions(per: uint256[42], tz: uint256[153], tgz: uint256[153], alpha: uint256[3]) -> (uint256[3], uint256[3]):
     """The 49 transition constraints at (z, gz), batched by alpha^0..48, and
-    alpha^49 for the rules that follow."""
-    per: uint256[42] = PER.periodic_at(z)
+    alpha^49 for the rules that follow, given the periodic columns at z
+    (periodic_at.vy)."""
     acc: uint256[3] = empty(uint256[3])
     pw: uint256[3] = [1, 0, 0]
     vals: uint256[147] = empty(uint256[147])
