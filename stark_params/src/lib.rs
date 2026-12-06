@@ -9,6 +9,10 @@
 //! of Ben-Sasson, Carmon, Ishai, Kopparty and Saraf (2020), commit phase
 //! included; the provable figure is the weakest round.
 //!
+//! **Total** bits sum every round's error instead: composition, out of
+//! domain, DEEP, one fold per FRI layer, and the query phase. It is the
+//! figure a pinned parameter set must hold at 100 or more.
+//!
 //! **Conjectured** bits assume the FRI proximity conjecture up to capacity:
 //! `q · log2(1/ρ) + γ`, capped by what the challenge field can carry.
 //!
@@ -51,6 +55,9 @@ pub struct Params {
     pub max_degree: u32,
     /// The number of constraints batched by the composition challenge.
     pub constraints: u32,
+    /// The last FRI layer, sent as coefficients, has degree below
+    /// 2^final_log at most.
+    pub final_log: u32,
     /// The Johnson proximity parameter m ≥ 3: the decoding radius is
     /// 1 - √ρ (1 + 1/2m), and the gaps term grows as (m + 1/2)^7.
     pub m: u32,
@@ -62,8 +69,19 @@ impl Params {
         self.ext_degree as f64 * log2(self.modulus as f64)
     }
 
+    /// FRI folds before the last layer: enough to bring the degree to
+    /// 2^final_log or below, never below degree one. The same rule as
+    /// `stark8::fri::Params::folds`.
+    pub fn folds(&self) -> u32 {
+        let log_d = self.log_domain - self.rate_bits;
+        log_d
+            .saturating_sub(self.final_log)
+            .div_ceil(self.fold_log)
+            .min(log_d / self.fold_log)
+    }
+
     /// The best proximity parameter for this set: the m in `3..=64` that
-    /// maximises the provable figure, and that figure's report.
+    /// maximises the total, and that figure's report.
     pub fn best_m(&self) -> (Params, Report) {
         let mut best = (*self, Report::of(self));
         for m in 3..=64 {

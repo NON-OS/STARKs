@@ -5,16 +5,16 @@
 //!     soundness                       the named points
 //!     soundness search <p> <k> <log_trace> <max_degree> <fold_log> <grind>
 
-use stark_params::points::{meets_targets, NAMED};
+use stark_params::points::{meets_targets, FORMAT8, NAMED};
 use stark_params::{Params, Report};
 
 fn row(name: &str, p: &Params) {
     let r = Report::of(p);
     println!(
-        "| {name} | {} | 2^{} | 2^-{} | {} | {}/{}/{} | {:.1} | {:.1} | {:.1} | {:.1} | {:.1} | {:.1} ({:?}) | {:.1} | {} |",
+        "| {name} | {} | 2^{} | 2^-{} | {} | {}/{}/{} | {:.1} | {:.1} | {:.1} | {:.1} ×{} | {:.1} | {:.1} ({:?}) | {:.2} | {:.1} | {} |",
         p.ext_degree, p.log_domain, p.rate_bits, p.queries, p.query_grind, p.commit_grind,
-        p.deep_grind, r.composition, r.out_of_domain, r.deep, r.fold, r.query, r.provable,
-        r.weakest, r.conjectured, if meets_targets(p) { "yes" } else { "no" }
+        p.deep_grind, r.composition, r.out_of_domain, r.deep, r.fold, r.folds, r.query, r.provable,
+        r.weakest, r.total, r.conjectured, if meets_targets(p) { "yes" } else { "no" }
     );
 }
 
@@ -27,12 +27,13 @@ fn arg(a: &[String], i: usize) -> u64 {
 
 fn main() {
     let a: Vec<String> = std::env::args().collect();
-    println!("| point | k | N | ρ | q | grinds q/fold/deep | comp | ood | deep | fold | query | provable | conjectured | ≥100/128 |");
-    println!("|---|---:|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---|");
+    println!("| point | k | N | ρ | q | grinds q/fold/deep | comp | ood | deep | fold ×layers | query | weakest round | summed | conjectured | ≥100/128 |");
+    println!("|---|---:|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---|");
     if a.get(1).map(String::as_str) != Some("search") {
         for (name, p) in NAMED {
             row(name, &p);
         }
+        row("format 8, at its caps", &FORMAT8);
         return;
     }
     let (modulus, k, lt, d, fl, g) = (
@@ -58,6 +59,7 @@ fn main() {
             log_trace: lt,
             max_degree: d,
             constraints: 1024,
+            final_log: 3,
             m: 3,
         };
         if let Some((p, _)) = (1..=400)

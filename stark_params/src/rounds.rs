@@ -31,6 +31,10 @@ pub struct Report {
     pub provable: f64,
     /// Which round that is.
     pub weakest: Round,
+    /// FRI folds, each its own round.
+    pub folds: u32,
+    /// Every round's error summed, fold counted once per layer.
+    pub total: f64,
     /// `q · log2(1/ρ) + γ`: the query phase under the proximity conjecture.
     pub capacity: f64,
     /// Under the proximity conjecture: the capacity, capped by a fold's
@@ -46,6 +50,23 @@ pub fn line_bits(p: &Params) -> f64 {
         - 7.0 * log2((2 * p.m + 1) as f64)
         - 2.0 * p.log_domain as f64
         - 1.5 * p.rate_bits as f64
+}
+
+/// 2^x for the error terms, without `std`: x is split into its integer part,
+/// set in the exponent, and its fraction, by the series for e^(f ln 2).
+pub fn exp2(x: f64) -> f64 {
+    if !x.is_finite() || x < -1000.0 {
+        return if x > 0.0 { f64::INFINITY } else { 0.0 };
+    }
+    let i = x.floor();
+    let f = (x - i) * core::f64::consts::LN_2;
+    let (mut term, mut sum, mut k) = (1.0f64, 1.0f64, 1.0f64);
+    while term > 1e-18 {
+        term *= f / k;
+        sum += term;
+        k += 1.0;
+    }
+    sum * f64::from_bits(((i as i64 + 1023) as u64) << 52)
 }
 
 /// Bits one query buys inside the Johnson radius: `-log2(√ρ (1 + 1/2m))`.
@@ -76,6 +97,11 @@ impl Report {
                 (f64::INFINITY, Round::Query),
                 |a, b| if b.0 < a.0 { b } else { a },
             );
+        let folds = p.folds();
+        let sum = [composition, out_of_domain, deep, query]
+            .iter()
+            .fold(folds as f64 * exp2(-fold), |acc, &b| acc + exp2(-b));
+        let total = -log2(sum);
         let capacity = (p.queries * p.rate_bits + p.query_grind) as f64;
         let conjectured = capacity.min(f - p.log_domain as f64 + p.commit_grind as f64);
         Report {
@@ -86,6 +112,8 @@ impl Report {
             query,
             provable,
             weakest,
+            folds,
+            total,
             capacity,
             conjectured,
         }

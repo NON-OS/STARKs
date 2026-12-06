@@ -24,6 +24,7 @@ const FORMAT7: Params = Params {
     log_trace: 13,
     max_degree: 11,
     constraints: 256,
+    final_log: 8,
     m: 3,
 };
 
@@ -58,8 +59,32 @@ pub const PROVABLE_FLOOR: f64 = 100.0;
 /// The floor every use must clear: conjectured bits.
 pub const CONJECTURED_FLOOR: f64 = 128.0;
 
-/// Whether a set clears both binding floors.
+/// Whether a set clears both binding floors: the summed error at 100 bits
+/// or more, and the conjectured figure at 128 or more.
 pub fn meets_targets(p: &Params) -> bool {
     let r = crate::Report::of(p);
-    r.provable >= PROVABLE_FLOOR && r.conjectured >= CONJECTURED_FLOOR
+    r.total >= PROVABLE_FLOOR && r.conjectured >= CONJECTURED_FLOOR
 }
+
+/// Format 8 at its largest admitted instance (`spec/format8/params.txt`):
+/// challenges in F_p³, rate 2^-3, 54 queries, every grind 20 bits, a final
+/// layer of degree below 8, and the caps the verifier enforces: a 2^22
+/// domain, 2^19 rows, degree 16, 1024 constraints with boundaries. Every
+/// smaller instance has every round at least as strong
+/// (`tests/format8.rs`).
+pub const FORMAT8: Params = Params {
+    modulus: GOLDILOCKS,
+    ext_degree: 3,
+    log_domain: 22,
+    rate_bits: 3,
+    fold_log: 3,
+    queries: 54,
+    query_grind: 20,
+    commit_grind: 20,
+    deep_grind: 20,
+    log_trace: 19,
+    max_degree: 16,
+    constraints: 1024,
+    final_log: 3,
+    m: 64,
+};
