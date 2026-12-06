@@ -12,32 +12,52 @@ library AttestOod {
     uint256 internal constant P = 0xFFFFFFFF00000001;
     uint256 internal constant LEAF_DOMAIN = 0x4E4F4E4F534C5633;
 
-    /// The nine periodic columns at y = z^(n/32): Σ_i c_i y^i.
+    /// The nine periodic columns at y = z^(n/32): Σ_i c_i y^i, one Yul block.
+    /// Each column's 32 products are below 2^128 and are summed before one
+    /// reduction a coordinate.
     function periodic(uint256[3] memory z) internal pure returns (uint256[] memory per) {
-        uint256[] memory yp = new uint256[](96);
-        (uint256 y0, uint256 y1, uint256 y2) = (z[0], z[1], z[2]);
-        for (uint256 i = 0; i < 4; i++) (y0, y1, y2) = Field.mul3(y0, y1, y2, y0, y1, y2);
-        (uint256 a0, uint256 a1, uint256 a2) = (1, 0, 0);
-        for (uint256 i = 0; i < 96; i += 3) {
-            (yp[i], yp[i + 1], yp[i + 2]) = (a0, a1, a2);
-            (a0, a1, a2) = Field.mul3(a0, a1, a2, y0, y1, y2);
-        }
         bytes memory c = K.PERIODIC;
         per = new uint256[](27);
-        for (uint256 j = 0; j < 9; j++) {
-            per[3 * j] = column(c, j, yp, 0);
-            per[3 * j + 1] = column(c, j, yp, 1);
-            per[3 * j + 2] = column(c, j, yp, 2);
-        }
-    }
-
-    /// Coordinate `r` of column j at y: Σ_i c_{j,i} (y^i)_r, the coefficients
-    /// being base-field elements.
-    function column(bytes memory c, uint256 j, uint256[] memory yp, uint256 r) internal pure returns (uint256 s) {
-        for (uint256 i = 0; i < 32; i++) {
-            uint256 ci;
-            assembly ("memory-safe") { ci := shr(192, mload(add(add(c, 32), shl(3, add(shl(5, j), i))))) }
-            s = addmod(s, mulmod(ci, yp[3 * i + r], P), P);
+        assembly ("memory-safe") {
+            function mul3(a0, a1, a2, b0, b1, b2) -> c0, c1, c2 {
+                c0 := mod(add(mul(a0, b0), shl(1, add(mul(a1, b2), mul(a2, b1)))), P)
+                c1 := mod(add(add(mul(a0, b1), mul(a1, b0)), shl(1, mul(a2, b2))), P)
+                c2 := mod(add(add(mul(a0, b2), mul(a1, b1)), mul(a2, b0)), P)
+            }
+            let y0 := mload(z)
+            let y1 := mload(add(z, 32))
+            let y2 := mload(add(z, 64))
+            for { let k := 0 } lt(k, 4) { k := add(k, 1) } { y0, y1, y2 := mul3(y0, y1, y2, y0, y1, y2) }
+            // y^0 .. y^31 in scratch past the free pointer, three words each.
+            let yp := mload(0x40)
+            let a0 := 1
+            let a1 := 0
+            let a2 := 0
+            for { let i := 0 } lt(i, 32) { i := add(i, 1) } {
+                let o := add(yp, mul(96, i))
+                mstore(o, a0)
+                mstore(add(o, 32), a1)
+                mstore(add(o, 64), a2)
+                a0, a1, a2 := mul3(a0, a1, a2, y0, y1, y2)
+            }
+            let cs := add(c, 32)
+            let out := add(per, 32)
+            for { let j := 0 } lt(j, 9) { j := add(j, 1) } {
+                let s0 := 0
+                let s1 := 0
+                let s2 := 0
+                let row := add(cs, shl(8, j))
+                for { let i := 0 } lt(i, 32) { i := add(i, 1) } {
+                    let ci := shr(192, mload(add(row, shl(3, i))))
+                    let o := add(yp, mul(96, i))
+                    s0 := add(s0, mul(ci, mload(o)))
+                    s1 := add(s1, mul(ci, mload(add(o, 32))))
+                    s2 := add(s2, mul(ci, mload(add(o, 64))))
+                }
+                mstore(add(out, mul(96, j)), mod(s0, P))
+                mstore(add(out, add(mul(96, j), 32)), mod(s1, P))
+                mstore(add(out, add(mul(96, j), 64)), mod(s2, P))
+            }
         }
     }
 

@@ -7,7 +7,7 @@ import {Transcript as T} from "./Transcript.sol";
 import {AttestOod as O} from "./AttestOod.sol";
 import {Compose} from "./Compose.sol";
 import {Ctx, Deep} from "./Deep.sol";
-import {Fri} from "./Fri.sol";
+import {QueryYul} from "./QueryYul.sol";
 import {Merkle} from "./Merkle.sol";
 import {Attest8Constants as K} from "./Attest8Constants.sol";
 
@@ -160,15 +160,32 @@ contract Attest8Verifier {
         return T.grind(t, Deep.u64(b + QN), K.QUERY_GRIND);
     }
 
+    function ptr(uint256[] memory a) internal pure returns (uint256 p) {
+        assembly ("memory-safe") { p := add(a, 32) }
+    }
+
+    function bptr(bytes memory a) internal pure returns (uint256 p) {
+        assembly ("memory-safe") { p := add(a, 32) }
+    }
+
+    /// The words QueryYul reads (its documentation gives the layout).
+    function context(uint256 b, Ctx memory c) internal pure returns (uint256 cw, uint256 tw) {
+        uint256[] memory x = new uint256[](19);
+        for (uint256 i = 0; i < 3; i++) (x[i], x[3 + i], x[6 + i], x[9 + i]) = (c.z[i], c.gz[i], c.a[i], c.b[i]);
+        (x[12], x[13], x[14]) = (uint256(c.traceRoot), uint256(c.compRoot), b + LAST);
+        uint256[] memory roots = new uint256[](K.FOLDS);
+        for (uint256 l = 0; l < K.FOLDS; l++) roots[l] = uint256(c.roots[l]);
+        (x[15], x[16], x[17], x[18]) = (ptr(c.gammas), ptr(c.betas), ptr(roots), c.buf);
+        uint256[] memory t = new uint256[](4);
+        (t[0], t[1], t[2], t[3]) = (bptr(K.OMEGA_POW), bptr(K.OMEGA_INV_POW), bptr(K.SHIFT_POW), bptr(K.SHIFT_INV_POW));
+        (cw, tw) = (ptr(x), ptr(t));
+    }
+
     function queries(uint256 t, uint256 b, Ctx memory c) internal view returns (bool) {
+        (uint256 cw, uint256 tw) = context(b, c);
         for (uint256 q = 0; q < K.QUERIES; q++) {
             uint256 pos = T.drawIndex(t, K.LOG_L);
-            uint256 off = b + Q + q * (ROWS + FRI_BYTES);
-            if (!rowsUnder(c, off, pos)) return false;
-            uint256 x = mulmod(7, Field.pow(K.OMEGA_L, pos), P);
-            uint256[3] memory v;
-            (v[0], v[1], v[2]) = Deep.at(c, off, x);
-            if (!Fri.check(c, off + ROWS, pos, v, b + LAST)) return false;
+            if (!QueryYul.check(cw, tw, b + Q + q * (ROWS + FRI_BYTES), pos)) return false;
         }
         return true;
     }
