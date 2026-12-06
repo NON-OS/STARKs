@@ -25,7 +25,7 @@ Two Poseidon2 lanes, A and B, side by side (`air8::shield`): block c of each lan
 32c + 31, one permutation, and each permutation's input is set by **row constraints**
 (`stark8::stark::rowsets`) on the load row before it: lane by lane a constant (a tag, a length,
 zero), the previous output, a witness lane, a register or a public word. The same rule at many
-rows is one row set (`shield::expr::Rules`). 2^12 rows, 53 columns, degree 8.
+rows is one row set (`shield::expr::Rules`). 2^12 rows, 51 columns, degree 8.
 
 | blocks | lane A | lane B |
 |---|---|---|
@@ -34,8 +34,8 @@ rows is one row set (`shield::expr::Rules`). 2^12 rows, 53 columns, degree 8.
 | 49, 50 | node(cm0, cm1) | node(cm2, 0), then the subtree root |
 | 51 to 80 | the empty slot up 30 levels to R_old | the subtree root up the same levels to R′ |
 
-Registers (columns constant on every row) carry nk, each input's cm, the five values, the two
-positions and the two dummy flags. A path's bits are summed with doubling weights into the
+Registers (columns constant on every row) carry nk, each input's cm, the five values and the two
+dummy flags. A path's bits are summed with doubling weights into the
 position, which enters nf (inputs) or must equal n (the insert). A dummy input skips the root
 check, has value zero, and takes `H_NF_DUMMY(seed, 0^5)` through the same three permutations.
 
@@ -60,5 +60,5 @@ unbalanced transfer does not.
 
 ## 5. Cost
 
-2^12 rows by 53 columns, degree 8; it proves in about 2 s at the test set. The single-transaction
+2^12 rows by 51 columns, degree 8; it proves in about 2 s at the test set. The single-transaction
 figures are re-measured on this AIR in [22-format8-on-chain.md](22-format8-on-chain.md).

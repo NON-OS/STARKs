@@ -94,7 +94,6 @@ fn registers(t: &mut T, w: &Witness, acc: &[Vec<(usize, Fp, Fp)>; 2]) {
             t.set(V + j, row, Fp::new(v));
         }
         for i in 0..2 {
-            t.set(POS[i], row, Fp::new(w.inputs[i].pos));
             t.set(DUMMY[i], row, Fp::new(w.inputs[i].dummy as u64));
         }
     }

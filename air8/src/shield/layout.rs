@@ -29,21 +29,19 @@ pub const CMI: [usize; 2] = [34, 38];
 /// Values: input 0, input 1, outputs 0, 1 and 2.
 pub const V: usize = 42;
 pub const VALUES: usize = 5;
-/// Each input's leaf position.
-pub const POS: [usize; 2] = [47, 48];
 /// Each input's dummy flag.
-pub const DUMMY: [usize; 2] = [49, 50];
+pub const DUMMY: [usize; 2] = [47, 48];
 /// The range check: a bit and its accumulator, one 64-row segment a value,
 /// the first three bits zero so every value is below 2^61.
-pub const RBIT: usize = 51;
-pub const RACC: usize = 52;
-pub const COLUMNS: usize = 53;
+pub const RBIT: usize = 49;
+pub const RACC: usize = 50;
+pub const COLUMNS: usize = 51;
 /// Every value, fee, tip and public amount is below this, so six of them
 /// sum below p and conservation in the field is conservation in the
 /// integers.
 pub const VALUE_LIMIT: u64 = 1 << 61;
 
-pub const REGISTERS: [usize; 21] = [
+pub const REGISTERS: [usize; 19] = [
     NK,
     NK + 1,
     NK + 2,
@@ -61,8 +59,6 @@ pub const REGISTERS: [usize; 21] = [
     V + 2,
     V + 3,
     V + 4,
-    POS[0],
-    POS[1],
     DUMMY[0],
     DUMMY[1],
 ];

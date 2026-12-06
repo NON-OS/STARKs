@@ -27,7 +27,12 @@ pub fn nullifier(r: &mut Rules, lane: usize, words: &[u64]) {
         &win(c + 1),
         core::array::from_fn(|i| real(E::Cur(CMI[lane] + i))),
     );
-    absorb(r, &win(c + 2), [real(E::Cur(POS[lane])), k(0), k(0), k(0)]);
+    // The position is the path's accumulator, held from the last level
+    // across these two load rows to the one that absorbs it.
+    for b in [c, c + 1] {
+        r.at(win(b).row(), E::Next(ACC[lane]).minus(E::Cur(ACC[lane])));
+    }
+    absorb(r, &win(c + 2), [real(E::Cur(ACC[lane])), k(0), k(0), k(0)]);
     output_is(r, lane, c + 2, digest(words, public::NF[lane]), None);
 }
 

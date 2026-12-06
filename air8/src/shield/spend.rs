@@ -48,6 +48,5 @@ pub fn spend(r: &mut Rules, lane: usize, words: &[u64]) {
         digest(words, public::R_MEM),
         Some(k(1).minus(d.clone())),
     );
-    r.at(output_row(last), E::Cur(POS[lane]).minus(E::Cur(ACC[lane])));
     super::nullify::nullifier(r, lane, words);
 }
