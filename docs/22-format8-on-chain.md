@@ -84,3 +84,14 @@ that conjecture is disproved (ePrint 2025/2046, 2026/782). For comparison only.
 collision takes about 2^100 hash evaluations, the target. Leaves and nodes are Keccak-256 cut to
 25 bytes (`stark8::hash::Keccak25`), the cut bytes zero and never sent; the transcript is unchanged.
 This is a commitment change and is not part of the pinned set.
+
+**Vyper, the transfer's composition at z.** `evm/vyper` computes H(z) from the claims at z and gz
+for the transfer AIR, checked against the Python reference for a token and for ETH
+(`evm/tests/test_transfer_ood.py`). The 214 row rules are straight-line code that
+`ci/gen_vyper_rules.py` writes from air8's program, in four contracts within 24,576 bytes each.
+
+| part | gas |
+|---|---:|
+| 49 transition constraints (two Poseidon2 lanes) | 858,141 |
+| 214 row rules over 42 row sets | 317,874 |
+| divisors, batch inversion, boundary | 536,956 |

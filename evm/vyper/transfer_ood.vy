@@ -3,19 +3,16 @@
 # NONOS Operating System
 """
 @title The transfer AIR's composition at z
-@notice H(z) from the claims at z and gz, as stark8/src/stark/verify.rs
-        computes it: the 49 transition constraints times Z_exempt(z) / (z^n - 1),
-        each row rule (transfer_rules.PROG) over its set's Z_S(z), the one
-        boundary over z - 1, by the powers of alpha in that order. Every
-        inverse is taken in one batch.
+@notice The first part of H(z), as stark8/src/stark/verify.rs computes it:
+        the 49 transition constraints, batched by alpha^0..48. The row rules
+        follow in the rules_part contracts (ci/gen_vyper_rules.py), the
+        divisors and the boundary in transfer_div.
 """
 
 import f3
 import transfer_rules as R
 import transfer_step as S
 import transfer_periodic as PER
-import transfer_vm as VM
-import transfer_div as D
 
 P: constant(uint256) = 18446744069414584321
 
@@ -67,12 +64,3 @@ def transitions(z: uint256[3], tz: uint256[153], tgz: uint256[153], alpha: uint2
         pw[0], pw[1], pw[2] = f3.mul3(pw[0], pw[1], pw[2], alpha[0], alpha[1], alpha[2])
     return acc, pw
 
-
-@internal
-@view
-def rules_and_rest(z: uint256[3], tz: uint256[153], tgz: uint256[153], words: uint256[66], alpha: uint256[3], acc: uint256[3], pw0: uint256[3]) -> uint256[3]:
-    """H(z), given the transitions' batch and the next power of alpha."""
-    sets: uint256[126] = empty(uint256[126])
-    pw: uint256[3] = empty(uint256[3])
-    sets, pw = VM.run(tz, tgz, words, alpha, pw0)
-    return D.assemble(z, tz, acc, sets, pw)

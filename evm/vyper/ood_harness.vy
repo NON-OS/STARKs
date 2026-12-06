@@ -7,8 +7,6 @@ import f3
 import transfer_rules
 import transfer_step
 import transfer_periodic
-import transfer_vm
-import transfer_div
 import transfer_ood as O
 
 
