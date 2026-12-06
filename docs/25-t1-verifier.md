@@ -41,37 +41,51 @@ addresses as immutables and no state. `evm/tests/test_no_privilege.py` scans eve
 writes, caller checks and non-static calls. Each straight-line part is generated (`ci/gen_vyper_*`)
 and CI checks the committed contract is its generator's output.
 
-## 3. Gas
+## 3. Gas, Vyper and Yul
 
-| part | execution gas |
-|---|---:|
-| transcript | 202,214 |
-| multiproofs, five trees | 1,044,548 |
-| DEEP: row sums, values | 527,836 + 281,743 |
-| FRI, 78 folds and the last layer | 835,442 |
-| composition at z | 636,306 |
-| calls between parts, the proof's copy | about 178,000 |
-| **E, one verify call** | **3,705,947** |
+`evm/src/T1VerifierYul.sol` is the same verifier in Yul, a measurement beside the Vyper one: the
+same parts, generated from the same tables and the same constraint logic (`ci/gen_yul_*`), each
+checked against its Vyper counterpart's output, end to end on `spec/t1` and on tampering.
+`python3 evm/measure_t1.py` regenerates every figure here.
+
+| part | Vyper | Yul | Vyper / Yul |
+|---|---:|---:|---:|
+| transcript | 202,214 | 109,077 | 1.85 |
+| multiproofs, five trees | 1,044,548 | 693,760 | 1.51 |
+| DEEP: row sums and values | 809,579 | 508,162 | 1.59 |
+| FRI, 78 folds and the last layer | 835,442 | 745,405 | 1.12 |
+| composition at z | 640,219 | 481,619 | 1.33 |
+| calls between parts, the proof's copy | 177,858 | 143,391 | |
+| **E, one verify call** | **3,709,860** | **2,681,414** | **1.38** |
 
 The call's calldata is 66,884 bytes, 2,238 of them zero. At EIP-7623 the transaction costs
-21,000 + max(4z + 16n + E, 10z + 40n) = **4,770,235** gas; execution binds, not the floor.
+21,000 + max(4z + 16n + E, 10z + 40n): **4,774,148** gas in Vyper, **3,745,702** in Yul; execution
+binds, not the floor. Vyper is more than 15% over Yul, so both are reported.
 
 The cost is Vyper's, not the arithmetic's. Every dynamic array index is bounds-checked and every
 `+` and `*` overflow-checked, so the parts use unchecked operations with their bounds written
 beside them, scalar locals in place of arrays, and constant indices wherever the code can be
-generated. What remains is dominated by the multiproof walk (about 750 gas a node over 1,392
-nodes) and by memory traffic in the folds.
+generated. The Yul parts read the proof from calldata and keep temporaries at constant memory
+addresses; the long ones compile by the legacy pipeline, since the IR optimizer spills their
+values to memory, and the longest without the optimizer.
 
-## 4. Against T1
+## 4. The prover
+
+The pinned statement proves in 8.45 s on one thread and 5.37 s on four, with a 49 MB peak, on a
+4-core machine. The grinds search every core for the least nonce (`stark8::grind`), so a proof's
+bytes do not depend on the core count; CI reproduces `spec/t1` at one thread and at four. The rest
+of the prover runs on one core, about 4.2 s; a grind's time is the statement's luck, about 2^24 +
+4 2^20 Keccak calls expected, divided among the cores.
+
+## 5. Against T1
 
 T1 asks for one transfer in one transaction under 600,000 gas at 100 provable bits. At this set
 the calldata alone costs 1,043,288 gas (16 a nonzero byte, 4 a zero byte), so 600,000 is out of reach for any verifier
 of this proof; [docs/22](22-format8-on-chain.md) measures the byte floor across the levers and
 [docs/24](24-transfer-air.md) records the rejected ones.
 
-## 5. Reproduce
+## 6. Reproduce
 
     python3 ref/t1.py
-    cd evm/tests && python -m pytest -q -s test_t1_verifier.py
-
-Open: the same verifier in Yul, as a measurement beside the Vyper figures.
+    python3 evm/measure_t1.py target/release/emit_t1_transfer
+    cd evm/tests && python -m pytest -q -s test_t1_verifier.py test_t1_yul.py
