@@ -20,6 +20,7 @@ pub mod fri;
 pub mod keccak;
 pub mod merkle;
 pub mod ntt;
+pub mod poseidon2;
 pub mod stark;
 pub mod transcript;
 pub mod wire;
