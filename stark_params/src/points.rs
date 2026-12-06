@@ -88,3 +88,23 @@ pub const FORMAT8: Params = Params {
     final_log: 3,
     m: 64,
 };
+
+/// The on-chain measurement set at the attestation's size: rate 2^-12, 13
+/// queries after 28 bits, 20-bit fold and DEEP grinds, a 2^9-row trace of
+/// degree 9 on a 2^21 domain (air8/src/bin/emit_evm8.rs).
+pub const EVM8_ATTEST: Params = Params {
+    modulus: GOLDILOCKS,
+    ext_degree: 3,
+    log_domain: 21,
+    rate_bits: 12,
+    fold_log: 3,
+    queries: 13,
+    query_grind: 28,
+    commit_grind: 20,
+    deep_grind: 20,
+    log_trace: 9,
+    max_degree: 9,
+    constraints: 22,
+    final_log: 3,
+    m: 64,
+};

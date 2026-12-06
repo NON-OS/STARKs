@@ -83,3 +83,10 @@ fn the_sum_is_never_above_the_weakest_round() {
         assert!(r.total <= r.provable + 1e-9);
     }
 }
+
+#[test]
+fn the_on_chain_measurement_set_clears_the_floors() {
+    let r = Report::of(&stark_params::points::EVM8_ATTEST);
+    assert!(r.total >= 100.0 && r.conjectured >= 128.0, "{r:?}");
+    assert_eq!(r.folds, 2);
+}
