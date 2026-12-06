@@ -15,9 +15,12 @@ test {
     _ = @import("spend_test.zig");
     _ = @import("intent_test.zig");
     _ = @import("witness_test.zig");
+    _ = @import("witness_write_test.zig");
     _ = @import("memo_test.zig");
     _ = @import("wallet_test.zig");
+    _ = @import("wallet_memo_test.zig");
     _ = @import("anon/anon_test.zig");
+    _ = @import("anon/anon_defaults_test.zig");
     _ = @import("wallet_vectors_test.zig");
     _ = @import("activity_test.zig");
 }

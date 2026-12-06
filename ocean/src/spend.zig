@@ -184,26 +184,7 @@ pub const Spend = struct {
     }
 };
 
-/// The 37-word intent: the 36 words, then `not_before`, which must be a positive
-/// multiple of `NOT_BEFORE_GRID_S`.
-pub fn intentNotBefore(sp: *const Spend, h: *const Poseidon, nk: *const Digest, not_before: u64) Error![WORDS_NOT_BEFORE]Fp {
-    if (not_before == 0 or not_before % NOT_BEFORE_GRID_S != 0) return error.NotBeforeOffGrid;
-    const w36 = try sp.intent(h, nk);
-    var w: [WORDS_NOT_BEFORE]Fp = undefined;
-    w[0..WORDS].* = w36;
-    w[NOT_BEFORE] = field.reduce(not_before);
-    return w;
-}
-
-/// A 160 bit address as a digest: limb i is bits 48i..48i+48 of the address
-/// read big-endian, so three 48 bit limbs and a 16 bit fourth. A 64 bit limb
-/// can be p or more and has no canonical encoding; a 48 bit one never does.
-/// One word would bind 64 bits of it.
-pub fn addressLimbs(a: *const [20]u8) Digest {
-    return .{
-        std.mem.readInt(u48, a[14..20], .big),
-        std.mem.readInt(u48, a[8..14], .big),
-        std.mem.readInt(u48, a[2..8], .big),
-        std.mem.readInt(u16, a[0..2], .big),
-    };
-}
+// The not-before intent and an address's limbs live in spend_words.zig.
+const words = @import("spend_words.zig");
+pub const intentNotBefore = words.intentNotBefore;
+pub const addressLimbs = words.addressLimbs;
