@@ -23,10 +23,20 @@ OFFS, POS = 36, 36 + 32 * t1shape.OFFS
 Z = POS + 32 * t1shape.Q
 GAM = Z + 96
 PX = "0xFFFFFFFF00000001"
+# Trace values summed a block at a time (rows()).
+BLOCK = 5
 
 
 def gam(i, c):
     return f"calldataload({GAM + 32 * (3 * i + c)})"
+
+
+def tree(op, terms):
+    """Yul combining terms pairwise with op, as a balanced tree."""
+    while len(terms) > 1:
+        terms = [f"{op}({terms[k]}, {terms[k + 1]})" if k + 1 < len(terms) else terms[k]
+                 for k in range(0, len(terms), 2)]
+    return terms[0]
 
 
 def acc3(acc, a, b):
@@ -66,11 +76,18 @@ def rows():
     v_i, y = sum gamma_(w+i) v_i over the trace row, x += sum gamma_(2w+j)
     h_j over the chunks; stores x, y and R at 0x3000 + 288 k."""
     pad, out = " " * 16, []
-    for i in range(W):
-        out.append(f"{pad}{{ let v := shr(192, calldataload(add(o, {16 + 8 * i}))) "
-                   f"bad := or(bad, iszero(lt(v, {PX})))")
-        out.append(f"{pad}  x0 := add(x0, mul({gam(i, 0)}, v)) x1 := add(x1, mul({gam(i, 1)}, v)) "
-                   f"x2 := add(x2, mul({gam(i, 2)}, v))")
+    # BLOCK values a block: one assignment a coordinate and one range check
+    # a block, not one a value. More than five runs out of stack slots.
+    for b0 in range(0, W, BLOCK):
+        ix = list(range(b0, min(b0 + BLOCK, W)))
+        out.append(f"{pad}{{ " + " ".join(f"let v{n} := shr(192, calldataload(add(o, {16 + 8 * i})))"
+                                          for n, i in enumerate(ix)))
+        out.append(f"{pad}  bad := or(bad, {tree('or', [f'gt(v{n}, {P - 1})' for n in range(len(ix))])})")
+        for c in range(3):
+            s = f"mul({gam(ix[-1], c)}, v{len(ix) - 1})"
+            for n in reversed(range(len(ix) - 1)):
+                s = f"add(mul({gam(ix[n], c)}, v{n}), {s})"
+            out.append(f"{pad}  x{c} := add(x{c}, {s})")
         out[-1] += " }"
     # The row's sum serves both points (docs/27): y is x before the chunks.
     out.append(f"{pad}x0 := mod(x0, {PX}) x1 := mod(x1, {PX}) x2 := mod(x2, {PX}) y0 := x0 y1 := x1 y2 := x2")
