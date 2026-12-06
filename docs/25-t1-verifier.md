@@ -53,14 +53,14 @@ checked against its Vyper counterpart's output, end to end on `spec/t1` and on t
 |---|---:|---:|---:|
 | transcript | 200,527 | 108,314 | 1.85 |
 | multiproofs, 4 trees | 889,202 | 472,161 | 1.88 |
-| DEEP: row sums and values | 810,044 | 508,162 | 1.59 |
+| DEEP: row sums and values | 742,836 | 467,610 | 1.59 |
 | FRI, 52 folds and the last layer (64 coefficients) | 689,349 | 471,443 | 1.46 |
 | composition at z | 640,219 | 481,619 | 1.33 |
 | calls between parts, the proof's copy | 177,127 | 138,348 | |
-| **E, one verify call** | **3,406,468** | **2,180,047** | **1.56** |
+| **E, one verify call** | **3,339,260** | **2,139,495** | **1.56** |
 
 The call's calldata is 60,868 bytes, 2,180 of them zero. At EIP-7623 the transaction costs
-21,000 + max(4z + 16n + E, 10z + 40n): **4,375,196** gas in Vyper, **3,148,775** in Yul; execution
+21,000 + max(4z + 16n + E, 10z + 40n): **4,307,988** gas in Vyper, **3,108,223** in Yul; execution
 binds, not the floor. Vyper is more than 15% over Yul, so both are reported.
 
 The cost is Vyper's, not the arithmetic's. Every dynamic array index is bounds-checked and every
@@ -80,6 +80,8 @@ A fold's inverse DFT is reduced lazily: a sum is a plain add, a difference adds 
 above its subtrahend, only a twiddle's product is reduced, and every output stays below 8p, which
 the extension multiplications of the Horner in r that follows take unreduced. In Yul the first
 butterflies read the leaf from calldata and check each value below p, so the leaf is not copied.
+DEEP's sums take each extension product inline and unreduced: a coordinate of a product of
+canonical values is below 2^131, the 110 claims' sum below 2^138, a row's below 2^136.
 
 Each tree's multiproof is one queue of nodes by heap index (2^d + i): a node's sibling is the next
 queued node or the wire's next digest, the parent goes to the back, and the walk ends at index 1.
