@@ -17,6 +17,7 @@ pub mod fp3;
 pub mod keccak;
 pub mod merkle;
 pub mod ntt;
+pub mod transcript;
 
 pub use fp::Fp;
 pub use fp3::Fp3;
