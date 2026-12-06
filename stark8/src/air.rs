@@ -3,7 +3,9 @@
 //! An algebraic intermediate representation over a two-row window.
 //!
 //! Transition constraints hold on every pair of consecutive rows (the last row
-//! has no successor and is exempt); boundary constraints pin one cell to a
+//! has no successor and is exempt); row constraints hold on the pairs at a
+//! chosen set of rows, so a circuit with an irregular schedule states each
+//! step's rule where it applies; boundary constraints pin one cell to a
 //! value. The prover never sees the constraints' shape beyond `max_degree`:
 //! it is the degree, in the trace columns, of the highest constraint, and it
 //! sets how many chunks the composition is split into.
@@ -37,6 +39,19 @@ pub trait Air {
     fn periodic(&self) -> Vec<Vec<Fp>> {
         Vec::new()
     }
+    /// Row sets for constraints that hold on chosen rows only: each a list
+    /// of rows whose successor is a real row. None by default.
+    fn row_sets(&self) -> Vec<Vec<usize>> {
+        Vec::new()
+    }
+    /// For each row constraint `eval_rows` writes, the index of its set in
+    /// `row_sets`. A row constraint's degree is at most `max_degree - 1`.
+    fn row_constraints(&self) -> Vec<usize> {
+        Vec::new()
+    }
+    /// Write every row constraint's value on the window, as `eval` does; each
+    /// must vanish on its set's rows and nowhere else is asked of it.
+    fn eval_rows<F: Field>(&self, _cur: &[F], _next: &[F], _periodic: &[F], _out: &mut [F]) {}
     /// The boundary constraints, which carry the statement's public inputs.
     fn boundaries(&self) -> Vec<Boundary>;
     /// The bytes that bind a proof to this statement: the AIR's identity and

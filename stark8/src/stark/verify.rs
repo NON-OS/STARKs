@@ -54,7 +54,8 @@ pub fn verify_with<H: Hash, A: Air>(air: &A, proof: &Proof, p: &Params) -> Resul
     let mut t: H::Challenger = start(air, p);
     t.absorb_digest(&proof.trace_root);
     let bounds = air.boundaries();
-    let alpha = powers(t.draw_fp3(), air.constraints() + bounds.len());
+    let rc = air.row_constraints();
+    let alpha = powers(t.draw_fp3(), air.constraints() + rc.len() + bounds.len());
     t.absorb_digest(&proof.comp_root);
     let z = draw_z(&mut t, &d);
     let gz = z.scale(d.g());
@@ -70,7 +71,19 @@ pub fn verify_with<H: Hash, A: Air>(air: &A, proof: &Proof, p: &Params) -> Resul
         .iter()
         .zip(&alpha)
         .fold(Fp3::ZERO, |acc, (&v, &a)| acc + a * v * tf);
-    for (b, &a) in bounds.iter().zip(&alpha[air.constraints()..]) {
+    if !rc.is_empty() {
+        let mut r = vec![Fp3::ZERO; rc.len()];
+        air.eval_rows(&proof.trace_z, &proof.trace_gz, &per_z, &mut r);
+        let zs: Vec<Fp3> = air
+            .row_sets()
+            .iter()
+            .map(|s| super::rowsets::vanishing(s, d.g(), z).inv())
+            .collect();
+        for ((v, &set), &a) in r.iter().zip(&rc).zip(&alpha[air.constraints()..]) {
+            h = h + a * *v * zs[set];
+        }
+    }
+    for (b, &a) in bounds.iter().zip(&alpha[air.constraints() + rc.len()..]) {
         let den = (z - Fp3::from_base(d.g().pow(b.row as u64))).inv();
         h = h + a * (proof.trace_z[b.column] - Fp3::from_base(b.value)) * den;
     }

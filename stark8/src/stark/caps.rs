@@ -25,7 +25,8 @@ pub const MAX_LOG_ROWS: u32 = 19;
 pub const MAX_LOG_DOMAIN: u32 = 22;
 /// The highest constraint degree.
 pub const MAX_DEGREE: usize = 16;
-/// Transition constraints and boundaries together: the powers of α.
+/// Transition constraints, row constraints and boundaries together: the
+/// powers of α.
 pub const MAX_CONSTRAINTS: usize = 1024;
 
 /// Whether `air` under `p` is within the caps.
@@ -34,5 +35,6 @@ pub fn admits<A: Air>(air: &A, p: &Params) -> bool {
         && air.log_rows() <= MAX_LOG_ROWS
         && air.log_rows() + p.log_blowup <= MAX_LOG_DOMAIN
         && (1..=MAX_DEGREE).contains(&air.max_degree())
-        && air.constraints() + air.boundaries().len() <= MAX_CONSTRAINTS
+        && air.constraints() + air.row_constraints().len() + air.boundaries().len()
+            <= MAX_CONSTRAINTS
 }

@@ -26,6 +26,7 @@ pub(crate) fn domains_of<A: Air>(air: &A, p: &Params) -> Option<Domains> {
     let d = Domains::new(air.log_rows(), air.max_degree(), p.log_blowup, p.queries)?;
     let real = d.exempt().start;
     let ok = super::caps::admits(air, p)
+        && super::rowsets::admitted(air, &d)
         && super::periodic::fits(&air.periodic(), d.n())
         && air
             .boundaries()
@@ -70,7 +71,8 @@ pub fn prove_with<H: Hash, A: Air>(
     let mut t: H::Challenger = start(air, p);
     let trace_tree = rows::commit::<H>(&coeffs, &d, p.log_arity, &salts, TRACE);
     t.absorb_digest(&trace_tree.root());
-    let alpha = powers(t.draw_fp3(), air.constraints() + air.boundaries().len());
+    let count = air.constraints() + air.row_constraints().len() + air.boundaries().len();
+    let alpha = powers(t.draw_fp3(), count);
     let h = compose::quotient(air, &coeffs, &d, &alpha).ok_or(ProveError::Unsatisfied)?;
     let chunks = zk::masked_chunks(&h, d.chunks, d.stride, d.n() - d.stride, &mut rng);
     let mask = rng.poly3(d.n());

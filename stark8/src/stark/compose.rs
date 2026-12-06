@@ -4,7 +4,8 @@
 //! computed on E one coset at a time and split into chunks of degree below n:
 //!
 //!   H(x) = Σ_c α^c C_c(x) Π_{i exempt} (x - g^i) / (x^n - 1)
-//!        + Σ_b α^{C+b} (t_b(x) - v_b) / (x - g^{r_b}),
+//!        + Σ_r α^{C+r} R_r(x) / Z_{S_r}(x)
+//!        + Σ_b α^{C+R+b} (t_b(x) - v_b) / (x - g^{r_b}),
 //!
 //! the exempt rows being the last real row and the random ones. On a coset
 //! `σ <ω_n>` the next row of point k is point k + 1 (g = ω_n), and x^n = σ^n
@@ -51,7 +52,10 @@ pub fn quotient<A: Air>(
     let bounds = air.boundaries();
     let rows: Vec<Fp> = bounds.iter().map(|b| d.g().pow(b.row as u64)).collect();
     let (nc, mut h) = (air.constraints(), vec![Fp3::ZERO; n * e]);
+    let (sets, rc) = (air.row_sets(), air.row_constraints());
+    let nb = nc + rc.len();
     let mut out = vec![Fp::ZERO; nc];
+    let mut rout = vec![Fp::ZERO; rc.len()];
     let mut sigma = SHIFT;
     for j in 0..e {
         let cols: Vec<Vec<Fp>> = trace.iter().map(|c| coset_evals(c, sigma, n)).collect();
@@ -68,6 +72,16 @@ pub fn quotient<A: Air>(
             .iter()
             .map(|&r| batch_inv(&xs.iter().map(|&x| x - r).collect::<Vec<_>>()))
             .collect();
+        let sinv: Vec<Vec<Fp>> = sets
+            .iter()
+            .map(|s| {
+                batch_inv(
+                    &xs.iter()
+                        .map(|&x| super::rowsets::vanishing(s, d.g(), x))
+                        .collect::<Vec<_>>(),
+                )
+            })
+            .collect();
         let (mut cur, mut nxt) = (vec![Fp::ZERO; trace.len()], vec![Fp::ZERO; trace.len()]);
         for k in 0..n {
             for (c, col) in cols.iter().enumerate() {
@@ -83,8 +97,14 @@ pub fn quotient<A: Air>(
             for (c, &v) in out.iter().enumerate() {
                 acc = acc + alpha[c].scale(v * t);
             }
+            if !rc.is_empty() {
+                air.eval_rows(&cur, &nxt, &pv, &mut rout);
+                for (r, (&v, &set)) in rout.iter().zip(&rc).enumerate() {
+                    acc = acc + alpha[nc + r].scale(v * sinv[set][k]);
+                }
+            }
             for (bi, b) in bounds.iter().enumerate() {
-                acc = acc + alpha[nc + bi].scale((cur[b.column] - b.value) * binv[bi][k]);
+                acc = acc + alpha[nb + bi].scale((cur[b.column] - b.value) * binv[bi][k]);
             }
             h[j + e * k] = acc;
         }

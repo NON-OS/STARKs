@@ -13,6 +13,7 @@ pub mod periodic;
 mod prove;
 pub mod replay;
 pub mod rows;
+pub mod rowsets;
 pub mod salt;
 mod verify;
 pub mod zk;
@@ -110,6 +111,9 @@ pub(crate) fn start<A: Air, C: Challenger>(air: &A, p: &Params) -> C {
     );
     t.absorb(&air.statement());
     t.absorb_digest(&periodic_digest(air));
+    if let Some(d) = rowsets::digest(air) {
+        t.absorb_digest(&d);
+    }
     t
 }
 
