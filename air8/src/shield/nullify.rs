@@ -124,10 +124,11 @@ pub fn values(r: &mut Rules, words: &[u64]) {
         .minus(v(3))
         .minus(w(public::AMOUNT_OUT));
     let b = v(1).minus(v(4)).minus(w(public::FEE)).minus(w(public::TIP));
-    if asset_id(words, true) == 1 {
-        r.at(0, a);
-        r.at(0, b);
-    } else {
-        r.at(0, a.plus(b));
-    }
+    // id 1 (a token): the two balance apart. id 0 (ETH): one asset, so their
+    // sum balances and the second rule is void. The same two rules either
+    // way, so the rule count, the row sets and the transcript never depend
+    // on the asset.
+    let id = k(asset_id(words, true));
+    r.at(0, a.plus(k(1).minus(id.clone()).times(b.clone())));
+    r.at(0, id.times(b));
 }

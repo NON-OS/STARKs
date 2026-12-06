@@ -104,11 +104,9 @@ def values(r, words):
     v, w = (lambda j: cur(V + j)), (lambda i: c(words[i]))
     a = sub(sub(sub(add(v(0), w(AMOUNT_IN)), v(2)), v(3)), w(AMOUNT_OUT))
     b = sub(sub(sub(v(1), v(4)), w(FEE)), w(TIP))
-    if asset_id(words, True):
-        r.at(0, a)
-        r.at(0, b)
-    else:
-        r.at(0, add(a, b))
+    i = c(asset_id(words, True))
+    r.at(0, add(a, mul(sub(c(1), i), b)))
+    r.at(0, mul(i, b))
 
 
 def rules(words):
