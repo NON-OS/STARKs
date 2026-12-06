@@ -18,12 +18,12 @@ proof and the 66 public words: 60,612 bytes, 2,185 of them zero, 58,427 nonzero.
 | the floor, 21,000 + 10z + 40n | **2,379,930** |
 | the standard price without execution, 21,000 + 4z + 16n | 964,572 |
 | E at which the floor binds, 6z + 24n | **1,415,358** |
-| E of the Yul verifier | 1,936,120 |
-| the call today, Yul | 2,900,692 |
+| E of the Yul verifier | 1,893,024 |
+| the call today, Yul | 2,857,596 |
 
-No verifier of this proof can cost less than 2,379,930 gas. The Yul verifier is 520,762 gas
+No verifier of this proof can cost less than 2,379,930 gas. The Yul verifier is 477,666 gas
 above that: once E falls to 1,415,358 the floor binds, and a cheaper verifier no longer lowers the
-bill. That is the target for path A, the cuts that leave the proof's bytes unchanged: 27% of E.
+bill. That is the target for path A, the cuts that leave the proof's bytes unchanged: 25% of E.
 
 Below the floor, only the proof's bytes count, at 40 gas a nonzero byte. Those are the levers of
 [docs/22](22-format8-on-chain.md) (rate, query count, digest length), which change the proof and
@@ -33,19 +33,19 @@ its soundness; this note does not use them.
 
 Every opcode the call runs is charged to the part contract running it, its memory expansion and
 Keccak words included; a call's own charge goes to the caller, its callee's work to the callee.
-The opcodes account for 1,934,776 gas; the other 1,344 are spent inside four MODEXP precompile
+The opcodes account for 1,891,680 gas; the other 1,344 are spent inside four MODEXP precompile
 calls (EIP-2565, 336 each), the field inversions in DEEP, the periodic columns and the divisors.
 Every gas of E is attributed.
 
-| stage | Keccak | field | calldata | memory | stack, ALU, control | calls | total |
+| stage | Keccak | field | calldata | memory | stack, ALU, control | calls, MODEXP | total |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | verifier frame, 16 calls | 0 | 1,972 | 36,240 | 26,882 | 28,069 | 41,600 | 134,763 |
 | transcript | 5,496 | 1,399 | 2,258 | 3,568 | 51,435 | 0 | 64,156 |
-| multiproofs, 4 trees | 56,994 | 520 | 10,638 | 26,879 | 373,604 | 0 | 468,635 |
-| DEEP | 0 | 56,317 | 27,055 | 9,780 | 284,614 | 100 | 377,866 |
+| multiproofs, 4 trees | 56,994 | 520 | 13,959 | 37,040 | 317,026 | 0 | 425,539 |
+| DEEP | 0 | 56,317 | 27,055 | 9,780 | 284,614 | 436 | 378,202 |
 | FRI | 0 | 72,514 | 5,428 | 41,384 | 352,117 | 0 | 471,443 |
-| composition at z, 12 parts | 0 | 77,052 | 27,362 | 103,806 | 209,393 | 300 | 417,913 |
-| **all** | **62,490** | **209,774** | **108,981** | **212,299** | **1,299,232** | **42,000** | **1,934,776** |
+| composition at z, 12 parts | 0 | 77,052 | 27,362 | 103,806 | 209,393 | 1,308 | 418,921 |
+| **all** | **62,490** | **209,774** | **112,302** | **222,460** | **1,242,654** | **43,344** | **1,893,024** |
 
 "Field" is `MULMOD`, `ADDMOD`, `MUL` and `MOD`; "calldata" is `CALLDATALOAD` and `CALLDATACOPY`;
 "memory" is `MLOAD`, `MSTORE`, `MCOPY` and return data; "calls" is `STATICCALL`, cold at 2,600 for
@@ -61,26 +61,28 @@ The work the proof asks for is small beside its overhead:
   leaves most products as plain `MUL` and reduces once.
 - **The parts.** 16 cold calls cost 41,600 gas; the 24,576-byte code limit sets the count.
 
-With the four MODEXP calls these are 315,608 gas, 16% of E. The other 1,620,512 is stack, ALU,
-control, memory and calldata traffic around them, 496,415 opcodes in all. Per unit of work:
+With the four MODEXP calls these are 315,608 gas, 17% of E. The other 1,577,416 is stack, ALU,
+control, memory and calldata traffic around them, 480,087 opcodes in all. Per unit of work:
 
 | stage | opcodes | per unit of work |
 |---|---:|---|
-| multiproofs | 128,008 | 102 per Keccak call |
+| multiproofs | 111,680 | 89 per Keccak call |
 | FRI | 149,346 | 11.7 per field opcode |
 | DEEP | 118,205 | 11.6 per field opcode |
 | composition at z | 114,199 | 7.6 per field opcode |
 
 ## 4. Path A
 
-The floor is reached by removing 520,762 gas of that overhead, with the proof, the transcript
-and the soundness unchanged. In order of the overhead each stage carries:
+The floor is reached by removing 477,666 gas of that overhead, with the proof, the transcript
+and the soundness unchanged. In order of each stage's stack, ALU and control gas:
 
-1. **Multiproofs, 373,604 gas of overhead.** A node's walk is 102 opcodes around one Keccak
-   call: the queue's heap-index bookkeeping, the sibling test, and the 25-byte digest mask applied
-   at each read and each write. Candidates: the mask applied once, where a digest enters the
-   queue; and the levels of trees of one depth walked as unrolled code, since every heap index of
-   a level is fixed once the keys are sorted.
+1. **Multiproofs, 317,026 gas.** A queue entry was one word, a digest's 25 bytes
+   over its heap index, masked apart at each read: 102 opcodes a Keccak call. As two words, the
+   digest masked once as it enters the queue and the index beside it, the walk is 89 and E falls
+   by 43,096 gas. A Yul function for the walk, a branch-free sibling select and an absolute
+   calldata pointer were each measured and each cost more. Candidate: the levels of trees of one
+   depth walked as unrolled code, since every heap index of a level is fixed once the keys are
+   sorted.
 2. **FRI, 352,117 gas.** The 52 folds' inverse DFTs and the Horner in r over F_p^3, at 11.7
    opcodes a field opcode. Candidate: fewer copies of each extension product's operands, which
    the stack column measures.

@@ -52,15 +52,15 @@ checked against its Vyper counterpart's output, end to end on `spec/t1` and on t
 | part | Vyper | Yul | Vyper / Yul |
 |---|---:|---:|---:|
 | transcript | 109,712 | 64,156 | 1.71 |
-| multiproofs, 4 trees | 883,264 | 468,635 | 1.88 |
+| multiproofs, 4 trees | 883,264 | 425,539 | 2.08 |
 | DEEP: row sums and values | 631,420 | 378,202 | 1.67 |
 | FRI, 52 folds and the last layer (64 coefficients) | 689,349 | 471,443 | 1.46 |
 | composition at z | 589,427 | 418,921 | 1.41 |
 | calls between parts, the proof's copy | 171,527 | 134,763 | |
-| **E, one verify call** | **3,074,699** | **1,936,120** | **1.59** |
+| **E, one verify call** | **3,074,699** | **1,893,024** | **1.62** |
 
 The call's calldata is 60,612 bytes, 2,185 of them zero. At EIP-7623 the transaction costs
-21,000 + max(4z + 16n + E, 10z + 40n): **4,039,271** gas in Vyper, **2,900,692** in Yul; execution
+21,000 + max(4z + 16n + E, 10z + 40n): **4,039,271** gas in Vyper, **2,857,596** in Yul; execution
 binds, not the floor. Vyper is more than 15% over Yul, so both are reported. The floor binds once
 E is at most 1,415,358; [28-gas-floor.md](28-gas-floor.md) measures the distance opcode by opcode.
 
@@ -97,7 +97,8 @@ queued node or the wire's next digest, the parent goes to the back, and the walk
 Its 1,259 compressions are the proof's; what the queue removes is the bookkeeping around them, a
 pass a level and a bound a read (one length check at the end bounds them all). The query keys
 are sorted by Batcher's network pruned to 26 keys, 147 compare-exchanges, and trees of one depth
-share the sort.
+share the sort. In Yul each queued node is two words, its digest masked as it is queued and its
+heap index, so neither is masked apart on a read.
 
 ## 4. The prover
 
