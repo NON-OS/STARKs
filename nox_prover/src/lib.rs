@@ -19,7 +19,7 @@ mod activity_vector_test;
 pub mod api;
 #[cfg(test)]
 mod error_code_test;
-mod ffi;
+pub mod ffi;
 pub mod hedge;
 pub mod policy;
 #[cfg(test)]
