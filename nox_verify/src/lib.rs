@@ -27,6 +27,7 @@ mod crypto {
 mod proof_wire;
 
 pub mod attest;
+pub mod format8;
 mod program;
 pub mod statements;
 

@@ -15,6 +15,9 @@ test = false
 # The engine without `parallel` is no_std + alloc. The format 7 transcript, radix 8
 # and 32-byte digests are the only build the pinned images exist for.
 nonos-stark = { path = "../nonos-stark", default-features = false, features = ["fri8"] }
+# Format 8: the engine and the circuits, both no_std.
+stark8 = { path = "../stark8" }
+air8 = { path = "../air8" }
 
 [features]
 # The format 7 reader is compiled from `stark_proofs/src/proof_wire`, whose
