@@ -8,38 +8,25 @@ use crate::fp3::Fp3;
 use crate::stark::Proof;
 use alloc::vec::Vec;
 
-struct W(Vec<u8>);
+pub(super) struct W(pub(super) Vec<u8>);
 
 impl W {
-    fn fp(&mut self, x: Fp) {
+    pub(super) fn fp(&mut self, x: Fp) {
         self.0.extend_from_slice(&x.value().to_be_bytes());
     }
-    fn fp3(&mut self, x: &Fp3) {
+    pub(super) fn fp3(&mut self, x: &Fp3) {
         x.c.iter().for_each(|&c| self.fp(c));
     }
-    fn u64(&mut self, x: u64) {
+    pub(super) fn u64(&mut self, x: u64) {
         self.0.extend_from_slice(&x.to_be_bytes());
     }
-    fn digests(&mut self, ds: &[[u8; 32]]) {
+    pub(super) fn digests(&mut self, ds: &[[u8; 32]]) {
         ds.iter().for_each(|d| self.0.extend_from_slice(d));
     }
 }
 
 pub fn encode(p: &Proof) -> Vec<u8> {
-    let mut w = W(Vec::new());
-    w.0.extend_from_slice(&MAGIC);
-    w.0.push(VERSION);
-    w.digests(&[p.trace_root, p.comp_root]);
-    p.trace_z
-        .iter()
-        .chain(&p.trace_gz)
-        .chain(&p.comp_z)
-        .for_each(|x| w.fp3(x));
-    w.u64(p.deep_nonce);
-    w.digests(&p.fri.roots);
-    p.fri.commit_nonces.iter().for_each(|&n| w.u64(n));
-    p.fri.last.iter().for_each(|x| w.fp3(x));
-    w.u64(p.fri.query_nonce);
+    let mut w = head(p, VERSION);
     for ((t, c), o) in p.trace_rows.iter().zip(&p.comp_rows).zip(&p.fri.openings) {
         t.salt.iter().chain(&t.values).for_each(|&v| w.fp(v));
         w.digests(&t.path);
@@ -52,4 +39,23 @@ pub fn encode(p: &Proof) -> Vec<u8> {
         }
     }
     w.0
+}
+
+/// The magic, `version` and everything before the openings.
+pub(super) fn head(p: &Proof, version: u8) -> W {
+    let mut w = W(Vec::new());
+    w.0.extend_from_slice(&MAGIC);
+    w.0.push(version);
+    w.digests(&[p.trace_root, p.comp_root]);
+    p.trace_z
+        .iter()
+        .chain(&p.trace_gz)
+        .chain(&p.comp_z)
+        .for_each(|x| w.fp3(x));
+    w.u64(p.deep_nonce);
+    w.digests(&p.fri.roots);
+    p.fri.commit_nonces.iter().for_each(|&n| w.u64(n));
+    p.fri.last.iter().for_each(|x| w.fp3(x));
+    w.u64(p.fri.query_nonce);
+    w
 }

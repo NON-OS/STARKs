@@ -11,6 +11,7 @@ pub mod deep;
 pub mod domain;
 pub mod periodic;
 mod prove;
+pub mod replay;
 pub mod rows;
 pub mod salt;
 mod verify;

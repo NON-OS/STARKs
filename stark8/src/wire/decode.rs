@@ -10,33 +10,33 @@ use crate::fri::{Opening, Proof as FriProof, RADIX};
 use crate::stark::{rows::RowOpening, Proof};
 use alloc::vec::Vec;
 
-struct R<'a>(&'a [u8]);
+pub(super) struct R<'a>(pub(super) &'a [u8]);
 
 impl R<'_> {
-    fn take<const N: usize>(&mut self) -> Option<[u8; N]> {
+    pub(super) fn take<const N: usize>(&mut self) -> Option<[u8; N]> {
         let (h, t) = self.0.split_first_chunk::<N>()?;
         self.0 = t;
         Some(*h)
     }
-    fn u64(&mut self) -> Option<u64> {
+    pub(super) fn u64(&mut self) -> Option<u64> {
         self.take::<8>().map(u64::from_be_bytes)
     }
-    fn fp(&mut self) -> Option<Fp> {
+    pub(super) fn fp(&mut self) -> Option<Fp> {
         self.u64().filter(|&v| v < P).map(Fp::new)
     }
-    fn fp3(&mut self) -> Option<Fp3> {
+    pub(super) fn fp3(&mut self) -> Option<Fp3> {
         Some(Fp3::new(self.fp()?, self.fp()?, self.fp()?))
     }
-    fn salt(&mut self) -> Option<[Fp; 2]> {
+    pub(super) fn salt(&mut self) -> Option<[Fp; 2]> {
         Some([self.fp()?, self.fp()?])
     }
-    fn fps(&mut self, n: usize) -> Option<Vec<Fp>> {
+    pub(super) fn fps(&mut self, n: usize) -> Option<Vec<Fp>> {
         (0..n).map(|_| self.fp()).collect()
     }
-    fn fp3s(&mut self, n: usize) -> Option<Vec<Fp3>> {
+    pub(super) fn fp3s(&mut self, n: usize) -> Option<Vec<Fp3>> {
         (0..n).map(|_| self.fp3()).collect()
     }
-    fn digests(&mut self, n: usize) -> Option<Vec<[u8; 32]>> {
+    pub(super) fn digests(&mut self, n: usize) -> Option<Vec<[u8; 32]>> {
         (0..n).map(|_| self.take::<32>()).collect()
     }
 }
@@ -47,22 +47,7 @@ pub fn decode(bytes: &[u8], s: &Shape) -> Option<Proof> {
         return None;
     }
     let mut r = R(bytes);
-    if r.take::<4>()? != MAGIC || r.take::<1>()?[0] != VERSION {
-        return None;
-    }
-    let [trace_root, comp_root] = r.take::<64>().map(|b| {
-        let (a, c) = b.split_at(32);
-        [
-            a.try_into().unwrap_or([0; 32]),
-            c.try_into().unwrap_or([0; 32]),
-        ]
-    })?;
-    let (trace_z, trace_gz, comp_z) = (r.fp3s(s.width)?, r.fp3s(s.width)?, r.fp3s(s.chunks)?);
-    let deep_nonce = r.u64()?;
-    let roots = r.digests(s.folds)?;
-    let commit_nonces = (0..s.folds).map(|_| r.u64()).collect::<Option<Vec<_>>>()?;
-    let last = r.fp3s(s.last)?;
-    let query_nonce = r.u64()?;
+    let mut p = head(&mut r, s, VERSION)?;
     let ln = s.log_l;
     let len = |depth: u32| crate::merkle::path_len(depth, s.log_arity);
     let (mut trace_rows, mut comp_rows, mut openings) = (Vec::new(), Vec::new(), Vec::new());
@@ -94,12 +79,30 @@ pub fn decode(bytes: &[u8], s: &Shape) -> Option<Proof> {
     if !r.0.is_empty() {
         return None;
     }
+    (p.trace_rows, p.comp_rows, p.fri.openings) = (trace_rows, comp_rows, openings);
+    Some(p)
+}
+
+/// The magic, `version` and everything before the openings, as a proof with
+/// none.
+pub(super) fn head(r: &mut R, s: &Shape, version: u8) -> Option<Proof> {
+    if r.take::<4>()? != MAGIC || r.take::<1>()?[0] != version {
+        return None;
+    }
+    let trace_root = r.take::<32>()?;
+    let comp_root = r.take::<32>()?;
+    let (trace_z, trace_gz, comp_z) = (r.fp3s(s.width)?, r.fp3s(s.width)?, r.fp3s(s.chunks)?);
+    let deep_nonce = r.u64()?;
+    let roots = r.digests(s.folds)?;
+    let commit_nonces = (0..s.folds).map(|_| r.u64()).collect::<Option<Vec<_>>>()?;
+    let last = r.fp3s(s.last)?;
+    let query_nonce = r.u64()?;
     let fri = FriProof {
         roots,
         commit_nonces,
         last,
         query_nonce,
-        openings,
+        openings: Vec::new(),
     };
     Some(Proof {
         trace_root,
@@ -109,7 +112,7 @@ pub fn decode(bytes: &[u8], s: &Shape) -> Option<Proof> {
         comp_z,
         deep_nonce,
         fri,
-        trace_rows,
-        comp_rows,
+        trace_rows: Vec::new(),
+        comp_rows: Vec::new(),
     })
 }

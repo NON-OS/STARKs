@@ -5,7 +5,8 @@
 use air8::attest::{trace, AttestAir, Statement, Witness, DEPTH};
 use air8::poseidon::{Params, RATE};
 use stark8::stark::{prove, FORMAT8};
-use stark8::wire::{encode, Shape};
+use stark8::hash::Keccak;
+use stark8::wire::{encode, encode_compact, Shape};
 use stark8::Fp;
 use std::sync::OnceLock;
 
@@ -13,6 +14,9 @@ pub struct Pin {
     pub air: AttestAir,
     pub shape: Shape,
     pub bytes: Vec<u8>,
+    /// The same proof in the compact encoding.
+    #[allow(dead_code)] // read by decode8c alone
+    pub compact: Vec<u8>,
 }
 
 pub fn pin() -> &'static Pin {
@@ -32,8 +36,10 @@ pub fn pin() -> &'static Pin {
         let st = Statement { root: level[0], ..leaf };
         let air = AttestAir::new(st);
         let t = trace(&st, &Witness { siblings, right }, &air.p).expect("a slot");
-        let bytes = encode(&prove(&air, &t, &FORMAT8, b"fuzz pin").expect("proves"));
+        let proof = prove(&air, &t, &FORMAT8, b"fuzz pin").expect("proves");
+        let bytes = encode(&proof);
+        let compact = encode_compact::<Keccak, _>(&air, &FORMAT8, &proof).expect("binary");
         let shape = Shape::of(&air, &FORMAT8).expect("admitted");
-        Pin { air, shape, bytes }
+        Pin { air, shape, bytes, compact }
     })
 }

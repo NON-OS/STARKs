@@ -19,10 +19,16 @@
 //!
 //! A decoder refuses a wrong magic or version, a short or long input, and any
 //! field element at or above p, so one proof has exactly one encoding.
+//!
+//! Version 2 (`compact`) sends each distinct opened leaf once and one
+//! multiproof a tree in place of the per-query paths: the format 8
+//! attestation proof falls from 112,677 bytes to about 65,800.
 
+mod compact;
 mod decode;
 mod encode;
 
+pub use compact::{decode_compact, encode_compact, COMPACT};
 pub use decode::decode;
 pub use encode::encode;
 

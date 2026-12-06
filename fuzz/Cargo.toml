@@ -39,6 +39,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "decode8c"
+path = "fuzz_targets/decode8c.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "mutate8"
 path = "fuzz_targets/mutate8.rs"
 test = false

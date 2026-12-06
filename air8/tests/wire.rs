@@ -79,3 +79,33 @@ fn round_trip_and_refusals_at_format_8() {
         assert!(!ok, "byte {at}");
     }
 }
+
+#[test]
+fn the_compact_encoding_round_trips_and_is_smaller() {
+    use stark8::hash::Keccak;
+    use stark8::wire::{decode_compact as dec, encode_compact as enc};
+    let (st, w) = fixture();
+    let air = AttestAir::new(st);
+    let proof = prove(&air, &trace(&st, &w, &air.p).unwrap(), &FORMAT8, b"compact").unwrap();
+    let bytes = enc::<Keccak, _>(&air, &FORMAT8, &proof).expect("binary trees");
+    let full = Shape::of(&air, &FORMAT8).unwrap().bytes();
+    println!("compact {} bytes, full {full}", bytes.len());
+    assert!(bytes.len() * 10 < full * 9);
+    let back = dec::<Keccak, _>(&bytes, &air, &FORMAT8).expect("decodes");
+    assert_eq!(back, proof);
+    assert_eq!(verify(&air, &back, &FORMAT8), Ok(()));
+    for cut in [0, 5, 100, bytes.len() - 32, bytes.len() - 1] {
+        assert!(dec::<Keccak, _>(&bytes[..cut], &air, &FORMAT8).is_none());
+    }
+    let mut long = bytes.clone();
+    long.push(0);
+    assert!(dec::<Keccak, _>(&long, &air, &FORMAT8).is_none());
+    assert!(dec::<Keccak, _>(&encode(&proof), &air, &FORMAT8).is_none());
+    for at in (5..bytes.len()).step_by(bytes.len() / 97) {
+        let mut b = bytes.clone();
+        b[at] ^= 0x10;
+        let ok = dec::<Keccak, _>(&b, &air, &FORMAT8)
+            .is_some_and(|p| verify(&air, &p, &FORMAT8).is_ok());
+        assert!(!ok, "byte {at}");
+    }
+}
