@@ -1,0 +1,78 @@
+// NONOS Operating System (AGPL-3.0-or-later)
+
+//! The soundness of a FRI-based STARK parameter set, stated two ways.
+//!
+//! **Provable** bits are measured round by round (ethSTARK documentation
+//! v1.2, Theorem 5): a Fiat-Shamir prover may retry any one challenge alone,
+//! so each round's error counts alone and a grind raises only the round it
+//! precedes. Each FRI round is charged the Johnson-radius proximity-gaps term
+//! of Ben-Sasson, Carmon, Ishai, Kopparty and Saraf (2020), commit phase
+//! included; the provable figure is the weakest round.
+//!
+//! **Conjectured** bits assume the FRI proximity conjecture up to capacity:
+//! `q · log2(1/ρ) + γ`, capped by what the challenge field can carry.
+//!
+//! Every figure is a pure function of [`Params`], so the same rule runs in a
+//! gate (`no_std`), in CI, and in the Lean model that proves it.
+
+#![cfg_attr(not(feature = "std"), no_std)]
+
+mod log2;
+pub mod points;
+mod rounds;
+
+pub use log2::log2;
+pub use rounds::{line_bits as rounds_line_bits, query_bits_each, Report, Round};
+
+/// One parameter set, everything the soundness rule reads.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Params {
+    /// The base field's modulus p.
+    pub modulus: u64,
+    /// The degree k of the extension every challenge is drawn from: |F| = p^k.
+    pub ext_degree: u32,
+    /// log2 of the FRI evaluation domain N.
+    pub log_domain: u32,
+    /// log2 of the inverse rate: ρ = 2^-rate_bits.
+    pub rate_bits: u32,
+    /// log2 of the folding radix.
+    pub fold_log: u32,
+    /// Query count q.
+    pub queries: u32,
+    /// Proof-of-work bits before the query draw.
+    pub query_grind: u32,
+    /// Proof-of-work bits before each folding challenge.
+    pub commit_grind: u32,
+    /// Proof-of-work bits before the DEEP batching coefficients.
+    pub deep_grind: u32,
+    /// log2 of the trace length n.
+    pub log_trace: u32,
+    /// The highest constraint degree d; the composition has degree below d·n.
+    pub max_degree: u32,
+    /// The number of constraints batched by the composition challenge.
+    pub constraints: u32,
+    /// The Johnson proximity parameter m ≥ 3: the decoding radius is
+    /// 1 - √ρ (1 + 1/2m), and the gaps term grows as (m + 1/2)^7.
+    pub m: u32,
+}
+
+impl Params {
+    /// log2 |F| for the challenge field.
+    pub fn field_bits(&self) -> f64 {
+        self.ext_degree as f64 * log2(self.modulus as f64)
+    }
+
+    /// The best proximity parameter for this set: the m in `3..=64` that
+    /// maximises the provable figure, and that figure's report.
+    pub fn best_m(&self) -> (Params, Report) {
+        let mut best = (*self, Report::of(self));
+        for m in 3..=64 {
+            let p = Params { m, ..*self };
+            let r = Report::of(&p);
+            if r.provable > best.1.provable {
+                best = (p, r);
+            }
+        }
+        best
+    }
+}

@@ -1,0 +1,93 @@
+// NONOS Operating System (AGPL-3.0-or-later)
+
+//! Each round's bits under the rule in the crate documentation.
+
+use crate::{log2, Params};
+
+/// The rounds of the protocol a Fiat-Shamir prover can retry one at a time.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Round {
+    /// The composition challenge: powers of α batch C constraints.
+    Composition,
+    /// The out-of-domain point z.
+    OutOfDomain,
+    /// The DEEP batching coefficients, drawn independently: one line.
+    Deep,
+    /// One FRI fold at radix r: a curve of degree r - 1.
+    Fold,
+    /// The query draw.
+    Query,
+}
+
+/// Every round's bits and the two headline figures.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Report {
+    pub composition: f64,
+    pub out_of_domain: f64,
+    pub deep: f64,
+    pub fold: f64,
+    pub query: f64,
+    /// The weakest round.
+    pub provable: f64,
+    /// Which round that is.
+    pub weakest: Round,
+    /// `q · log2(1/ρ) + γ`: the query phase under the proximity conjecture.
+    pub capacity: f64,
+    /// Under the proximity conjecture: the capacity, capped by a fold's
+    /// `|F| / N` after its grind.
+    pub conjectured: f64,
+}
+
+/// Bits of one line under the Johnson-radius gaps term
+/// `ε = (m + 1/2)^7 · N² / (3 · ρ^{3/2} · |F|)`, written in log2 as
+/// `log|F| + log 3 + 7 - 7 log(2m + 1) - 2 log N - 1.5 rate_bits`.
+pub fn line_bits(p: &Params) -> f64 {
+    p.field_bits() + log2(3.0) + 7.0
+        - 7.0 * log2((2 * p.m + 1) as f64)
+        - 2.0 * p.log_domain as f64
+        - 1.5 * p.rate_bits as f64
+}
+
+/// Bits one query buys inside the Johnson radius: `-log2(√ρ (1 + 1/2m))`.
+pub fn query_bits_each(p: &Params) -> f64 {
+    p.rate_bits as f64 / 2.0 - log2(1.0 + 1.0 / (2 * p.m) as f64)
+}
+
+impl Report {
+    pub fn of(p: &Params) -> Report {
+        let f = p.field_bits();
+        let line = line_bits(p);
+        let radix = 1u64 << p.fold_log;
+        let composition = f - log2(p.constraints.max(1) as f64);
+        let degree = (p.max_degree.max(1) as f64) * (1u64 << p.log_trace) as f64;
+        let out_of_domain = f - log2(degree);
+        let deep = line + p.deep_grind as f64;
+        let fold = line - log2((radix - 1) as f64) + p.commit_grind as f64;
+        let query = p.queries as f64 * query_bits_each(p) + p.query_grind as f64;
+        let rounds = [
+            (composition, Round::Composition),
+            (out_of_domain, Round::OutOfDomain),
+            (deep, Round::Deep),
+            (fold, Round::Fold),
+            (query, Round::Query),
+        ];
+        let (provable, weakest) =
+            rounds.into_iter().fold(
+                (f64::INFINITY, Round::Query),
+                |a, b| if b.0 < a.0 { b } else { a },
+            );
+        let capacity = (p.queries * p.rate_bits + p.query_grind) as f64;
+        let conjectured = capacity.min(f - p.log_domain as f64 + p.commit_grind as f64);
+        Report {
+            composition,
+            out_of_domain,
+            deep,
+            fold,
+            query,
+            provable,
+            weakest,
+            capacity,
+            conjectured,
+        }
+    }
+}

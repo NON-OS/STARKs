@@ -1,0 +1,21 @@
+[package]
+name = "stark_params"
+version = "0.1.0"
+edition = "2021"
+license = "AGPL-3.0-or-later"
+description = "Soundness calculator: provable (Johnson bound, round by round) and conjectured bits of a FRI parameter set"
+
+[lib]
+name = "stark_params"
+
+[dependencies]
+
+[features]
+default = ["std"]
+# The table printer. Without it the crate is no_std and dependency free, so a
+# gate can check its own parameter set against the same rule.
+std = []
+
+[[bin]]
+name = "soundness"
+required-features = ["std"]

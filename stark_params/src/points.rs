@@ -1,0 +1,65 @@
+// NONOS Operating System (AGPL-3.0-or-later)
+
+//! Named parameter sets: the deployed format 7 points, held to their
+//! published figures by `tests/published.rs`, and the binding targets.
+
+use crate::Params;
+
+/// Goldilocks, 2^64 - 2^32 + 1.
+pub const GOLDILOCKS: u64 = 0xFFFF_FFFF_0000_0001;
+
+/// The format 7 shape every deployed point shares: challenges in F_p², a 2^23
+/// domain at rate 2^-6, radix-8 folds after 21 bits, the DEEP round after 19,
+/// m = 3. The composition round is charged at most 256 constraints.
+const FORMAT7: Params = Params {
+    modulus: GOLDILOCKS,
+    ext_degree: 2,
+    log_domain: 23,
+    rate_bits: 6,
+    fold_log: 3,
+    queries: 19,
+    query_grind: 28,
+    commit_grind: 21,
+    deep_grind: 19,
+    log_trace: 13,
+    max_degree: 11,
+    constraints: 256,
+    m: 3,
+};
+
+/// Point A, the wallet's default: 19 queries after 28 bits.
+pub const A: Params = FORMAT7;
+/// Point A′: 18 queries after 31 bits.
+pub const A_PRIME: Params = Params {
+    queries: 18,
+    query_grind: 31,
+    ..FORMAT7
+};
+/// Point B: 17 queries after 33 bits.
+pub const B: Params = Params {
+    queries: 17,
+    query_grind: 33,
+    ..FORMAT7
+};
+/// The attestation point: 26 queries after 28 bits, a 2^14 trace of degree 8.
+pub const ATTEST: Params = Params {
+    queries: 26,
+    log_trace: 14,
+    max_degree: 8,
+    ..FORMAT7
+};
+
+/// Every named point, with the name a table prints.
+pub const NAMED: [(&str, Params); 4] =
+    [("A", A), ("A'", A_PRIME), ("B", B), ("attestation", ATTEST)];
+
+/// The floor every use must clear: provable bits.
+pub const PROVABLE_FLOOR: f64 = 100.0;
+/// The floor every use must clear: conjectured bits.
+pub const CONJECTURED_FLOOR: f64 = 128.0;
+
+/// Whether a set clears both binding floors.
+pub fn meets_targets(p: &Params) -> bool {
+    let r = crate::Report::of(p);
+    r.provable >= PROVABLE_FLOOR && r.conjectured >= CONJECTURED_FLOOR
+}
