@@ -69,7 +69,9 @@ what "post-quantum" means in this repository: the privacy of sealed notes, nothi
   memory for the length of a proof.
 - **A privileged role (E).** There is none to trust. No verifier here can write storage, read its
   caller, call out except statically, or change or destroy code: `evm/tests/test_no_privilege.py`
-  scans every deployable contract's runtime bytecode. The v3 pool has no owner, pause or operator.
+  scans every deployable contract's runtime bytecode. The v3 pool (NON-OS/kernel-full,
+  `nox/vyper/src/NoxShieldPool.vy`) has no owner, pause or operator, which
+  `nox/vyper/tools/check_no_privilege.py` in that repository checks.
 
 ## 4. Reporting
 
