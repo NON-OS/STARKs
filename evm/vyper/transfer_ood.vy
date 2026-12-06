@@ -6,7 +6,7 @@
 @notice The first part of H(z), as stark8/src/stark/verify.rs computes it:
         the 49 transition constraints, batched by alpha^0..48. The row rules
         follow in the rules_part contracts (ci/gen_vyper_rules.py), the
-        divisors and the boundary in transfer_div.
+        divisors and the boundary in divisors.vy (all generated).
 """
 
 import f3

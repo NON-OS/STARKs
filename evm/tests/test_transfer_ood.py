@@ -1,6 +1,6 @@
 # NONOS Operating System (AGPL-3.0-or-later)
 """The Vyper composition at z (vyper/periodic_at.vy, vyper/ood_harness.vy, the
-rules_part contracts, then vyper/ood_rules.vy)
+rules_part contracts, divisors_inv1.vy, divisors_inv2.vy, then divisors.vy)
 against the Python reference's (ref/stark.py, ref/transfer_air.py) on random
 claims and words, for a token and for ETH; its execution gas is reported."""
 import os
@@ -42,7 +42,8 @@ def reference(air, z, tz, tgz, alpha):
 def test_the_composition_at_z_is_the_references():
     per_c = boa.load(os.path.join(ROOT, "vyper", "periodic_at.vy"))
     a = boa.load(os.path.join(ROOT, "vyper", "ood_harness.vy"))
-    b = boa.load(os.path.join(ROOT, "vyper", "ood_rules.vy"))
+    inv = [boa.load(os.path.join(ROOT, "vyper", f"divisors_inv{h}.vy")) for h in (1, 2)]
+    b = boa.load(os.path.join(ROOT, "vyper", "divisors.vy"))
     parts = [boa.load(os.path.join(ROOT, "vyper", f"rules_part{k}.vy")) for k in range(1, 5)]
     rng = random.Random(9)
     for asset in ([7, 8, 9, 10, 11], [0] * 5):
@@ -61,7 +62,11 @@ def test_the_composition_at_z_is_the_references():
         for c in parts:
             sets, pw = c.part(flat(tz), flat(tgz), words, list(alpha), pw, sets)
             gr += c._computation.get_gas_used()
-        h = b.rest(list(z), flat(tz), list(acc), list(sets), list(pw))
-        gb = b._computation.get_gas_used()
+        inverses, gb = [], 0
+        for c in inv:
+            inverses += list(c.inverses(list(z)))
+            gb += c._computation.get_gas_used()
+        h = b.rest(list(z), flat(tz), list(acc), list(sets), list(pw), inverses)
+        gb += b._computation.get_gas_used()
         assert tuple(h) == reference(air, z, tz, tgz, alpha)
         print(f"\ncomposition at z: periodic {gp}, transitions {ga}, rules {gr}, divisors {gb} gas")
