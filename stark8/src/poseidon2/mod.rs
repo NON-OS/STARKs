@@ -92,3 +92,14 @@ pub fn compress(l: &[Fp; RATE], r: &[Fp; RATE]) -> [Fp; RATE] {
     let s = permute([l[0], l[1], l[2], l[3], r[0], r[1], r[2], r[3]]);
     [s[0], s[1], s[2], s[3]]
 }
+
+/// The empty tree's node at every height: `zeros[0]` the zero leaf
+/// [0, 0, 0, 0], `zeros[l + 1] = compress(zeros[l], zeros[l])`; the empty
+/// root of a tree of height h is `zeros[h]`.
+pub fn zeros(height: usize) -> alloc::vec::Vec<[Fp; RATE]> {
+    let mut z = alloc::vec![[Fp::ZERO; RATE]];
+    for l in 0..height {
+        z.push(compress(&z[l], &z[l]));
+    }
+    z
+}

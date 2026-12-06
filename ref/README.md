@@ -18,6 +18,7 @@ or refusal class fails the build.
 | `attest.py` | the attestation AIR | `air8/src/attest` |
 | `verify8.py` | one proof from the command line | `nox_verify::format8` |
 | `differential.py` | the differential test | `nox_verify/src/bin/verify8_cases.rs` |
+| `poseidon2.py` | Poseidon2 width 8, the pool tree's node and EMPTY_ROOT | `stark8/src/poseidon2` |
 | `kat.py` | every challenge drawn, against `kat.txt` | `air8/src/bin/emit_kat8.rs` |
 
 The attestation AIR's Poseidon constants are read from
