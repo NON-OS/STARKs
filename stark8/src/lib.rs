@@ -12,12 +12,15 @@
 
 extern crate alloc;
 
+pub mod air;
+pub mod field;
 pub mod fp;
 pub mod fp3;
 pub mod fri;
 pub mod keccak;
 pub mod merkle;
 pub mod ntt;
+pub mod stark;
 pub mod transcript;
 
 pub use fp::Fp;
