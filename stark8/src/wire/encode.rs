@@ -1,0 +1,54 @@
+// NONOS Operating System (AGPL-3.0-or-later)
+
+//! Writing a proof.
+
+use super::{MAGIC, VERSION};
+use crate::fp::Fp;
+use crate::fp3::Fp3;
+use crate::stark::Proof;
+use alloc::vec::Vec;
+
+struct W(Vec<u8>);
+
+impl W {
+    fn fp(&mut self, x: Fp) {
+        self.0.extend_from_slice(&x.value().to_le_bytes());
+    }
+    fn fp3(&mut self, x: &Fp3) {
+        x.c.iter().for_each(|&c| self.fp(c));
+    }
+    fn u64(&mut self, x: u64) {
+        self.0.extend_from_slice(&x.to_le_bytes());
+    }
+    fn digests(&mut self, ds: &[[u8; 32]]) {
+        ds.iter().for_each(|d| self.0.extend_from_slice(d));
+    }
+}
+
+pub fn encode(p: &Proof) -> Vec<u8> {
+    let mut w = W(Vec::new());
+    w.0.extend_from_slice(&MAGIC);
+    w.0.push(VERSION);
+    w.digests(&[p.trace_root, p.comp_root]);
+    p.trace_z
+        .iter()
+        .chain(&p.trace_gz)
+        .chain(&p.comp_z)
+        .for_each(|x| w.fp3(x));
+    w.u64(p.deep_nonce);
+    w.digests(&p.fri.roots);
+    p.fri.commit_nonces.iter().for_each(|&n| w.u64(n));
+    p.fri.last.iter().for_each(|x| w.fp3(x));
+    w.u64(p.fri.query_nonce);
+    for ((t, c), o) in p.trace_rows.iter().zip(&p.comp_rows).zip(&p.fri.openings) {
+        t.values.iter().for_each(|&v| w.fp(v));
+        w.digests(&t.path);
+        c.values.iter().for_each(|&v| w.fp(v));
+        w.digests(&c.path);
+        for layer in o {
+            layer.values.iter().for_each(|x| w.fp3(x));
+            w.digests(&layer.path);
+        }
+    }
+    w.0
+}

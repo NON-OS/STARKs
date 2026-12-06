@@ -22,6 +22,7 @@ pub mod merkle;
 pub mod ntt;
 pub mod stark;
 pub mod transcript;
+pub mod wire;
 
 pub use fp::Fp;
 pub use fp3::Fp3;
