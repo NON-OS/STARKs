@@ -1,0 +1,75 @@
+# NONOS Operating System (AGPL-3.0-or-later)
+"""The T1 verifier's constants, from the reference (ref/): the transcript's
+state after its label, the set's identity and the AIR's shape; the periodic
+columns' and row sets' digests it absorbs after the statement; and where
+each part of the head sits in a compact proof of spec/t1's shape.
+
+    python3 ci/gen_vyper_t1.py [--check]
+
+Writes evm/vyper/t1_consts.vy; with --check, exits 1 if it differs."""
+
+import os
+import sys
+
+from vygen import ROOT, emit
+
+sys.path.insert(0, os.path.join(ROOT, "ref"))
+from field import GENERATOR, inv  # noqa: E402
+from keccak import keccak256  # noqa: E402
+from shape import row_constraints, row_sets  # noqa: E402
+from transcript import Transcript, be64  # noqa: E402
+from transfer_air import TransferAir  # noqa: E402
+
+OUT = os.path.join(ROOT, "evm", "vyper", "t1_consts.vy")
+SET = {"log_blowup": 6, "queries": 26, "query_grind": 24, "commit_grind": 20,
+       "deep_grind": 20, "final_log": 3, "log_arity": 1}
+KEYS = ("log_blowup", "queries", "query_grind", "commit_grind", "deep_grind", "final_log", "log_arity")
+DIG = 25
+
+
+def shape():
+    path = os.path.join(ROOT, "spec", "t1", "shape.txt")
+    return {k: int(v) for k, v in (ln.split() for ln in open(path))}
+
+
+def text():
+    air, s = TransferAir([0] * 66), shape()
+    t = Transcript(b"NONOS-STARK8")
+    t.absorb(b"".join(SET[k].to_bytes(4, "big") for k in KEYS))
+    t.absorb(b"".join(be64(v) for v in (air.width, air.log_rows, air.max_degree, air.constraints)))
+    per = keccak256(b"".join(be64(len(c)) + b"".join(be64(v) for v in c) for c in air.periodic()))
+    sets, rc = row_sets(air), row_constraints(air)
+    rows = keccak256(be64(len(sets)) + b"".join(be64(len(x)) + b"".join(be64(r) for r in x) for x in sets)
+                     + be64(len(rc)) + b"".join(be64(k) for k in rc))
+    w, k, f, last = s["width"], s["chunks"], s["folds"], s["last"]
+    at, offs = 5, {}
+    for name, n in (("ROOTS", 2 * DIG), ("TRACE_Z", 24 * w), ("TRACE_GZ", 24 * w), ("COMP_Z", 24 * k),
+                    ("DEEP_NONCE", 8), ("FRI_ROOTS", f * DIG), ("COMMIT_NONCES", 8 * f),
+                    ("LAST", 24 * last), ("QUERY_NONCE", 8), ("OPENINGS", 0)):
+        offs[name], at = at, at + n
+    lines = [
+        "# pragma version 0.4.3",
+        "# SPDX-License-Identifier: AGPL-3.0-or-later",
+        "# NONOS Operating System",
+        '"""',
+        "@title The T1 transfer verifier's constants (generated)",
+        "@notice Written by ci/gen_vyper_t1.py from the reference: the transcript",
+        "        after its label, identity and shape; the digests it absorbs after",
+        "        the statement; the shape of spec/t1 and its head's offsets.",
+        '"""',
+        "",
+        f"PREFIX: constant(bytes32) = 0x{t.state.hex()}",
+        f"PERIODIC_DIGEST: constant(bytes32) = 0x{per.hex()}",
+        f"ROWSETS_DIGEST: constant(bytes32) = 0x{rows.hex()}",
+        f"SHIFT_INV: constant(uint256) = {inv(GENERATOR)}",
+        f"DIG: constant(uint256) = {DIG}",
+    ]
+    lines += [f"{key.upper()}: constant(uint256) = {v}" for key, v in s.items()]
+    lines += [f"{key}_GRIND: constant(uint256) = {SET[key.lower() + '_grind']}" for key in ("QUERY", "COMMIT", "DEEP")]
+    lines += [f"GAMMAS: constant(uint256) = {2 * w + k}"]
+    lines += [f"AT_{name}: constant(uint256) = {v}" for name, v in offs.items()]
+    return "\n".join(lines) + "\n"
+
+
+if __name__ == "__main__":
+    emit([(OUT, text())])
