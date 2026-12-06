@@ -79,8 +79,8 @@ impl Transcript {
     fn word_below(&mut self, bound: u64) -> u64 {
         loop {
             let block = self.squeeze();
-            for w in block.chunks_exact(8) {
-                let v = u64::from_le_bytes(w.try_into().unwrap_or([0xFF; 8]));
+            for w in block.as_chunks::<8>().0 {
+                let v = u64::from_le_bytes(*w);
                 if v < bound {
                     return v;
                 }

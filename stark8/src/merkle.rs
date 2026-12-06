@@ -45,7 +45,12 @@ impl Tree {
         assert!(leaves.len().is_power_of_two(), "a tree has 2^d leaves");
         let mut levels = alloc::vec![leaves];
         while let Some(top) = levels.last().filter(|l| l.len() > 1) {
-            let up = top.chunks_exact(2).map(|p| node(&p[0], &p[1])).collect();
+            let up = top
+                .as_chunks::<2>()
+                .0
+                .iter()
+                .map(|[l, r]| node(l, r))
+                .collect();
             levels.push(up);
         }
         Tree { levels }

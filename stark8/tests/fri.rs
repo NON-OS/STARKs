@@ -21,7 +21,7 @@ fn evals(deg: usize, seed: u64) -> Vec<Fp3> {
     let n = 1 << P.log_n;
     let coeff = |c: u64| -> Vec<Fp> {
         (0..deg as u64)
-            .map(|i| Fp::new((i + 3) * seed ^ (c << 50) ^ i << 17))
+            .map(|i| Fp::new(((i + 3) * seed) ^ (c << 50) ^ (i << 17)))
             .collect()
     };
     let cols: Vec<Vec<Fp>> = (0..3)

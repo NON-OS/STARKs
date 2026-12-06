@@ -77,19 +77,10 @@ pub fn permute(a: &mut [u64; 25]) {
 }
 
 /// An absorbing Keccak-256 sponge.
-#[derive(Clone)]
+#[derive(Clone, Default)]
 pub struct Keccak {
     state: [u64; 25],
     pos: usize,
-}
-
-impl Default for Keccak {
-    fn default() -> Self {
-        Keccak {
-            state: [0; 25],
-            pos: 0,
-        }
-    }
 }
 
 impl Keccak {
