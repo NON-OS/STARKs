@@ -16,17 +16,11 @@ def proof():
 
 
 
-YUL_PARTS = [("T1Replay", False, True), ("T1Merkle", True, True), ("T1Deep", False, True), ("T1Fri", False, True),
-             ("T1Periodic", False, False), ("T1Lane0", False, False), ("T1Lane1", False, False),
-             ("T1Transitions", False, False)] + [(f"T1Rules{k}", False, False) for k in range(1, 6)] + [
-             ("T1Inverses1", False, False), ("T1Inverses2", False, False), ("T1Rest", False, False)]
-
-
 @pytest.fixture(scope="module")
 def yul_verifier():
     from evm import deploy_args
-    parts = [deploy(f"src/{n}.sol", n, via_ir=ir, optimize=opt)[0].address for n, ir, opt in YUL_PARTS]
-    return deploy_args("src/T1VerifierYul.sol", "T1VerifierYul", [parts])
+    from evm import yul_parts
+    return deploy_args("src/T1VerifierYul.sol", "T1VerifierYul", [[p.address for p in yul_parts()]])
 
 
 def test_the_yul_verifier_accepts_and_costs(yul_verifier):

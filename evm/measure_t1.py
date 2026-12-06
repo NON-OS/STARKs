@@ -123,8 +123,8 @@ def main():
     for name, a, b in rows:
         print(f"| {name} | {a:,} | {f'{b:,}' if b else ''} | {f'{a / b:.2f}' if b else ''} |")
     from evm import deploy_args
-    yparts = [deploy(f"src/{n}.sol", n, via_ir=ir, optimize=opt)[0].address for n, ir, opt in YUL]
-    yv = deploy_args("src/T1VerifierYul.sol", "T1VerifierYul", [yparts])
+    from evm import yul_parts
+    yv = deploy_args("src/T1VerifierYul.sol", "T1VerifierYul", [[p.address for p in yul_parts()]])
     assert yv.verify(proof, words)
     ey = gas(yv)
     floor = 10 * zero + 40 * (len(data) - zero)

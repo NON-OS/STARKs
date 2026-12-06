@@ -19,14 +19,11 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tes
 import boa  # noqa: E402
 from eth.vm import mnemonics, opcode_values  # noqa: E402
 from eth_abi import encode  # noqa: E402
-from evm import deploy, deploy_args, gas  # noqa: E402
+from eth_utils import keccak  # noqa: E402
+from evm import YUL_PARTS as YUL, deploy_args, gas, yul_parts  # noqa: E402
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SPEC = os.path.join(ROOT, "..", "spec", "t1")
-YUL = ([("T1Replay", False, True), ("T1Merkle", True, True), ("T1Deep", False, True), ("T1Fri", False, True),
-        ("T1Periodic", False, False), ("T1Lane0", False, False), ("T1Lane1", False, False),
-        ("T1Transitions", False, False)] + [(f"T1Rules{k}", False, False) for k in range(1, 6)]
-       + [("T1Inverses1", False, False), ("T1Inverses2", False, False), ("T1Rest", False, False)])
 
 NAMES = {getattr(opcode_values, k): getattr(mnemonics, k) for k in dir(opcode_values)
          if k.isupper() and hasattr(mnemonics, k)}
@@ -51,6 +48,21 @@ def kind(mnemonic):
     return "alu"
 
 
+def part_of(names, computation):
+    """The part a frame runs: by its code's address, and where one contract
+    carries two parts, by the selector it was called with."""
+    found = names.get(computation.msg.code_address)
+    if not found:
+        return "verifier"
+    if len(found) == 1:
+        return found[0]
+    sel = bytes(computation.msg.data[:4])
+    return next((n for n in found if SELECTORS.get(n) == sel), found[-1])
+
+
+SELECTORS = {"T1Replay": keccak(b"replay(bytes,uint256[66])")[:4]}
+
+
 def instrument(names):
     """Count every opcode of the running VM's computation class; return the
     tally, part name -> class -> [count, gas], and the mnemonic tally."""
@@ -65,7 +77,7 @@ def instrument(names):
             kids = len(computation.children)
             fn(computation=computation)
             spent = before - computation.get_gas_remaining()
-            part = names.get(computation.msg.code_address, "verifier")
+            part = part_of(names, computation)
             for child in computation.children[kids:]:
                 spent -= child.get_gas_used()
                 if int.from_bytes(child.msg.code_address, "big") < 0x100:
@@ -86,8 +98,10 @@ def main():
     a = argparse.ArgumentParser()
     a.add_argument("--json")
     out = a.parse_args().json
-    parts = [deploy(f"src/{n}.sol", n, via_ir=ir, optimize=opt)[0] for n, ir, opt in YUL]
-    names = {p.address.canonical_address: n for p, (n, _, _) in zip(parts, YUL)}
+    parts = yul_parts()
+    names = {}
+    for p, (n, _, _) in zip(parts, YUL):
+        names.setdefault(p.address.canonical_address, []).append(n)
     v = deploy_args("src/T1VerifierYul.sol", "T1VerifierYul", [[p.address for p in parts]])
     proof = open(os.path.join(SPEC, "proof.bin"), "rb").read()
     words = json.load(open(os.path.join(SPEC, "words.json")))["words"]
