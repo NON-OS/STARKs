@@ -24,7 +24,7 @@ def text():
                            sinv=c["SHIFT_INV"], nout=6 + 3 * GAMMAS + 3 * FOLDS + Q, head1=HEAD + 1,
                            at_tz=AT["TRACE_Z"], at_tgz=AT["TRACE_GZ"], at_cz=AT["COMP_Z"], tw=24 * W, cw=24 * K,
                            at_dn=AT["DEEP_NONCE"], at_fr=AT["FRI_ROOTS"], at_cn=AT["COMMIT_NONCES"],
-                           at_last=AT["LAST"], lw=24 * LAST, at_qn=AT["QUERY_NONCE"], gammas=GAMMAS, folds=FOLDS,
+                           at_last=AT["LAST"], lw=24 * LAST, at_qn=AT["QUERY_NONCE"], gammas=GAMMAS, gbytes=96 * GAMMAS, folds=FOLDS,
                            q=Q, at_betas=32 * (6 + 3 * GAMMAS), at_pos=32 * (6 + 3 * GAMMAS + 3 * FOLDS),
                            lmask=(1 << LOG_L) - 1, deep_grind=c["DEEP_GRIND"], commit_grind=c["COMMIT_GRIND"],
                            query_grind=c["QUERY_GRIND"])

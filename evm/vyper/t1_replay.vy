@@ -102,13 +102,22 @@ def replay(proof: Bytes[C.AT_OPENINGS], words: uint256[66]) -> (uint256[3], uint
     s = keccak256(concat(s, b"\x00", slice(proof, C.AT_COMP_Z, 24 * C.CHUNKS)))
     s = self.grind(s, slice(proof, C.AT_DEEP_NONCE, 8), C.DEEP_GRIND)
     gammas: uint256[3 * C.GAMMAS] = empty(uint256[3 * C.GAMMAS])
-    i = 0
-    for k: uint256 in range(C.GAMMAS):
-        g: uint256[3] = empty(uint256[3])
-        g, i = self.draw3(s, i)
-        gammas[3 * k] = g[0]
-        gammas[3 * k + 1] = g[1]
-        gammas[3 * k + 2] = g[2]
+    # DEEP's coefficients, one block each, inline: a block with a word at or
+    # above p is skipped, as draw3 does, and 16 skips in all refuse.
+    got: uint256 = 0
+    for j: uint256 in range(C.GAMMAS + 16):
+        b: uint256 = convert(keccak256(concat(s, b"\x01", convert(convert(j, uint64), bytes8))), uint256)
+        g0: uint256 = b >> 192
+        g1: uint256 = (b >> 128) & 18446744073709551615
+        g2: uint256 = (b >> 64) & 18446744073709551615
+        if g0 < P and g1 < P and g2 < P:
+            gammas[got] = g0
+            gammas[unsafe_add(got, 1)] = g1
+            gammas[unsafe_add(got, 2)] = g2
+            got = unsafe_add(got, 3)
+            if got == 3 * C.GAMMAS:
+                break
+    assert got == 3 * C.GAMMAS, "draw"
     betas: uint256[3 * C.FOLDS] = empty(uint256[3 * C.FOLDS])
     for l: uint256 in range(C.FOLDS):
         s = keccak256(concat(s, b"\x00", concat(slice(proof, C.AT_FRI_ROOTS + C.DIG * l, C.DIG), PAD)))
@@ -122,5 +131,5 @@ def replay(proof: Bytes[C.AT_OPENINGS], words: uint256[66]) -> (uint256[3], uint
     s = self.grind(s, slice(proof, C.AT_QUERY_NONCE, 8), C.QUERY_GRIND)
     pos: uint256[C.QUERIES] = empty(uint256[C.QUERIES])
     for k: uint256 in range(C.QUERIES):
-        pos[k] = (convert(self.squeeze(s, k), uint256) >> 192) & ((1 << C.LOG_L) - 1)
+        pos[k] = (convert(keccak256(concat(s, b"\x01", convert(convert(k, uint64), bytes8))), uint256) >> 192) & ((1 << C.LOG_L) - 1)
     return alpha, z, gammas, betas, pos

@@ -74,12 +74,24 @@ contract T1Replay {
             calldatacopy(0x3021, add(base, 1279), 1224) s := absorb(s, 1224)
             calldatacopy(0x3021, add(base, 2503), 192) s := absorb(s, 192)
             s := grind(s, add(base, 2695), 20)
-            i := 0
-            for { let k := 0 } lt(k, 60) { k := add(k, 1) } {
-                let g0, g1, g2, j := draw3(s, i)
-                i := j
-                let o := add(out, add(192, mul(96, k)))
-                mstore(o, g0) mstore(add(o, 32), g1) mstore(add(o, 64), g2)
+            // DEEP's coefficients: the state and the squeeze tag set once, each
+            // block's counter written in place; a block with a word at or above
+            // p is skipped, as draw3 does.
+            mstore(0x3100, s) mstore8(0x3120, 1)
+            {
+                let o := add(out, 192)
+                let end := add(o, 5760)
+                for { i := 0 } lt(o, end) { i := add(i, 1) } {
+                    mstore(0x3121, shl(192, i))
+                    let b := keccak256(0x3100, 41)
+                    let g0 := shr(192, b)
+                    let g1 := and(shr(128, b), 0xFFFFFFFFFFFFFFFF)
+                    let g2 := and(shr(64, b), 0xFFFFFFFFFFFFFFFF)
+                    if and(and(lt(g0, 0xFFFFFFFF00000001), lt(g1, 0xFFFFFFFF00000001)), lt(g2, 0xFFFFFFFF00000001)) {
+                        mstore(o, g0) mstore(add(o, 32), g1) mstore(add(o, 64), g2)
+                        o := add(o, 96)
+                    }
+                }
             }
             for { let l := 0 } lt(l, 2) { l := add(l, 1) } {
                 mstore(0x303a, 0) calldatacopy(0x3021, add(base, add(2703, mul(25, l))), 25) s := absorb(s, 32)
