@@ -58,12 +58,12 @@ Measured on a local EVM by `python3 evm/measure_t1.py`, which regenerates every 
 |---|---:|---:|
 | transcript | 109,712 | 29,327 |
 | multiproofs, 4 trees | 883,264 | 409,230 |
-| DEEP | 631,420 | 317,795 |
-| FRI, 52 folds and the last layer | 689,349 | 406,612 |
+| DEEP | 631,420 | 314,315 |
+| FRI, 52 folds and the last layer | 689,349 | 392,767 |
 | composition at z | 589,427 | 329,291 |
-| calls between parts | 171,527 | 96,280 |
-| **E** | **3,074,699** | **1,588,535** |
-| **total, EIP-7623** | **4,039,271** | **2,553,107** |
+| calls between parts | 171,527 | 93,854 |
+| **E** | **3,074,699** | **1,568,784** |
+| **total, EIP-7623** | **4,039,271** | **2,533,356** |
 
 The T1 prover: 11.80 s on one thread and 3.32 s on four for the pinned statement, 11.4 s and 3.1 s
 expected for any, 49 MB peak.
