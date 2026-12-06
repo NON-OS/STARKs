@@ -14,6 +14,7 @@ import sys
 
 from vygen import ROOT, emit
 from t1shape import FOLDS, GAMMAS, OFFS, Q
+from gen_vyper_divisors import N as N_ROWS
 from gen_yul_rules import PARTS as RULES
 from yul_verifier import BODY
 
@@ -64,10 +65,11 @@ def text():
     # The claims at z and gz, straight-line: 153 of each, 8 bytes apart.
     claims = "\n".join(f"                mstore({0x6000 + 32 * i}, shr(192, calldataload(add(po, {55 + 8 * i})))) "
                        f"mstore({0x7400 + 32 * i}, shr(192, calldataload(add(po, {1279 + 8 * i}))))" for i in range(153))
-    # z^4069 by its bits, high first, then Horner over the 8 chunks from the
-    # last, straight-line.
+    # z^stride by its bits, high first, then Horner over the 8 chunks from the
+    # last, straight-line; a chunk's stride is n - (Q + 1) (stark8::stark::domain).
+    stride = N_ROWS - (Q + 1)
     hz = ["            let w0 := z0 let w1 := z1 let w2 := z2"]
-    for bit in bin(4069)[3:]:
+    for bit in bin(stride)[3:]:
         hz.append("            w0, w1, w2 := mul3(w0, w1, w2, w0, w1, w2)")
         if bit == "1":
             hz.append("            w0, w1, w2 := mul3(w0, w1, w2, z0, z1, z2)")

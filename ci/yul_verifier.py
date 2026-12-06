@@ -95,7 +95,7 @@ $claims
             mcopy(add(s, 4996), 0x9400, 96) mcopy(add(s, 5092), 0x9500, 4032) mcopy(add(s, 9124), 0xa4c0, 96)
             mcopy(add(s, 9220), 0xa600, 4224)
             part(mload(add(at, $arest)), s, 13444, 0xb700, 96)
-            // H(z) = sum_j C_j(z) (z^4069)^j, by Horner from the last chunk.
+            // H(z) = sum_j C_j(z) (z^stride)^j, by Horner from the last chunk.
             let z0 := mload($rz) let z1 := mload($rz1) let z2 := mload($rz2)
 $hzcode
             if iszero(and(and(eq(c0, mload(0xb700)), eq(c1, mload(0xb720))), eq(c2, mload(0xb740)))) { revert(0, 0) }

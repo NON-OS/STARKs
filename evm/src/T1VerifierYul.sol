@@ -273,7 +273,7 @@ contract T1VerifierYul {
             mcopy(add(s, 4996), 0x9400, 96) mcopy(add(s, 5092), 0x9500, 4032) mcopy(add(s, 9124), 0xa4c0, 96)
             mcopy(add(s, 9220), 0xa600, 4224)
             part(mload(add(at, 448)), s, 13444, 0xb700, 96)
-            // H(z) = sum_j C_j(z) (z^4069)^j, by Horner from the last chunk.
+            // H(z) = sum_j C_j(z) (z^stride)^j, by Horner from the last chunk.
             let z0 := mload(0x2c0) let z1 := mload(0x2e0) let z2 := mload(0x300)
             let w0 := z0 let w1 := z1 let w2 := z2
             w0, w1, w2 := mul3(w0, w1, w2, w0, w1, w2)
