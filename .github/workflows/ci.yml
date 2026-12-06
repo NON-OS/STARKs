@@ -193,6 +193,9 @@ jobs:
       - run: python3 ref/shield.py
       # The pinned transfer proof: accepted, every draw reproduced.
       - run: python3 ref/transfer8.py
+      # The pinned T1 transfer proof (compact wire, 25-byte digests):
+      # accepted, every draw reproduced, tampering refused.
+      - run: python3 ref/t1.py
 
   reproducible:
     name: format 8 builds, clean, reproducible
