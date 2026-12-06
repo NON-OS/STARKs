@@ -5,19 +5,23 @@
 //!
 //!     emit_attest8 <out-dir>
 //!
-//! Each slot's directory holds `proof.bin` and `publics.json` (the nine words,
-//! which equal format 7's for the same slot). A manifest lists every proof's
-//! size and keccak256.
+//! Each slot's directory holds `proof.bin`, `publics.json` (the nine words,
+//! which equal format 7's for the same slot) and `kat.txt` (every challenge
+//! drawn). A manifest lists every proof's size and keccak256; `poseidon.txt`
+//! holds the AIR's constants.
 
 use air8::attest::{trace, AttestAir, Statement, Witness, DEPTH};
 use air8::poseidon::{Params, RATE};
+use stark8::hash::Keccak;
 use stark8::keccak::keccak256;
-use stark8::stark::{prove, verify, FORMAT8};
+use stark8::stark::{prove, replay::checkpoints, verify, FORMAT8};
 use stark8::wire::encode;
 use stark8::Fp;
 use std::fmt::Write as _;
 
 const KIND_PAD: u64 = 2;
+
+const KAT_NOTE: &str = "\nBeside each proof, `kat.txt` lists every challenge its transcript draws, in order: α, z, the DEEP coefficients γ, the folding challenges β and the query positions. `poseidon.txt` holds the attestation AIR's matrix and round constants. Tests hold both files to the engine, and the reference verifier (`ref/`) must reproduce both.\n";
 
 /// A digest as four little-endian words, each reduced, as a gate reads it.
 fn words(d: &[u8; 32]) -> [Fp; RATE] {
@@ -103,6 +107,10 @@ fn main() {
                     format!("{{\"publics\": [{}]}}\n", ws.join(", ")),
                 )
             })
+            .and_then(|_| {
+                let kat = checkpoints::<Keccak, _>(&air, &proof, &FORMAT8).expect("a shape");
+                std::fs::write(format!("{dir}/kat.txt"), kat)
+            })
             .unwrap_or_else(|e| panic!("{dir}: {e}"));
         let _ = writeln!(
             manifest,
@@ -112,5 +120,8 @@ fn main() {
         );
         println!("{name:<11} {} bytes", bytes.len());
     }
-    std::fs::write(format!("{out}/MANIFEST.md"), manifest).unwrap_or_else(|e| panic!("{out}: {e}"));
+    manifest.push_str(KAT_NOTE);
+    std::fs::write(format!("{out}/MANIFEST.md"), manifest)
+        .and_then(|_| std::fs::write(format!("{out}/poseidon.txt"), p.as_text()))
+        .unwrap_or_else(|e| panic!("{out}: {e}"));
 }

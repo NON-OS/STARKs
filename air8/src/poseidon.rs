@@ -56,7 +56,7 @@ impl Params {
         })
     }
 
-    /// Every constant as text, `mds` then `rc` lines (`emit_poseidon8`).
+    /// Every constant as text, `mds` then `rc` lines (`emit_attest8`).
     pub fn as_text(&self) -> alloc::string::String {
         use core::fmt::Write;
         let mut s = alloc::string::String::new();
