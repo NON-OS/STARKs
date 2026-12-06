@@ -27,21 +27,21 @@ impl E {
         E::C(v.value())
     }
 
-    pub fn add(self, o: E) -> E {
+    pub fn plus(self, o: E) -> E {
         E::Add(Box::new(self), Box::new(o))
     }
 
-    pub fn sub(self, o: E) -> E {
+    pub fn minus(self, o: E) -> E {
         E::Sub(Box::new(self), Box::new(o))
     }
 
-    pub fn mul(self, o: E) -> E {
+    pub fn times(self, o: E) -> E {
         E::Mul(Box::new(self), Box::new(o))
     }
 
     /// `a + s (b - a)`: a when the selector s is 0, b when it is 1.
     pub fn select(s: E, a: E, b: E) -> E {
-        a.clone().add(s.mul(b.sub(a)))
+        a.clone().plus(s.times(b.minus(a)))
     }
 
     /// The degree in the trace's cells.
@@ -84,7 +84,12 @@ impl Rules {
     }
 
     /// The distinct row sets, and for each rule the index of its set.
-    pub fn sets(&self) -> (alloc::vec::Vec<alloc::vec::Vec<usize>>, alloc::vec::Vec<usize>) {
+    pub fn sets(
+        &self,
+    ) -> (
+        alloc::vec::Vec<alloc::vec::Vec<usize>>,
+        alloc::vec::Vec<usize>,
+    ) {
         let mut sets: alloc::vec::Vec<alloc::vec::Vec<usize>> = alloc::vec::Vec::new();
         let mut idx = alloc::vec::Vec::with_capacity(self.rules.len());
         for (_, rows) in &self.rules {

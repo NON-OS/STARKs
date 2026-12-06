@@ -21,32 +21,35 @@ NK 4, PK 5. A tree node is the untagged truncated permutation `node(l, r)`, at a
 
 ## 2. Layout
 
-One Poseidon2 lane (`air8::p2`): permutation c occupies rows 32c to 32c + 31, and the transition
-between permutations is free on the load row 32c + 31. Each permutation's input is set by **row
-constraints** (`stark8::stark::rowsets`) on the load row before it: the rule names, lane by lane, a
-constant (a tag, a length, zero), the previous output, a witness column, or a register. A rule that
-repeats, such as a tree level, is one set of rows and eight constraints.
+Two Poseidon2 lanes, A and B, side by side (`air8::shield`): block c of each lane is rows 32c to
+32c + 31, one permutation, and each permutation's input is set by **row constraints**
+(`stark8::stark::rowsets`) on the load row before it: lane by lane a constant (a tag, a length,
+zero), the previous output, a witness lane, a register or a public word. The same rule at many
+rows is one row set (`shield::expr::Rules`). 2^12 rows, 53 columns, degree 8.
 
-Registers are columns constant on every row (one transition each): nk, each input's cm and nf,
-each output's cm, the roots, the values. A permutation's output is tied to a register by a row
-constraint on its output row; a public word is tied to a register by a boundary.
+| blocks | lane A | lane B |
+|---|---|---|
+| 0 to 40 | input 0: nk, pk, cm, 32 levels to R_mem, nf | input 1, the same |
+| 41 to 48 | outputs 0 and 1: cm | output 2: cm |
+| 49, 50 | node(cm0, cm1) | node(cm2, 0), then the subtree root |
+| 51 to 80 | the empty slot up 30 levels to R_old | the subtree root up the same levels to R′ |
 
-| block range | work | permutations |
-|---|---|---:|
-| inputs 0 and 1 | nk, pk, cm, nf or nf_dummy, a 32-level path to R_mem | 2 × 41 |
-| outputs 0 to 2 | cm | 12 |
-| insert | the subtree root, then 30 levels from R_old with the slot empty and to R′ with it filled | 63 |
-| total | | about 157, so 2^13 rows |
-
-Paths read a sibling (four columns) and a direction bit; a weight column doubles each level, so
-the bits sum to the position, which enters nf (inputs) or equals n (the insert).
+Registers (columns constant on every row) carry nk, each input's cm, the five values, the two
+positions and the two dummy flags. A path's bits are summed with doubling weights into the
+position, which enters nf (inputs) or must equal n (the insert). A dummy input skips the root
+check, has value zero, and takes `H_NF_DUMMY(seed, 0^5)` through the same three permutations.
 
 ## 3. Values
 
 Every private value (the two inputs, the three outputs) is range-checked below 2^62 by a bit column
 and an accumulator over a 64-row segment (a period-64 periodic selector), its segment end tied to the
-value's register. Public values are range-checked by the pool. Conservation is a linear relation
-among registers.
+value's register. Public values are range-checked by the pool. Conservation: input 0 and the deposit
+pay outputs 0 and 1 and the payout; input 1 pays output 2, the fee and the tip.
+
+`air8/tests/transfer.rs`: an honest transfer proves and verifies; every public word the circuit
+constrains (the roots, n, both nullifiers, the three commitments, the values, the asset) is
+enforced and the rest only bound; a dummy proves and a dummy carrying value does not; an
+unbalanced transfer does not.
 
 ## 4. Open with the pool's specification
 
@@ -57,6 +60,5 @@ among registers.
 
 ## 5. Cost
 
-About 2^13 rows by about 30 columns, degree 8 (x^7 times a selector). On the measuring set of
-`t1lab` this gives a proof of about 35 to 45 kB; the single-transaction figures in
-[22-format8-on-chain.md](22-format8-on-chain.md) are re-measured on this AIR once it proves.
+2^12 rows by 53 columns, degree 8; it proves in about 2 s at the test set. The single-transaction
+figures are re-measured on this AIR in [22-format8-on-chain.md](22-format8-on-chain.md).
