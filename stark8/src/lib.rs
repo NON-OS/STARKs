@@ -20,6 +20,7 @@ pub mod fri;
 pub mod hash;
 pub mod keccak;
 pub mod merkle;
+pub mod multiproof;
 pub mod ntt;
 pub mod poseidon2;
 pub mod stark;

@@ -85,6 +85,19 @@ impl Tree {
         self.levels[self.levels.len() - 1][0]
     }
 
+    /// The digests of level `l`, the leaves at 0.
+    pub fn level(&self, l: usize) -> &[Digest] {
+        &self.levels[l]
+    }
+
+    pub fn log_n(&self) -> u32 {
+        self.log_n
+    }
+
+    pub fn log_arity(&self) -> u32 {
+        self.log_arity
+    }
+
     /// Each level's other siblings from leaf `i` up, in group order.
     pub fn path(&self, mut i: usize) -> Vec<Digest> {
         let mut p = Vec::with_capacity(path_len(self.log_n, self.log_arity));
