@@ -5,7 +5,7 @@
 **The proof system behind private payments on Ethereum, and the circuits it proves: a
 transparent STARK over one 64-bit field, verified directly on chain.**
 
-No trusted setup · No elliptic curves in the proof system · One field · Machine-checked core
+Transparent STARK end to end · No wrap · No trusted setup · No pairing curve, no BN254 · One field · Machine-checked core
 
 </div>
 
