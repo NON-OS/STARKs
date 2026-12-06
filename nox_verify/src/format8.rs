@@ -1,5 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! Verify a format 8 attestation proof: what a boot or spawn gate calls.
+//! Verify a format 8 attestation proof, what a boot or spawn gate calls, or a
+//! format 8 transfer proof.
 //!
 //! The gate computes the nine words itself (`attest`), from the bytes it is
 //! about to run, and passes them with the proof. The circuit is built from the
@@ -37,6 +38,17 @@ pub fn proof_bytes() -> usize {
 pub fn verify_attestation(proof: &[u8], words: &[u64]) -> Result<(), Refusal> {
     let st = Statement::from_words(words).ok_or(Refusal::Words)?;
     let air = AttestAir::new(st);
+    let shape = Shape::of(&air, &FORMAT8).ok_or(Refusal::Encoding)?;
+    if proof.len() != shape.bytes() {
+        return Err(Refusal::Encoding);
+    }
+    let p = decode(proof, &shape).ok_or(Refusal::Encoding)?;
+    verify(&air, &p, &FORMAT8).map_err(Refusal::Proof)
+}
+
+/// Accept a transfer `proof` for its 66 public words, or say why not.
+pub fn verify_transfer(proof: &[u8], words: &[u64]) -> Result<(), Refusal> {
+    let air = air8::shield::air::TransferAir::new(words).ok_or(Refusal::Words)?;
     let shape = Shape::of(&air, &FORMAT8).ok_or(Refusal::Encoding)?;
     if proof.len() != shape.bytes() {
         return Err(Refusal::Encoding);
