@@ -98,4 +98,4 @@ as on chain.
 ## 6. Reproducing the verifier
 
 The browser module is built reproducibly: the same commit, built twice from two directories with
-the build paths remapped, gives the same bytes. The commands are in the [README](../README.md#5-reproduce-a-release-build).
+the build paths remapped, gives the same bytes. The commands are in the [tutorials](00-tutorials.md#5-reproduce-a-release-build).
