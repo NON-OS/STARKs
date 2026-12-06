@@ -18,12 +18,12 @@ proof and the 66 public words: 60,612 bytes, 2,185 of them zero, 58,427 nonzero.
 | the floor, 21,000 + 10z + 40n | **2,379,930** |
 | the standard price without execution, 21,000 + 4z + 16n | 964,572 |
 | E at which the floor binds, 6z + 24n | **1,415,358** |
-| E of the Yul verifier | 1,777,899 |
-| the call today, Yul | 2,742,471 |
+| E of the Yul verifier | 1,742,336 |
+| the call today, Yul | 2,706,908 |
 
-No verifier of this proof can cost less than 2,379,930 gas. The Yul verifier is 362,541 gas
+No verifier of this proof can cost less than 2,379,930 gas. The Yul verifier is 326,978 gas
 above that: once E falls to 1,415,358 the floor binds, and a cheaper verifier no longer lowers the
-bill. That is the target for path A, the cuts that leave the proof's bytes unchanged: 20% of E.
+bill. That is the target for path A, the cuts that leave the proof's bytes unchanged: 19% of E.
 
 Below the floor, only the proof's bytes count, at 40 gas a nonzero byte. Those are the levers of
 [docs/22](22-format8-on-chain.md) (rate, query count, digest length), which change the proof and
@@ -33,7 +33,7 @@ its soundness; this note does not use them.
 
 Every opcode the call runs is charged to the part contract running it, its memory expansion and
 Keccak words included; a call's own charge goes to the caller, its callee's work to the callee.
-The opcodes account for 1,776,555 gas; the other 1,344 are spent inside four MODEXP precompile
+The opcodes account for 1,740,992 gas; the other 1,344 are spent inside four MODEXP precompile
 calls (EIP-2565, 336 each), the field inversions in DEEP, the periodic columns and the divisors.
 Every gas of E is attributed.
 
@@ -44,8 +44,8 @@ Every gas of E is attributed.
 | multiproofs, 4 trees | 56,994 | 520 | 13,959 | 37,040 | 317,026 | 0 | 425,539 |
 | DEEP | 0 | 53,127 | 26,605 | 11,159 | 246,915 | 436 | 338,242 |
 | FRI | 0 | 63,752 | 5,428 | 41,384 | 307,319 | 0 | 417,883 |
-| composition at z, 12 parts | 0 | 77,052 | 27,362 | 103,806 | 209,393 | 1,308 | 418,921 |
-| **all** | **62,490** | **197,822** | **102,727** | **211,359** | **1,160,157** | **43,344** | **1,777,899** |
+| composition at z, 12 parts | 0 | 77,052 | 27,362 | 68,243 | 209,393 | 1,308 | 383,358 |
+| **all** | **62,490** | **197,822** | **102,727** | **175,796** | **1,160,157** | **43,344** | **1,742,336** |
 
 "Field" is `MULMOD`, `ADDMOD`, `MUL` and `MOD`; "calldata" is `CALLDATALOAD` and `CALLDATACOPY`;
 "memory" is `MLOAD`, `MSTORE`, `MCOPY` and return data; "calls" is `STATICCALL`, cold at 2,600 for
@@ -61,7 +61,7 @@ The work the proof asks for is small beside its overhead:
   leaves most products as plain `MUL` and reduces once.
 - **The parts.** 16 cold calls cost 41,600 gas; the 24,576-byte code limit sets the count.
 
-With the four MODEXP calls these are 303,656 gas, 17% of E. The other 1,474,243 is stack, ALU,
+With the four MODEXP calls these are 303,656 gas, 17% of E. The other 1,438,680 is stack, ALU,
 control, memory and calldata traffic around them, 450,234 opcodes in all. Per unit of work:
 
 | stage | opcodes | per unit of work |
@@ -73,7 +73,7 @@ control, memory and calldata traffic around them, 450,234 opcodes in all. Per un
 
 ## 4. Path A
 
-The floor is reached by removing 362,541 gas of that overhead, with the proof, the transcript
+The floor is reached by removing 326,978 gas of that overhead, with the proof, the transcript
 and the soundness unchanged. In order of each stage's stack, ALU and control gas:
 
 1. **Multiproofs, 317,026 gas.** A queue entry was one word, a digest's 25 bytes
@@ -96,9 +96,14 @@ and the soundness unchanged. In order of each stage's stack, ALU and control gas
    composition chunks a statement, run out of stack slots. The inverses of x - z and x - gz
    recomputed y = z s and adj's y-only products y1 y2, y2^2 and y1^2 at each query; computed
    once for each point, E falls by a further 10,658.
-4. **Composition at z, 209,393 gas, and 103,806 gas of memory.** The 12 parts take the claims
-   and pass their results through memory. Candidate: fewer, larger parts, which cut the memory
-   traffic and the cold calls together, as far as the code limit allows.
+4. **Composition at z, 209,393 gas, and 68,243 gas of memory.** The 12 parts are generated
+   straight-line code, every temporary in a memory slot. Each temporary had its own slot, and
+   each part kept its outputs at 0x1000 and its slots from 0x2000, so memory, whose cost is
+   quadratic, ended at up to 29,312 bytes. The slots are now reused by liveness
+   (`YulCode.compact`: an address is free once the line holding its last read is done) and
+   start past the outputs at 0x80: the parts end at 608 to 9,472 bytes, and E falls by
+   35,563 gas. Candidate: fewer, larger parts, which cut the cold calls, as far as the code
+   limit allows.
 5. **The frame, 113,158 gas.** The first four parts take the proof as calldata, copied once to a
    68,622-byte buffer. The buffer began at 0x10000, and memory's quadratic cost was paid on its
    end, 134,158 bytes; nothing at or above 0x6000 is written until those four calls return, so it
