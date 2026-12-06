@@ -75,7 +75,7 @@ contract T1VerifierYul {
                 c1 := mod(add(add(mul(a0, b1), mul(a1, b0)), shl(1, mul(a2, b2))), q)
                 c2 := mod(add(add(mul(a0, b2), mul(a1, b1)), mul(a2, b0)), q)
             }
-            let big := 0x10000
+            let big := 0x6000
             let isz := add(10212, proof.length)
             mstore(add(big, 10180), proof.length)
             calldatacopy(add(big, 10212), proof.offset, proof.length)

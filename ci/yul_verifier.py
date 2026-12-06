@@ -6,8 +6,10 @@ z at 0x1060, gammas at 0x10c0, then the betas and the positions), the
 leaf offsets at 0x4000, the DEEP values at 0x5200, tz at 0x6000, tgz at
 0x7400, the periodic columns at 0x8800, the lanes at 0x8e00, acc and alpha^49
 at 0x9400, the row sets' sums and power at 0x9500, the inverses at 0xa600,
-H(z) at 0xb700; a call buffer at 0xc000, and the proof's at 0x10000, its
-bytes after the largest static head (DEEP's)."""
+H(z) at 0xb700; a call buffer at 0xc000. The proof's buffer, its bytes
+after the largest static head (DEEP's), serves the first four parts only,
+before anything at or above 0x6000 is written, so it starts at 0x6000:
+memory's quadratic cost is paid on its end, not on 0x10000 plus it."""
 
 from string import Template
 
@@ -43,7 +45,7 @@ $load
                 c1 := mod(add(add(mul(a0, b1), mul(a1, b0)), shl(1, mul(a2, b2))), q)
                 c2 := mod(add(add(mul(a0, b2), mul(a1, b1)), mul(a2, b0)), q)
             }
-            let big := 0x10000
+            let big := 0x6000
             let isz := add($data, proof.length)
             mstore(add(big, $len), proof.length)
             calldatacopy(add(big, $data), proof.offset, proof.length)
