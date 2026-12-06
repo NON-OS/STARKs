@@ -18,6 +18,7 @@ or refusal class fails the build.
 | `attest.py` | the attestation AIR | `air8/src/attest` |
 | `verify8.py` | one proof from the command line | `nox_verify::format8` |
 | `differential.py` | the differential test | `nox_verify/src/bin/verify8_cases.rs` |
+| `kat.py` | every challenge drawn, against `kat.txt` | `air8/src/bin/emit_kat8.rs` |
 
 The attestation AIR's Poseidon constants are read from
 `spec/attest8/poseidon.txt`, which a Rust test pins to the engine's.
@@ -25,5 +26,6 @@ The attestation AIR's Poseidon constants are read from
     python3 ref/verify8.py spec/attest8/kernel/proof.bin spec/attest8/kernel/publics.json
     cargo build --release -p nox_verify --bin verify8_cases
     python3 ref/differential.py target/release/verify8_cases 96
+    python3 ref/kat.py
 
 A pinned proof verifies in about a second.

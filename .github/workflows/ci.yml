@@ -201,6 +201,8 @@ jobs:
       # check must accept the pinned proofs and agree on every mutant.
       - run: cargo build --release -p nox_verify --bin verify8_cases
       - run: python3 ref/differential.py target/release/verify8_cases 96
+      # Challenge by challenge, the reference draws what the engine drew.
+      - run: python3 ref/kat.py
 
   fuzz8:
     name: fuzz the format 8 decoder and verifier

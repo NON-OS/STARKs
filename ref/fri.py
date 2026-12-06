@@ -25,7 +25,8 @@ def leaf_row(values):
     return [c for v in values for c in v]
 
 
-def verify(pr, shift, log_n, folds, queries, commit_grind, query_grind, log_arity, t):
+def verify(pr, shift, log_n, folds, queries, commit_grind, query_grind, log_arity, t,
+           rec=lambda name, v: None):
     """Replay FRI on transcript t. Returns each query's (position, layer-0
     leaf values), or raises ValueError naming the refusal."""
     betas = []
@@ -34,12 +35,15 @@ def verify(pr, shift, log_n, folds, queries, commit_grind, query_grind, log_arit
         if not t.check_grind(nonce, commit_grind):
             raise ValueError("grind")
         betas.append(t.draw_fp3())
+        rec("beta", betas[-1])
     t.absorb_fp3(pr["last"])
     if not t.check_grind(pr["query_nonce"], query_grind):
         raise ValueError("grind")
+    positions = [t.draw_index(log_n) for _ in range(queries)]
+    for pos in positions:
+        rec("position", (pos,))
     out = []
-    for q in pr["queries"][:queries]:
-        pos = t.draw_index(log_n)
+    for pos, q in zip(positions, pr["queries"]):
         idx, s, log, expected = pos, shift, log_n, None
         for l, (salt, values, path) in enumerate(q["fri"]):
             m = 1 << (log - 3)

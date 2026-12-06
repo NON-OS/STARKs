@@ -34,8 +34,8 @@ def params(path=None):
     return {k: int(kv[src]) for k, src in KEYS.items()}
 
 
-def check(proof: bytes, words, p=None):
-    """None on acceptance, else the refusal."""
+def check(proof: bytes, words, p=None, rec=lambda name, v: None):
+    """None on acceptance, else the refusal. `rec` sees every challenge."""
     p = p or params()
     try:
         air = AttestAir(words)
@@ -51,7 +51,7 @@ def check(proof: bytes, words, p=None):
         pr = wire.decode(proof, shape)
     except ValueError as e:
         return "encoding: " + str(e)
-    return stark.verify(air, pr, p)
+    return stark.verify(air, pr, p, rec)
 
 
 def main():

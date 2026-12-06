@@ -63,8 +63,9 @@ def periodic_at(cols, x, n):
     return out
 
 
-def verify(air, pr, p):
-    """None on acceptance, else the refusal's name."""
+def verify(air, pr, p, rec=lambda name, v: None):
+    """None on acceptance, else the refusal's name. `rec` sees every
+    challenge drawn, in order (the known answers of spec/attest8/*/kat.txt)."""
     d = domains(air, p)
     if d is None:
         return "shape"
@@ -73,6 +74,7 @@ def verify(air, pr, p):
     t.absorb(pr["trace_root"])
     bounds = air.boundaries()
     a1, alpha = t.draw_fp3(), [(1, 0, 0)]
+    rec("alpha", a1)
     for _ in range(air.constraints + len(bounds) - 1):
         alpha.append(mul3(alpha[-1], a1))
     t.absorb(pr["comp_root"])
@@ -81,6 +83,7 @@ def verify(air, pr, p):
         if (pow3(z, n) != (1, 0, 0)
                 and pow3(scale3(z, inv(SHIFT)), 1 << d["log_l"]) != (1, 0, 0)):
             break
+    rec("z", z)
     gz = scale3(z, g)
     c = air.eval(pr["trace_z"], pr["trace_gz"], periodic_at(air.periodic(), z, n))
     exempt = range(n - d["zk"] - 1, n)
@@ -104,9 +107,11 @@ def verify(air, pr, p):
     if not t.check_grind(pr["deep_nonce"], p["deep_grind"]):
         return "grind"
     gammas = [t.draw_fp3() for _ in range(2 * w + d["chunks"])]
+    for x in gammas:
+        rec("gamma", x)
     try:
         layer0 = fri.verify(pr, SHIFT, d["log_l"], d["folds"], p["queries"],
-                            p["commit_grind"], p["query_grind"], p["log_arity"], t)
+                            p["commit_grind"], p["query_grind"], p["log_arity"], t, rec)
     except ValueError as e:
         return str(e)
     m, ln = 1 << (d["log_l"] - 3), d["log_l"]
