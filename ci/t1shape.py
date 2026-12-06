@@ -31,4 +31,5 @@ FIRST = Q * TREES
 # 32-byte read of a leaf's last values runs that far past it.
 REGION = [Q * w + 8 for w in WIDTHS]
 LAST_BYTES = 24 * LAST + 8
-GAMMAS = 2 * W + K
+# DEEP's coefficients: gamma a column, gamma'' a chunk, then delta.
+GAMMAS = W + K + 1

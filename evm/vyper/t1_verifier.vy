@@ -60,7 +60,7 @@ interface Rest:
 
 # replay, merkle, rows, deep, fri, last, periodic, two lanes, transitions,
 # four rule parts, two inverse halves, rest.
-PARTS: immutable(address[17])
+PARTS: public(immutable(address[17]))
 
 
 @deploy

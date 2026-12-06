@@ -2,7 +2,7 @@
 """The Solidity of ci/gen_yul_verifier.py ($-substituted).
 
 Memory, at fixed addresses: the transcript's draws at 0x1000 (alpha,
-z at 0x1060, gammas at 0x10c0, betas at 0x3a00, then the positions), the
+z at 0x1060, gammas at 0x10c0, then the betas and the positions), the
 leaf offsets at 0x4000, the DEEP values at 0x5200, tz at 0x6000, tgz at
 0x7400, the periodic columns at 0x8800, the lanes at 0x8e00, acc and alpha^49
 at 0x9400, the row sets' sums and power at 0x9500, the inverses at 0xa600,
@@ -59,7 +59,7 @@ $load
             mcopy(add(big, $hz), 0x1060, 96) mcopy(add(big, $hgam), 0x10c0, $gamb)
             part(mload(add(at, 64)), big, isz, 0x5200, $esb)
             mstore(big, shl(224, $s_fri)) mstore(add(big, 4), $ptr)
-            mcopy(add(big, $hz), 0x5200, $esb) mcopy(add(big, $hbet), 0x3a00, $betb)
+            mcopy(add(big, $hz), 0x5200, $esb) mcopy(add(big, $hbet), $betm, $betb)
             part(mload(add(at, 96)), big, isz, 0x5c00, 32)
             if iszero(eq(mload(0x5c00), 1)) { revert(0, 0) }
             // The claims at z and gz, which t1 DEEP checked canonical.

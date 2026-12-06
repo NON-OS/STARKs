@@ -28,15 +28,12 @@ N18: constant(uint256) = 262144
 
 @external
 @view
-def rows(trace: Bytes[11032], comp: Bytes[6040], offs: uint256[108], gammas: uint256[330]) -> uint256[234]:
+def rows(trace: Bytes[11032], comp: Bytes[6040], offs: uint256[108], gammas: uint256[180]) -> uint256[234]:
     out: uint256[234] = empty(uint256[234])
     for k: uint256 in range(26):
         x0: uint256 = 0
         x1: uint256 = 0
         x2: uint256 = 0
-        y0: uint256 = 0
-        y1: uint256 = 0
-        y2: uint256 = 0
         o: uint256 = unsafe_sub(offs[k], offs[104])
         r: uint256 = unsafe_mul(9, k)
         # Bound: 51 products below 2^128 each: sums below 2^134.
@@ -46,421 +43,271 @@ def rows(trace: Bytes[11032], comp: Bytes[6040], offs: uint256[108], gammas: uin
         x0 = unsafe_add(x0, unsafe_mul(gammas[0], v0))
         x1 = unsafe_add(x1, unsafe_mul(gammas[1], v0))
         x2 = unsafe_add(x2, unsafe_mul(gammas[2], v0))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[153], v0))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[154], v0))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[155], v0))
         v1: uint256 = (w0 >> 128) & M
         assert v1 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[3], v1))
         x1 = unsafe_add(x1, unsafe_mul(gammas[4], v1))
         x2 = unsafe_add(x2, unsafe_mul(gammas[5], v1))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[156], v1))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[157], v1))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[158], v1))
         v2: uint256 = (w0 >> 64) & M
         assert v2 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[6], v2))
         x1 = unsafe_add(x1, unsafe_mul(gammas[7], v2))
         x2 = unsafe_add(x2, unsafe_mul(gammas[8], v2))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[159], v2))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[160], v2))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[161], v2))
         v3: uint256 = (w0 >> 0) & M
         assert v3 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[9], v3))
         x1 = unsafe_add(x1, unsafe_mul(gammas[10], v3))
         x2 = unsafe_add(x2, unsafe_mul(gammas[11], v3))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[162], v3))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[163], v3))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[164], v3))
         w1: uint256 = convert(extract32(trace, unsafe_add(o, 48)), uint256)
         v4: uint256 = (w1 >> 192) & M
         assert v4 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[12], v4))
         x1 = unsafe_add(x1, unsafe_mul(gammas[13], v4))
         x2 = unsafe_add(x2, unsafe_mul(gammas[14], v4))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[165], v4))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[166], v4))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[167], v4))
         v5: uint256 = (w1 >> 128) & M
         assert v5 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[15], v5))
         x1 = unsafe_add(x1, unsafe_mul(gammas[16], v5))
         x2 = unsafe_add(x2, unsafe_mul(gammas[17], v5))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[168], v5))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[169], v5))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[170], v5))
         v6: uint256 = (w1 >> 64) & M
         assert v6 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[18], v6))
         x1 = unsafe_add(x1, unsafe_mul(gammas[19], v6))
         x2 = unsafe_add(x2, unsafe_mul(gammas[20], v6))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[171], v6))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[172], v6))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[173], v6))
         v7: uint256 = (w1 >> 0) & M
         assert v7 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[21], v7))
         x1 = unsafe_add(x1, unsafe_mul(gammas[22], v7))
         x2 = unsafe_add(x2, unsafe_mul(gammas[23], v7))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[174], v7))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[175], v7))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[176], v7))
         w2: uint256 = convert(extract32(trace, unsafe_add(o, 80)), uint256)
         v8: uint256 = (w2 >> 192) & M
         assert v8 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[24], v8))
         x1 = unsafe_add(x1, unsafe_mul(gammas[25], v8))
         x2 = unsafe_add(x2, unsafe_mul(gammas[26], v8))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[177], v8))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[178], v8))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[179], v8))
         v9: uint256 = (w2 >> 128) & M
         assert v9 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[27], v9))
         x1 = unsafe_add(x1, unsafe_mul(gammas[28], v9))
         x2 = unsafe_add(x2, unsafe_mul(gammas[29], v9))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[180], v9))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[181], v9))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[182], v9))
         v10: uint256 = (w2 >> 64) & M
         assert v10 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[30], v10))
         x1 = unsafe_add(x1, unsafe_mul(gammas[31], v10))
         x2 = unsafe_add(x2, unsafe_mul(gammas[32], v10))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[183], v10))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[184], v10))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[185], v10))
         v11: uint256 = (w2 >> 0) & M
         assert v11 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[33], v11))
         x1 = unsafe_add(x1, unsafe_mul(gammas[34], v11))
         x2 = unsafe_add(x2, unsafe_mul(gammas[35], v11))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[186], v11))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[187], v11))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[188], v11))
         w3: uint256 = convert(extract32(trace, unsafe_add(o, 112)), uint256)
         v12: uint256 = (w3 >> 192) & M
         assert v12 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[36], v12))
         x1 = unsafe_add(x1, unsafe_mul(gammas[37], v12))
         x2 = unsafe_add(x2, unsafe_mul(gammas[38], v12))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[189], v12))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[190], v12))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[191], v12))
         v13: uint256 = (w3 >> 128) & M
         assert v13 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[39], v13))
         x1 = unsafe_add(x1, unsafe_mul(gammas[40], v13))
         x2 = unsafe_add(x2, unsafe_mul(gammas[41], v13))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[192], v13))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[193], v13))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[194], v13))
         v14: uint256 = (w3 >> 64) & M
         assert v14 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[42], v14))
         x1 = unsafe_add(x1, unsafe_mul(gammas[43], v14))
         x2 = unsafe_add(x2, unsafe_mul(gammas[44], v14))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[195], v14))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[196], v14))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[197], v14))
         v15: uint256 = (w3 >> 0) & M
         assert v15 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[45], v15))
         x1 = unsafe_add(x1, unsafe_mul(gammas[46], v15))
         x2 = unsafe_add(x2, unsafe_mul(gammas[47], v15))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[198], v15))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[199], v15))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[200], v15))
         w4: uint256 = convert(extract32(trace, unsafe_add(o, 144)), uint256)
         v16: uint256 = (w4 >> 192) & M
         assert v16 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[48], v16))
         x1 = unsafe_add(x1, unsafe_mul(gammas[49], v16))
         x2 = unsafe_add(x2, unsafe_mul(gammas[50], v16))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[201], v16))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[202], v16))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[203], v16))
         v17: uint256 = (w4 >> 128) & M
         assert v17 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[51], v17))
         x1 = unsafe_add(x1, unsafe_mul(gammas[52], v17))
         x2 = unsafe_add(x2, unsafe_mul(gammas[53], v17))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[204], v17))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[205], v17))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[206], v17))
         v18: uint256 = (w4 >> 64) & M
         assert v18 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[54], v18))
         x1 = unsafe_add(x1, unsafe_mul(gammas[55], v18))
         x2 = unsafe_add(x2, unsafe_mul(gammas[56], v18))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[207], v18))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[208], v18))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[209], v18))
         v19: uint256 = (w4 >> 0) & M
         assert v19 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[57], v19))
         x1 = unsafe_add(x1, unsafe_mul(gammas[58], v19))
         x2 = unsafe_add(x2, unsafe_mul(gammas[59], v19))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[210], v19))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[211], v19))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[212], v19))
         w5: uint256 = convert(extract32(trace, unsafe_add(o, 176)), uint256)
         v20: uint256 = (w5 >> 192) & M
         assert v20 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[60], v20))
         x1 = unsafe_add(x1, unsafe_mul(gammas[61], v20))
         x2 = unsafe_add(x2, unsafe_mul(gammas[62], v20))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[213], v20))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[214], v20))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[215], v20))
         v21: uint256 = (w5 >> 128) & M
         assert v21 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[63], v21))
         x1 = unsafe_add(x1, unsafe_mul(gammas[64], v21))
         x2 = unsafe_add(x2, unsafe_mul(gammas[65], v21))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[216], v21))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[217], v21))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[218], v21))
         v22: uint256 = (w5 >> 64) & M
         assert v22 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[66], v22))
         x1 = unsafe_add(x1, unsafe_mul(gammas[67], v22))
         x2 = unsafe_add(x2, unsafe_mul(gammas[68], v22))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[219], v22))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[220], v22))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[221], v22))
         v23: uint256 = (w5 >> 0) & M
         assert v23 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[69], v23))
         x1 = unsafe_add(x1, unsafe_mul(gammas[70], v23))
         x2 = unsafe_add(x2, unsafe_mul(gammas[71], v23))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[222], v23))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[223], v23))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[224], v23))
         w6: uint256 = convert(extract32(trace, unsafe_add(o, 208)), uint256)
         v24: uint256 = (w6 >> 192) & M
         assert v24 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[72], v24))
         x1 = unsafe_add(x1, unsafe_mul(gammas[73], v24))
         x2 = unsafe_add(x2, unsafe_mul(gammas[74], v24))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[225], v24))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[226], v24))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[227], v24))
         v25: uint256 = (w6 >> 128) & M
         assert v25 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[75], v25))
         x1 = unsafe_add(x1, unsafe_mul(gammas[76], v25))
         x2 = unsafe_add(x2, unsafe_mul(gammas[77], v25))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[228], v25))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[229], v25))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[230], v25))
         v26: uint256 = (w6 >> 64) & M
         assert v26 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[78], v26))
         x1 = unsafe_add(x1, unsafe_mul(gammas[79], v26))
         x2 = unsafe_add(x2, unsafe_mul(gammas[80], v26))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[231], v26))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[232], v26))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[233], v26))
         v27: uint256 = (w6 >> 0) & M
         assert v27 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[81], v27))
         x1 = unsafe_add(x1, unsafe_mul(gammas[82], v27))
         x2 = unsafe_add(x2, unsafe_mul(gammas[83], v27))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[234], v27))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[235], v27))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[236], v27))
         w7: uint256 = convert(extract32(trace, unsafe_add(o, 240)), uint256)
         v28: uint256 = (w7 >> 192) & M
         assert v28 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[84], v28))
         x1 = unsafe_add(x1, unsafe_mul(gammas[85], v28))
         x2 = unsafe_add(x2, unsafe_mul(gammas[86], v28))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[237], v28))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[238], v28))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[239], v28))
         v29: uint256 = (w7 >> 128) & M
         assert v29 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[87], v29))
         x1 = unsafe_add(x1, unsafe_mul(gammas[88], v29))
         x2 = unsafe_add(x2, unsafe_mul(gammas[89], v29))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[240], v29))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[241], v29))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[242], v29))
         v30: uint256 = (w7 >> 64) & M
         assert v30 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[90], v30))
         x1 = unsafe_add(x1, unsafe_mul(gammas[91], v30))
         x2 = unsafe_add(x2, unsafe_mul(gammas[92], v30))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[243], v30))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[244], v30))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[245], v30))
         v31: uint256 = (w7 >> 0) & M
         assert v31 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[93], v31))
         x1 = unsafe_add(x1, unsafe_mul(gammas[94], v31))
         x2 = unsafe_add(x2, unsafe_mul(gammas[95], v31))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[246], v31))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[247], v31))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[248], v31))
         w8: uint256 = convert(extract32(trace, unsafe_add(o, 272)), uint256)
         v32: uint256 = (w8 >> 192) & M
         assert v32 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[96], v32))
         x1 = unsafe_add(x1, unsafe_mul(gammas[97], v32))
         x2 = unsafe_add(x2, unsafe_mul(gammas[98], v32))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[249], v32))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[250], v32))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[251], v32))
         v33: uint256 = (w8 >> 128) & M
         assert v33 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[99], v33))
         x1 = unsafe_add(x1, unsafe_mul(gammas[100], v33))
         x2 = unsafe_add(x2, unsafe_mul(gammas[101], v33))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[252], v33))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[253], v33))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[254], v33))
         v34: uint256 = (w8 >> 64) & M
         assert v34 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[102], v34))
         x1 = unsafe_add(x1, unsafe_mul(gammas[103], v34))
         x2 = unsafe_add(x2, unsafe_mul(gammas[104], v34))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[255], v34))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[256], v34))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[257], v34))
         v35: uint256 = (w8 >> 0) & M
         assert v35 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[105], v35))
         x1 = unsafe_add(x1, unsafe_mul(gammas[106], v35))
         x2 = unsafe_add(x2, unsafe_mul(gammas[107], v35))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[258], v35))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[259], v35))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[260], v35))
         w9: uint256 = convert(extract32(trace, unsafe_add(o, 304)), uint256)
         v36: uint256 = (w9 >> 192) & M
         assert v36 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[108], v36))
         x1 = unsafe_add(x1, unsafe_mul(gammas[109], v36))
         x2 = unsafe_add(x2, unsafe_mul(gammas[110], v36))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[261], v36))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[262], v36))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[263], v36))
         v37: uint256 = (w9 >> 128) & M
         assert v37 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[111], v37))
         x1 = unsafe_add(x1, unsafe_mul(gammas[112], v37))
         x2 = unsafe_add(x2, unsafe_mul(gammas[113], v37))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[264], v37))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[265], v37))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[266], v37))
         v38: uint256 = (w9 >> 64) & M
         assert v38 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[114], v38))
         x1 = unsafe_add(x1, unsafe_mul(gammas[115], v38))
         x2 = unsafe_add(x2, unsafe_mul(gammas[116], v38))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[267], v38))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[268], v38))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[269], v38))
         v39: uint256 = (w9 >> 0) & M
         assert v39 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[117], v39))
         x1 = unsafe_add(x1, unsafe_mul(gammas[118], v39))
         x2 = unsafe_add(x2, unsafe_mul(gammas[119], v39))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[270], v39))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[271], v39))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[272], v39))
         w10: uint256 = convert(extract32(trace, unsafe_add(o, 336)), uint256)
         v40: uint256 = (w10 >> 192) & M
         assert v40 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[120], v40))
         x1 = unsafe_add(x1, unsafe_mul(gammas[121], v40))
         x2 = unsafe_add(x2, unsafe_mul(gammas[122], v40))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[273], v40))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[274], v40))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[275], v40))
         v41: uint256 = (w10 >> 128) & M
         assert v41 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[123], v41))
         x1 = unsafe_add(x1, unsafe_mul(gammas[124], v41))
         x2 = unsafe_add(x2, unsafe_mul(gammas[125], v41))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[276], v41))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[277], v41))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[278], v41))
         v42: uint256 = (w10 >> 64) & M
         assert v42 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[126], v42))
         x1 = unsafe_add(x1, unsafe_mul(gammas[127], v42))
         x2 = unsafe_add(x2, unsafe_mul(gammas[128], v42))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[279], v42))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[280], v42))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[281], v42))
         v43: uint256 = (w10 >> 0) & M
         assert v43 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[129], v43))
         x1 = unsafe_add(x1, unsafe_mul(gammas[130], v43))
         x2 = unsafe_add(x2, unsafe_mul(gammas[131], v43))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[282], v43))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[283], v43))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[284], v43))
         w11: uint256 = convert(extract32(trace, unsafe_add(o, 368)), uint256)
         v44: uint256 = (w11 >> 192) & M
         assert v44 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[132], v44))
         x1 = unsafe_add(x1, unsafe_mul(gammas[133], v44))
         x2 = unsafe_add(x2, unsafe_mul(gammas[134], v44))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[285], v44))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[286], v44))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[287], v44))
         v45: uint256 = (w11 >> 128) & M
         assert v45 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[135], v45))
         x1 = unsafe_add(x1, unsafe_mul(gammas[136], v45))
         x2 = unsafe_add(x2, unsafe_mul(gammas[137], v45))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[288], v45))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[289], v45))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[290], v45))
         v46: uint256 = (w11 >> 64) & M
         assert v46 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[138], v46))
         x1 = unsafe_add(x1, unsafe_mul(gammas[139], v46))
         x2 = unsafe_add(x2, unsafe_mul(gammas[140], v46))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[291], v46))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[292], v46))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[293], v46))
         v47: uint256 = (w11 >> 0) & M
         assert v47 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[141], v47))
         x1 = unsafe_add(x1, unsafe_mul(gammas[142], v47))
         x2 = unsafe_add(x2, unsafe_mul(gammas[143], v47))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[294], v47))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[295], v47))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[296], v47))
         w12: uint256 = convert(extract32(trace, unsafe_add(o, 400)), uint256)
         v48: uint256 = (w12 >> 192) & M
         assert v48 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[144], v48))
         x1 = unsafe_add(x1, unsafe_mul(gammas[145], v48))
         x2 = unsafe_add(x2, unsafe_mul(gammas[146], v48))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[297], v48))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[298], v48))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[299], v48))
         v49: uint256 = (w12 >> 128) & M
         assert v49 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[147], v49))
         x1 = unsafe_add(x1, unsafe_mul(gammas[148], v49))
         x2 = unsafe_add(x2, unsafe_mul(gammas[149], v49))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[300], v49))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[301], v49))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[302], v49))
         v50: uint256 = (w12 >> 64) & M
         assert v50 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[150], v50))
         x1 = unsafe_add(x1, unsafe_mul(gammas[151], v50))
         x2 = unsafe_add(x2, unsafe_mul(gammas[152], v50))
-        y0 = unsafe_add(y0, unsafe_mul(gammas[303], v50))
-        y1 = unsafe_add(y1, unsafe_mul(gammas[304], v50))
-        y2 = unsafe_add(y2, unsafe_mul(gammas[305], v50))
+        y0: uint256 = x0
+        y1: uint256 = x1
+        y2: uint256 = x2
         o = unsafe_sub(offs[unsafe_add(26, k)], offs[105])
         h0: uint256 = convert(extract32(comp, unsafe_add(o, 16)), uint256)
         c0: uint256 = (h0 >> 192) & M
@@ -523,30 +370,30 @@ def rows(trace: Bytes[11032], comp: Bytes[6040], offs: uint256[108], gammas: uin
         assert c25 < P, "canonical"
         c26: uint256 = (h6 >> 64) & M
         assert c26 < P, "canonical"
-        x0 = unsafe_add(x0, unsafe_add(unsafe_mul(gammas[306], c0), unsafe_mul(2, unsafe_add(unsafe_mul(gammas[307], c2), unsafe_mul(gammas[308], c1)))))
-        x1 = unsafe_add(x1, unsafe_add(unsafe_add(unsafe_mul(gammas[306], c1), unsafe_mul(gammas[307], c0)), unsafe_mul(2, unsafe_mul(gammas[308], c2))))
-        x2 = unsafe_add(x2, unsafe_add(unsafe_add(unsafe_mul(gammas[306], c2), unsafe_mul(gammas[307], c1)), unsafe_mul(gammas[308], c0)))
-        x0 = unsafe_add(x0, unsafe_add(unsafe_mul(gammas[309], c3), unsafe_mul(2, unsafe_add(unsafe_mul(gammas[310], c5), unsafe_mul(gammas[311], c4)))))
-        x1 = unsafe_add(x1, unsafe_add(unsafe_add(unsafe_mul(gammas[309], c4), unsafe_mul(gammas[310], c3)), unsafe_mul(2, unsafe_mul(gammas[311], c5))))
-        x2 = unsafe_add(x2, unsafe_add(unsafe_add(unsafe_mul(gammas[309], c5), unsafe_mul(gammas[310], c4)), unsafe_mul(gammas[311], c3)))
-        x0 = unsafe_add(x0, unsafe_add(unsafe_mul(gammas[312], c6), unsafe_mul(2, unsafe_add(unsafe_mul(gammas[313], c8), unsafe_mul(gammas[314], c7)))))
-        x1 = unsafe_add(x1, unsafe_add(unsafe_add(unsafe_mul(gammas[312], c7), unsafe_mul(gammas[313], c6)), unsafe_mul(2, unsafe_mul(gammas[314], c8))))
-        x2 = unsafe_add(x2, unsafe_add(unsafe_add(unsafe_mul(gammas[312], c8), unsafe_mul(gammas[313], c7)), unsafe_mul(gammas[314], c6)))
-        x0 = unsafe_add(x0, unsafe_add(unsafe_mul(gammas[315], c9), unsafe_mul(2, unsafe_add(unsafe_mul(gammas[316], c11), unsafe_mul(gammas[317], c10)))))
-        x1 = unsafe_add(x1, unsafe_add(unsafe_add(unsafe_mul(gammas[315], c10), unsafe_mul(gammas[316], c9)), unsafe_mul(2, unsafe_mul(gammas[317], c11))))
-        x2 = unsafe_add(x2, unsafe_add(unsafe_add(unsafe_mul(gammas[315], c11), unsafe_mul(gammas[316], c10)), unsafe_mul(gammas[317], c9)))
-        x0 = unsafe_add(x0, unsafe_add(unsafe_mul(gammas[318], c12), unsafe_mul(2, unsafe_add(unsafe_mul(gammas[319], c14), unsafe_mul(gammas[320], c13)))))
-        x1 = unsafe_add(x1, unsafe_add(unsafe_add(unsafe_mul(gammas[318], c13), unsafe_mul(gammas[319], c12)), unsafe_mul(2, unsafe_mul(gammas[320], c14))))
-        x2 = unsafe_add(x2, unsafe_add(unsafe_add(unsafe_mul(gammas[318], c14), unsafe_mul(gammas[319], c13)), unsafe_mul(gammas[320], c12)))
-        x0 = unsafe_add(x0, unsafe_add(unsafe_mul(gammas[321], c15), unsafe_mul(2, unsafe_add(unsafe_mul(gammas[322], c17), unsafe_mul(gammas[323], c16)))))
-        x1 = unsafe_add(x1, unsafe_add(unsafe_add(unsafe_mul(gammas[321], c16), unsafe_mul(gammas[322], c15)), unsafe_mul(2, unsafe_mul(gammas[323], c17))))
-        x2 = unsafe_add(x2, unsafe_add(unsafe_add(unsafe_mul(gammas[321], c17), unsafe_mul(gammas[322], c16)), unsafe_mul(gammas[323], c15)))
-        x0 = unsafe_add(x0, unsafe_add(unsafe_mul(gammas[324], c18), unsafe_mul(2, unsafe_add(unsafe_mul(gammas[325], c20), unsafe_mul(gammas[326], c19)))))
-        x1 = unsafe_add(x1, unsafe_add(unsafe_add(unsafe_mul(gammas[324], c19), unsafe_mul(gammas[325], c18)), unsafe_mul(2, unsafe_mul(gammas[326], c20))))
-        x2 = unsafe_add(x2, unsafe_add(unsafe_add(unsafe_mul(gammas[324], c20), unsafe_mul(gammas[325], c19)), unsafe_mul(gammas[326], c18)))
-        x0 = unsafe_add(x0, unsafe_add(unsafe_mul(gammas[327], c21), unsafe_mul(2, unsafe_add(unsafe_mul(gammas[328], c23), unsafe_mul(gammas[329], c22)))))
-        x1 = unsafe_add(x1, unsafe_add(unsafe_add(unsafe_mul(gammas[327], c22), unsafe_mul(gammas[328], c21)), unsafe_mul(2, unsafe_mul(gammas[329], c23))))
-        x2 = unsafe_add(x2, unsafe_add(unsafe_add(unsafe_mul(gammas[327], c23), unsafe_mul(gammas[328], c22)), unsafe_mul(gammas[329], c21)))
+        x0 = unsafe_add(x0, unsafe_add(unsafe_mul(gammas[153], c0), unsafe_mul(2, unsafe_add(unsafe_mul(gammas[154], c2), unsafe_mul(gammas[155], c1)))))
+        x1 = unsafe_add(x1, unsafe_add(unsafe_add(unsafe_mul(gammas[153], c1), unsafe_mul(gammas[154], c0)), unsafe_mul(2, unsafe_mul(gammas[155], c2))))
+        x2 = unsafe_add(x2, unsafe_add(unsafe_add(unsafe_mul(gammas[153], c2), unsafe_mul(gammas[154], c1)), unsafe_mul(gammas[155], c0)))
+        x0 = unsafe_add(x0, unsafe_add(unsafe_mul(gammas[156], c3), unsafe_mul(2, unsafe_add(unsafe_mul(gammas[157], c5), unsafe_mul(gammas[158], c4)))))
+        x1 = unsafe_add(x1, unsafe_add(unsafe_add(unsafe_mul(gammas[156], c4), unsafe_mul(gammas[157], c3)), unsafe_mul(2, unsafe_mul(gammas[158], c5))))
+        x2 = unsafe_add(x2, unsafe_add(unsafe_add(unsafe_mul(gammas[156], c5), unsafe_mul(gammas[157], c4)), unsafe_mul(gammas[158], c3)))
+        x0 = unsafe_add(x0, unsafe_add(unsafe_mul(gammas[159], c6), unsafe_mul(2, unsafe_add(unsafe_mul(gammas[160], c8), unsafe_mul(gammas[161], c7)))))
+        x1 = unsafe_add(x1, unsafe_add(unsafe_add(unsafe_mul(gammas[159], c7), unsafe_mul(gammas[160], c6)), unsafe_mul(2, unsafe_mul(gammas[161], c8))))
+        x2 = unsafe_add(x2, unsafe_add(unsafe_add(unsafe_mul(gammas[159], c8), unsafe_mul(gammas[160], c7)), unsafe_mul(gammas[161], c6)))
+        x0 = unsafe_add(x0, unsafe_add(unsafe_mul(gammas[162], c9), unsafe_mul(2, unsafe_add(unsafe_mul(gammas[163], c11), unsafe_mul(gammas[164], c10)))))
+        x1 = unsafe_add(x1, unsafe_add(unsafe_add(unsafe_mul(gammas[162], c10), unsafe_mul(gammas[163], c9)), unsafe_mul(2, unsafe_mul(gammas[164], c11))))
+        x2 = unsafe_add(x2, unsafe_add(unsafe_add(unsafe_mul(gammas[162], c11), unsafe_mul(gammas[163], c10)), unsafe_mul(gammas[164], c9)))
+        x0 = unsafe_add(x0, unsafe_add(unsafe_mul(gammas[165], c12), unsafe_mul(2, unsafe_add(unsafe_mul(gammas[166], c14), unsafe_mul(gammas[167], c13)))))
+        x1 = unsafe_add(x1, unsafe_add(unsafe_add(unsafe_mul(gammas[165], c13), unsafe_mul(gammas[166], c12)), unsafe_mul(2, unsafe_mul(gammas[167], c14))))
+        x2 = unsafe_add(x2, unsafe_add(unsafe_add(unsafe_mul(gammas[165], c14), unsafe_mul(gammas[166], c13)), unsafe_mul(gammas[167], c12)))
+        x0 = unsafe_add(x0, unsafe_add(unsafe_mul(gammas[168], c15), unsafe_mul(2, unsafe_add(unsafe_mul(gammas[169], c17), unsafe_mul(gammas[170], c16)))))
+        x1 = unsafe_add(x1, unsafe_add(unsafe_add(unsafe_mul(gammas[168], c16), unsafe_mul(gammas[169], c15)), unsafe_mul(2, unsafe_mul(gammas[170], c17))))
+        x2 = unsafe_add(x2, unsafe_add(unsafe_add(unsafe_mul(gammas[168], c17), unsafe_mul(gammas[169], c16)), unsafe_mul(gammas[170], c15)))
+        x0 = unsafe_add(x0, unsafe_add(unsafe_mul(gammas[171], c18), unsafe_mul(2, unsafe_add(unsafe_mul(gammas[172], c20), unsafe_mul(gammas[173], c19)))))
+        x1 = unsafe_add(x1, unsafe_add(unsafe_add(unsafe_mul(gammas[171], c19), unsafe_mul(gammas[172], c18)), unsafe_mul(2, unsafe_mul(gammas[173], c20))))
+        x2 = unsafe_add(x2, unsafe_add(unsafe_add(unsafe_mul(gammas[171], c20), unsafe_mul(gammas[172], c19)), unsafe_mul(gammas[173], c18)))
+        x0 = unsafe_add(x0, unsafe_add(unsafe_mul(gammas[174], c21), unsafe_mul(2, unsafe_add(unsafe_mul(gammas[175], c23), unsafe_mul(gammas[176], c22)))))
+        x1 = unsafe_add(x1, unsafe_add(unsafe_add(unsafe_mul(gammas[174], c22), unsafe_mul(gammas[175], c21)), unsafe_mul(2, unsafe_mul(gammas[176], c23))))
+        x2 = unsafe_add(x2, unsafe_add(unsafe_add(unsafe_mul(gammas[174], c23), unsafe_mul(gammas[175], c22)), unsafe_mul(gammas[176], c21)))
         out[unsafe_add(r, 0)] = x0 % P
         out[unsafe_add(r, 3)] = y0 % P
         out[unsafe_add(r, 6)] = c24

@@ -50,7 +50,8 @@ def test_the_pinned_proof_passes_deep_and_fri(run):
 
 def test_a_changed_challenge_is_refused(run):
     go, _, _, gammas, betas = run
-    for i in (0, 60, 105):
+    # A column's gamma, a chunk's and delta.
+    for i in (0, 51, 59):
         g = list(gammas)
         g[3 * i] = (g[3 * i] + 1) % P
         with boa.reverts():

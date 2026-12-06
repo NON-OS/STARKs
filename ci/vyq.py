@@ -10,7 +10,7 @@ from vygen import P, ROOT
 sys.path.insert(0, os.path.join(ROOT, "ref"))
 from field import GENERATOR as SHIFT, inv, root_of_unity  # noqa: E402
 
-from t1shape import FIRST, FOLDS, HEAD, K, LAST, LAST_BYTES, LOG_L, OFFS, Q, REGION, W  # noqa: E402,F401
+from t1shape import FIRST, FOLDS, GAMMAS, HEAD, K, LAST, LAST_BYTES, LOG_L, OFFS, Q, REGION, W  # noqa: E402,F401
 W18 = root_of_unity(LOG_L)
 TBL = [pow(W18, d << (6 * t), P) for t in range(3) for d in range(64)]
 SINV = [inv(pow(SHIFT, 8 ** l, P)) for l in range(FOLDS)]

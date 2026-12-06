@@ -29,13 +29,13 @@ N18: constant(uint256) = 262144
 
 @external
 @view
-def deep(proof: Bytes[4313], pos: uint256[26], z: uint256[3], gammas: uint256[330], rows: uint256[234]) -> (uint256[78], uint256[153], uint256[153]):
+def deep(proof: Bytes[4313], pos: uint256[26], z: uint256[3], gammas: uint256[180], rows: uint256[234]) -> (uint256[78], uint256[153], uint256[153]):
     tbl: uint256[192] = TBL
     # Bound, here and below: every index below 2^16, every value below p;
     # a sum of at most 110 values below p, or a product of two, never
     # overflows unchecked.
-    # The claims canonical; A = sum gamma_i tz_i + sum gamma_(2w+j) cz_j and
-    # B = sum gamma_(w+i) tgz_i.
+    # The claims canonical; A = sum gamma_i tz_i + sum gamma_(w+j) cz_j and
+    # B = sum gamma_i tgz_i: z and gz share the columns' gammas (docs/27).
     a0: uint256 = 0
     a1: uint256 = 0
     a2: uint256 = 0
@@ -54,11 +54,15 @@ def deep(proof: Bytes[4313], pos: uint256[26], z: uint256[3], gammas: uint256[33
         c2: uint256 = (t >> 64) & M
         assert c0 < P and c1 < P and c2 < P, "canonical"
         j: uint256 = unsafe_mul(3, i)
-        # gamma_i times the claim, inline and unreduced: each coordinate below
+        # The claim's gamma: the column's at z and at gz, then the chunk's.
+        g: uint256 = j
+        if i >= 51:
+            g = unsafe_mul(3, unsafe_sub(i, 51))
+        # gamma times the claim, inline and unreduced: each coordinate below
         # 2^131, and the 110 of them below 2^138.
-        g0: uint256 = gammas[j]
-        g1: uint256 = gammas[unsafe_add(j, 1)]
-        g2: uint256 = gammas[unsafe_add(j, 2)]
+        g0: uint256 = gammas[g]
+        g1: uint256 = gammas[unsafe_add(g, 1)]
+        g2: uint256 = gammas[unsafe_add(g, 2)]
         u0 = unsafe_add(unsafe_mul(g0, c0), unsafe_mul(2, unsafe_add(unsafe_mul(g1, c2), unsafe_mul(g2, c1))))
         u1 = unsafe_add(unsafe_add(unsafe_mul(g0, c1), unsafe_mul(g1, c0)), unsafe_mul(2, unsafe_mul(g2, c2)))
         u2 = unsafe_add(unsafe_add(unsafe_mul(g0, c2), unsafe_mul(g1, c1)), unsafe_mul(g2, c0))
@@ -120,8 +124,8 @@ def deep(proof: Bytes[4313], pos: uint256[26], z: uint256[3], gammas: uint256[33
         inv = unsafe_mul(inv, n) % P
     es: uint256[78] = empty(uint256[78])
     for k: uint256 in range(26):
-        # DEEP: (S_z - A) / (x - z) + (S_gz - B) / (x - gz) + R, layer 0's
-        # value at the query.
+        # DEEP: (S_z - A) / (x - z) + delta (S_gz - B) / (x - gz) + R,
+        # layer 0's value at the query.
         r: uint256 = unsafe_mul(9, k)
         c: uint256 = unsafe_mul(6, k)
         n1: uint256 = ns[unsafe_mul(2, k)]
@@ -131,6 +135,7 @@ def deep(proof: Bytes[4313], pos: uint256[26], z: uint256[3], gammas: uint256[33
         e2: uint256 = 0
         e0, e1, e2 = f3.mul3(unsafe_sub(unsafe_add(rows[r], P), a0) % P, unsafe_sub(unsafe_add(rows[unsafe_add(r, 1)], P), a1) % P, unsafe_sub(unsafe_add(rows[unsafe_add(r, 2)], P), a2) % P, unsafe_mul(cs[c], n1) % P, unsafe_mul(cs[unsafe_add(c, 1)], n1) % P, unsafe_mul(cs[unsafe_add(c, 2)], n1) % P)
         u0, u1, u2 = f3.mul3(unsafe_sub(unsafe_add(rows[unsafe_add(r, 3)], P), b0) % P, unsafe_sub(unsafe_add(rows[unsafe_add(r, 4)], P), b1) % P, unsafe_sub(unsafe_add(rows[unsafe_add(r, 5)], P), b2) % P, unsafe_mul(cs[unsafe_add(c, 3)], n2) % P, unsafe_mul(cs[unsafe_add(c, 4)], n2) % P, unsafe_mul(cs[unsafe_add(c, 5)], n2) % P)
+        u0, u1, u2 = f3.mul3(u0, u1, u2, gammas[177], gammas[178], gammas[179])
         o: uint256 = unsafe_mul(3, k)
         es[o] = unsafe_add(unsafe_add(e0, u0), rows[unsafe_add(r, 6)]) % P
         es[unsafe_add(o, 1)] = unsafe_add(unsafe_add(e1, u1), rows[unsafe_add(r, 7)]) % P

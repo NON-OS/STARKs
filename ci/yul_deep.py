@@ -19,7 +19,7 @@ pragma solidity 0.8.28;
 /// compiled by the legacy pipeline (evm/tests/evm.py).
 contract T1Deep {
     function deep(bytes calldata proof, uint256[$noffs] calldata offs, uint256[26] calldata pos,
-                  uint256[3] calldata z, uint256[330] calldata gammas) external view returns (uint256[78] memory es) {
+                  uint256[3] calldata z, uint256[$ngam] calldata gammas) external view returns (uint256[78] memory es) {
         assembly ("memory-safe") {
             function mul3(a0, a1, a2, b0, b1, b2) -> c0, c1, c2 {
                 let q := 0xFFFFFFFF00000001
@@ -86,7 +86,7 @@ $rows
                     inv := mulmod(inv, n, 0xFFFFFFFF00000001)
                 }
             }
-            // DEEP: (S_z - A) adj_z / N_z + (S_gz - B) adj_gz / N_gz + R.
+            // DEEP: (S_z - A) adj_z / N_z + delta (S_gz - B) adj_gz / N_gz + R.
             for { let k := 0 } lt(k, $q) { k := add(k, 1) } {
                 let row := add(0x3000, mul(288, k))
                 let n1 := mload(add(0x5000, shl(6, k)))
@@ -104,6 +104,7 @@ $rows
                     addmod(mload(add(row, 160)), sub(0xFFFFFFFF00000001, mload(0x28a0)), 0xFFFFFFFF00000001),
                     mulmod(mload(add(c, 96)), n2, 0xFFFFFFFF00000001), mulmod(mload(add(c, 128)), n2, 0xFFFFFFFF00000001),
                     mulmod(mload(add(c, 160)), n2, 0xFFFFFFFF00000001))
+                u0, u1, u2 := mul3(u0, u1, u2, calldataload($delta), calldataload(add($delta, 32)), calldataload(add($delta, 64)))
                 let out := add(es, mul(96, k))
                 mstore(out, addmod(addmod(e0, u0, 0xFFFFFFFF00000001), mload(add(row, 192)), 0xFFFFFFFF00000001))
                 mstore(add(out, 32), addmod(addmod(e1, u1, 0xFFFFFFFF00000001), mload(add(row, 224)), 0xFFFFFFFF00000001))

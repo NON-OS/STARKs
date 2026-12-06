@@ -56,3 +56,9 @@ def test_a_changed_word_is_refused(verifier, i):
     w[i] = (w[i] + 1) % (2**61)
     with boa.reverts():
         verifier.verify(proof, w)
+
+
+def test_the_parts_are_public(verifier):
+    """The pool can read every part's address, to check its code hash."""
+    for i in range(17):
+        assert verifier.PARTS(i) != "0x0000000000000000000000000000000000000000"

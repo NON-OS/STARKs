@@ -39,8 +39,8 @@ def acc3(acc, a, b):
 
 
 def claims():
-    """The claims, canonical: A = sum gamma_i tz_i + sum gamma_(2w+j) cz_j and
-    B = sum gamma_(w+i) tgz_i, unreduced (110 terms below 2^138), stored
+    """The claims, canonical: A = sum gamma_i tz_i + sum gamma_(w+j) cz_j and
+    B = sum gamma_i tgz_i (z and gz share the columns' gammas), unreduced (110 terms below 2^138), stored
     reduced at 0x2800. Two loops, A's ranges and B's, so neither branches."""
     pad, out = " " * 16, []
     for acc, lo, hi, skip in ((("a0", "a1", "a2"), 0, 2 * W + K, (W, 2 * W)), (("b0", "b1", "b2"), W, 2 * W, None)):
@@ -50,7 +50,11 @@ def claims():
         out.append(f"{pad}    let c0 := shr(192, calldataload(at)) let c1 := shr(192, calldataload(add(at, 8))) "
                    f"let c2 := shr(192, calldataload(add(at, 16)))")
         out.append(f"{pad}    bad := or(bad, or(or(gt(c0, {P - 1}), gt(c1, {P - 1})), gt(c2, {P - 1})))")
-        out.append(f"{pad}    let g := add({GAM}, mul(96, i))")
+        gi = "i" if skip else f"sub(i, {W})"
+        if skip:
+            out.append(f"{pad}    let gi := i if gt(i, {W - 1}) {{ gi := sub(i, {W}) }}")
+            gi = "gi"
+        out.append(f"{pad}    let g := add({GAM}, mul(96, {gi}))")
         out.append(f"{pad}    let g0 := calldataload(g) let g1 := calldataload(add(g, 32)) let g2 := calldataload(add(g, 64))")
         out.append(f"{pad}    " + acc3(acc, ("g0", "g1", "g2"), ("c0", "c1", "c2")))
         out.append(f"{pad}}}")
@@ -67,15 +71,15 @@ def rows():
                    f"bad := or(bad, iszero(lt(v, {PX})))")
         out.append(f"{pad}  x0 := add(x0, mul({gam(i, 0)}, v)) x1 := add(x1, mul({gam(i, 1)}, v)) "
                    f"x2 := add(x2, mul({gam(i, 2)}, v))")
-        out.append(f"{pad}  y0 := add(y0, mul({gam(W + i, 0)}, v)) y1 := add(y1, mul({gam(W + i, 1)}, v)) "
-                   f"y2 := add(y2, mul({gam(W + i, 2)}, v)) }}")
-    out.append(f"{pad}x0 := mod(x0, {PX}) x1 := mod(x1, {PX}) x2 := mod(x2, {PX})")
+        out[-1] += " }"
+    # The row's sum serves both points (docs/27): y is x before the chunks.
+    out.append(f"{pad}x0 := mod(x0, {PX}) x1 := mod(x1, {PX}) x2 := mod(x2, {PX}) y0 := x0 y1 := x1 y2 := x2")
     for j in range(K):
         out.append(f"{pad}{{ let h0 := shr(192, calldataload(add(oc, {16 + 24 * j}))) "
                    f"let h1 := shr(192, calldataload(add(oc, {24 + 24 * j}))) "
                    f"let h2 := shr(192, calldataload(add(oc, {32 + 24 * j})))")
         out.append(f"{pad}  bad := or(bad, iszero(and(and(lt(h0, {PX}), lt(h1, {PX})), lt(h2, {PX}))))")
-        out.append(f"{pad}  " + acc3(("x0", "x1", "x2"), [gam(2 * W + j, c) for c in range(3)], ("h0", "h1", "h2")) + " }")
+        out.append(f"{pad}  " + acc3(("x0", "x1", "x2"), [gam(W + j, c) for c in range(3)], ("h0", "h1", "h2")) + " }")
     out.append(f"{pad}let row := add(0x3000, mul(288, k))")
     out.append(f"{pad}mstore(row, mod(x0, {PX})) mstore(add(row, 32), mod(x1, {PX})) "
                f"mstore(add(row, 64), mod(x2, {PX}))")
@@ -91,7 +95,7 @@ def rows():
 def text():
     tbl = "\n".join(f"            mstore({0x1000 + 32 * i}, {v})" for i, v in enumerate(TBL))
     return HEAD.substitute(tbl=tbl, rows="\n".join(rows()), claims="\n".join(claims()), offs=OFFS, pos=POS, z=Z, gam=GAM, noffs=t1shape.OFFS,
-                           shift=SHIFT, g12=pow(7, (P - 1) >> 12, P), q=Q, w=W, w2=2 * W,
+                           shift=SHIFT, delta=GAM + 96 * (W + K), ngam=3 * (W + K + 1), g12=pow(7, (P - 1) >> 12, P), q=Q, w=W, w2=2 * W,
                            n=2 * W + K, qq=2 * Q)
 
 

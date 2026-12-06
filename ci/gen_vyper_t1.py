@@ -66,7 +66,7 @@ def text():
     ]
     lines += [f"{key.upper()}: constant(uint256) = {v}" for key, v in s.items()]
     lines += [f"{key}_GRIND: constant(uint256) = {SET[key.lower() + '_grind']}" for key in ("QUERY", "COMMIT", "DEEP")]
-    lines += [f"GAMMAS: constant(uint256) = {2 * w + k}"]
+    lines += [f"GAMMAS: constant(uint256) = {w + k + 1}"]
     lines += [f"AT_{name}: constant(uint256) = {v}" for name, v in offs.items()]
     return "\n".join(lines) + "\n"
 

@@ -46,7 +46,7 @@ def text():
     hz = hpos + 32 * Q
     ptr = hz + 96 + 96 * GAMMAS - 4
     lay = dict(ptr=ptr, len=ptr + 4, data=ptr + 36, nout=32 * (6 + 3 * GAMMAS + 3 * FOLDS + Q),
-               posm=hex(0x1000 + 32 * (6 + 3 * GAMMAS + 3 * FOLDS)), qb=32 * Q, offb=32 * OFFS, hpos=hpos, hz=hz,
+               posm=hex(0x1000 + 32 * (6 + 3 * GAMMAS + 3 * FOLDS)), betm=hex(0x1000 + 32 * (6 + 3 * GAMMAS)), qb=32 * Q, offb=32 * OFFS, hpos=hpos, hz=hz,
                hgam=hz + 96, gamb=96 * GAMMAS, esb=96 * Q, hbet=hz + 96 * Q, betb=96 * FOLDS)
     return BODY.substitute(imm=imm, init=init, load=load, n=N, **lay, **{f"s_{k}": v for k, v in sel.items()})
 
