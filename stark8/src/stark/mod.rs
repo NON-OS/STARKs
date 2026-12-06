@@ -54,7 +54,7 @@ impl Params {
             self.final_log,
         ];
         for (i, x) in v.iter().enumerate() {
-            b[4 * i..4 * i + 4].copy_from_slice(&x.to_le_bytes());
+            b[4 * i..4 * i + 4].copy_from_slice(&x.to_be_bytes());
         }
         b
     }
@@ -99,14 +99,26 @@ pub(crate) fn start<A: Air>(air: &A, p: &Params) -> Transcript {
     t.absorb(
         &shape
             .iter()
-            .flat_map(|v| v.to_le_bytes())
+            .flat_map(|v| v.to_be_bytes())
             .collect::<Vec<u8>>(),
     );
     t.absorb(&air.statement());
-    for col in air.periodic() {
-        t.absorb_fp(&col);
-    }
+    t.absorb(&periodic_digest(air));
     t
+}
+
+/// One digest of every periodic column's values, in order: what binds a proof
+/// to its round constants and selectors, and what an on-chain verifier holds
+/// as a constant instead of rehashing the columns.
+pub fn periodic_digest<A: Air>(air: &A) -> Digest {
+    let mut k = crate::keccak::Keccak::default();
+    for col in air.periodic() {
+        k.update(&(col.len() as u64).to_be_bytes());
+        for v in col {
+            k.update(&v.value().to_be_bytes());
+        }
+    }
+    k.finalize()
 }
 
 /// Powers α^0 .. α^(count-1).

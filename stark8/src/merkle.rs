@@ -2,8 +2,9 @@
 
 //! A binary Keccak-256 Merkle tree over 2^d leaf digests.
 //!
-//! A leaf is the Keccak-256 of its row's bytes: every committed column's value
-//! at one point, so one opening proves a whole row. A node is the Keccak-256
+//! A leaf is the Keccak-256 of its row's bytes, each value a big-endian u64:
+//! every committed column's value at one point, so one opening proves a whole
+//! row. A node is the Keccak-256
 //! of its two children's 64 bytes. The depth is fixed by the parameter set and
 //! known to the verifier before it reads a path, so a node and a leaf are never
 //! read at the same height.
@@ -21,7 +22,7 @@ pub type Digest = [u8; 32];
 pub fn leaf(row: &[Fp]) -> Digest {
     let mut k = Keccak::default();
     for v in row {
-        k.update(&v.value().to_le_bytes());
+        k.update(&v.value().to_be_bytes());
     }
     k.finalize()
 }

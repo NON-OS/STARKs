@@ -19,7 +19,7 @@ blowup, zero knowledge by masking, and one parameter set for every use. The engi
 
 The transcript order, which prover and verifier both follow (`stark8/src/stark/`):
 
-1. absorb the protocol label, the parameter set, the AIR's shape, its statement and its periodic columns;
+1. absorb the protocol label, the parameter set, the AIR's shape, its statement and one digest of its periodic columns;
 2. commit the trace, its last 2q + 2 rows random; draw α;
 3. compute the composition H on a coset domain of at least its degree, one coset of n points at a
    time; cut it at stride s = n − (q + 1) into masked chunks; commit them beside a mask G; draw z
@@ -81,7 +81,7 @@ Random rows leave n − 2q − 3 rows for a statement: 401 of the attestation's 
 
 ## 6. Wire
 
-Little-endian, every count fixed by the AIR and the parameter set (`stark8/src/wire/`). A decoder
+Big-endian, every count fixed by the AIR and the parameter set (`stark8/src/wire/`). A decoder
 refuses a wrong magic or version, any length but the exact one, and any element at or above p, so a
 proof has one encoding. `fuzz/fuzz_targets/decode8.rs` and `mutate8.rs` drive it.
 

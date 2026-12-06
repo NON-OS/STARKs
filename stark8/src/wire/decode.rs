@@ -19,7 +19,7 @@ impl R<'_> {
         Some(*h)
     }
     fn u64(&mut self) -> Option<u64> {
-        self.take::<8>().map(u64::from_le_bytes)
+        self.take::<8>().map(u64::from_be_bytes)
     }
     fn fp(&mut self) -> Option<Fp> {
         self.u64().filter(|&v| v < P).map(Fp::new)

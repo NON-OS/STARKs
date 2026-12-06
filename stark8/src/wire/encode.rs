@@ -12,13 +12,13 @@ struct W(Vec<u8>);
 
 impl W {
     fn fp(&mut self, x: Fp) {
-        self.0.extend_from_slice(&x.value().to_le_bytes());
+        self.0.extend_from_slice(&x.value().to_be_bytes());
     }
     fn fp3(&mut self, x: &Fp3) {
         x.c.iter().for_each(|&c| self.fp(c));
     }
     fn u64(&mut self, x: u64) {
-        self.0.extend_from_slice(&x.to_le_bytes());
+        self.0.extend_from_slice(&x.to_be_bytes());
     }
     fn digests(&mut self, ds: &[[u8; 32]]) {
         ds.iter().for_each(|d| self.0.extend_from_slice(d));

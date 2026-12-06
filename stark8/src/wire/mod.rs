@@ -1,7 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
-//! The format 8 wire encoding. Little-endian throughout; a field element is
-//! its canonical u64, an F_p³ element its three coordinates, a digest its 32
+//! The format 8 wire encoding. Big-endian throughout, so an EVM reads a field
+//! element with one load and one shift; a field element is its canonical u64, an F_p³ element its three coordinates, a digest its 32
 //! bytes. The counts are not on the wire: they follow from the AIR and the
 //! parameter set (`Shape`), so a reader knows every length before it reads.
 //!

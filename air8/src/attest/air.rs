@@ -110,7 +110,7 @@ impl Air for AttestAir {
     }
     fn statement(&self) -> Vec<u8> {
         let mut s = b"NONOS-ATTEST-8".to_vec();
-        s.extend(self.st.words().iter().flat_map(|w| w.to_le_bytes()));
+        s.extend(self.st.words().iter().flat_map(|w| w.to_be_bytes()));
         s
     }
 }

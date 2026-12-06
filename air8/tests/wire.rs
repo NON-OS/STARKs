@@ -69,7 +69,7 @@ fn round_trip_and_refusals_at_format_8() {
     assert!(decode(&version, &shape).is_none());
     // The first element of trace_z, set to p: not canonical.
     let mut big = bytes.clone();
-    big[69..77].copy_from_slice(&stark8::fp::P.to_le_bytes());
+    big[69..77].copy_from_slice(&stark8::fp::P.to_be_bytes());
     assert!(decode(&big, &shape).is_none());
     // A flipped bit anywhere is refused by the decoder or the verifier.
     for at in (5..bytes.len()).step_by(bytes.len() / 97) {
