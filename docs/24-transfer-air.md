@@ -62,3 +62,10 @@ unbalanced transfer does not.
 
 2^12 rows by 51 columns, degree 8; it proves in about 2 s at the test set. The single-transaction
 figures are re-measured on this AIR in [22-format8-on-chain.md](22-format8-on-chain.md).
+
+**Levers refuted by their own arithmetic.** Leaving FRI's layer 0 uncommitted (the verifier
+recomputing it from the rows) needs each trace and composition leaf to hold the eight points of a
+fold coset: per query 7 more trace rows (7 × 51 × 8 = 2,856 bytes) and 7 more composition rows
+(7 × 27 × 8 = 1,512), against about 600 bytes saved (layer 0's path and leaf, three levels off two
+paths): about 3.8 kB more a query. Folding by 16 or 32 grows each FRI leaf to 384 or 768 bytes to
+save one or two paths of about 250 bytes. Neither is built.
