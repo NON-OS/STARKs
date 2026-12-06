@@ -13,8 +13,7 @@ import {Attest8Constants as K} from "./Attest8Constants.sol";
 /// composition root (13), the last layer's calldata offset (14), and pointers
 /// to γ (15), β (16), the FRI roots (17) and a 1 KiB scratch (18). `tabs`
 /// words point at ω^(2^b), ω^(-2^b), s^(8^l) and s^(-8^l), 8 bytes an entry.
-/// Every power of ω a query needs is a product of table entries, so a query
-/// calls modexp once, to invert (x - z)(x - gz).
+/// A query's powers of ω go through the modexp precompile, about 350 gas each.
 library QueryYul {
     function check(uint256 ctx, uint256 tabs, uint256 off, uint256 pos) internal view returns (bool ok) {
         (uint256 w, uint256 kc, uint256 ln, uint256 nf, uint256 nl) = (K.WIDTH, K.CHUNKS, K.LOG_L, K.FOLDS, K.LAST);
@@ -30,12 +29,14 @@ library QueryYul {
                 c1 := mod(add(add(mul(a0, b1), mul(a1, b0)), shl(1, mul(a2, b2))), p)
                 c2 := mod(add(add(mul(a0, b2), mul(a1, b1)), mul(a2, b0)), p)
             }
-            // The product of table entries base + b over the set bits b of e.
-            function pw(t, base, bits, e) -> r {
-                r := 1
-                for { let b := 0 } lt(b, bits) { b := add(b, 1) } {
-                    if and(shr(b, e), 1) { r := mulmod(r, tab(t, add(base, b)), 0xFFFFFFFF00000001) }
-                }
+            // b^e by the modexp precompile: cheaper than a square-and-multiply
+            // loop for any exponent past a few bits.
+            function pmod(b, e) -> r {
+                let m := mload(0x40)
+                mstore(m, 32) mstore(add(m, 32), 32) mstore(add(m, 64), 32)
+                mstore(add(m, 96), b) mstore(add(m, 128), e) mstore(add(m, 160), 0xFFFFFFFF00000001)
+                if iszero(staticcall(gas(), 5, m, 192, m, 32)) { revert(0, 0) }
+                r := mload(m)
             }
             // The digests a path holds at depth d: d binary, or three a full
             // four-ary level and one for an odd top bit.
@@ -47,18 +48,34 @@ library QueryYul {
             // children a node (the top level takes what is left), hashing
             // each group in the scratch at sc.
             function path(h, i, o, depth, a, sc) -> r {
+                // Four-ary levels while two bits remain: the running hash goes in
+                // its slot, the three siblings around it, by a switch.
+                if eq(a, 2) {
+                    for {} gt(depth, 1) {} {
+                        let s0 := calldataload(o)
+                        let s1 := calldataload(add(o, 32))
+                        let s2 := calldataload(add(o, 64))
+                        switch and(i, 3)
+                        case 0 { mstore(sc, h) mstore(add(sc, 32), s0) mstore(add(sc, 64), s1) mstore(add(sc, 96), s2) }
+                        case 1 { mstore(sc, s0) mstore(add(sc, 32), h) mstore(add(sc, 64), s1) mstore(add(sc, 96), s2) }
+                        case 2 { mstore(sc, s0) mstore(add(sc, 32), s1) mstore(add(sc, 64), h) mstore(add(sc, 96), s2) }
+                        default { mstore(sc, s0) mstore(add(sc, 32), s1) mstore(add(sc, 64), s2) mstore(add(sc, 96), h) }
+                        h := keccak256(sc, 128)
+                        o := add(o, 96)
+                        i := shr(2, i)
+                        depth := sub(depth, 2)
+                    }
+                }
+                // Binary levels: every level of a binary tree, or a four-ary
+                // tree's odd top bit.
                 for {} gt(depth, 0) {} {
-                    let bits := a
-                    if lt(depth, a) { bits := depth }
-                    let g := shl(bits, 1)
-                    let own := and(i, sub(g, 1))
-                    calldatacopy(sc, o, shl(5, own))
-                    mstore(add(sc, shl(5, own)), h)
-                    calldatacopy(add(sc, shl(5, add(own, 1))), add(o, shl(5, own)), shl(5, sub(sub(g, 1), own)))
-                    h := keccak256(sc, shl(5, g))
-                    o := add(o, shl(5, sub(g, 1)))
-                    i := shr(bits, i)
-                    depth := sub(depth, bits)
+                    let b := shl(5, and(i, 1))
+                    mstore(add(sc, b), h)
+                    mstore(add(sc, xor(b, 32)), calldataload(o))
+                    h := keccak256(sc, 64)
+                    o := add(o, 32)
+                    i := shr(1, i)
+                    depth := sub(depth, 1)
                 }
                 r := h
             }
@@ -77,21 +94,44 @@ library QueryYul {
                 let n := inv(addmod(mulmod(a0, d0, p), mulmod(2, addmod(mulmod(a2, d1, p), mulmod(a1, d2, p), p), p), p))
                 c0 := mulmod(d0, n, p) c1 := mulmod(d1, n, p) c2 := mulmod(d2, n, p)
             }
-            // One radix-2 level on the 2h values at v: (a, c) at y_k to
-            // (a + c) + β y_k^{-1} (a - c), y_k^{-1} = xi · step^k.
-            function level(v, h, b0, b1, b2, xi, step) {
+            // One radix-2 butterfly: (a, c) at y to (a + c) + β y^{-1} (a - c),
+            // written to out. pairc reads a and c from calldata (three
+            // big-endian u64 each), pairm from memory (three words each).
+            function bfly(a0, a1, a2, c0, c1, c2, out, b0, b1, b2, yi) {
                 let p := 0xFFFFFFFF00000001
-                for { let k := 0 } lt(k, h) { k := add(k, 1) } {
-                    let a := add(v, mul(96, k))
-                    let c := add(v, mul(96, add(k, h)))
-                    let e0, e1, e2 := mul3(mulmod(b0, xi, p), mulmod(b1, xi, p), mulmod(b2, xi, p),
-                        add(mload(a), sub(p, mload(c))), add(mload(add(a, 32)), sub(p, mload(add(c, 32)))),
-                        add(mload(add(a, 64)), sub(p, mload(add(c, 64)))))
-                    mstore(a, addmod(add(mload(a), mload(c)), e0, p))
-                    mstore(add(a, 32), addmod(add(mload(add(a, 32)), mload(add(c, 32))), e1, p))
-                    mstore(add(a, 64), addmod(add(mload(add(a, 64)), mload(add(c, 64))), e2, p))
-                    xi := mulmod(xi, step, p)
-                }
+                let e0, e1, e2 := mul3(mulmod(b0, yi, p), mulmod(b1, yi, p), mulmod(b2, yi, p),
+                    add(a0, sub(p, c0)), add(a1, sub(p, c1)), add(a2, sub(p, c2)))
+                mstore(out, addmod(add(a0, c0), e0, p))
+                mstore(add(out, 32), addmod(add(a1, c1), e1, p))
+                mstore(add(out, 64), addmod(add(a2, c2), e2, p))
+            }
+            function pairc(oa, oc, out, b0, b1, b2, yi) {
+                bfly(u64(oa), u64(add(oa, 8)), u64(add(oa, 16)), u64(oc), u64(add(oc, 8)), u64(add(oc, 16)), out, b0, b1, b2, yi)
+            }
+            function pairm(qa, qc, out, b0, b1, b2, yi) {
+                bfly(mload(qa), mload(add(qa, 32)), mload(add(qa, 64)), mload(qc), mload(add(qc, 32)), mload(add(qc, 64)), out, b0, b1, b2, yi)
+            }
+            // The radix-8 fold of the leaf at calldata fo, x^{-1} = xi: pairs
+            // (k, k + 4) at x ζ^k, then (k, k + 2) at x² ζ^{2k}, then (0, 1) at
+            // x^4, β squaring each level; 8 Σ_j β^j f_j, divided by 8 at the end.
+            function fold(fo, sc, xi, b0, b1, b2) -> v0, v1, v2 {
+                let p := 0xFFFFFFFF00000001
+                pairc(fo, add(fo, 96), sc, b0, b1, b2, xi)
+                let y := mulmod(xi, 0xffffffff00, p)
+                pairc(add(fo, 24), add(fo, 120), add(sc, 96), b0, b1, b2, y)
+                y := mulmod(y, 0xffffffff00, p)
+                pairc(add(fo, 48), add(fo, 144), add(sc, 192), b0, b1, b2, y)
+                y := mulmod(y, 0xffffffff00, p)
+                pairc(add(fo, 72), add(fo, 168), add(sc, 288), b0, b1, b2, y)
+                b0, b1, b2 := mul3(b0, b1, b2, b0, b1, b2)
+                xi := mulmod(xi, xi, p)
+                pairm(sc, add(sc, 192), sc, b0, b1, b2, xi)
+                pairm(add(sc, 96), add(sc, 288), add(sc, 96), b0, b1, b2, mulmod(xi, 0xfffeffff00000001, p))
+                b0, b1, b2 := mul3(b0, b1, b2, b0, b1, b2)
+                pairm(sc, add(sc, 96), sc, b0, b1, b2, mulmod(xi, xi, p))
+                v0 := mulmod(mload(sc), 0xdfffffff20000001, p)
+                v1 := mulmod(mload(add(sc, 32)), 0xdfffffff20000001, p)
+                v2 := mulmod(mload(add(sc, 64)), 0xdfffffff20000001, p)
             }
             let buf := word(ctx, 18)
             let tl := shl(3, w)
@@ -103,17 +143,27 @@ library QueryYul {
             calldatacopy(buf, comp, cl)
             ok := and(ok, eq(path(keccak256(buf, cl), pos, add(comp, cl), ln, ar, buf), word(ctx, 13)))
             // DEEP at x = s ω^pos.
-            let x := mulmod(7, pw(word(tabs, 0), 0, ln, pos), P)
+            let x := mulmod(7, pmod(tab(word(tabs, 0), 0), pos), P)
             let g := word(ctx, 15)
             let s0, s1, s2, r0, r1, r2
-            for { let i := 0 } lt(i, w) { i := add(i, 1) } {
-                let t := u64(add(off, shl(3, i)))
-                s0 := add(s0, mul(t, word(g, mul(3, i))))
-                s1 := add(s1, mul(t, word(g, add(mul(3, i), 1))))
-                s2 := add(s2, mul(t, word(g, add(mul(3, i), 2))))
-                r0 := add(r0, mul(t, word(g, mul(3, add(w, i)))))
-                r1 := add(r1, mul(t, word(g, add(mul(3, add(w, i)), 1))))
-                r2 := add(r2, mul(t, word(g, add(mul(3, add(w, i)), 2))))
+            // Σ γ_i t_i and Σ γ'_i t_i, stepping pointers into γ (three words an
+            // element) and the row; each product is below 2^128, so the sums
+            // stay unreduced.
+            {
+                let gp := g
+                let gq := add(g, mul(96, w))
+                let end := add(off, shl(3, w))
+                for { let o := off } lt(o, end) { o := add(o, 8) } {
+                    let t := u64(o)
+                    s0 := add(s0, mul(t, mload(gp)))
+                    s1 := add(s1, mul(t, mload(add(gp, 32))))
+                    s2 := add(s2, mul(t, mload(add(gp, 64))))
+                    r0 := add(r0, mul(t, mload(gq)))
+                    r1 := add(r1, mul(t, mload(add(gq, 32))))
+                    r2 := add(r2, mul(t, mload(add(gq, 64))))
+                    gp := add(gp, 96)
+                    gq := add(gq, 96)
+                }
             }
             for { let j := 0 } lt(j, kc) { j := add(j, 1) } {
                 let o := add(comp, mul(24, j))
@@ -146,26 +196,14 @@ library QueryYul {
                 calldatacopy(buf, fo, 192)
                 ok := and(ok, eq(path(keccak256(buf, 192), i, add(fo, 192), sub(lg, 3), ar, buf), word(word(ctx, 17), l)))
                 ok := and(ok, and(eq(u64(at), v0), and(eq(u64(add(at, 8)), v1), eq(u64(add(at, 16)), v2))))
-                for { let k := 0 } lt(k, 24) { k := add(k, 1) } { mstore(add(buf, shl(5, k)), u64(add(fo, shl(3, k)))) }
-                let xi := mulmod(tab(word(tabs, 3), l), pw(word(tabs, 1), mul(3, l), sub(lg, 3), i), P)
                 let be := word(ctx, 16)
-                let c0 := word(be, mul(3, l))
-                let c1 := word(be, add(mul(3, l), 1))
-                let c2 := word(be, add(mul(3, l), 2))
-                level(buf, 4, c0, c1, c2, xi, 0xffffffff00)
-                c0, c1, c2 := mul3(c0, c1, c2, c0, c1, c2)
-                xi := mulmod(xi, xi, P)
-                level(buf, 2, c0, c1, c2, xi, 0xfffeffff00000001)
-                c0, c1, c2 := mul3(c0, c1, c2, c0, c1, c2)
-                xi := mulmod(xi, xi, P)
-                level(buf, 1, c0, c1, c2, xi, 1)
-                let inv8 := 0xdfffffff20000001
-                v0 := mulmod(mload(buf), inv8, P) v1 := mulmod(mload(add(buf, 32)), inv8, P) v2 := mulmod(mload(add(buf, 64)), inv8, P)
+                v0, v1, v2 := fold(fo, buf, mulmod(tab(word(tabs, 3), l), pmod(tab(word(tabs, 1), 0), shl(mul(3, l), i)), P),
+                    word(be, mul(3, l)), word(be, add(mul(3, l), 1)), word(be, add(mul(3, l), 2)))
                 fo := add(fo, add(192, shl(5, plen(sub(lg, 3), ar))))
                 idx := i
                 lg := sub(lg, 3)
             }
-            let y := mulmod(tab(word(tabs, 2), nf), pw(word(tabs, 0), mul(3, nf), lg, idx), P)
+            let y := mulmod(tab(word(tabs, 2), nf), pmod(tab(word(tabs, 0), 0), shl(mul(3, nf), idx)), P)
             let last := word(ctx, 14)
             let h0, h1, h2
             for { let j := nl } gt(j, 0) { j := sub(j, 1) } {
