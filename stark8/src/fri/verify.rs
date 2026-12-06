@@ -81,7 +81,7 @@ pub fn verify_with<H: Hash>(
             if !path_ok(
                 &proof.roots[l],
                 i,
-                H::leaf(&leaf_row(&o.values)),
+                H::leaf(&crate::stark::salt::salted(&o.salt, &leaf_row(&o.values))),
                 &o.path,
                 depth,
                 p.log_arity,

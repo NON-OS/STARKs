@@ -134,7 +134,7 @@ fn main() {
         (
             "FRI_BYTES",
             (0..s.folds)
-                .map(|l| 192 + 32 * path_len(s.log_l - 3 - 3 * l as u32, EVM8.log_arity))
+                .map(|l| 16 + 192 + 32 * path_len(s.log_l - 3 - 3 * l as u32, EVM8.log_arity))
                 .sum(),
         ),
     ] {

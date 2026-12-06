@@ -66,6 +66,8 @@ impl Params {
 /// query falls in, and that leaf's path.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Opening {
+    /// The leaf's salt, opened with it (`stark::salt`).
+    pub salt: [crate::fp::Fp; 2],
     pub values: [Fp3; RADIX],
     pub path: Vec<Digest>,
 }

@@ -9,6 +9,7 @@ use crate::fp3::Fp3;
 use crate::hash::{Challenger, Hash, Keccak};
 use crate::merkle::Tree;
 use crate::ntt::intt;
+use crate::stark::salt::{salted, Salts, FRI};
 use crate::transcript::Transcript;
 use alloc::vec::Vec;
 
@@ -38,7 +39,7 @@ fn interpolate(evals: &[Fp3], s: Fp) -> Vec<Fp3> {
 /// polynomial of degree below N / 2^rate_bits. Returns the proof and the
 /// query positions in layer 0, which the caller opens its own trees at.
 pub fn prove(evals: Vec<Fp3>, shift: Fp, p: &Params, t: &mut Transcript) -> (Proof, Vec<usize>) {
-    prove_with::<Keccak>(evals, shift, p, t)
+    prove_with::<Keccak>(evals, shift, p, t, &Salts::new(b"fri test"))
 }
 
 /// `prove` under another commitment and transcript hash.
@@ -47,16 +48,18 @@ pub fn prove_with<H: Hash>(
     shift: Fp,
     p: &Params,
     t: &mut H::Challenger,
+    salts: &Salts,
 ) -> (Proof, Vec<usize>) {
     assert_eq!(evals.len(), 1 << p.log_n, "layer 0 has 2^log_n values");
     let (mut layers, mut trees) = (Vec::new(), Vec::new());
     let (mut roots, mut commit_nonces) = (Vec::new(), Vec::new());
     let (mut layer, mut s) = (evals, shift);
-    for _ in 0..p.folds() {
+    for l in 0..p.folds() {
         let m = layer.len() / RADIX;
+        let id = FRI + l as u8;
         let tree = Tree::new_with(
             (0..m)
-                .map(|i| H::leaf(&leaf_row(&gather(&layer, i))))
+                .map(|i| H::leaf(&salted(&salts.salt(id, i), &leaf_row(&gather(&layer, i)))))
                 .collect(),
             p.log_arity,
             H::node,
@@ -90,10 +93,12 @@ pub fn prove_with<H: Hash>(
             layers
                 .iter()
                 .zip(&trees)
-                .map(|(l, tree)| {
+                .enumerate()
+                .map(|(k, (l, tree))| {
                     let i = idx % (l.len() / RADIX);
                     idx = i;
                     Opening {
+                        salt: salts.salt(FRI + k as u8, i),
                         values: gather(l, i),
                         path: tree.path(i),
                     }

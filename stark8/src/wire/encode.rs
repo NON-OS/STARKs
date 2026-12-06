@@ -41,11 +41,12 @@ pub fn encode(p: &Proof) -> Vec<u8> {
     p.fri.last.iter().for_each(|x| w.fp3(x));
     w.u64(p.fri.query_nonce);
     for ((t, c), o) in p.trace_rows.iter().zip(&p.comp_rows).zip(&p.fri.openings) {
-        t.values.iter().for_each(|&v| w.fp(v));
+        t.salt.iter().chain(&t.values).for_each(|&v| w.fp(v));
         w.digests(&t.path);
-        c.values.iter().for_each(|&v| w.fp(v));
+        c.salt.iter().chain(&c.values).for_each(|&v| w.fp(v));
         w.digests(&c.path);
         for layer in o {
+            layer.salt.iter().for_each(|&v| w.fp(v));
             layer.values.iter().for_each(|x| w.fp3(x));
             w.digests(&layer.path);
         }

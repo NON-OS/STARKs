@@ -5,9 +5,10 @@ pragma solidity 0.8.28;
 import {Attest8Constants as K} from "./Attest8Constants.sol";
 
 /// A query's walk through FRI (stark8/src/fri/verify.rs), in one Yul block:
-/// layer l's leaf under its root holds the running value at its slot, each
-/// radix-8 fold runs as seven butterflies, and the last fold must equal the
-/// polynomial sent in the clear. `ctx` and `tabs` are QueryRows's.
+/// layer l's leaf (its salt, then eight values) under its root holds the
+/// running value at its slot, each radix-8 fold runs as seven butterflies,
+/// and the last fold must equal the polynomial sent in the clear. `ctx` and
+/// `tabs` are QueryRows's.
 library QueryFri {
     function walk(uint256 ctx, uint256 tabs, uint256 fo, uint256 pos, uint256 v0, uint256 v1, uint256 v2)
         internal view returns (bool ok)
@@ -119,14 +120,14 @@ library QueryFri {
             let lg := ln
             for { let l := 0 } lt(l, nf) { l := add(l, 1) } {
                 let i := and(idx, sub(shl(sub(lg, 3), 1), 1))
-                let at := add(fo, mul(24, shr(sub(lg, 3), idx)))
-                calldatacopy(buf, fo, 192)
-                ok := and(ok, eq(path(keccak256(buf, 192), i, add(fo, 192), sub(lg, 3), ar, buf), word(word(ctx, 17), l)))
+                let at := add(add(fo, 16), mul(24, shr(sub(lg, 3), idx)))
+                calldatacopy(buf, fo, 208)
+                ok := and(ok, eq(path(keccak256(buf, 208), i, add(fo, 208), sub(lg, 3), ar, buf), word(word(ctx, 17), l)))
                 ok := and(ok, and(eq(u64(at), v0), and(eq(u64(add(at, 8)), v1), eq(u64(add(at, 16)), v2))))
                 let be := word(ctx, 16)
-                v0, v1, v2 := fold(fo, buf, mulmod(tab(word(tabs, 3), l), pmod(tab(word(tabs, 1), 0), shl(mul(3, l), i)), P),
+                v0, v1, v2 := fold(add(fo, 16), buf, mulmod(tab(word(tabs, 3), l), pmod(tab(word(tabs, 1), 0), shl(mul(3, l), i)), P),
                     word(be, mul(3, l)), word(be, add(mul(3, l), 1)), word(be, add(mul(3, l), 2)))
-                fo := add(fo, add(192, shl(5, plen(sub(lg, 3), ar))))
+                fo := add(fo, add(208, shl(5, plen(sub(lg, 3), ar))))
                 idx := i
                 lg := sub(lg, 3)
             }

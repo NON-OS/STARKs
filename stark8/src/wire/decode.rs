@@ -27,6 +27,9 @@ impl R<'_> {
     fn fp3(&mut self) -> Option<Fp3> {
         Some(Fp3::new(self.fp()?, self.fp()?, self.fp()?))
     }
+    fn salt(&mut self) -> Option<[Fp; 2]> {
+        Some([self.fp()?, self.fp()?])
+    }
     fn fps(&mut self, n: usize) -> Option<Vec<Fp>> {
         (0..n).map(|_| self.fp()).collect()
     }
@@ -65,18 +68,22 @@ pub fn decode(bytes: &[u8], s: &Shape) -> Option<Proof> {
     let (mut trace_rows, mut comp_rows, mut openings) = (Vec::new(), Vec::new(), Vec::new());
     for _ in 0..s.queries {
         trace_rows.push(RowOpening {
+            salt: r.salt()?,
             values: r.fps(s.width)?,
             path: r.digests(len(ln))?,
         });
         comp_rows.push(RowOpening {
+            salt: r.salt()?,
             values: r.fps(3 * s.chunks + 3)?,
             path: r.digests(len(ln))?,
         });
         let layers = (0..s.folds)
             .map(|l| {
+                let salt = r.salt()?;
                 let v = r.fp3s(RADIX)?;
                 let values: [Fp3; RADIX] = v.try_into().ok()?;
                 Some(Opening {
+                    salt,
                     values,
                     path: r.digests(len(ln - 3 - 3 * l as u32))?,
                 })

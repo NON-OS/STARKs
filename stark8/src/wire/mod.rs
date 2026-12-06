@@ -14,8 +14,8 @@
 //! | FRI roots, fold nonces | 40 L |
 //! | last layer | 24 · 2^f |
 //! | query nonce | 8 |
-//! | per query: trace row, path; composition row, path | 8 w + 8 (3k + 3) + 64 log N |
-//! | per query, per layer: eight values, path | 192 + 32 (log N - 3 - 3l) |
+//! | per query: trace salt, row, path; composition salt, row, path | 32 + 8 w + 8 (3k + 3) + 2 paths |
+//! | per query, per layer: salt, eight values, path | 16 + 192 + a path |
 //!
 //! A decoder refuses a wrong magic or version, a short or long input, and any
 //! field element at or above p, so one proof has exactly one encoding.
@@ -66,8 +66,10 @@ impl Shape {
         let (w, k, q, ln) = (self.width, self.chunks, self.queries, self.log_l as usize);
         let head = 5 + 64 + 24 * (2 * w + k) + 8 + 40 * self.folds + 24 * self.last + 8;
         let path = |depth: usize| 32 * crate::merkle::path_len(depth as u32, self.log_arity);
-        let rows = 8 * w + 8 * (3 * k + 3) + 2 * path(ln);
-        let fri: usize = (0..self.folds).map(|l| 192 + path(ln - 3 - 3 * l)).sum();
+        let rows = 16 + 8 * w + 16 + 8 * (3 * k + 3) + 2 * path(ln);
+        let fri: usize = (0..self.folds)
+            .map(|l| 16 + 192 + path(ln - 3 - 3 * l))
+            .sum();
         head + q * (rows + fri)
     }
 }

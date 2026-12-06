@@ -15,13 +15,13 @@ library Attest8Constants {
     uint256 internal constant EXEMPT_START = 483;
     uint256 internal constant EXEMPT_LEN = 29;
     uint256 internal constant ROOT_ROW = 288;
-    uint256 internal constant PROOF_BYTES = 56837;
+    uint256 internal constant PROOF_BYTES = 57669;
     uint256 internal constant QUERY_GRIND = 28;
     uint256 internal constant COMMIT_GRIND = 20;
     uint256 internal constant DEEP_GRIND = 20;
     uint256 internal constant LOG_ARITY = 2;
     uint256 internal constant ROW_PATH = 992;
-    uint256 internal constant FRI_BYTES = 1952;
+    uint256 internal constant FRI_BYTES = 1984;
     uint256 internal constant G = 0x1905d02a5c411f4e;
     uint256 internal constant OMEGA_L = 0xf502aef532322654;
     uint256 internal constant SHIFT_INV = 0x249249246db6db6e;

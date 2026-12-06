@@ -4,6 +4,7 @@
 //! run FRI, and tie every query's FRI value to the committed rows.
 
 use super::domain::SHIFT;
+use super::salt::salted;
 use super::{deep, draw_z, powers, start, Params, Proof};
 use crate::air::Air;
 use crate::fp3::Fp3;
@@ -107,7 +108,7 @@ pub fn verify_with<H: Hash, A: Air>(air: &A, proof: &Proof, p: &Params) -> Resul
         if !path_ok(
             &proof.trace_root,
             pos,
-            H::leaf(&tr.values),
+            H::leaf(&salted(&tr.salt, &tr.values)),
             &tr.path,
             ln,
             a,
@@ -115,7 +116,7 @@ pub fn verify_with<H: Hash, A: Air>(air: &A, proof: &Proof, p: &Params) -> Resul
         ) || !path_ok(
             &proof.comp_root,
             pos,
-            H::leaf(&cr.values),
+            H::leaf(&salted(&cr.salt, &cr.values)),
             &cr.path,
             ln,
             a,

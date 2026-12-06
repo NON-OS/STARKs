@@ -12,6 +12,7 @@ pub mod domain;
 pub mod periodic;
 mod prove;
 pub mod rows;
+pub mod salt;
 mod verify;
 pub mod zk;
 

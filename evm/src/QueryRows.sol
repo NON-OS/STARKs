@@ -99,12 +99,12 @@ library QueryRows {
             let buf := word(ctx, 18)
             let tl := shl(3, w)
             let rp := shl(5, plen(ln, ar))
-            let comp := add(add(off, tl), rp)
+            let comp := add(add(off, add(16, tl)), rp)
             let cl := add(mul(24, kc), 24)
-            calldatacopy(buf, off, tl)
-            ok := eq(path(keccak256(buf, tl), pos, add(off, tl), ln, ar, buf), word(ctx, 12))
-            calldatacopy(buf, comp, cl)
-            ok := and(ok, eq(path(keccak256(buf, cl), pos, add(comp, cl), ln, ar, buf), word(ctx, 13)))
+            calldatacopy(buf, off, add(16, tl))
+            ok := eq(path(keccak256(buf, add(16, tl)), pos, add(off, add(16, tl)), ln, ar, buf), word(ctx, 12))
+            calldatacopy(buf, comp, add(16, cl))
+            ok := and(ok, eq(path(keccak256(buf, add(16, cl)), pos, add(comp, add(16, cl)), ln, ar, buf), word(ctx, 13)))
             // DEEP at x = s ω^pos.
             let x := mulmod(7, pmod(tab(word(tabs, 0), 0), pos), P)
             let g := word(ctx, 15)
@@ -115,8 +115,8 @@ library QueryRows {
             {
                 let gp := g
                 let gq := add(g, mul(96, w))
-                let end := add(off, shl(3, w))
-                for { let o := off } lt(o, end) { o := add(o, 8) } {
+                let end := add(add(off, 16), shl(3, w))
+                for { let o := add(off, 16) } lt(o, end) { o := add(o, 8) } {
                     let t := u64(o)
                     s0 := add(s0, mul(t, mload(gp)))
                     s1 := add(s1, mul(t, mload(add(gp, 32))))
@@ -129,7 +129,7 @@ library QueryRows {
                 }
             }
             for { let j := 0 } lt(j, kc) { j := add(j, 1) } {
-                let o := add(comp, mul(24, j))
+                let o := add(add(comp, 16), mul(24, j))
                 let k := mul(3, add(shl(1, w), j))
                 let e0, e1, e2 := mul3(word(g, k), word(g, add(k, 1)), word(g, add(k, 2)), u64(o), u64(add(o, 8)), u64(add(o, 16)))
                 s0 := add(s0, e0) s1 := add(s1, e1) s2 := add(s2, e2)
@@ -147,7 +147,7 @@ library QueryRows {
             let a0, a1, a2 := mul3(s0, s1, s2, f0, f1, f2)
             let b0, b1, b2 := mul3(r0, r1, r2, d0, d1, d2)
             v0, v1, v2 := mul3(add(a0, b0), add(a1, b1), add(a2, b2), i0, i1, i2)
-            let m := add(comp, mul(24, kc))
+            let m := add(add(comp, 16), mul(24, kc))
             v0 := addmod(v0, u64(m), P) v1 := addmod(v1, u64(add(m, 8)), P) v2 := addmod(v2, u64(add(m, 16)), P)
         }
     }

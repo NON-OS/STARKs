@@ -3,6 +3,7 @@
 //! The prover, in transcript order.
 
 use super::domain::{Domains, SHIFT};
+use super::salt::{Salts, COMP, TRACE};
 use super::{compose, deep, draw_z, powers, rows, start, zk, Params, Proof};
 use crate::air::Air;
 use crate::fp::Fp;
@@ -60,13 +61,14 @@ pub fn prove_with<H: Hash, A: Air>(
         return Err(ProveError::Shape);
     }
     let mut rng = zk::Rng::new(entropy);
+    let salts = Salts::new(entropy);
     let mut coeffs = trace.to_vec();
     zk::randomize_rows(&mut coeffs, d.zk_rows, &mut rng);
     for c in coeffs.iter_mut() {
         intt(c);
     }
     let mut t: H::Challenger = start(air, p);
-    let trace_tree = rows::commit::<H>(&coeffs, &d, p.log_arity);
+    let trace_tree = rows::commit::<H>(&coeffs, &d, p.log_arity, &salts, TRACE);
     t.absorb_digest(&trace_tree.root());
     let alpha = powers(t.draw_fp3(), air.constraints() + air.boundaries().len());
     let h = compose::quotient(air, &coeffs, &d, &alpha).ok_or(ProveError::Unsatisfied)?;
@@ -74,7 +76,7 @@ pub fn prove_with<H: Hash, A: Air>(
     let mask = rng.poly3(d.n());
     let mut comp = compose::as_base_columns(&chunks);
     comp.extend(compose::as_base_columns(core::slice::from_ref(&mask)));
-    let comp_tree = rows::commit::<H>(&comp, &d, p.log_arity);
+    let comp_tree = rows::commit::<H>(&comp, &d, p.log_arity, &salts, COMP);
     t.absorb_digest(&comp_tree.root());
 
     let z = draw_z(&mut t, &d);
@@ -99,14 +101,14 @@ pub fn prove_with<H: Hash, A: Air>(
         gammas: &gammas,
     };
     let layer0 = deep::over_l(&claims, &coeffs, &comp, &d);
-    let (fri, positions) = crate::fri::prove_with::<H>(layer0, SHIFT, &p.fri(&d), &mut t);
+    let (fri, positions) = crate::fri::prove_with::<H>(layer0, SHIFT, &p.fri(&d), &mut t, &salts);
     let trace_rows = positions
         .iter()
-        .map(|&i| rows::open(&coeffs, &trace_tree, &d, i))
+        .map(|&i| rows::open(&coeffs, &trace_tree, &d, i, &salts, TRACE))
         .collect();
     let comp_rows = positions
         .iter()
-        .map(|&i| rows::open(&comp, &comp_tree, &d, i))
+        .map(|&i| rows::open(&comp, &comp_tree, &d, i, &salts, COMP))
         .collect();
     Ok(Proof {
         trace_root: trace_tree.root(),
