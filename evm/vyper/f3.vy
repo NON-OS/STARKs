@@ -16,6 +16,8 @@ P: constant(uint256) = 18446744069414584321
 @internal
 @pure
 def mul3(a0: uint256, a1: uint256, a2: uint256, b0: uint256, b1: uint256, b2: uint256) -> (uint256, uint256, uint256):
+    # Bound: inputs below p, so each product is at most (p-1)^2 < 2^128 and
+    # the widest sum, a0 b0 + 2 (a1 b2 + a2 b1), at most 5 (p-1)^2 < 2^131.
     return (unsafe_add(unsafe_mul(a0, b0), unsafe_mul(2, unsafe_add(unsafe_mul(a1, b2), unsafe_mul(a2, b1)))) % P,
             unsafe_add(unsafe_add(unsafe_mul(a0, b1), unsafe_mul(a1, b0)), unsafe_mul(2, unsafe_mul(a2, b2))) % P,
             unsafe_add(unsafe_add(unsafe_mul(a0, b2), unsafe_mul(a1, b1)), unsafe_mul(a2, b0)) % P)
@@ -24,12 +26,14 @@ def mul3(a0: uint256, a1: uint256, a2: uint256, b0: uint256, b1: uint256, b2: ui
 @internal
 @pure
 def add3(a0: uint256, a1: uint256, a2: uint256, b0: uint256, b1: uint256, b2: uint256) -> (uint256, uint256, uint256):
+    # Bound: inputs below p, so each sum is below 2p < 2^65.
     return (unsafe_add(a0, b0) % P, unsafe_add(a1, b1) % P, unsafe_add(a2, b2) % P)
 
 
 @internal
 @pure
 def sub3(a0: uint256, a1: uint256, a2: uint256, b0: uint256, b1: uint256, b2: uint256) -> (uint256, uint256, uint256):
+    # Bound: inputs below p, so a + p - b lies in [1, 2p - 1]: no underflow.
     return (unsafe_sub(unsafe_add(a0, P), b0) % P, unsafe_sub(unsafe_add(a1, P), b1) % P, unsafe_sub(unsafe_add(a2, P), b2) % P)
 
 

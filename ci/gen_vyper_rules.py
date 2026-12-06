@@ -23,6 +23,7 @@ HEAD = '''# pragma version 0.4.3
 @title The transfer's row rules, part {k} of {n} (generated)
 @notice Written by ci/gen_vyper_rules.py from transfer_rules.vy: rules {a} to
         {b}, each times the next power of alpha, added to its row set's sum.
+        Every input must be below p (the caller checks): f3 is unchecked.
 """
 
 import f3
@@ -44,6 +45,7 @@ def part(tz: uint256[153], tgz: uint256[153], words: uint256[66], alpha: uint256
     u0: uint256 = 0
     u1: uint256 = 0
     u2: uint256 = 0
+    # Bound: sets and u are f3 outputs, below p, so each sum is below 2^65.
 '''
 
 
