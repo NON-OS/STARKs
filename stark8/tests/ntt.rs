@@ -16,7 +16,9 @@ fn naive(coeffs: &[Fp], x0: Fp, w: Fp, n: usize) -> Vec<Fp> {
 }
 
 fn coeffs(n: usize, seed: u64) -> Vec<Fp> {
-    (0..n as u64).map(|i| Fp::new((i + 1).wrapping_mul(seed) ^ (i << 40))).collect()
+    (0..n as u64)
+        .map(|i| Fp::new((i + 1).wrapping_mul(seed) ^ (i << 40)))
+        .collect()
 }
 
 #[test]

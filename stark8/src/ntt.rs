@@ -65,14 +65,20 @@ fn dit(a: &mut [Fp], tw: &[Fp]) {
 /// Coefficients to evaluations on `<ω>`, ω a primitive `a.len()`-th root.
 /// The length is a power of two no larger than 2^32.
 pub fn ntt(a: &mut [Fp]) {
-    assert!(a.len().is_power_of_two(), "the transform's length is a power of two");
+    assert!(
+        a.len().is_power_of_two(),
+        "the transform's length is a power of two"
+    );
     bit_reverse(a);
     dit(a, &twiddles(a.len(), false));
 }
 
 /// Evaluations on `<ω>` back to coefficients.
 pub fn intt(a: &mut [Fp]) {
-    assert!(a.len().is_power_of_two(), "the transform's length is a power of two");
+    assert!(
+        a.len().is_power_of_two(),
+        "the transform's length is a power of two"
+    );
     bit_reverse(a);
     dit(a, &twiddles(a.len(), true));
     let n_inv = Fp::new(a.len() as u64).inv();

@@ -21,15 +21,28 @@ const EDGES: [u64; 8] = [0, 1, 2, P - 1, P - 2, 0xFFFF_FFFF, 1 << 32, (1 << 63) 
 fn base_field_matches_u128_and_the_reference() {
     use nonos_stark::field::Fp as Ref;
     let mut next = stream(1);
-    let vals: Vec<u64> = EDGES.iter().copied().chain((0..2000).map(|_| next() % P)).collect();
+    let vals: Vec<u64> = EDGES
+        .iter()
+        .copied()
+        .chain((0..2000).map(|_| next() % P))
+        .collect();
     for &a in &vals {
         for &b in vals.iter().step_by(97) {
             let (x, y) = (Fp::new(a), Fp::new(b));
             let m = ((a as u128 * b as u128) % P as u128) as u64;
             assert_eq!((x * y).value(), m);
-            assert_eq!((x + y).value(), ((a as u128 + b as u128) % P as u128) as u64);
-            assert_eq!((x - y).value(), ((a as u128 + P as u128 - b as u128) % P as u128) as u64);
-            assert_eq!((x * y).value(), (Ref::from_u64(a) * Ref::from_u64(b)).to_u64());
+            assert_eq!(
+                (x + y).value(),
+                ((a as u128 + b as u128) % P as u128) as u64
+            );
+            assert_eq!(
+                (x - y).value(),
+                ((a as u128 + P as u128 - b as u128) % P as u128) as u64
+            );
+            assert_eq!(
+                (x * y).value(),
+                (Ref::from_u64(a) * Ref::from_u64(b)).to_u64()
+            );
         }
         if a != 0 {
             assert_eq!(Fp::new(a) * Fp::new(a).inv(), Fp::ONE);

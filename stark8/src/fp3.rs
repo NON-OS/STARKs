@@ -15,7 +15,9 @@ pub struct Fp3 {
 
 impl Fp3 {
     pub const ZERO: Fp3 = Fp3 { c: [Fp::ZERO; 3] };
-    pub const ONE: Fp3 = Fp3 { c: [Fp::ONE, Fp::ZERO, Fp::ZERO] };
+    pub const ONE: Fp3 = Fp3 {
+        c: [Fp::ONE, Fp::ZERO, Fp::ZERO],
+    };
 
     #[inline]
     pub const fn new(c0: Fp, c1: Fp, c2: Fp) -> Fp3 {
@@ -25,7 +27,9 @@ impl Fp3 {
     /// The base element `x` embedded.
     #[inline]
     pub const fn from_base(x: Fp) -> Fp3 {
-        Fp3 { c: [x, Fp::ZERO, Fp::ZERO] }
+        Fp3 {
+            c: [x, Fp::ZERO, Fp::ZERO],
+        }
     }
 
     /// Multiply by a base element.
