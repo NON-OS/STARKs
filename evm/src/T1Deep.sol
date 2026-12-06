@@ -215,20 +215,21 @@ contract T1Deep {
             // B = sum gamma_(w+i) tgz_i.
             {
                 let a0 := 0 let a1 := 0 let a2 := 0 let b0 := 0 let b1 := 0 let b2 := 0
-                for { let i := 0 } lt(i, 110) { i := add(i, 1) if eq(i, 51) { i := 102 } } {
-                    let at := add(base, add(55, mul(24, i)))
+                for { let at := add(base, 55) let g := 4420 } lt(g, 9316) { at := add(at, 24) g := add(g, 96) } {
                     let c0 := shr(192, calldataload(at)) let c1 := shr(192, calldataload(add(at, 8))) let c2 := shr(192, calldataload(add(at, 16)))
                     bad := or(bad, or(or(gt(c0, 18446744069414584320), gt(c1, 18446744069414584320)), gt(c2, 18446744069414584320)))
-                    let gi := i if gt(i, 50) { gi := sub(i, 51) }
-                    let g := add(4420, mul(96, gi))
                     let g0 := calldataload(g) let g1 := calldataload(add(g, 32)) let g2 := calldataload(add(g, 64))
                     a0 := add(a0, add(mul(g0, c0), shl(1, add(mul(g1, c2), mul(g2, c1))))) a1 := add(a1, add(add(mul(g0, c1), mul(g1, c0)), shl(1, mul(g2, c2)))) a2 := add(a2, add(add(mul(g0, c2), mul(g1, c1)), mul(g2, c0)))
                 }
-                for { let i := 51 } lt(i, 102) { i := add(i, 1) } {
-                    let at := add(base, add(55, mul(24, i)))
+                for { let at := add(base, 2503) let g := 9316 } lt(g, 10084) { at := add(at, 24) g := add(g, 96) } {
                     let c0 := shr(192, calldataload(at)) let c1 := shr(192, calldataload(add(at, 8))) let c2 := shr(192, calldataload(add(at, 16)))
                     bad := or(bad, or(or(gt(c0, 18446744069414584320), gt(c1, 18446744069414584320)), gt(c2, 18446744069414584320)))
-                    let g := add(4420, mul(96, sub(i, 51)))
+                    let g0 := calldataload(g) let g1 := calldataload(add(g, 32)) let g2 := calldataload(add(g, 64))
+                    a0 := add(a0, add(mul(g0, c0), shl(1, add(mul(g1, c2), mul(g2, c1))))) a1 := add(a1, add(add(mul(g0, c1), mul(g1, c0)), shl(1, mul(g2, c2)))) a2 := add(a2, add(add(mul(g0, c2), mul(g1, c1)), mul(g2, c0)))
+                }
+                for { let at := add(base, 1279) let g := 4420 } lt(g, 9316) { at := add(at, 24) g := add(g, 96) } {
+                    let c0 := shr(192, calldataload(at)) let c1 := shr(192, calldataload(add(at, 8))) let c2 := shr(192, calldataload(add(at, 16)))
+                    bad := or(bad, or(or(gt(c0, 18446744069414584320), gt(c1, 18446744069414584320)), gt(c2, 18446744069414584320)))
                     let g0 := calldataload(g) let g1 := calldataload(add(g, 32)) let g2 := calldataload(add(g, 64))
                     b0 := add(b0, add(mul(g0, c0), shl(1, add(mul(g1, c2), mul(g2, c1))))) b1 := add(b1, add(add(mul(g0, c1), mul(g1, c0)), shl(1, mul(g2, c2)))) b2 := add(b2, add(add(mul(g0, c2), mul(g1, c1)), mul(g2, c0)))
                 }

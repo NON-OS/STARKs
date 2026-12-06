@@ -50,21 +50,18 @@ def acc3(acc, a, b):
 
 def claims():
     """The claims, canonical: A = sum gamma_i tz_i + sum gamma_(w+j) cz_j and
-    B = sum gamma_i tgz_i (z and gz share the columns' gammas), unreduced (110 terms below 2^138), stored
-    reduced at 0x2800. Two loops, A's ranges and B's, so neither branches."""
+    B = sum gamma_i tgz_i (z and gz share the columns' gammas), unreduced (110
+    terms below 2^138), stored reduced at 0x2800. Three loops, tz's and cz's
+    into A and tgz's into B, each stepping a claim pointer and a gamma
+    pointer, so none branches or indexes."""
     pad, out = " " * 16, []
-    for acc, lo, hi, skip in ((("a0", "a1", "a2"), 0, 2 * W + K, (W, 2 * W)), (("b0", "b1", "b2"), W, 2 * W, None)):
-        step = f"i := add(i, 1) if eq(i, {skip[0]}) {{ i := {skip[1]} }}" if skip else "i := add(i, 1)"
-        out.append(f"{pad}for {{ let i := {lo} }} lt(i, {hi}) {{ {step} }} {{")
-        out.append(f"{pad}    let at := add(base, add(55, mul(24, i)))")
+    for acc, first, gfirst, n in ((("a0", "a1", "a2"), 0, 0, W), (("a0", "a1", "a2"), 2 * W, W, K),
+                                  (("b0", "b1", "b2"), W, 0, W)):
+        out.append(f"{pad}for {{ let at := add(base, {55 + 24 * first}) let g := {GAM + 96 * gfirst} }} "
+                   f"lt(g, {GAM + 96 * (gfirst + n)}) {{ at := add(at, 24) g := add(g, 96) }} {{")
         out.append(f"{pad}    let c0 := shr(192, calldataload(at)) let c1 := shr(192, calldataload(add(at, 8))) "
                    f"let c2 := shr(192, calldataload(add(at, 16)))")
         out.append(f"{pad}    bad := or(bad, or(or(gt(c0, {P - 1}), gt(c1, {P - 1})), gt(c2, {P - 1})))")
-        gi = "i" if skip else f"sub(i, {W})"
-        if skip:
-            out.append(f"{pad}    let gi := i if gt(i, {W - 1}) {{ gi := sub(i, {W}) }}")
-            gi = "gi"
-        out.append(f"{pad}    let g := add({GAM}, mul(96, {gi}))")
         out.append(f"{pad}    let g0 := calldataload(g) let g1 := calldataload(add(g, 32)) let g2 := calldataload(add(g, 64))")
         out.append(f"{pad}    " + acc3(acc, ("g0", "g1", "g2"), ("c0", "c1", "c2")))
         out.append(f"{pad}}}")
