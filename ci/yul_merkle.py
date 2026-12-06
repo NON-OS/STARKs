@@ -40,9 +40,10 @@ $cases
 $sort
                     pd := d
                 }
-                // The queue at 0x4000, cleared of the last tree's nodes: each node its
-                // digest's 25 bytes over its heap index (2^d + i), a level ascending
-                // and then the level above, so a node's sibling, if queued, is next.
+                // The queue at 0x4000, cleared of the last tree's nodes: each node two
+                // words, its digest's 25 bytes and then its heap index (2^d + i), a
+                // level ascending and then the level above, so a node's sibling, if
+                // queued, is next.
                 calldatacopy(0x4000, calldatasize(), sub(top, 0x4000))
                 let qw := 0x4000
                 let prev := not(0)
@@ -51,8 +52,9 @@ $sort
                     let v := shr(5, key)
                     if iszero(eq(v, prev)) {
                         calldatacopy(0x2800, add(base, at), lw)
-                        mstore(qw, or(and(keccak256(0x2800, lw), $m), add(shl(d, 1), v)))
-                        qw := add(qw, 32)
+                        mstore(qw, and(keccak256(0x2800, lw), $m))
+                        mstore(add(qw, 32), add(shl(d, 1), v))
+                        qw := add(qw, 64)
                         at := add(at, lw)
                         prev := v
                     }
@@ -62,26 +64,27 @@ $sort
                 // push the parent. The walk ends at heap index 1, the root. Reads past
                 // the proof are refused once, by the length check at the end.
                 let qr := 0x4000
-                let e := mload(qr)
-                for {} gt(and(e, 0xFFFFFFFFFFFFFF), 1) {} {
-                    let i := and(e, 0xFFFFFFFFFFFFFF)
-                    let nx := mload(add(qr, 32))
-                    let sib := and(nx, $m)
-                    switch eq(and(nx, 0xFFFFFFFFFFFFFF), xor(i, 1))
-                    case 0 {
-                        sib := and(calldataload(add(base, at)), $m)
-                        at := add(at, 25)
-                        qr := add(qr, 32)
-                    }
-                    default { qr := add(qr, 64) }
+                let i := mload(0x4020)
+                for {} gt(i, 1) {} {
                     let b := shl(5, and(i, 1))
-                    mstore(b, and(e, $m)) mstore(xor(b, 32), sib)
-                    mstore(qw, or(and(keccak256(0, 64), $m), shr(1, i)))
-                    qw := add(qw, 32)
-                    e := mload(qr)
+                    mstore(b, mload(qr))
+                    switch eq(mload(add(qr, 96)), xor(i, 1))
+                    case 0 {
+                        mstore(xor(b, 32), and(calldataload(add(base, at)), $m))
+                        at := add(at, 25)
+                        qr := add(qr, 64)
+                    }
+                    default {
+                        mstore(xor(b, 32), mload(add(qr, 64)))
+                        qr := add(qr, 128)
+                    }
+                    mstore(qw, and(keccak256(0, 64), $m))
+                    mstore(add(qw, 32), shr(1, i))
+                    qw := add(qw, 64)
+                    i := mload(add(qr, 32))
                 }
                 if gt(qw, top) { top := qw }
-                if iszero(eq(and(e, $m), and(calldataload(add(base, r)), $m))) { revert(0, 0) }
+                if iszero(eq(mload(qr), and(calldataload(add(base, r)), $m))) { revert(0, 0) }
             }
             if iszero(eq(at, plen)) { revert(0, 0) }
         }
