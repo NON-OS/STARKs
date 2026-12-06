@@ -150,3 +150,20 @@ def test_the_rules_agree_and_cost():
             g.append(total)
         assert out[0] == out[1]
         print(f"\nrow rules: Yul {g[0]} gas, Vyper {g[1]} gas, Vyper / Yul {g[1] / g[0]:.2f}")
+
+
+def test_the_transitions_agree_and_cost():
+    import random
+    P = 2**64 - 2**32 + 1
+    rng = random.Random(5)
+    yul = [deploy(f"src/{n}.sol", n, via_ir=False, optimize=False)[0] for n in ("T1Lane0", "T1Lane1", "T1Transitions")]
+    vy = [boa.load(os.path.join(ROOT, "vyper", f"{n}.vy")) for n in ("p2_lane0", "p2_lane1", "transitions")]
+    tz, tgz, per, alpha = ([rng.randrange(P) for _ in range(n)] for n in (153, 153, 42, 3))
+    out, g = [], []
+    for l0, l1, t in (yul, vy):
+        a, b = list(l0.lane(tz, tgz, per)), list(l1.lane(tz, tgz, per))
+        acc, pw = t.transitions(a, b, per, tz, tgz, alpha)
+        out.append((a, b, list(acc), list(pw)))
+        g.append(gas(l0) + gas(l1) + gas(t))
+    assert out[0] == out[1]
+    print(f"\ntransitions: Yul {g[0]} gas, Vyper {g[1]} gas, Vyper / Yul {g[1] / g[0]:.2f}")

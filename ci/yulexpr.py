@@ -24,6 +24,17 @@ class YulCode:
             return f"calldataload({self.arrays[m.group(1)] + 32 * int(m.group(2))})"
         return e
 
+    def lin(self, terms):
+        """sum k x mod p for (k, x) with small k."""
+        out = None
+        for k, x in terms:
+            t = self.y(x) if k == 1 else f"mul({k}, {self.y(x)})"
+            out = t if out is None else f"add({out}, {t})"
+        return f"mod({out}, {P})"
+
+    def muladd(self, x, c, s):
+        return f"addmod(mulmod({self.y(x)}, {c}, {P}), {self.y(s)}, {P})"
+
     def temp(self, exprs):
         out = []
         for e in exprs:

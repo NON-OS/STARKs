@@ -11,7 +11,7 @@ by alpha^0..48 by Horner, with alpha^49 for the rules after them). With
 
 import os
 
-from vyexpr import Code, lin
+from vyexpr import Code
 from vygen import P, ROOT, emit
 
 OUT = [os.path.join(ROOT, "evm", "vyper", f) for f in ("p2_lane0.vy", "p2_lane1.vy", "transitions.vy")]
@@ -45,30 +45,36 @@ def sbox(k, a):
 def external(k, v):
     """Poseidon2's external layer: M4 on each half, then each half plus the
     sum of both."""
-    m = [k.temp([lin([(w, q[i][c]) for i, w in enumerate(row)]) for c in range(3)])
+    m = [k.temp([k.lin([(w, q[i][c]) for i, w in enumerate(row)]) for c in range(3)])
          for q in (v[:4], v[4:]) for row in M4]
-    return ([k.temp([lin([(2, m[i][c]), (1, m[4 + i][c])]) for c in range(3)]) for i in range(4)]
-            + [k.temp([lin([(1, m[i][c]), (2, m[4 + i][c])]) for c in range(3)]) for i in range(4)])
+    return ([k.temp([k.lin([(2, m[i][c]), (1, m[4 + i][c])]) for c in range(3)]) for i in range(4)]
+            + [k.temp([k.lin([(1, m[i][c]), (2, m[4 + i][c])]) for c in range(3)]) for i in range(4)])
 
 
-def lane(ln):
-    k = Code()
+def lane_values(k, ln):
+    """Lane ln's eight constraints on builder k."""
     x = [[f"tz[{24 * ln + 3 * j + c}]" for c in range(3)] for j in range(8)]
     nx = [[f"tgz[{24 * ln + 3 * j + c}]" for c in range(3)] for j in range(8)]
     rc = [[f"per[{3 * j + c}]" for c in range(3)] for j in range(8)]
     li = external(k, x)
     ext = external(k, [sbox(k, k.add(x[j], rc[j])) for j in range(8)])
     n = [sbox(k, k.add(x[0], rc[0]))] + x[1:]
-    s = k.temp([lin([(1, n[j][c]) for j in range(8)]) for c in range(3)])
-    q = [k.temp([f"unsafe_add(unsafe_mul({n[j][c]}, {DIAG[j]}), {s[c]}) % P" for c in range(3)]) for j in range(8)]
+    s = k.temp([k.lin([(1, n[j][c]) for j in range(8)]) for c in range(3)])
+    q = [k.temp([k.muladd(n[j][c], DIAG[j], s[c]) for c in range(3)]) for j in range(8)]
     hold = k.sub(["1", "0", "0"], ["per[33]", "per[34]", "per[35]"])
     sel = [[f"per[{3 * (8 + w) + c}]" for c in range(3)] for w in range(3)]
-    k.lines.append("    o: uint256[24] = empty(uint256[24])")
+    outs = []
     for j in range(8):
-        a = k.mul(nx[j], hold)
         u = [k.mul(sel[0], li[j]), k.mul(sel[1], ext[j]), k.mul(sel[2], q[j])]
-        k.lines += [f"    o[{3 * j + c}] = unsafe_sub(unsafe_add({a[c]}, 3 * P), "
-                    f"unsafe_add(unsafe_add({u[0][c]}, {u[1][c]}), {u[2][c]})) % P" for c in range(3)]
+        outs.append(k.sub(k.mul(nx[j], hold), k.add(k.add(u[0], u[1]), u[2])))
+    return outs
+
+
+def lane(ln):
+    k = Code()
+    outs = lane_values(k, ln)
+    k.lines.append("    o: uint256[24] = empty(uint256[24])")
+    k.lines += [f"    o[{3 * j + c}] = {outs[j][c]}" for j in range(8) for c in range(3)]
     k.lines.append("    return o")
     return (HEAD.format(title=f"Poseidon2 lane {ln}'s transition constraints at z",
                         notice="p2's eight constraints, next (1 - LOAD) - LIN L - EXT E - INT I,\n"
@@ -78,8 +84,9 @@ def lane(ln):
             + "\n".join(k.lines) + "\n")
 
 
-def batch():
-    k = Code()
+def batch_values(k):
+    """The other 33 constraints and all 49 batched by Horner in alpha, and
+    alpha^49, on builder k."""
     tz = lambda col: [f"tz[{3 * col + c}]" for c in range(3)]  # noqa: E731
     tg = lambda col: [f"tgz[{3 * col + c}]" for c in range(3)]  # noqa: E731
     diff = k.sub
@@ -89,8 +96,7 @@ def batch():
     v += [k.mul(hold, diff(tg(col), tz(col))) for col in (26, 27, 28, 29)]
     v += [k.mul(tz(col), diff(tz(col), ["1", "0", "0"])) for col in (24, 25, 47, 48, 49)]
     v += [k.mul(tz(47 + j), tz(42 + j)) for j in (0, 1)]
-    d = k.temp([f"unsafe_sub(unsafe_add(tgz[{150 + c}], 3 * P), unsafe_add(unsafe_mul(2, tz[{150 + c}]), "
-                f"tgz[{147 + c}])) % P" for c in range(3)])
+    d = k.sub(k.sub(tg(50), k.add(tz(50), tz(50))), tg(49))
     last = [f"per[{36 + c}]" for c in range(3)]
     v.append(k.mul(k.sub(["1", "0", "0"], last), d))
     v.append(k.mul(last, diff(tg(50), tg(49))))
@@ -105,7 +111,12 @@ def batch():
     a8 = k.mul(a4, a4)
     a16 = k.mul(a8, a8)
     a32 = k.mul(a16, a16)
-    pw = k.mul(k.mul(a32, a16), al)
+    return acc, k.mul(k.mul(a32, a16), al)
+
+
+def batch():
+    k = Code()
+    acc, pw = batch_values(k)
     k.lines.append(f"    return [{', '.join(acc)}], [{', '.join(pw)}]")
     return (HEAD.format(title="The transfer's transition constraints at z, batched",
                         notice="The 16 Poseidon2 values p2_lane0.vy and p2_lane1.vy give, the other\n"

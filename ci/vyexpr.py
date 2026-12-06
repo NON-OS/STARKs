@@ -23,6 +23,13 @@ class Code:
     def __init__(self):
         self.lines, self.n = [], 0
 
+    def lin(self, terms):
+        return lin(terms)
+
+    def muladd(self, x, c, s):
+        """x c + s, c a constant."""
+        return f"unsafe_add(unsafe_mul({x}, {c}), {s}) % P"
+
     def temp(self, exprs):
         t, self.n = f"t{self.n}", self.n + 1
         self.lines += [f"    {t}_{c}: uint256 = {e}" for c, e in enumerate(exprs)]
