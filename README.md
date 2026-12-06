@@ -142,29 +142,25 @@ and refuses a proof made under any other.
 
 ## Soundness
 
-A STARK's soundness is stated two ways, and both are published for every point:
+The figure that counts is **summed**: every round's error added (composition, out of domain, DEEP,
+one term per FRI fold, queries), each round charged under the Johnson-radius gaps bound of BCIKS20
+with challenges in the stated field. `stark_params` computes it; `cargo run -p stark_params --bin
+soundness` prints every point.
 
-```math
-\text{conjectured} = q \cdot \log_2(1/\rho) + \gamma, \qquad \text{provable} = \left\lfloor \frac{q \cdot \log_2(1/\rho)}{2} \right\rfloor + \gamma
-```
+| system | point | queries | rate | summed, provable | conjectured |
+|---|---|---:|---|---:|---:|
+| format 8 | every AIR within the caps (`spec/format8/params.txt`) | 54 | 2^-3 | **100.39 bits** | 182 bits |
+| format 7 | A, the wallet's default | 19 | 2^-6 | **78.05 bits** | 126 bits |
+| format 7 | A′ | 18 | 2^-6 | **78.08 bits** | 126 bits |
+| format 7 | B | 17 | 2^-6 | **77.95 bits** | 126 bits |
+| format 7 | attestation | 26 | 2^-6 | **78.29 bits** | 126 bits |
 
-where q is the number of queries, ρ the rate and γ the grinding bits. The first assumes the FRI
-proximity conjecture; the second stays inside the proven list-decoding radius. Measured round by
-round, the weakest round bounds the whole proof, so the commit and DEEP rounds carry grinds of their
-own.
-
-| point | queries | rate | query grind | query phase | provable, round by round |
-|---|---:|---|---:|---:|---:|
-| A, the wallet's default | 19 | 2^-6 | 28 | 80.8 bits | 80.1 bits |
-| A′ | 18 | 2^-6 | 31 | | the smaller of its query phase and 80.1 ([docs/16](docs/16-grind-handoff.md)) |
-| B | 17 | 2^-6 | 33 | | the smaller of its query phase and 80.1 ([docs/16](docs/16-grind-handoff.md)) |
-| attestation | 26 | 2^-6 | 28 | about 100 bits | 80 bits under the 2020 theorem |
-
-The DEEP batching challenge takes independent coefficients after a 19-bit grind, and each FRI
-fold a 21-bit grind, so no round falls below the query phase. Every figure is checked in
-`lean/Shield` (`RoundByRound`, `Gaps2025`, `Masking`, `Outsourced`). [docs/12-soundness.md](docs/12-soundness.md)
-carries the arithmetic, and [docs/12-zero-knowledge.md](docs/12-zero-knowledge.md) the
-zero-knowledge argument and its per-proof rank certificate.
+Format 8's figure is proved in Lean over its caps (FORMAL, `formal/Formal/Stark/Soundness.lean`,
+`format8_sum_100`, `format8_sum_all`). Format 7 draws its challenges from F_p², which caps each fold
+near 2^-80 and the sum near 78 bits however many queries it makes; it stays deployed on the test
+network and is superseded by format 8. Its round-by-round arithmetic is in
+[docs/12-soundness.md](docs/12-soundness.md) and `lean/Shield`; format 8's in
+[docs/20-format8.md](docs/20-format8.md).
 
 "Post-quantum" in this repository means one thing: the privacy of the notes sealed to a payee.
 
@@ -206,7 +202,7 @@ proof system ([docs/20-format8.md](docs/20-format8.md)); the transfer has no for
 
 | | format 7 | format 8 |
 |---|---:|---:|
-| soundness, every round's error summed | 78.0 to 78.3 bits | 100.39 bits |
+| soundness, every round's error summed | 77.95 to 78.29 bits | 100.39 bits |
 | conjectured | 126 bits | 182 bits |
 | zero knowledge | yes | yes |
 | attestation verifier | | 1.5 ms |
