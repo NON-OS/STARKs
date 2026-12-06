@@ -13,7 +13,7 @@ proof in `spec/t1` by `evm/tests/test_t1_verifier.py` on a local EVM; nothing is
 | FRI | radix 8, two folds, 64 last-layer coefficients (final degree 2^6) |
 | commitments | binary Keccak trees, digests cut to 25 bytes (`stark8::hash::Keccak25`) |
 | wire | compact, version 2: each distinct leaf once, one multiproof a tree |
-| soundness | 101.71 bits summed, Johnson radius, BCIKS20 ([docs/22](22-format8-on-chain.md)) |
+| soundness | 101.71 bits summed, Johnson radius, BCIKS20 ([docs/22](22-format8-on-chain.md)); computed, Lean proof pending |
 
 `spec/t1/proof.bin` (58,660 bytes) is written by `t1lab`'s `emit_t1_transfer`, deterministically,
 with its words, every challenge drawn (`kat.txt`) and its shape. The reference verifier reads the
@@ -72,7 +72,7 @@ values to memory, and the longest without the optimizer.
 
 The final degree is 2^6, not 2^3: one fold fewer removes a tree, its 26 openings and its
 multiproof, and the last layer's 56 extra coefficients cost 1,344 bytes; the proof shrinks from
-64,674 bytes to 58,660, E by 115,952 gas in Vyper and 178,176 in Yul, at the same 101.71 bits. The
+64,674 bytes to 58,660, E by 115,952 gas in Vyper and 178,176 in Yul, at the same 101.71 bits (computed; Lean proof pending). The
 last layer is three sums over its point's powers, unrolled at constant indices and reduced
 once (each product is below 2^128, the 64 below 2^134).
 
