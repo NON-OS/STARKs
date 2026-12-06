@@ -24,6 +24,10 @@ trees, 105.5 summed bits. The deliverable verifier is to be written in Vyper 0.4
 Of the last figure about 354k is the attestation circuit at z, whose nine periodic columns and
 Poseidon round a final-layer circuit designed for the EVM does not need, and about 39k is each query.
 
+**Row constraints.** Each row set S costs the verifier Z_S(z), |S| multiplications in F_p³, once
+for all the constraints on it. The caps bound the rows over every set at 4,096
+(`max_row_set_rows`); the transfer AIR uses 43 sets of 307 rows in all.
+
 ## One transfer, one transaction
 
 A transaction carrying B bytes of proof and record and spending E in execution costs

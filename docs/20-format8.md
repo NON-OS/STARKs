@@ -62,8 +62,15 @@ fold, and the query phase. At the caps:
 | conjectured | 182 |
 
 Every admitted trace length clears 100 summed and 128 conjectured bits
-(`stark_params/tests/format8.rs`). Query positions are the low bits of a squeezed word over a
-power-of-two domain, exactly uniform.
+(`stark_params/tests/format8.rs`), as the Lean statement `format8_sum_all` proves over the caps.
+Query positions are the low bits of a squeezed word over a power-of-two domain, exactly uniform.
+
+C counts every power of α: transition constraints, row constraints (a rule on a chosen set S of
+rows, divided by Z_S(x) = Π_{i∈S}(x − g^i), `stark8/src/stark/rowsets.rs`) and boundaries, at most
+1024 together. A row constraint's quotient is a polynomial exactly when it vanishes on S, its
+degree is at most max_degree − 1 so the quotient fits the chunks, and z is drawn off the trace
+domain so Z_S(z) ≠ 0. The sets and which set each constraint uses are absorbed into the
+transcript. So `format8_sum_all` covers row constraints with no new term.
 
 Zero knowledge, the wire and the measurements are in `21-format8-zk-wire.md`; the on-chain verifier
 and the single-transfer floor in `22-format8-on-chain.md`.
