@@ -35,7 +35,7 @@ fn main() {
     let cache = std::fs::read(cache).unwrap_or_else(|e| die(&format!("{cache}: {e}")));
     let hex = field(&json, "proof", '"', '"');
     let hex = hex.strip_prefix("0x").unwrap_or(hex);
-    if hex.len() % 2 != 0 {
+    if !hex.len().is_multiple_of(2) {
         die("the proof's hex has an odd length");
     }
     let bytes: Vec<u8> = (0..hex.len() / 2)
