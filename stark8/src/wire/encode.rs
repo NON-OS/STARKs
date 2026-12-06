@@ -8,7 +8,8 @@ use crate::fp3::Fp3;
 use crate::stark::Proof;
 use alloc::vec::Vec;
 
-pub(super) struct W(pub(super) Vec<u8>);
+/// The bytes written, and each digest's length on the wire.
+pub(super) struct W(pub(super) Vec<u8>, pub(super) usize);
 
 impl W {
     pub(super) fn fp(&mut self, x: Fp) {
@@ -21,12 +22,13 @@ impl W {
         self.0.extend_from_slice(&x.to_be_bytes());
     }
     pub(super) fn digests(&mut self, ds: &[[u8; 32]]) {
-        ds.iter().for_each(|d| self.0.extend_from_slice(d));
+        ds.iter()
+            .for_each(|d| self.0.extend_from_slice(&d[..self.1]));
     }
 }
 
 pub fn encode(p: &Proof) -> Vec<u8> {
-    let mut w = head(p, VERSION);
+    let mut w = head(p, VERSION, 32);
     for ((t, c), o) in p.trace_rows.iter().zip(&p.comp_rows).zip(&p.fri.openings) {
         t.salt.iter().chain(&t.values).for_each(|&v| w.fp(v));
         w.digests(&t.path);
@@ -41,9 +43,10 @@ pub fn encode(p: &Proof) -> Vec<u8> {
     w.0
 }
 
-/// The magic, `version` and everything before the openings.
-pub(super) fn head(p: &Proof, version: u8) -> W {
-    let mut w = W(Vec::new());
+/// The magic, `version` and everything before the openings, each digest
+/// written as its first `dig` bytes.
+pub(super) fn head(p: &Proof, version: u8, dig: usize) -> W {
+    let mut w = W(Vec::new(), dig);
     w.0.extend_from_slice(&MAGIC);
     w.0.push(version);
     w.digests(&[p.trace_root, p.comp_root]);

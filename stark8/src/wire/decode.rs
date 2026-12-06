@@ -10,7 +10,8 @@ use crate::fri::{Opening, Proof as FriProof, RADIX};
 use crate::stark::{rows::RowOpening, Proof};
 use alloc::vec::Vec;
 
-pub(super) struct R<'a>(pub(super) &'a [u8]);
+/// The bytes left, and each digest's length on the wire.
+pub(super) struct R<'a>(pub(super) &'a [u8], pub(super) usize);
 
 impl R<'_> {
     pub(super) fn take<const N: usize>(&mut self) -> Option<[u8; N]> {
@@ -37,7 +38,17 @@ impl R<'_> {
         (0..n).map(|_| self.fp3()).collect()
     }
     pub(super) fn digests(&mut self, n: usize) -> Option<Vec<[u8; 32]>> {
-        (0..n).map(|_| self.take::<32>()).collect()
+        // A digest shorter than 32 bytes is its hash's truncation: the rest
+        // is zero by construction, so it is restored as zero.
+        (0..n)
+            .map(|_| {
+                let (h, t) = self.0.split_at_checked(self.1)?;
+                self.0 = t;
+                let mut d = [0u8; 32];
+                d[..h.len()].copy_from_slice(h);
+                Some(d)
+            })
+            .collect()
     }
 }
 
@@ -46,7 +57,7 @@ pub fn decode(bytes: &[u8], s: &Shape) -> Option<Proof> {
     if bytes.len() != s.bytes() || s.log_l < 3 * s.folds as u32 + 3 {
         return None;
     }
-    let mut r = R(bytes);
+    let mut r = R(bytes, 32);
     let mut p = head(&mut r, s, VERSION)?;
     let ln = s.log_l;
     let len = |depth: u32| crate::merkle::path_len(depth, s.log_arity);
@@ -89,8 +100,7 @@ pub(super) fn head(r: &mut R, s: &Shape, version: u8) -> Option<Proof> {
     if r.take::<4>()? != MAGIC || r.take::<1>()?[0] != version {
         return None;
     }
-    let trace_root = r.take::<32>()?;
-    let comp_root = r.take::<32>()?;
+    let [trace_root, comp_root] = <[[u8; 32]; 2]>::try_from(r.digests(2)?).ok()?;
     let (trace_z, trace_gz, comp_z) = (r.fp3s(s.width)?, r.fp3s(s.width)?, r.fp3s(s.chunks)?);
     let deep_nonce = r.u64()?;
     let roots = r.digests(s.folds)?;

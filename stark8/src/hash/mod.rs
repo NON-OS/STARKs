@@ -11,7 +11,7 @@
 mod keccak;
 mod poseidon2;
 
-pub use keccak::Keccak;
+pub use keccak::{Keccak, Keccak25};
 pub use poseidon2::{Poseidon2, Poseidon2Challenger};
 
 use crate::fp::Fp;
@@ -40,6 +40,8 @@ pub trait Challenger: Clone {
 /// A commitment and transcript hash.
 pub trait Hash {
     type Challenger: Challenger;
+    /// The bytes of a digest that carry it: the rest of its 32 are zero.
+    const DIGEST_BYTES: usize = 32;
     /// A row's leaf.
     fn leaf(row: &[Fp]) -> Digest;
     /// A group of children's parent.

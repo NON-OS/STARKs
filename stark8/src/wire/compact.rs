@@ -58,7 +58,7 @@ fn parts(p: &Proof, t: usize, k: usize) -> ([Fp; 2], Vec<Fp>, &Vec<[u8; 32]>) {
 pub fn encode_compact<H: Hash, A: Air>(air: &A, p: &Params, proof: &Proof) -> Option<Vec<u8>> {
     let s = Shape::of(air, p).filter(|s| s.log_arity == 1)?;
     let pos = positions::<H, A>(air, proof, p)?;
-    let mut w = head(proof, COMPACT);
+    let mut w = head(proof, COMPACT, H::DIGEST_BYTES);
     for (t, (idx, depth)) in trees(&pos, &s).into_iter().enumerate() {
         let d = distinct(&idx);
         let first = |i: usize| idx.iter().position(|&j| j == i).unwrap_or(0);
@@ -77,7 +77,7 @@ pub fn encode_compact<H: Hash, A: Air>(air: &A, p: &Params, proof: &Proof) -> Op
 /// exactly such an encoding.
 pub fn decode_compact<H: Hash, A: Air>(bytes: &[u8], air: &A, p: &Params) -> Option<Proof> {
     let s = Shape::of(air, p).filter(|s| s.log_arity == 1 && s.log_l >= 3 * s.folds as u32 + 3)?;
-    let mut r = R(bytes);
+    let mut r = R(bytes, H::DIGEST_BYTES);
     let mut proof = read_head(&mut r, &s, COMPACT)?;
     let pos = positions::<H, A>(air, &proof, p)?;
     let widths = [s.width, 3 * s.chunks + 3];

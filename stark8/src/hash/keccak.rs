@@ -21,6 +21,28 @@ impl Hash for Keccak {
     }
 }
 
+/// Keccak-256 cut to its first 25 bytes for leaves and nodes: 200 bits, so
+/// 100 bits against collisions, which is what binds a Merkle commitment. The
+/// last seven bytes of every digest are zero and never sent; the transcript
+/// is Keccak-256's own.
+pub struct Keccak25;
+
+fn cut(mut d: Digest) -> Digest {
+    d[Keccak25::DIGEST_BYTES..].fill(0);
+    d
+}
+
+impl Hash for Keccak25 {
+    type Challenger = Transcript;
+    const DIGEST_BYTES: usize = 25;
+    fn leaf(row: &[Fp]) -> Digest {
+        cut(crate::merkle::leaf(row))
+    }
+    fn node(children: &[Digest]) -> Digest {
+        cut(crate::merkle::node(children))
+    }
+}
+
 impl Challenger for Transcript {
     fn new(label: &[u8]) -> Self {
         Transcript::new(label)
