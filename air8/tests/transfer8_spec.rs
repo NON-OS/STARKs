@@ -18,3 +18,30 @@ fn the_pinned_transfer_proof_regenerates() {
     }
     let _ = std::fs::remove_dir_all(dir);
 }
+
+/// Rules are gathered on stand-ins, so equal words never merge two of them:
+/// a statement whose two nullifiers, three commitments and roots coincide
+/// has the same rules and row sets as any other.
+#[test]
+fn equal_words_keep_the_rules_shape() {
+    use air8::shield::air::TransferAir;
+    use stark8::air::Air;
+    let generic = TransferAir::new(&air8::shield::fixture::example().words()).unwrap();
+    let flat = TransferAir::new(&[0u64; 66]).unwrap();
+    assert_eq!(flat.row_sets(), generic.row_sets());
+    assert_eq!(flat.row_constraints(), generic.row_constraints());
+}
+
+/// evm/vyper/transfer_rules.vy is what emit_vyper_transfer writes.
+#[test]
+fn the_vyper_rule_program_is_the_rules() {
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_emit_vyper_transfer"))
+        .output()
+        .unwrap();
+    assert!(out.status.success());
+    let pinned = include_str!("../../evm/vyper/transfer_rules.vy");
+    assert!(
+        out.stdout == pinned.as_bytes(),
+        "regenerate evm/vyper/transfer_rules.vy"
+    );
+}
