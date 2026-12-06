@@ -14,6 +14,7 @@ extern crate alloc;
 
 pub mod fp;
 pub mod fp3;
+pub mod fri;
 pub mod keccak;
 pub mod merkle;
 pub mod ntt;
