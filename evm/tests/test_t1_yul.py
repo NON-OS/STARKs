@@ -45,3 +45,36 @@ def test_a_cut_or_long_proof_is_refused(merkle):
     for bad in (proof()[:-1], proof() + b"\x00"):
         with boa.reverts():
             merkle[0].check(bad, POS)
+
+
+@pytest.fixture(scope="module")
+def chain():
+    """The Vyper chain's inputs to FRI on the pinned proof."""
+    import json
+    pr = proof()
+    words = json.load(open(os.path.join(SPEC, "words.json")))["words"]
+    load = lambda n: boa.load(os.path.join(ROOT, "vyper", n))  # noqa: E731
+    alpha, z, gammas, betas, pos = load("t1_replay.vy").replay(pr[:3002], words)
+    offs = load("t1_merkle.vy").check(pr, pos)
+    rows = load("t1_rows.vy").rows(pr[offs[130]:offs[130] + 11032], pr[offs[131]:offs[131] + 6040], offs, gammas)
+    es = load("t1_deep.vy").deep(pr[:3002], pos, z, gammas, rows)[0]
+    return pr, list(offs), list(pos), list(es), list(betas)
+
+
+def test_fri_agrees_and_costs(chain):
+    pr, offs, pos, es, betas = chain
+    yul, size = deploy("src/T1Fri.sol", "T1Fri", via_ir=False)
+    assert yul.fri(pr, offs, pos, es, betas)
+    ga = gas(yul)
+    vy = boa.load(os.path.join(ROOT, "vyper", "t1_fri.vy"))
+    layers = b"".join(pr[offs[132 + l]:offs[132 + l] + 5416] for l in range(3))
+    assert vy.fri(pr[2802:3002], layers, offs, pos, es, betas)
+    gb = vy._computation.get_gas_used()
+    print(f"\nFRI: Yul {ga} gas ({size} B), Vyper {gb} gas, Vyper / Yul {gb / ga:.2f}")
+    for b2 in ([betas[0] + 1] + betas[1:], betas[:7] + [(betas[7] + 1) % (2**64 - 2**32 + 1)] + betas[8:]):
+        with boa.reverts():
+            yul.fri(pr, offs, pos, es, b2)
+    bad = bytearray(pr)
+    bad[2802:2810] = (2**64 - 1).to_bytes(8, "big")
+    with boa.reverts():
+        yul.fri(bytes(bad), offs, pos, es, betas)

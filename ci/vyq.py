@@ -14,6 +14,7 @@ W, K, Q, LOG_L = 51, 8, 26, 18
 W18 = root_of_unity(LOG_L)
 TBL = [pow(W18, d << (6 * t), P) for t in range(3) for d in range(64)]
 SINV = [inv(pow(SHIFT, 8 ** l, P)) for l in range(3)]
+S3 = pow(SHIFT, 512, P)
 PRE = '''# pragma version 0.4.3
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # NONOS Operating System
@@ -42,7 +43,7 @@ P: constant(uint256) = {P}
 M: constant(uint256) = {2**64 - 1}
 SHIFT: constant(uint256) = {SHIFT}
 G12: constant(uint256) = {root_of_unity(12)}
-S3: constant(uint256) = {pow(SHIFT, 512, P)}
+S3: constant(uint256) = {S3}
 # w18^(d 64^t), t = 0, 1, 2 and d < 64: w18^e from e's three base-64 digits.
 TBL: constant(uint256[192]) = {TBL}
 SINV: constant(uint256[3]) = {SINV}
