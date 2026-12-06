@@ -126,3 +126,27 @@ def test_the_transcript_agrees_and_costs():
         w[i] = v
         with boa.reverts():
             yul.replay(pr, w)
+
+
+def test_the_rules_agree_and_cost():
+    import random
+    P = 2**64 - 2**32 + 1
+    rng = random.Random(3)
+    yul = [deploy(f"src/T1Rules{k}.sol", f"T1Rules{k}", via_ir=False, optimize=False)[0] for k in range(1, 6)]
+    vy = [boa.load(os.path.join(ROOT, "vyper", f"rules_part{k}.vy")) for k in range(1, 5)]
+    for asset in ([7, 8, 9, 10, 11], [0] * 5):
+        words = [rng.randrange(1 << 61) for _ in range(66)]
+        words[48:53] = asset
+        tz, tgz = [rng.randrange(P) for _ in range(153)], [rng.randrange(P) for _ in range(153)]
+        alpha, pw = [rng.randrange(P) for _ in range(3)], [rng.randrange(P) for _ in range(3)]
+        out, g = [], []
+        for parts in (yul, vy):
+            sets, p, total = [0] * 126, pw, 0
+            for c in parts:
+                sets, p = c.part(tz, tgz, words, alpha, p, sets)
+                sets, p = list(sets), list(p)
+                total += gas(c)
+            out.append((sets, p))
+            g.append(total)
+        assert out[0] == out[1]
+        print(f"\nrow rules: Yul {g[0]} gas, Vyper {g[1]} gas, Vyper / Yul {g[1] / g[0]:.2f}")
