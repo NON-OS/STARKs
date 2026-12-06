@@ -183,5 +183,7 @@ jobs:
       # Field, transform, Keccak and FRI against their references; the
       # protocol end to end with honest, broken and tampered proofs.
       - run: cargo test --release -p stark8
+      # The format 8 circuits against their format 7 statements, end to end.
+      - run: cargo test --release -p air8
       # A kernel and a bootloader link it: nothing may reach for std.
       - run: cargo build --release -p stark8 --lib --target x86_64-unknown-none
