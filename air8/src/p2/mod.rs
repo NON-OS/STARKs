@@ -17,6 +17,7 @@
 //! (r = 31). The transition is next (1 - LOAD) = LIN L(cur) + EXT E(cur) +
 //! INT I(cur): off on a load row, degree eight (a selector times x^7).
 
+pub mod path;
 pub mod rows;
 
 pub use rows::{constraints, periodic, step, PERIODIC};
