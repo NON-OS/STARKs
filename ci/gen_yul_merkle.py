@@ -1,0 +1,58 @@
+# NONOS Operating System (AGPL-3.0-or-later)
+"""The T1 verifier's multiproofs in Yul, a measurement beside
+evm/vyper/t1_merkle.vy, its counts from spec/t1 (ci/t1shape.py).
+
+The query keys are sorted by Batcher's odd-even merge sort on 32 slots
+(ci/gen_vyper_sort.py), pruned for 26 keys: the six spare slots would hold
+the largest key, so a comparator whose upper slot holds it never swaps and is
+dropped, and one whose lower slot holds it always swaps and becomes a
+renaming of the two slots. What is left sorts exactly as the full network
+does on such inputs; the slots' final names are checked to be the identity.
+
+    python3 ci/gen_yul_merkle.py [--check]
+
+Writes evm/src/T1Merkle.sol; with --check, exits 1 if it differs."""
+
+import os
+
+from gen_vyper_sort import network
+from t1shape import DEPTHS, FIRST, HEAD, OFFS, Q, ROOTS, TREES, WIDTHS
+from vygen import ROOT, emit
+from yul_merkle import BODY
+
+OUT = os.path.join(ROOT, "evm", "src", "T1Merkle.sol")
+M = "0x" + "FF" * 25 + "00" * 7
+
+
+def pruned(used):
+    """The comparators left of Batcher's network on the next power of two."""
+    n = 1 << (used - 1).bit_length()
+    name, top, out = list(range(n)), set(range(used, n)), []
+    for a, b in network(n):
+        if b in top:
+            continue
+        if a in top:
+            name[a], name[b] = name[b], name[a]
+            top.discard(a)
+            top.add(b)
+            continue
+        out.append((name[a], name[b]))
+    assert name[:used] == list(range(used)), "the sorted keys stay in the first slots"
+    return out
+
+
+def text():
+    assert Q <= 32, "a key's low five bits name its query"
+    cmp = pruned(Q)
+    pad = " " * 20
+    sort = "\n".join(f"{pad}{{ let a := mload({0x2400 + 32 * i}) let b := mload({0x2400 + 32 * j}) "
+                     f"if gt(a, b) {{ mstore({0x2400 + 32 * i}, b) mstore({0x2400 + 32 * j}, a) }} }}"
+                     for i, j in cmp)
+    cases = "\n".join(f"                case {t} {{ d := {DEPTHS[t]} lw := {WIDTHS[t]} r := {ROOTS[t]} }}"
+                      for t in range(TREES))
+    return BODY.substitute(trees=TREES, ncmp=len(cmp), q=Q, noffs=OFFS, head=HEAD, first=FIRST, m=M,
+                           cases=cases, sort=sort)
+
+
+if __name__ == "__main__":
+    emit([(OUT, text())])
