@@ -1,0 +1,68 @@
+// NONOS Operating System (AGPL-3.0-or-later)
+//! A pinned transfer proof at the T1 set, for the on-chain verifier's tests
+//! and gas: the example transfer (`air8::shield::fixture`) proved at rate
+//! 2^-6, 26 queries, grinds 24/20/20, final degree 2^3, binary trees,
+//! 25-byte Keccak digests, the compact wire, from fixed entropy.
+//!
+//!     emit_t1_transfer <out-dir>
+//!
+//! Writes `proof.bin`, `words.json`, `kat.txt` (every challenge drawn),
+//! `shape.txt` (every count the encoding depends on) and a manifest.
+
+use air8::shield::{air::TransferAir, fixture::example, trace::trace};
+use stark8::hash::Keccak25;
+use stark8::keccak::keccak256;
+use stark8::stark::{prove_with, replay::checkpoints, verify_with, Params};
+use stark8::wire::{decode_compact, encode_compact, Shape};
+
+pub const T1: Params = Params {
+    log_blowup: 6,
+    queries: 26,
+    query_grind: 24,
+    commit_grind: 20,
+    deep_grind: 20,
+    final_log: 3,
+    log_arity: 1,
+};
+
+fn main() {
+    let out = std::env::args().nth(1).unwrap_or_else(|| {
+        eprintln!("usage: emit_t1_transfer <out-dir>");
+        std::process::exit(2)
+    });
+    let w = example();
+    let words = w.words();
+    let air = TransferAir::new(&words).expect("words");
+    let proof = prove_with::<Keccak25, _>(&air, &trace(&w), &T1, b"t1 transfer").expect("proves");
+    let bytes = encode_compact::<Keccak25, _>(&air, &T1, &proof).expect("binary trees");
+    let back = decode_compact::<Keccak25, _>(&bytes, &air, &T1).expect("decodes");
+    assert_eq!(verify_with::<Keccak25, _>(&air, &back, &T1), Ok(()));
+    let s = Shape::of(&air, &T1).expect("a shape");
+    let shape = format!(
+        "width {}\nchunks {}\nqueries {}\nlog_l {}\nfolds {}\nlast {}\nlog_arity {}\n",
+        s.width, s.chunks, s.queries, s.log_l, s.folds, s.last, s.log_arity
+    );
+    let ws: Vec<String> = words.iter().map(u64::to_string).collect();
+    let kat = checkpoints::<Keccak25, _>(&air, &proof, &T1).expect("a shape");
+    let hex: String = keccak256(&bytes)
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect();
+    let manifest = format!(
+        "# Transfer at the T1 set, pinned proof\n\nThe example transfer (`air8::shield::fixture`) proved at rate 2^-6, 26 queries, grinds 24 (query), 20 (commit) and 20 (DEEP), final degree 2^3, binary trees, from the entropy `t1 transfer`; 25-byte Keccak digests (`stark8::hash::Keccak25`), compact wire (version 2). `words.json` holds its 66 public words, `kat.txt` every challenge its transcript draws, `shape.txt` the counts its encoding depends on. Written by `t1lab`'s `emit_t1_transfer`.\n\n| bytes | keccak256 |\n|---|---|\n| {} | `{hex}` |\n",
+        bytes.len()
+    );
+    let write = |name: &str, data: &[u8]| {
+        std::fs::write(format!("{out}/{name}"), data).unwrap_or_else(|e| panic!("{out}: {e}"))
+    };
+    std::fs::create_dir_all(&out).unwrap_or_else(|e| panic!("{out}: {e}"));
+    write("proof.bin", &bytes);
+    write(
+        "words.json",
+        format!("{{\"words\": [{}]}}\n", ws.join(", ")).as_bytes(),
+    );
+    write("kat.txt", kat.as_bytes());
+    write("shape.txt", shape.as_bytes());
+    write("MANIFEST.md", manifest.as_bytes());
+    println!("{} bytes", bytes.len());
+}
