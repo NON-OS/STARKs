@@ -22,6 +22,10 @@
 //! statement or a null buffer. Words are little-endian u64, one per public
 //! word, the way a `BigUint64Array` lays them out.
 
+pub mod attest;
+pub mod hashing;
+pub mod memory;
+
 use nox_verify::statements::{ACTIVITY, ATTEST, CLAIM, NOT_BEFORE, TRANSFER};
 use nox_verify::{verify_why, Statement};
 use std::sync::Mutex;
@@ -62,32 +66,6 @@ fn statement(id: u32) -> Option<&'static Statement> {
     }
 }
 
-/// Every buffer is 8-byte aligned, so the same call serves the proof bytes
-/// and the u64 words.
-fn layout(len: usize) -> Option<std::alloc::Layout> {
-    std::alloc::Layout::from_size_align(len, 8).ok()
-}
-
-/// A buffer of `len` bytes for the page to fill, or null when `len` is 0 or
-/// too large to lay out.
-#[no_mangle]
-pub extern "C" fn nv_alloc(len: usize) -> *mut u8 {
-    match layout(len) {
-        // SAFETY: a nonzero size and a valid layout.
-        Some(l) if len != 0 => unsafe { std::alloc::alloc(l) },
-        _ => core::ptr::null_mut(),
-    }
-}
-
-/// # Safety
-/// `ptr` came from `nv_alloc(len)` with this `len` and is not used after.
-#[no_mangle]
-pub unsafe extern "C" fn nv_free(ptr: *mut u8, len: usize) {
-    if let (false, Some(l)) = (ptr.is_null() || len == 0, layout(len)) {
-        // SAFETY: the caller's contract: `ptr` is `nv_alloc(len)`'s, with this layout.
-        unsafe { std::alloc::dealloc(ptr, l) }
-    }
-}
 
 #[no_mangle]
 pub extern "C" fn nv_statement_words(id: u32) -> u32 {
@@ -132,129 +110,4 @@ pub unsafe extern "C" fn nv_verify(
     }
 }
 
-/// # Safety
-/// `root` points to 4 readable u64s, `ctx` to `ctx_len` readable bytes (or is
-/// null with `ctx_len` 0), `out` to 9 writable u64s; the u64 buffers from
-/// `nv_alloc`. Returns 0 and fills `out`, or 100 for a kind never proven, a
-/// root word not below p, or a null or misaligned buffer.
-#[no_mangle]
-pub unsafe extern "C" fn nv_attest_words(
-    root: *const u64,
-    ctx: *const u8,
-    ctx_len: usize,
-    kind: u32,
-    out: *mut u64,
-) -> u32 {
-    if root.is_null() || out.is_null() || (root as usize) % 8 != 0 || (out as usize) % 8 != 0 {
-        return UNKNOWN;
-    }
-    if ctx.is_null() && ctx_len != 0 {
-        return UNKNOWN;
-    }
-    // SAFETY: non-null and aligned, and the caller's contract gives the lengths.
-    let (r, c) = unsafe {
-        (
-            core::slice::from_raw_parts(root, 4),
-            if ctx_len == 0 {
-                &[][..]
-            } else {
-                core::slice::from_raw_parts(ctx, ctx_len)
-            },
-        )
-    };
-    let Some(w) = nox_verify::attest::words([r[0], r[1], r[2], r[3]], c, kind as u64) else {
-        return UNKNOWN;
-    };
-    // SAFETY: `out` holds 9 writable u64s by the caller's contract.
-    unsafe { core::ptr::copy_nonoverlapping(w.as_ptr(), out, 9) };
-    0
-}
 
-/// # Safety
-/// `digest` points to 32 readable bytes, `out` to 4 writable, aligned u64s.
-#[no_mangle]
-pub unsafe extern "C" fn nv_leaf(kind: u32, digest: *const u8, out: *mut u64) -> u32 {
-    if digest.is_null() || out.is_null() || (out as usize) % 8 != 0 {
-        return UNKNOWN;
-    }
-    // SAFETY: 32 readable bytes by the caller's contract.
-    let d: [u8; 32] = unsafe { core::ptr::read_unaligned(digest as *const [u8; 32]) };
-    let l = nox_verify::attest::leaf(kind as u64, &d);
-    // SAFETY: 4 writable u64s by the caller's contract.
-    unsafe { core::ptr::copy_nonoverlapping(l.as_ptr(), out, 4) };
-    0
-}
-
-/// # Safety
-/// `leaves` points to `4 * n` readable, aligned u64s, `out` to 4 writable,
-/// aligned u64s. Returns 0, or 100 for a count that is not a power of two up
-/// to 2^16, a word not below p, or a bad buffer.
-#[no_mangle]
-pub unsafe extern "C" fn nv_fold_tree(leaves: *const u64, n: usize, out: *mut u64) -> u32 {
-    if leaves.is_null() || out.is_null() || (leaves as usize) % 8 != 0 || (out as usize) % 8 != 0 {
-        return UNKNOWN;
-    }
-    if n == 0 || n > 1 << 16 {
-        return UNKNOWN;
-    }
-    // SAFETY: `4 * n` readable u64s by the caller's contract; n is bounded above.
-    let flat = unsafe { core::slice::from_raw_parts(leaves, 4 * n) };
-    let quads: Vec<[u64; 4]> = flat
-        .chunks_exact(4)
-        .map(|c| [c[0], c[1], c[2], c[3]])
-        .collect();
-    let Some(root) = nox_verify::attest::fold_tree(&quads) else {
-        return UNKNOWN;
-    };
-    // SAFETY: 4 writable u64s by the caller's contract.
-    unsafe { core::ptr::copy_nonoverlapping(root.as_ptr(), out, 4) };
-    0
-}
-
-/// The page's one BLAKE3 stream: reset, update chunk by chunk, finish.
-static B3: Mutex<Option<blake3::Hasher>> = Mutex::new(None);
-
-#[no_mangle]
-pub extern "C" fn nv_b3_reset() {
-    if let Ok(mut g) = B3.lock() {
-        *g = Some(blake3::Hasher::new());
-    }
-}
-
-/// # Safety
-/// `ptr` points to `len` readable bytes, or is null with `len` 0.
-#[no_mangle]
-pub unsafe extern "C" fn nv_b3_update(ptr: *const u8, len: usize) -> u32 {
-    if ptr.is_null() && len != 0 {
-        return UNKNOWN;
-    }
-    let Ok(mut g) = B3.lock() else {
-        return UNKNOWN;
-    };
-    let Some(h) = g.as_mut() else {
-        return UNKNOWN;
-    };
-    if len != 0 {
-        // SAFETY: `len` readable bytes by the caller's contract.
-        h.update(unsafe { core::slice::from_raw_parts(ptr, len) });
-    }
-    0
-}
-
-/// # Safety
-/// `out` points to 32 writable bytes. Ends the stream; 100 if none was begun.
-#[no_mangle]
-pub unsafe extern "C" fn nv_b3_finish(out: *mut u8) -> u32 {
-    if out.is_null() {
-        return UNKNOWN;
-    }
-    let Ok(mut g) = B3.lock() else {
-        return UNKNOWN;
-    };
-    let Some(h) = g.take() else {
-        return UNKNOWN;
-    };
-    // SAFETY: 32 writable bytes by the caller's contract.
-    unsafe { core::ptr::copy_nonoverlapping(h.finalize().as_bytes().as_ptr(), out, 32) };
-    0
-}
