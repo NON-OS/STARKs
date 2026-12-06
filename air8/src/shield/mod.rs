@@ -6,6 +6,7 @@
 pub mod air;
 pub mod expr;
 mod fill;
+pub mod fixture;
 pub mod hash;
 pub mod layout;
 pub mod nullify;
