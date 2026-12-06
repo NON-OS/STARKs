@@ -6,9 +6,9 @@ pragma solidity 0.8.28;
 /// measurement beside evm/vyper/t1_replay.vy: from a compact proof's head and
 /// the 66 words, every challenge ref/transcript.py draws, the grinds checked,
 /// words below p and amounts below 2^61. Returns alpha, z, the 110 gammas, the
-/// three betas and the 26 positions, in that order.
+/// 2 betas and the 26 positions, in that order.
 contract T1Replay {
-    function replay(bytes calldata proof, uint256[66] calldata words) external view returns (uint256[371] memory out) {
+    function replay(bytes calldata proof, uint256[66] calldata words) external view returns (uint256[368] memory out) {
         assembly ("memory-safe") {
             function absorb(s, len) -> t {
                 // The data is already at 0x3021.
@@ -45,7 +45,7 @@ contract T1Replay {
                 r := and(eq(a0, 1), iszero(or(a1, a2)))
             }
             let base := add(36, calldataload(4))
-            if or(lt(calldataload(add(4, calldataload(4))), 3003), iszero(eq(shr(216, calldataload(base)), 0x4e4f583802))) { revert(0, 0) }
+            if or(lt(calldataload(add(4, calldataload(4))), 4314), iszero(eq(shr(216, calldataload(base)), 0x4e4f583802))) { revert(0, 0) }
             // The statement: words below p, the four amounts below 2^61.
             mstore(0x3021, 0x4e4f4e4f532d5452414e534645522d3800000000000000000000000000000000)
             for { let i := 0 } lt(i, 66) { i := add(i, 1) } {
@@ -54,7 +54,7 @@ contract T1Replay {
                 if and(iszero(lt(i, 44)), lt(i, 48)) { if shr(61, w) { revert(0, 0) } }
                 mstore(add(0x3031, shl(3, i)), shl(192, w))
             }
-            let s := absorb(0x3ed66e6064613548180950daa9acb007ca2aa303d4bdce4d18b2203b370ae611, 544)
+            let s := absorb(0xc42d3b81a1cc2d2a1097812622a56e4b331e526a1aa0c29a533f02607b64612d, 544)
             mstore(0x3021, 0xa79c920ecced3373c6505326ad64388ac6849ebb20717de96778ea72348760f2) s := absorb(s, 32)
             mstore(0x3021, 0x3bf9775768b05c8b7cf9b7b0f38c9b6ffc049b8e43a01906022296d414161975) s := absorb(s, 32)
             mstore(0x303a, 0) calldatacopy(0x3021, add(base, 5), 25) s := absorb(s, 32)
@@ -81,17 +81,17 @@ contract T1Replay {
                 let o := add(out, add(192, mul(96, k)))
                 mstore(o, g0) mstore(add(o, 32), g1) mstore(add(o, 64), g2)
             }
-            for { let l := 0 } lt(l, 3) { l := add(l, 1) } {
+            for { let l := 0 } lt(l, 2) { l := add(l, 1) } {
                 mstore(0x303a, 0) calldatacopy(0x3021, add(base, add(2703, mul(25, l))), 25) s := absorb(s, 32)
-                s := grind(s, add(base, add(2778, shl(3, l))), 20)
+                s := grind(s, add(base, add(2753, shl(3, l))), 20)
                 let b0, b1, b2, j := draw3(s, 0)
                 let o := add(out, add(10752, mul(96, l)))
                 mstore(o, b0) mstore(add(o, 32), b1) mstore(add(o, 64), b2)
             }
-            calldatacopy(0x3021, add(base, 2802), 192) s := absorb(s, 192)
-            s := grind(s, add(base, 2994), 24)
+            calldatacopy(0x3021, add(base, 2769), 1536) s := absorb(s, 1536)
+            s := grind(s, add(base, 4305), 24)
             for { let k := 0 } lt(k, 26) { k := add(k, 1) } {
-                mstore(add(out, add(11040, shl(5, k))), and(shr(192, squeeze(s, k)), 262143))
+                mstore(add(out, add(10944, shl(5, k))), and(shr(192, squeeze(s, k)), 262143))
             }
         }
     }

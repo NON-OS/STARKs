@@ -11,6 +11,7 @@ Writes evm/src/T1Fri.sol; with --check, exits 1 if it differs."""
 import os
 
 import vyq_fold
+from t1shape import AT, FOLDS, LAST, LOG_L, OFFS, Q
 from vyq import S3, SINV, TBL
 from vygen import P, ROOT, emit
 from yul_fri import HEAD
@@ -67,13 +68,19 @@ def text():
     pad = " " * 20
     tbl = "\n".join(f"            mstore({TBL0 + 32 * i}, {v})" for i, v in enumerate(TBL))
     last = BUF + 32 * slots
-    # Calldata: selector, the proof's pointer, then offs (135), pos (26),
-    # es (78) and betas (9) in place.
-    offs, pos, es, betas = 36, 36 + 32 * 135, 36 + 32 * 161, 36 + 32 * 239
-    return HEAD.substitute(offs=offs, pos=pos, es=es, betas=betas, tbl=tbl, tbl0=hex(TBL0), buf=hex(BUF), lastp=hex(last), h0=last + 672,
-                           h1=last + 704, h2=last + 736, s3=S3, sinv0=SINV[0], sinv1=SINV[1],
-                           sinv2=SINV[2], fold="\n".join(pad + ln for ln in body))
-
+    # Calldata: selector, the proof's pointer, then offs, pos, es and betas in place.
+    offs, pos = 36, 36 + 32 * OFFS
+    es, betas = pos + 32 * Q, pos + 32 * 4 * Q
+    # Horner, unrolled at constant addresses: h y + c < 2^129, one mod a step.
+    horner = "\n".join(f"{' ' * 16}h{c} := mod(add(mul(h{c}, y), mload({last + 96 * j + 32 * c})), {PX})"
+                        for j in reversed(range(LAST - 1)) for c in range(3))
+    sinvs = "".join(f"                        switch l case {l} {{ xi := {SINV[l]} }}\n" for l in range(1, FOLDS))
+    return HEAD.substitute(offs=offs, pos=pos, es=es, betas=betas, tbl=tbl, tbl0=hex(TBL0), buf=hex(BUF), lastp=hex(last),
+                           h0=last + 96 * (LAST - 1), h1=last + 96 * (LAST - 1) + 32, h2=last + 96 * (LAST - 1) + 64,
+                           s3=S3, sinv0=SINV[0], sinvs=sinvs, noffs=OFFS, q=Q, nes=3 * Q, nbetas=3 * FOLDS,
+                           nlast=3 * LAST, at_last=AT["LAST"], folds=FOLDS, eysh=3 * FOLDS,
+                           eymask=(1 << (LOG_L - 3 * FOLDS)) - 1, horner=horner,
+                           fold="\n".join(pad + ln for ln in body))
 
 if __name__ == "__main__":
     emit([(OUT, text())])

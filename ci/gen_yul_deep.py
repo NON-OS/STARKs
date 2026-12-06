@@ -11,14 +11,17 @@ Writes evm/src/T1Deep.sol; with --check, exits 1 if it differs."""
 
 import os
 
+import t1shape
 from vyq import K, Q, SHIFT, TBL, W
 from vygen import P, ROOT, emit
 from yul_deep import HEAD
 
 OUT = os.path.join(ROOT, "evm", "src", "T1Deep.sol")
-# Calldata: selector, the proof's pointer, offs (135), pos (26), z (3),
-# gammas (330), each in place.
-OFFS, POS, Z, GAM = 36, 36 + 32 * 135, 36 + 32 * 161, 36 + 32 * 164
+# Calldata: selector, the proof's pointer, offs, pos, z (3) and the
+# gammas, each in place.
+OFFS, POS = 36, 36 + 32 * t1shape.OFFS
+Z = POS + 32 * t1shape.Q
+GAM = Z + 96
 PX = "0xFFFFFFFF00000001"
 
 
@@ -61,7 +64,7 @@ def rows():
 
 def text():
     tbl = "\n".join(f"            mstore({0x1000 + 32 * i}, {v})" for i, v in enumerate(TBL))
-    return HEAD.substitute(tbl=tbl, rows="\n".join(rows()), offs=OFFS, pos=POS, z=Z, gam=GAM,
+    return HEAD.substitute(tbl=tbl, rows="\n".join(rows()), offs=OFFS, pos=POS, z=Z, gam=GAM, noffs=t1shape.OFFS,
                            shift=SHIFT, g12=pow(7, (P - 1) >> 12, P), q=Q, w=W, w2=2 * W,
                            n=2 * W + K, qq=2 * Q)
 

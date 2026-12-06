@@ -18,7 +18,7 @@ pragma solidity 0.8.28;
 /// (S_z - A) / (x - z) + (S_gz - B) / (x - gz) + R. Offsets are T1Merkle's;
 /// compiled by the legacy pipeline (evm/tests/evm.py).
 contract T1Deep {
-    function deep(bytes calldata proof, uint256[135] calldata offs, uint256[26] calldata pos,
+    function deep(bytes calldata proof, uint256[$noffs] calldata offs, uint256[26] calldata pos,
                   uint256[3] calldata z, uint256[330] calldata gammas) external view returns (uint256[78] memory es) {
         assembly ("memory-safe") {
             function mul3(a0, a1, a2, b0, b1, b2) -> c0, c1, c2 {

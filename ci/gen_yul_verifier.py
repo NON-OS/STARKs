@@ -13,6 +13,7 @@ import os
 import sys
 
 from vygen import ROOT, emit
+from t1shape import FOLDS, GAMMAS, OFFS, Q
 from yul_verifier import BODY
 
 sys.path.insert(0, os.path.join(ROOT, "ref"))
@@ -21,9 +22,9 @@ from keccak import keccak256  # noqa: E402
 OUT = os.path.join(ROOT, "evm", "src", "T1VerifierYul.sol")
 SIGS = {
     "replay": "replay(bytes,uint256[66])",
-    "check": "check(bytes,uint256[26])",
-    "deep": "deep(bytes,uint256[135],uint256[26],uint256[3],uint256[330])",
-    "fri": "fri(bytes,uint256[135],uint256[26],uint256[78],uint256[9])",
+    "check": f"check(bytes,uint256[{Q}])",
+    "deep": f"deep(bytes,uint256[{OFFS}],uint256[{Q}],uint256[3],uint256[{3 * GAMMAS}])",
+    "fri": f"fri(bytes,uint256[{OFFS}],uint256[{Q}],uint256[{3 * Q}],uint256[{3 * FOLDS}])",
     "periodic": "periodic(uint256[3])",
     "lane": "lane(uint256[153],uint256[153],uint256[42])",
     "transitions": "transitions(uint256[24],uint256[24],uint256[42],uint256[153],uint256[153],uint256[3])",
@@ -39,7 +40,15 @@ def text():
     imm = "\n".join(f"    address private immutable P{i};" for i in range(N))
     init = "\n".join(f"        P{i} = parts[{i}];" for i in range(N))
     load = "\n".join(f"        at[{i}] = P{i};" for i in range(N))
-    return BODY.substitute(imm=imm, init=init, load=load, n=N, **{f"s_{k}": v for k, v in sel.items()})
+    # The call buffer: selector, the bytes pointer, then DEEP's static head,
+    # the largest (offs, pos, z, gammas); the proof's length and bytes after.
+    hpos = 36 + 32 * OFFS
+    hz = hpos + 32 * Q
+    ptr = hz + 96 + 96 * GAMMAS - 4
+    lay = dict(ptr=ptr, len=ptr + 4, data=ptr + 36, nout=32 * (6 + 3 * GAMMAS + 3 * FOLDS + Q),
+               posm=hex(0x1000 + 32 * (6 + 3 * GAMMAS + 3 * FOLDS)), qb=32 * Q, offb=32 * OFFS, hpos=hpos, hz=hz,
+               hgam=hz + 96, gamb=96 * GAMMAS, esb=96 * Q, hbet=hz + 96 * Q, betb=96 * FOLDS)
+    return BODY.substitute(imm=imm, init=init, load=load, n=N, **lay, **{f"s_{k}": v for k, v in sel.items()})
 
 
 if __name__ == "__main__":

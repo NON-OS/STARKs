@@ -14,8 +14,8 @@ pragma solidity 0.8.28;
 /// Offsets are T1Merkle's; the proof is read from calldata. Compiled by the
 /// legacy pipeline (evm/tests/evm.py), which keeps this block as written.
 contract T1Fri {
-    function fri(bytes calldata proof, uint256[135] calldata offs, uint256[26] calldata pos,
-                 uint256[78] calldata es, uint256[9] calldata betas) external pure returns (bool ok) {
+    function fri(bytes calldata proof, uint256[$noffs] calldata offs, uint256[$q] calldata pos,
+                 uint256[$nes] calldata es, uint256[$nbetas] calldata betas) external pure returns (bool ok) {
         assembly ("memory-safe") {
             function mul3(a0, a1, a2, b0, b1, b2) -> c0, c1, c2 {
                 let q := 0xFFFFFFFF00000001
@@ -28,21 +28,21 @@ contract T1Fri {
             let base := add(36, calldataload(4))
             // At fixed addresses past Solidity's own memory, never kept after
             // return: w18^(d 64^t) for three base-64 digits t at $tbl0, the
-            // fold's slots at $buf, the last layer's 24 coefficients at $lastp.
+            // fold's slots at $buf, the last layer's $nlast coefficients at $lastp.
 $tbl
             let bad := 0
-            for { let j := 0 } lt(j, 24) { j := add(j, 1) } {
-                let v := shr(192, calldataload(add(add(base, 2802), shl(3, j))))
+            for { let j := 0 } lt(j, $nlast) { j := add(j, 1) } {
+                let v := shr(192, calldataload(add(add(base, $at_last), shl(3, j))))
                 bad := or(bad, iszero(lt(v, 0xFFFFFFFF00000001)))
                 mstore(add($lastp, shl(5, j)), v)
             }
-            for { let k := 0 } lt(k, 26) { k := add(k, 1) } {
+            for { let k := 0 } lt(k, $q) { k := add(k, 1) } {
                 let e0 := calldataload(add($es, mul(96, k)))
                 let e1 := calldataload(add($es, add(mul(96, k), 32)))
                 let e2 := calldataload(add($es, add(mul(96, k), 64)))
                 let p := calldataload(add($pos, shl(5, k)))
-                for { let l := 0 } lt(l, 3) { l := add(l, 1) } {
-                    let o := add(base, calldataload(add($offs, shl(5, add(mul(26, add(2, l)), k)))))
+                for { let l := 0 } lt(l, $folds) { l := add(l, 1) } {
+                    let o := add(base, calldataload(add($offs, shl(5, add(mul($q, add(2, l)), k)))))
                     {
                         let t := calldataload(add(add(o, 16), mul(24, and(shr(sub(15, mul(3, l)), p), 7))))
                         bad := or(bad, iszero(and(and(eq(shr(192, t), e0), eq(and(shr(128, t), 0xFFFFFFFFFFFFFFFF), e1)), eq(and(shr(64, t), 0xFFFFFFFFFFFFFFFF), e2))))
@@ -59,8 +59,7 @@ $tbl
                         let sh := sub(15, mul(3, l))
                         let ex := and(sub(262144, shl(mul(3, l), and(p, sub(shl(sh, 1), 1)))), 262143)
                         let xi := $sinv0
-                        switch l case 1 { xi := $sinv1 } case 2 { xi := $sinv2 }
-                        xi := mulmod(xi, mload(add($tbl0, shl(5, and(ex, 63)))), 0xFFFFFFFF00000001)
+$sinvs                        xi := mulmod(xi, mload(add($tbl0, shl(5, and(ex, 63)))), 0xFFFFFFFF00000001)
                         xi := mulmod(xi, mload(add($tbl0, shl(5, add(64, and(shr(6, ex), 63))))), 0xFFFFFFFF00000001)
                         xi := mulmod(xi, mload(add($tbl0, shl(5, add(128, shr(12, ex))))), 0xFFFFFFFF00000001)
                         r0 := mulmod(calldataload(add($betas, mul(96, l))), xi, 0xFFFFFFFF00000001)
@@ -69,20 +68,15 @@ $tbl
                     }
 $fold
                 }
-                // The last layer at s_3 w9^i, by Horner.
-                let ey := shl(9, and(p, 511))
+                // The last layer at its point, by Horner.
+                let ey := shl($eysh, and(p, $eymask))
                 let y := mulmod($s3, mload(add($tbl0, shl(5, and(ey, 63)))), 0xFFFFFFFF00000001)
                 y := mulmod(y, mload(add($tbl0, shl(5, add(64, and(shr(6, ey), 63))))), 0xFFFFFFFF00000001)
                 y := mulmod(y, mload(add($tbl0, shl(5, add(128, shr(12, ey))))), 0xFFFFFFFF00000001)
                 let h0 := mload($h0)
                 let h1 := mload($h1)
                 let h2 := mload($h2)
-                for { let j := 7 } gt(j, 0) { j := sub(j, 1) } {
-                    let c := add($lastp, mul(96, sub(j, 1)))
-                    h0 := addmod(mulmod(h0, y, 0xFFFFFFFF00000001), mload(c), 0xFFFFFFFF00000001)
-                    h1 := addmod(mulmod(h1, y, 0xFFFFFFFF00000001), mload(add(c, 32)), 0xFFFFFFFF00000001)
-                    h2 := addmod(mulmod(h2, y, 0xFFFFFFFF00000001), mload(add(c, 64)), 0xFFFFFFFF00000001)
-                }
+$horner
                 bad := or(bad, iszero(and(and(eq(h0, e0), eq(h1, e1)), eq(h2, e2))))
             }
             if bad { revert(0, 0) }
