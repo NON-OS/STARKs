@@ -18,12 +18,12 @@ proof and the 66 public words: 60,612 bytes, 2,185 of them zero, 58,427 nonzero.
 | the floor, 21,000 + 10z + 40n | **2,379,930** |
 | the standard price without execution, 21,000 + 4z + 16n | 964,572 |
 | E at which the floor binds, 6z + 24n | **1,415,358** |
-| E of the Yul verifier | 1,714,202 |
-| the call today, Yul | 2,678,774 |
+| E of the Yul verifier | 1,678,448 |
+| the call today, Yul | 2,643,020 |
 
-No verifier of this proof can cost less than 2,379,930 gas. The Yul verifier is 298,844 gas
+No verifier of this proof can cost less than 2,379,930 gas. The Yul verifier is 263,090 gas
 above that: once E falls to 1,415,358 the floor binds, and a cheaper verifier no longer lowers the
-bill. That is the target for path A, the cuts that leave the proof's bytes unchanged: 17% of E.
+bill. That is the target for path A, the cuts that leave the proof's bytes unchanged: 16% of E.
 
 Below the floor, only the proof's bytes count, at 40 gas a nonzero byte. Those are the levers of
 [docs/22](22-format8-on-chain.md) (rate, query count, digest length), which change the proof and
@@ -33,19 +33,19 @@ its soundness; this note does not use them.
 
 Every opcode the call runs is charged to the part contract running it, its memory expansion and
 Keccak words included; a call's own charge goes to the caller, its callee's work to the callee.
-The opcodes account for 1,712,858 gas; the other 1,344 are spent inside four MODEXP precompile
+The opcodes account for 1,677,104 gas; the other 1,344 are spent inside four MODEXP precompile
 calls (EIP-2565, 336 each), the field inversions in DEEP, the periodic columns and the divisors.
 Every gas of E is attributed.
 
 | stage | Keccak | field | calldata | memory | stack, ALU, control | calls, MODEXP | total |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | verifier frame, 16 calls | 0 | 1,972 | 24,720 | 12,186 | 28,069 | 41,600 | 108,547 |
-| transcript | 5,496 | 25 | 2,258 | 3,568 | 39,528 | 0 | 50,875 |
-| multiproofs, 4 trees | 56,994 | 520 | 13,924 | 34,491 | 317,048 | 0 | 422,977 |
-| DEEP | 0 | 52,027 | 26,605 | 11,159 | 240,335 | 436 | 330,562 |
-| FRI | 0 | 63,752 | 5,428 | 41,384 | 307,319 | 0 | 417,883 |
+| transcript | 5,496 | 25 | 2,239 | 1,543 | 22,860 | 0 | 32,163 |
+| multiproofs, 4 trees | 56,994 | 520 | 13,924 | 33,840 | 309,016 | 0 | 414,294 |
+| DEEP | 0 | 52,027 | 26,605 | 9,471 | 234,301 | 436 | 322,840 |
+| FRI | 0 | 63,752 | 5,428 | 40,747 | 307,319 | 0 | 417,246 |
 | composition at z, 12 parts | 0 | 77,052 | 27,362 | 68,243 | 209,393 | 1,308 | 383,358 |
-| **all** | **62,490** | **195,348** | **100,297** | **171,031** | **1,141,692** | **43,344** | **1,714,202** |
+| **all** | **62,490** | **195,348** | **100,278** | **166,030** | **1,110,958** | **43,344** | **1,678,448** |
 
 "Field" is `MULMOD`, `ADDMOD`, `MUL` and `MOD`; "calldata" is `CALLDATALOAD` and `CALLDATACOPY`;
 "memory" is `MLOAD`, `MSTORE`, `MCOPY` and return data; "calls" is `STATICCALL`, cold at 2,600 for
@@ -61,22 +61,22 @@ The work the proof asks for is small beside its overhead:
   leaves most products as plain `MUL` and reduces once.
 - **The parts.** 16 cold calls cost 41,600 gas; the 24,576-byte code limit sets the count.
 
-With the four MODEXP calls these are 301,182 gas, 18% of E. The other 1,413,020 is stack, ALU,
-control, memory and calldata traffic around them, 444,779 opcodes in all. Per unit of work:
+With the four MODEXP calls these are 301,182 gas, 18% of E. The other 1,377,266 is stack, ALU,
+control, memory and calldata traffic around them, 434,994 opcodes in all. Per unit of work:
 
 | stage | opcodes | per unit of work |
 |---|---:|---|
-| multiproofs | 111,685 | 89 per Keccak call |
+| multiproofs | 109,079 | 87 per Keccak call |
 | FRI | 131,926 | 11.3 per field opcode |
-| DEEP | 102,032 | 10.7 per field opcode |
+| DEEP | 100,121 | 10.5 per field opcode |
 | composition at z | 114,199 | 7.6 per field opcode |
 
 ## 4. Path A
 
-The floor is reached by removing 298,844 gas of that overhead, with the proof, the transcript
+The floor is reached by removing 263,090 gas of that overhead, with the proof, the transcript
 and the soundness unchanged. In order of each stage's stack, ALU and control gas:
 
-1. **Multiproofs, 317,048 gas.** A queue entry was one word, a digest's 25 bytes
+1. **Multiproofs, 309,016 gas.** A queue entry was one word, a digest's 25 bytes
    over its heap index, masked apart at each read: 102 opcodes a Keccak call. As two words, the
    digest masked once as it enters the queue and the index beside it, the walk is 89 and E falls
    by 43,096 gas. A Yul function for the walk, a branch-free sibling select and an absolute
@@ -93,7 +93,7 @@ and the soundness unchanged. In order of each stage's stack, ALU and control gas
    assignments and the call outweighing the loads; the leaf's range checks four values a word
    (a lane is at or above p when its high half is all ones and its low half nonzero) cost 33,066
    more. Both were refused.
-3. **DEEP, 240,335 gas.** One row sum a query against the 60 coefficients
+3. **DEEP, 234,301 gas.** One row sum a query against the 60 coefficients
    ([27-deep-delta.md](27-deep-delta.md)). Each trace value was its own statement, three
    assignments and a range check: 11.6 opcodes a field opcode. Summed five values a statement,
    one assignment a coordinate and one range check, E falls by 29,302 gas. Six values, or two
@@ -101,7 +101,8 @@ and the soundness unchanged. In order of each stage's stack, ALU and control gas
    recomputed y = z s and adj's y-only products y1 y2, y2^2 and y1^2 at each query; computed
    once for each point, E falls by a further 10,658. The claims' sums ran one loop over 2W + K
    indices, skipping the gz range and computing each gamma's index with a branch; three loops
-   stepping a claim pointer and a gamma pointer take 7,680 less.
+   stepping a claim pointer and a gamma pointer take 7,680 less. Its scratch, packed past its
+   output array, takes 1,191 less.
 4. **Composition at z, 209,393 gas, and 68,243 gas of memory.** The 12 parts are generated
    straight-line code, every temporary in a memory slot. Each temporary had its own slot, and
    each part kept its outputs at 0x1000 and its slots from 0x2000, so memory, whose cost is
@@ -118,11 +119,16 @@ and the soundness unchanged. In order of each stage's stack, ALU and control gas
    4,611 less. Of the rest, 41,600 is the 16 cold calls. An
    EIP-2930 access list naming the parts makes each call warm for 2,400 gas paid up front: 100
    saved a part, 1,600 in all.
-6. **The transcript, 39,528 gas.** z must be off the trace domain and the evaluation coset,
+6. **The transcript, 22,860 gas.** z must be off the trace domain and the evaluation coset,
    which the replay tested by 30 extension squarings. Every 2^k-th root of unity of F_p^3 lies
    in F_p (p^3 - 1 = (p - 1)(p^2 + p + 1), the second factor odd), so a z outside F_p is off
    both, and the powers are taken only for z in F_p: 6,456 less. The 66 public words, checked
    in a loop with a branch a word, are checked straight-line into one flag: 6,825 less.
+7. **Returned arrays.** The transcript, the multiproofs and DEEP returned their outputs (6,976,
+   3,456 and 2,496 bytes) through Solidity's encoder, which copied each array word by word into
+   fresh memory. A static array's ABI encoding is its words, so each part returns them straight
+   from its assembly: the same bytes, 33,248 less. FRI's tables from 0x80 and the transcript's
+   scratch past its output array take 637 and 678 more.
 
 Each cut is measured by `evm/gas_profile.py` and kept only if `spec/t1` is still accepted and
 every tampering test still refuses. Once E is at or below 1,415,358, further execution cuts no
@@ -130,11 +136,10 @@ longer lower the bill.
 
 ## 5. What path A can still reach
 
-Twelve cuts have taken E from 1,936,120 to 1,714,202 (221,918 gas); of the candidates the
-profile suggested next, the frame's layout took 4,611, and the folds' DFTs on the stack and
-their range checks four values a word were measured and cost more. Those left, estimated and
-not yet measured, are small: DEEP's scratch packed low (about 1,300) and merging the parts that
-fit one contract (about 10,000), against the 298,844 still between E and the floor.
+Sixteen cuts have taken E from 1,936,120 to 1,678,448 (257,672 gas). The folds' DFTs on the
+stack and their range checks four values a word were measured and cost more. The candidate left,
+estimated and not yet measured, is merging the parts that fit one contract (about 10,000),
+against the 263,090 still between E and the floor.
 
 So path A is not expected to reach the floor. What remains is the work itself, and the stack and
 memory traffic straight-line Yul needs around each field operation and each hash. Closing the
