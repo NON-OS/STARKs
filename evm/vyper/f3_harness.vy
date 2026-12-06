@@ -1,7 +1,12 @@
 # pragma version 0.4.3
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # NONOS Operating System
-"""@title The field library behind external calls, for tests and gas."""
+"""
+@title The field library behind external calls, for tests and gas
+@notice Exposes f3.vy's F_p^3 operations as external functions, so
+        evm/tests/test_vyper_f3.py can check them against the reference and
+        measure their gas. Not part of any verifier.
+"""
 
 import f3
 
