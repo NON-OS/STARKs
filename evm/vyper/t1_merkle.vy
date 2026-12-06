@@ -56,7 +56,7 @@ def check(proof: Bytes[MAX_PROOF], pos: uint256[Q]) -> uint256[OUT]:
         if d != pd:
             for k: uint256 in range(Q):
                 keys[k] = ((pos[k] & ((1 << d) - 1)) << 5) | k
-            keys = S.sort26(keys)
+            keys = S.sort_keys(keys)
             pd = d
         out[unsafe_add(Q * TREES, t)] = at
         # The queue, a ring of RING nodes: each a 25-byte digest in the top 200

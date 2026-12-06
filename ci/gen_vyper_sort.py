@@ -1,6 +1,6 @@
 # NONOS Operating System (AGPL-3.0-or-later)
 """A sorting network in Vyper: Batcher's odd-even merge sort on 32 slots, as
-compare-exchanges on scalar locals, for the T1 verifier's 26 query keys (the
+compare-exchanges on scalar locals, for the T1 verifier's query keys (the
 six spare slots hold the largest key, so they sort last).
 
     python3 ci/gen_vyper_sort.py [--check]
@@ -9,10 +9,13 @@ Writes evm/vyper/t1_sort.vy; with --check, exits 1 if it differs."""
 
 import os
 
+from t1shape import Q
 from vygen import ROOT, emit
 
 OUT = os.path.join(ROOT, "evm", "vyper", "t1_sort.vy")
-N, USED = 32, 26
+# The query keys, on the next power of two of slots.
+USED = Q
+N = 1 << (USED - 1).bit_length()
 
 
 def network(n):
@@ -50,16 +53,16 @@ def text():
         "# SPDX-License-Identifier: AGPL-3.0-or-later",
         "# NONOS Operating System",
         '"""',
-        "@title Twenty-six keys sorted ascending (generated)",
+        f"@title The {USED} query keys sorted ascending (generated)",
         "@notice Written by ci/gen_vyper_sort.py: Batcher's odd-even merge sort on",
-        f"        32 slots, {len(cmp)} compare-exchanges on scalar locals, the spare six",
+        f"        {N} slots, {len(cmp)} compare-exchanges on scalar locals, the spare {N - USED}",
         "        slots holding the largest key.",
         '"""',
         "",
         "",
         "@internal",
         "@pure",
-        f"def sort26(v: uint256[{USED}]) -> uint256[{USED}]:",
+        f"def sort_keys(v: uint256[{USED}]) -> uint256[{USED}]:",
     ]
     lines += [f"    s{i}: uint256 = v[{i}]" for i in range(USED)]
     lines += [f"    s{i}: uint256 = max_value(uint256)" for i in range(USED, N)]

@@ -2,16 +2,16 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # NONOS Operating System
 """
-@title Twenty-six keys sorted ascending (generated)
+@title The 26 query keys sorted ascending (generated)
 @notice Written by ci/gen_vyper_sort.py: Batcher's odd-even merge sort on
-        32 slots, 191 compare-exchanges on scalar locals, the spare six
+        32 slots, 191 compare-exchanges on scalar locals, the spare 6
         slots holding the largest key.
 """
 
 
 @internal
 @pure
-def sort26(v: uint256[26]) -> uint256[26]:
+def sort_keys(v: uint256[26]) -> uint256[26]:
     s0: uint256 = v[0]
     s1: uint256 = v[1]
     s2: uint256 = v[2]
