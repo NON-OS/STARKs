@@ -66,7 +66,7 @@ compared with each other:
 | set | rate | queries | wire | digests | proof bytes | where |
 |---|---|---:|---|---:|---:|---|
 | format 8, the pinned set | 2^-3 | 54 | version 1 | 32 | 170,653 | `spec/transfer8` |
-| the single-transaction measurements | 2^-6 | 26 | compact | 25 | 65,257 | `t1lab`, [22](22-format8-on-chain.md) |
+| the single-transaction measurements | 2^-6 | 26 | compact | 25 | 58,127 | `t1lab`, [22](22-format8-on-chain.md) |
 
 Both clear 100 summed bits; the second trades a larger domain (2^18 points) for fewer queries and
 shorter encoding.
@@ -92,6 +92,6 @@ polynomial of the transfer's proximity test (degree 2^12, rate 2^-6), both at 10
 | WHIR, k = 2, four rounds | 26, 24, 21, 19 | 32,307 |
 
 The best saves 1.2 kB, 4% of the proximity test. On the whole transfer proof, composed from
-these parts and the measured proof rather than run end to end, about 64,055 bytes against 65,257:
-about 2.66M against 2.69M floor gas. Its rounds keep long paths, since each domain only halves.
+these parts and the measured proof rather than run end to end, about 64,055 bytes against 65,257
+(both at final degree 2^3, before the move to 2^6): about 2.66M against 2.69M floor gas. Its rounds keep long paths, since each domain only halves.
 

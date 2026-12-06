@@ -20,10 +20,11 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tes
 import boa  # noqa: E402
 from eth_abi import encode  # noqa: E402
 from evm import deploy, gas  # noqa: E402
+from t1shape import FOLDS, HEAD, LAST, Q, TREES, regions  # noqa: E402
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SPEC = os.path.join(ROOT, "..", "spec", "t1")
-PARTS = ["t1_replay", "t1_merkle", "t1_rows", "t1_deep", "t1_fri", "periodic_at", "p2_lane0",
+PARTS = ["t1_replay", "t1_merkle", "t1_rows", "t1_deep", "t1_fri", "t1_last", "periodic_at", "p2_lane0",
          "p2_lane1", "transitions", "rules_part1", "rules_part2", "rules_part3", "rules_part4",
          "divisors_inv1", "divisors_inv2", "divisors"]
 
@@ -56,25 +57,27 @@ def main():
     proof = open(os.path.join(SPEC, "proof.bin"), "rb").read()
     words = json.load(open(os.path.join(SPEC, "words.json")))["words"]
     rows = []
-    alpha, z, gammas, betas, pos = (c := v("t1_replay")).replay(proof[:3002], words)
+    alpha, z, gammas, betas, pos = (c := v("t1_replay")).replay(proof[:HEAD], words)
     y, _ = deploy("src/T1Replay.sol", "T1Replay", via_ir=False)
     y.replay(proof, words)
     rows.append(("transcript", gas(c), gas(y)))
     offs = (c := v("t1_merkle")).check(proof, pos)
     y, _ = deploy("src/T1Merkle.sol", "T1Merkle")
     y.check(proof, pos)
-    rows.append(("multiproofs, five trees", gas(c), gas(y)))
-    r = (c := v("t1_rows")).rows(proof[offs[130]:offs[130] + 11032], proof[offs[131]:offs[131] + 6040], offs, gammas)
+    rows.append((f"multiproofs, {TREES} trees", gas(c), gas(y)))
+    trace, comp_r, layers, last_r = regions(proof, offs)
+    r = (c := v("t1_rows")).rows(trace, comp_r, offs, gammas)
     d = gas(c)
-    es, tz, tgz = (c := v("t1_deep")).deep(proof[:3002], pos, z, gammas, r)
+    es, tz, tgz = (c := v("t1_deep")).deep(proof[:HEAD], pos, z, gammas, r)
     y, _ = deploy("src/T1Deep.sol", "T1Deep", via_ir=False)
     assert list(y.deep(proof, list(offs), list(pos), list(z), list(gammas))) == list(es)
     rows.append(("DEEP: row sums and values", d + gas(c), gas(y)))
-    layers = b"".join(proof[offs[132 + l]:offs[132 + l] + 5416] for l in range(3))
-    (c := v("t1_fri")).fri(proof[2802:3002], layers, offs, pos, es, betas)
+    fs = (c := v("t1_fri")).fri(layers, offs, pos, es, betas)
+    f = gas(c)
+    assert (c := v("t1_last")).last(last_r, pos, fs)
     y, _ = deploy("src/T1Fri.sol", "T1Fri", via_ir=False)
     y.fri(proof, list(offs), list(pos), list(es), list(betas))
-    rows.append(("FRI, 78 folds and the last layer", gas(c), gas(y)))
+    rows.append((f"FRI, {FOLDS * Q} folds and the last layer ({LAST} coefficients)", f + gas(c), gas(y)))
     comp = 0
     per = (c := v("periodic_at")).periodic(z)
     comp += gas(c)
