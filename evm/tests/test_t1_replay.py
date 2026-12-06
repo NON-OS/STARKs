@@ -13,7 +13,7 @@ SPEC = os.path.join(ROOT, "..", "spec", "t1")
 
 
 def pinned():
-    proof = open(os.path.join(SPEC, "proof.bin"), "rb").read()
+    proof = open(os.path.join(SPEC, "proof.bin"), "rb").read()[:3002]
     words = json.load(open(os.path.join(SPEC, "words.json")))["words"]
     kat = [ln.split() for ln in open(os.path.join(SPEC, "kat.txt"))]
     return proof, words, kat

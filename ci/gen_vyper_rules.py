@@ -12,13 +12,11 @@ Writes evm/vyper/rules_part<k>.vy; with --check, exits 1 if any differs."""
 
 import itertools
 import os
-import re
 
+from vyexpr import Code
 from vygen import ROOT, emit, scalar, source, table
 
 PARTS = 4
-# A literal, the id, or one element of an input array: used as is.
-ATOM = re.compile(r"\d+|aid|(tz|tgz|words|alpha)\[\d+\]")
 HEAD = '''# pragma version 0.4.3
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # NONOS Operating System
@@ -69,40 +67,6 @@ def rules():
     return out, consts
 
 
-class Code:
-    """Statements on scalar locals; a value is three expressions, "0" for a
-    coordinate known to be zero."""
-
-    def __init__(self):
-        self.lines, self.decl, self.n = [], [], 0
-
-    def let(self, exprs):
-        if all(ATOM.fullmatch(e) for e in exprs):
-            return exprs
-        t, self.n = f"t{self.n}", self.n + 1
-        self.decl += [f"    {t}_{c}: uint256 = 0" for c in range(3)]
-        self.lines += [f"    {t}_{c} = {e}" for c, e in enumerate(exprs)]
-        return [f"{t}_{c}" for c in range(3)]
-
-    def add(self, a, b):
-        return self.let([y if x == "0" else x if y == "0" else f"unsafe_add({x}, {y}) % P"
-                         for x, y in zip(a, b)])
-
-    def sub(self, a, b):
-        return self.let([x if y == "0" else f"unsafe_sub(unsafe_add({x}, P), {y}) % P"
-                         for x, y in zip(a, b)])
-
-    def mul(self, a, b):
-        if a[1:] == ["0", "0"]:
-            a, b = b, a
-        if b[1:] == ["0", "0"]:
-            return self.let(["0" if x == "0" else f"unsafe_mul({x}, {b[0]}) % P" for x in a])
-        t, self.n = f"t{self.n}", self.n + 1
-        self.decl += [f"    {t}_{c}: uint256 = 0" for c in range(3)]
-        self.lines.append(f"    {t}_0, {t}_1, {t}_2 = f3.mul3({', '.join(a + b)})")
-        return [f"{t}_{c}" for c in range(3)]
-
-
 def value(k, ops, consts):
     """A rule's value from its ops, on the claims, words and id."""
     stack = []
@@ -137,7 +101,7 @@ def part(k_, rs, consts, first):
         k.lines += [f"    sets[{3 * s + c}] = unsafe_add(sets[{3 * s + c}], u{c}) % P" for c in range(3)]
         k.lines.append(f"    p0, p1, p2 = f3.mul3(p0, p1, p2, {', '.join(pows[len(run)])})")
     head = HEAD.format(k=k_ + 1, n=PARTS, a=first, b=first + len(rs) - 1)
-    return head + "\n".join(k.decl + k.lines) + "\n    return sets, [p0, p1, p2]\n"
+    return head + "\n".join(k.lines) + "\n    return sets, [p0, p1, p2]\n"
 
 
 def main():

@@ -45,6 +45,7 @@ def test_the_trees_reach_their_roots(merkle):
         salt, vals, _ = q["fri"][2]
         at = out[4 * 26 + k]
         assert int.from_bytes(pr[at + 16:at + 24], "big") == vals[0][0]
+    assert out[130] == 3002 and all(out[130 + t] == min(out[26 * t:26 * t + 26]) for t in range(5))
 
 
 @pytest.mark.parametrize("at", [3010, 20000, 40000, 64000, 64673, 10, 2710])

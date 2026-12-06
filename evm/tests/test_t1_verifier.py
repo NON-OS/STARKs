@@ -1,5 +1,5 @@
 # NONOS Operating System (AGPL-3.0-or-later)
-"""The T1 verifier end to end (vyper/t1_verifier.vy and its fifteen parts) on
+"""The T1 verifier end to end (vyper/t1_verifier.vy and its sixteen parts) on
 the pinned T1 proof: it is accepted, a flipped byte anywhere or a changed
 word is refused. Reports E, the execution gas of one verify call, and the
 total at EIP-7623, 21000 + max(4z + 16n + E, 10z + 40n), for the call's
@@ -13,8 +13,8 @@ from eth_abi import encode
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SPEC = os.path.join(ROOT, "..", "spec", "t1")
-PARTS = ["t1_replay", "t1_merkle", "t1_rows", "t1_deep", "t1_fri", "periodic_at", "p2_lane",
-         "transitions", "rules_part1", "rules_part2", "rules_part3", "rules_part4",
+PARTS = ["t1_replay", "t1_merkle", "t1_rows", "t1_deep", "t1_fri", "periodic_at", "p2_lane0",
+         "p2_lane1", "transitions", "rules_part1", "rules_part2", "rules_part3", "rules_part4",
          "divisors_inv1", "divisors_inv2", "divisors"]
 
 

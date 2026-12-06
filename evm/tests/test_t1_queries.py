@@ -23,16 +23,17 @@ def load(name):
 def run():
     proof = open(os.path.join(SPEC, "proof.bin"), "rb").read()
     words = json.load(open(os.path.join(SPEC, "words.json")))["words"]
-    alpha, z, gammas, betas, pos = load("t1_replay.vy").replay(proof, words)
+    alpha, z, gammas, betas, pos = load("t1_replay.vy").replay(proof[:3002], words)
     offs = load("t1_merkle.vy").check(proof, pos)
     rows, deep, fri = load("t1_rows.vy"), load("t1_deep.vy"), load("t1_fri.vy")
 
     def go(pr=proof, g=gammas, b=betas):
-        r = rows.rows(pr, offs, g)
+        r = rows.rows(pr[offs[130]:offs[130] + 11032], pr[offs[131]:offs[131] + 6040], offs, g)
         gas = [rows._computation.get_gas_used()]
-        es = deep.deep(pr, pos, z, g, r)
+        es = deep.deep(pr[:3002], pos, z, g, r)[0]
         gas.append(deep._computation.get_gas_used())
-        fri.fri(pr, offs, pos, es, b)
+        layers = b"".join(pr[offs[132 + l]:offs[132 + l] + 5416] for l in range(3))
+        fri.fri(pr[2802:3002], layers, offs, pos, es, b)
         gas.append(fri._computation.get_gas_used())
         return gas
     return go, proof, offs, list(gammas), list(betas)

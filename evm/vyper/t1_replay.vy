@@ -4,13 +4,9 @@
 """
 @title The T1 transfer verifier's transcript
 @notice Replays a compact proof's Keccak transcript (stark8/src/transcript.rs)
-        from its head: the statement, the roots and claims as their wire
-        bytes, the grinds checked. Absorbing sets s = H(s || 0 || data);
-        a draw after an absorb squeezes H(s || 1 || BE64(i)); a nonce of g
-        bits needs H(s || 2 || BE64(n)) to start with g zero bits and is then
-        absorbed. A 25-byte root is absorbed as its 32-byte digest, the last
-        seven bytes zero. Refuses words at or above p and amounts at or above
-        2^61, as TransferAir::new does.
+        from its head, as ref/transcript.py describes it, the grinds checked.
+        Refuses words at or above p and amounts at or above 2^61, as
+        TransferAir::new does.
 """
 
 import f3
@@ -18,7 +14,6 @@ import t1_consts as C
 
 P: constant(uint256) = 18446744069414584321
 LIMIT: constant(uint256) = 2305843009213693952
-MAX_PROOF: constant(uint256) = 70000
 # A 25-byte root is absorbed as its 32-byte digest: these seven bytes follow.
 PAD: constant(Bytes[7]) = b"\x00\x00\x00\x00\x00\x00\x00"
 
@@ -81,9 +76,10 @@ def statement(words: uint256[66]) -> Bytes[544]:
 
 @external
 @view
-def replay(proof: Bytes[MAX_PROOF], words: uint256[66]) -> (uint256[3], uint256[3], uint256[330], uint256[9], uint256[26]):
-    """alpha, z, the gammas, the betas and layer 0's query positions."""
-    assert len(proof) > C.AT_OPENINGS and slice(proof, 0, 5) == b"NOX8\x02", "header"
+def replay(proof: Bytes[C.AT_OPENINGS], words: uint256[66]) -> (uint256[3], uint256[3], uint256[330], uint256[9], uint256[26]):
+    """alpha, z, the gammas, the betas and layer 0's query positions, from
+    the proof's head: everything before the openings."""
+    assert len(proof) == C.AT_OPENINGS and slice(proof, 0, 5) == b"NOX8\x02", "header"
     s: bytes32 = keccak256(concat(C.PREFIX, b"\x00", self.statement(words)))
     s = keccak256(concat(s, b"\x00", C.PERIODIC_DIGEST))
     s = keccak256(concat(s, b"\x00", C.ROWSETS_DIGEST))

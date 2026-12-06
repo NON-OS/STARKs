@@ -20,13 +20,15 @@ S3: constant(uint256) = 18371408314118145657
 # w18^(d 64^t), t = 0, 1, 2 and d < 64: w18^e from e's three base-64 digits.
 TBL: constant(uint256[192]) = [1, 9306717745644682924, 12380578893860276750, 17281012580846139006, 6115771955107415310, 12687654034874795207, 12103559344407486379, 9545229478712263999, 17776499369601055404, 6600726831211384266, 14445062887364698470, 10113795093619591961, 8887890778356418594, 742357386438227972, 6993741972983075262, 6243461562242542626, 16207902636198568418, 2256595853584926736, 12476589635029253586, 3473919997582235372, 15893793146607301539, 14547801023392116010, 17394144819286919661, 9871521967515389117, 3736721163568631555, 2450377232595612657, 13611263531302588160, 2618088516567155702, 18380287029711674930, 1322314491510477580, 8896450059169887662, 10588978387823375152, 1532612707718625687, 5347611379376924937, 14657578906487854010, 4551332438677875716, 11843385883086786566, 9650885908679214179, 10623841833520992002, 4770948687875757480, 3333600369887534767, 13378231329662791026, 4341738444423317800, 7428102860801186385, 13419637342411329054, 10575919857144445438, 12389482590940141170, 8187108604538716305, 4070006390860377902, 3074773372225654686, 15288428400168100246, 5623491752533684863, 1443655403569851083, 1497175408492434448, 6906270239259750799, 4768520935846818547, 1735613568137834048, 6741902623141221104, 11079691723890597732, 16154911639713290478, 13607996973628958055, 9948346330258844481, 13131136460550468188, 11317569376173486184, 1, 17492915097719143606, 455906449640507599, 10689527585344587550, 11353340290879379826, 10974926054405199669, 7929139079472734785, 16183393328847243527, 1803076106186727246, 11269704827334556196, 8816101479115663336, 11734520540418511333, 6954937180696424269, 7268991050965080786, 17265430299226314567, 16159632031839892526, 13797081185216407910, 5305946335104800541, 4226351207866543317, 9060710150749164540, 4440654710286119610, 16857776515782462993, 12575777911021027989, 9911176334082456007, 13413385849078745835, 4614624900365733427, 507729239523085166, 6027541398786258401, 6113546424387384073, 5560598344166914554, 238070267178713150, 8160128829169061280, 17870292113338400769, 7064062288245824419, 3755182475706961191, 8899490059687033645, 16505347069079795072, 15394685131369165712, 7652235498811113389, 8430977948648930609, 14430643036723656017, 6123477314712868104, 7907960169056120377, 344532292565681231, 5454617847800030114, 11179163564897949390, 15943337823423308033, 7278166453903751465, 281721071064741919, 15498750236802220867, 18400617802943114059, 9614292125881625041, 6665967936588919331, 3212056938055313712, 8404812978224485596, 1922331621588403112, 10773575572760153082, 9509660359567906370, 13915062534942385413, 1825071948891500245, 4156731661302306550, 1868719290964750033, 11995771582505614226, 6252809993925484067, 1, 549755813888, 70368744161280, 18446744069412487169, 17293822564807737345, 8, 4398046511104, 562949953290240, 18446744069397807105, 9223372032559808513, 64, 35184372088832, 4503599626321920, 18446744069280366593, 18446744052234715141, 512, 281474976710656, 36028797010575360, 18446744068340842497, 18446743931975630881, 4096, 2251799813685248, 288230376084602880, 18446744060824649729, 18446742969902956801, 32768, 18014398509481984, 2305843008676823040, 18446744000695107585, 18446735273321564161, 262144, 144115188075855872, 18446744069414584320, 18446743519658770433, 18446673700670423041, 2097152, 1152921504606846976, 18446744069414584313, 18446739671368073217, 18446181119461294081, 16777216, 9223372036854775808, 18446744069414584257, 18446708885042495489, 18442240469788262401, 134217728, 17179869180, 18446744069414583809, 18446462594437873665, 18410715272404008961, 1073741824, 137438953440, 18446744069414580225, 18444492269600899073, 18158513693329981441, 8589934592, 1099511627520, 18446744069414551553, 18428729670905102337, 16140901060737761281, 68719476736, 8796093020160, 18446744069414322177, 18302628881338728449]
 SINV: constant(uint256[3]) = [2635249152773512046, 12421013511830570338, 11143297345130450484]
+ONE: constant(uint256) = 1
+N18: constant(uint256) = 262144
 
 
 
 
 @external
 @view
-def rows(proof: Bytes[70000], offs: uint256[130], gammas: uint256[330]) -> uint256[234]:
+def rows(trace: Bytes[11032], comp: Bytes[6040], offs: uint256[135], gammas: uint256[330]) -> uint256[234]:
     out: uint256[234] = empty(uint256[234])
     u: uint256[3] = empty(uint256[3])
     for k: uint256 in range(26):
@@ -36,9 +38,10 @@ def rows(proof: Bytes[70000], offs: uint256[130], gammas: uint256[330]) -> uint2
         y0: uint256 = 0
         y1: uint256 = 0
         y2: uint256 = 0
-        o: uint256 = offs[k]
+        o: uint256 = unsafe_sub(offs[k], offs[130])
+        r: uint256 = unsafe_mul(9, k)
         # Bound: 51 products below 2^128 each: sums below 2^134.
-        w0: uint256 = convert(extract32(proof, o + 16), uint256)
+        w0: uint256 = convert(extract32(trace, unsafe_add(o, 16)), uint256)
         v0: uint256 = (w0 >> 192) & M
         assert v0 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[0], v0))
@@ -71,7 +74,7 @@ def rows(proof: Bytes[70000], offs: uint256[130], gammas: uint256[330]) -> uint2
         y0 = unsafe_add(y0, unsafe_mul(gammas[162], v3))
         y1 = unsafe_add(y1, unsafe_mul(gammas[163], v3))
         y2 = unsafe_add(y2, unsafe_mul(gammas[164], v3))
-        w1: uint256 = convert(extract32(proof, o + 48), uint256)
+        w1: uint256 = convert(extract32(trace, unsafe_add(o, 48)), uint256)
         v4: uint256 = (w1 >> 192) & M
         assert v4 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[12], v4))
@@ -104,7 +107,7 @@ def rows(proof: Bytes[70000], offs: uint256[130], gammas: uint256[330]) -> uint2
         y0 = unsafe_add(y0, unsafe_mul(gammas[174], v7))
         y1 = unsafe_add(y1, unsafe_mul(gammas[175], v7))
         y2 = unsafe_add(y2, unsafe_mul(gammas[176], v7))
-        w2: uint256 = convert(extract32(proof, o + 80), uint256)
+        w2: uint256 = convert(extract32(trace, unsafe_add(o, 80)), uint256)
         v8: uint256 = (w2 >> 192) & M
         assert v8 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[24], v8))
@@ -137,7 +140,7 @@ def rows(proof: Bytes[70000], offs: uint256[130], gammas: uint256[330]) -> uint2
         y0 = unsafe_add(y0, unsafe_mul(gammas[186], v11))
         y1 = unsafe_add(y1, unsafe_mul(gammas[187], v11))
         y2 = unsafe_add(y2, unsafe_mul(gammas[188], v11))
-        w3: uint256 = convert(extract32(proof, o + 112), uint256)
+        w3: uint256 = convert(extract32(trace, unsafe_add(o, 112)), uint256)
         v12: uint256 = (w3 >> 192) & M
         assert v12 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[36], v12))
@@ -170,7 +173,7 @@ def rows(proof: Bytes[70000], offs: uint256[130], gammas: uint256[330]) -> uint2
         y0 = unsafe_add(y0, unsafe_mul(gammas[198], v15))
         y1 = unsafe_add(y1, unsafe_mul(gammas[199], v15))
         y2 = unsafe_add(y2, unsafe_mul(gammas[200], v15))
-        w4: uint256 = convert(extract32(proof, o + 144), uint256)
+        w4: uint256 = convert(extract32(trace, unsafe_add(o, 144)), uint256)
         v16: uint256 = (w4 >> 192) & M
         assert v16 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[48], v16))
@@ -203,7 +206,7 @@ def rows(proof: Bytes[70000], offs: uint256[130], gammas: uint256[330]) -> uint2
         y0 = unsafe_add(y0, unsafe_mul(gammas[210], v19))
         y1 = unsafe_add(y1, unsafe_mul(gammas[211], v19))
         y2 = unsafe_add(y2, unsafe_mul(gammas[212], v19))
-        w5: uint256 = convert(extract32(proof, o + 176), uint256)
+        w5: uint256 = convert(extract32(trace, unsafe_add(o, 176)), uint256)
         v20: uint256 = (w5 >> 192) & M
         assert v20 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[60], v20))
@@ -236,7 +239,7 @@ def rows(proof: Bytes[70000], offs: uint256[130], gammas: uint256[330]) -> uint2
         y0 = unsafe_add(y0, unsafe_mul(gammas[222], v23))
         y1 = unsafe_add(y1, unsafe_mul(gammas[223], v23))
         y2 = unsafe_add(y2, unsafe_mul(gammas[224], v23))
-        w6: uint256 = convert(extract32(proof, o + 208), uint256)
+        w6: uint256 = convert(extract32(trace, unsafe_add(o, 208)), uint256)
         v24: uint256 = (w6 >> 192) & M
         assert v24 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[72], v24))
@@ -269,7 +272,7 @@ def rows(proof: Bytes[70000], offs: uint256[130], gammas: uint256[330]) -> uint2
         y0 = unsafe_add(y0, unsafe_mul(gammas[234], v27))
         y1 = unsafe_add(y1, unsafe_mul(gammas[235], v27))
         y2 = unsafe_add(y2, unsafe_mul(gammas[236], v27))
-        w7: uint256 = convert(extract32(proof, o + 240), uint256)
+        w7: uint256 = convert(extract32(trace, unsafe_add(o, 240)), uint256)
         v28: uint256 = (w7 >> 192) & M
         assert v28 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[84], v28))
@@ -302,7 +305,7 @@ def rows(proof: Bytes[70000], offs: uint256[130], gammas: uint256[330]) -> uint2
         y0 = unsafe_add(y0, unsafe_mul(gammas[246], v31))
         y1 = unsafe_add(y1, unsafe_mul(gammas[247], v31))
         y2 = unsafe_add(y2, unsafe_mul(gammas[248], v31))
-        w8: uint256 = convert(extract32(proof, o + 272), uint256)
+        w8: uint256 = convert(extract32(trace, unsafe_add(o, 272)), uint256)
         v32: uint256 = (w8 >> 192) & M
         assert v32 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[96], v32))
@@ -335,7 +338,7 @@ def rows(proof: Bytes[70000], offs: uint256[130], gammas: uint256[330]) -> uint2
         y0 = unsafe_add(y0, unsafe_mul(gammas[258], v35))
         y1 = unsafe_add(y1, unsafe_mul(gammas[259], v35))
         y2 = unsafe_add(y2, unsafe_mul(gammas[260], v35))
-        w9: uint256 = convert(extract32(proof, o + 304), uint256)
+        w9: uint256 = convert(extract32(trace, unsafe_add(o, 304)), uint256)
         v36: uint256 = (w9 >> 192) & M
         assert v36 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[108], v36))
@@ -368,7 +371,7 @@ def rows(proof: Bytes[70000], offs: uint256[130], gammas: uint256[330]) -> uint2
         y0 = unsafe_add(y0, unsafe_mul(gammas[270], v39))
         y1 = unsafe_add(y1, unsafe_mul(gammas[271], v39))
         y2 = unsafe_add(y2, unsafe_mul(gammas[272], v39))
-        w10: uint256 = convert(extract32(proof, o + 336), uint256)
+        w10: uint256 = convert(extract32(trace, unsafe_add(o, 336)), uint256)
         v40: uint256 = (w10 >> 192) & M
         assert v40 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[120], v40))
@@ -401,7 +404,7 @@ def rows(proof: Bytes[70000], offs: uint256[130], gammas: uint256[330]) -> uint2
         y0 = unsafe_add(y0, unsafe_mul(gammas[282], v43))
         y1 = unsafe_add(y1, unsafe_mul(gammas[283], v43))
         y2 = unsafe_add(y2, unsafe_mul(gammas[284], v43))
-        w11: uint256 = convert(extract32(proof, o + 368), uint256)
+        w11: uint256 = convert(extract32(trace, unsafe_add(o, 368)), uint256)
         v44: uint256 = (w11 >> 192) & M
         assert v44 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[132], v44))
@@ -434,7 +437,7 @@ def rows(proof: Bytes[70000], offs: uint256[130], gammas: uint256[330]) -> uint2
         y0 = unsafe_add(y0, unsafe_mul(gammas[294], v47))
         y1 = unsafe_add(y1, unsafe_mul(gammas[295], v47))
         y2 = unsafe_add(y2, unsafe_mul(gammas[296], v47))
-        w12: uint256 = convert(extract32(proof, o + 400), uint256)
+        w12: uint256 = convert(extract32(trace, unsafe_add(o, 400)), uint256)
         v48: uint256 = (w12 >> 192) & M
         assert v48 < P, "canonical"
         x0 = unsafe_add(x0, unsafe_mul(gammas[144], v48))
@@ -459,8 +462,8 @@ def rows(proof: Bytes[70000], offs: uint256[130], gammas: uint256[330]) -> uint2
         y0 = unsafe_add(y0, unsafe_mul(gammas[303], v50))
         y1 = unsafe_add(y1, unsafe_mul(gammas[304], v50))
         y2 = unsafe_add(y2, unsafe_mul(gammas[305], v50))
-        o = offs[26 + k]
-        h0: uint256 = convert(extract32(proof, o + 16), uint256)
+        o = unsafe_sub(offs[unsafe_add(26, k)], offs[131])
+        h0: uint256 = convert(extract32(comp, unsafe_add(o, 16)), uint256)
         c0: uint256 = (h0 >> 192) & M
         assert c0 < P, "canonical"
         c1: uint256 = (h0 >> 128) & M
@@ -469,7 +472,7 @@ def rows(proof: Bytes[70000], offs: uint256[130], gammas: uint256[330]) -> uint2
         assert c2 < P, "canonical"
         c3: uint256 = (h0 >> 0) & M
         assert c3 < P, "canonical"
-        h1: uint256 = convert(extract32(proof, o + 48), uint256)
+        h1: uint256 = convert(extract32(comp, unsafe_add(o, 48)), uint256)
         c4: uint256 = (h1 >> 192) & M
         assert c4 < P, "canonical"
         c5: uint256 = (h1 >> 128) & M
@@ -478,7 +481,7 @@ def rows(proof: Bytes[70000], offs: uint256[130], gammas: uint256[330]) -> uint2
         assert c6 < P, "canonical"
         c7: uint256 = (h1 >> 0) & M
         assert c7 < P, "canonical"
-        h2: uint256 = convert(extract32(proof, o + 80), uint256)
+        h2: uint256 = convert(extract32(comp, unsafe_add(o, 80)), uint256)
         c8: uint256 = (h2 >> 192) & M
         assert c8 < P, "canonical"
         c9: uint256 = (h2 >> 128) & M
@@ -487,7 +490,7 @@ def rows(proof: Bytes[70000], offs: uint256[130], gammas: uint256[330]) -> uint2
         assert c10 < P, "canonical"
         c11: uint256 = (h2 >> 0) & M
         assert c11 < P, "canonical"
-        h3: uint256 = convert(extract32(proof, o + 112), uint256)
+        h3: uint256 = convert(extract32(comp, unsafe_add(o, 112)), uint256)
         c12: uint256 = (h3 >> 192) & M
         assert c12 < P, "canonical"
         c13: uint256 = (h3 >> 128) & M
@@ -496,7 +499,7 @@ def rows(proof: Bytes[70000], offs: uint256[130], gammas: uint256[330]) -> uint2
         assert c14 < P, "canonical"
         c15: uint256 = (h3 >> 0) & M
         assert c15 < P, "canonical"
-        h4: uint256 = convert(extract32(proof, o + 144), uint256)
+        h4: uint256 = convert(extract32(comp, unsafe_add(o, 144)), uint256)
         c16: uint256 = (h4 >> 192) & M
         assert c16 < P, "canonical"
         c17: uint256 = (h4 >> 128) & M
@@ -505,7 +508,7 @@ def rows(proof: Bytes[70000], offs: uint256[130], gammas: uint256[330]) -> uint2
         assert c18 < P, "canonical"
         c19: uint256 = (h4 >> 0) & M
         assert c19 < P, "canonical"
-        h5: uint256 = convert(extract32(proof, o + 176), uint256)
+        h5: uint256 = convert(extract32(comp, unsafe_add(o, 176)), uint256)
         c20: uint256 = (h5 >> 192) & M
         assert c20 < P, "canonical"
         c21: uint256 = (h5 >> 128) & M
@@ -514,7 +517,7 @@ def rows(proof: Bytes[70000], offs: uint256[130], gammas: uint256[330]) -> uint2
         assert c22 < P, "canonical"
         c23: uint256 = (h5 >> 0) & M
         assert c23 < P, "canonical"
-        h6: uint256 = convert(extract32(proof, o + 208), uint256)
+        h6: uint256 = convert(extract32(comp, unsafe_add(o, 208)), uint256)
         c24: uint256 = (h6 >> 192) & M
         assert c24 < P, "canonical"
         c25: uint256 = (h6 >> 128) & M
@@ -556,13 +559,13 @@ def rows(proof: Bytes[70000], offs: uint256[130], gammas: uint256[330]) -> uint2
         x0 = unsafe_add(x0, u[0])
         x1 = unsafe_add(x1, u[1])
         x2 = unsafe_add(x2, u[2])
-        out[9 * k + 0] = x0 % P
-        out[9 * k + 3] = y0 % P
-        out[9 * k + 6] = c24
-        out[9 * k + 1] = x1 % P
-        out[9 * k + 4] = y1 % P
-        out[9 * k + 7] = c25
-        out[9 * k + 2] = x2 % P
-        out[9 * k + 5] = y2 % P
-        out[9 * k + 8] = c26
+        out[unsafe_add(r, 0)] = x0 % P
+        out[unsafe_add(r, 3)] = y0 % P
+        out[unsafe_add(r, 6)] = c24
+        out[unsafe_add(r, 1)] = x1 % P
+        out[unsafe_add(r, 4)] = y1 % P
+        out[unsafe_add(r, 7)] = c25
+        out[unsafe_add(r, 2)] = x2 % P
+        out[unsafe_add(r, 5)] = y2 % P
+        out[unsafe_add(r, 8)] = c26
     return out

@@ -9,80 +9,106 @@ DEEP_HEAD = f'''
 
 @external
 @view
-def deep(proof: Bytes[70000], pos: uint256[{Q}], z: uint256[3], gammas: uint256[330], rows: uint256[{9 * Q}]) -> uint256[{3 * Q}]:
+def deep(proof: Bytes[3002], pos: uint256[{Q}], z: uint256[3], gammas: uint256[330], rows: uint256[{9 * Q}]) -> (uint256[{3 * Q}], uint256[{3 * W}], uint256[{3 * W}]):
     tbl: uint256[192] = TBL
+    # Bound, here and below: every index below 2^16, every value below p;
+    # a sum of at most 110 values below p, or a product of two, never
+    # overflows unchecked.
     # The claims canonical; A = sum gamma_i tz_i + sum gamma_(2w+j) cz_j and
-    # B = sum gamma_(w+i) tgz_i, each sum below 2^72 before reduction.
-    a: uint256[3] = empty(uint256[3])
-    b: uint256[3] = empty(uint256[3])
-    u: uint256[3] = empty(uint256[3])
+    # B = sum gamma_(w+i) tgz_i.
+    a0: uint256 = 0
+    a1: uint256 = 0
+    a2: uint256 = 0
+    b0: uint256 = 0
+    b1: uint256 = 0
+    b2: uint256 = 0
+    u0: uint256 = 0
+    u1: uint256 = 0
+    u2: uint256 = 0
+    tz: uint256[{3 * W}] = empty(uint256[{3 * W}])
+    tgz: uint256[{3 * W}] = empty(uint256[{3 * W}])
     for i: uint256 in range({2 * W + K}):
-        at: uint256 = C.AT_TRACE_Z + 24 * i
-        t: uint256 = convert(extract32(proof, at), uint256)
+        t: uint256 = convert(extract32(proof, unsafe_add(C.AT_TRACE_Z, unsafe_mul(24, i))), uint256)
         c0: uint256 = t >> 192
         c1: uint256 = (t >> 128) & M
         c2: uint256 = (t >> 64) & M
         assert c0 < P and c1 < P and c2 < P, "canonical"
-        u[0], u[1], u[2] = f3.mul3(gammas[3 * i], gammas[3 * i + 1], gammas[3 * i + 2], c0, c1, c2)
+        j: uint256 = unsafe_mul(3, i)
+        u0, u1, u2 = f3.mul3(gammas[j], gammas[unsafe_add(j, 1)], gammas[unsafe_add(j, 2)], c0, c1, c2)
+        if i < {W}:
+            tz[j] = c0
+            tz[unsafe_add(j, 1)] = c1
+            tz[unsafe_add(j, 2)] = c2
+        elif i < {2 * W}:
+            tgz[unsafe_sub(j, {3 * W})] = c0
+            tgz[unsafe_sub(j, {3 * W - 1})] = c1
+            tgz[unsafe_sub(j, {3 * W - 2})] = c2
         if i < {W} or i >= {2 * W}:
-            a = [a[0] + u[0], a[1] + u[1], a[2] + u[2]]
+            a0 = unsafe_add(a0, u0)
+            a1 = unsafe_add(a1, u1)
+            a2 = unsafe_add(a2, u2)
         else:
-            b = [b[0] + u[0], b[1] + u[1], b[2] + u[2]]
-    a = [a[0] % P, a[1] % P, a[2] % P]
-    b = [b[0] % P, b[1] % P, b[2] % P]
-    gz: uint256[3] = [z[0] * G12 % P, z[1] * G12 % P, z[2] * G12 % P]
-    den: uint256[{12 * Q}] = empty(uint256[{12 * Q}])
-    av: uint256[{3 * Q}] = empty(uint256[{3 * Q}])
-    bv: uint256[{3 * Q}] = empty(uint256[{3 * Q}])
-    rv: uint256[{3 * Q}] = empty(uint256[{3 * Q}])
+            b0 = unsafe_add(b0, u0)
+            b1 = unsafe_add(b1, u1)
+            b2 = unsafe_add(b2, u2)
+    a0 = a0 % P
+    a1 = a1 % P
+    a2 = a2 % P
+    b0 = b0 % P
+    b1 = b1 % P
+    b2 = b2 % P
+    # 1 / (x - y) for y = z and gz is adj(x - y) / N(x - y): with d = x - y0,
+    # adj = (d^2 - 2 y1 y2, 2 y2^2 + d y1, y1^2 + d y2) and N = d adj0 - 2 (y1
+    # adj2 + y2 adj1), nonzero as y is off the domain. The norms invert in
+    # one batch over F_p.
+    ys: uint256[6] = [z[0], z[1], z[2], unsafe_mul(z[0], G12) % P, unsafe_mul(z[1], G12) % P, unsafe_mul(z[2], G12) % P]
+    ns: uint256[{2 * Q}] = empty(uint256[{2 * Q}])
+    cs: uint256[{6 * Q}] = empty(uint256[{6 * Q}])
+    pre: uint256[{2 * Q}] = empty(uint256[{2 * Q}])
+    run: uint256 = 1
     for k: uint256 in range({Q}):
         p: uint256 = pos[k]
-        x: uint256 = SHIFT * tbl[p & 63] % P * tbl[64 + ((p >> 6) & 63)] % P * tbl[128 + (p >> 12)] % P
-        den[6 * k] = (x + P - z[0]) % P
-        den[6 * k + 1] = (P - z[1]) % P
-        den[6 * k + 2] = (P - z[2]) % P
-        den[6 * k + 3] = (x + P - gz[0]) % P
-        den[6 * k + 4] = (P - gz[1]) % P
-        den[6 * k + 5] = (P - gz[2]) % P
-        for c: uint256 in range(3):
-            av[3 * k + c] = unsafe_sub(unsafe_add(rows[9 * k + c], P), a[c]) % P
-            bv[3 * k + c] = unsafe_sub(unsafe_add(rows[9 * k + 3 + c], P), b[c]) % P
-            rv[3 * k + c] = rows[9 * k + 6 + c]
+        x: uint256 = unsafe_mul(unsafe_mul(unsafe_mul(SHIFT, tbl[p & 63]) % P, tbl[unsafe_add(64, (p >> 6) & 63)]) % P, tbl[unsafe_add(128, p >> 12)]) % P
+        for h: uint256 in range(2):
+            y0: uint256 = ys[unsafe_mul(3, h)]
+            y1: uint256 = ys[unsafe_add(unsafe_mul(3, h), 1)]
+            y2: uint256 = ys[unsafe_add(unsafe_mul(3, h), 2)]
+            d: uint256 = unsafe_sub(unsafe_add(x, P), y0) % P
+            e0: uint256 = unsafe_sub(unsafe_add(unsafe_mul(d, d) % P, P), unsafe_mul(2, unsafe_mul(y1, y2) % P) % P) % P
+            e1: uint256 = unsafe_add(unsafe_mul(2, unsafe_mul(y2, y2) % P), unsafe_mul(d, y1)) % P
+            e2: uint256 = unsafe_add(unsafe_mul(y1, y1) % P, unsafe_mul(d, y2)) % P
+            n: uint256 = unsafe_sub(unsafe_add(unsafe_mul(d, e0) % P, P), unsafe_mul(2, unsafe_add(unsafe_mul(y1, e2), unsafe_mul(y2, e1)) % P) % P) % P
+            i: uint256 = unsafe_add(unsafe_mul(2, k), h)
+            ns[i] = n
+            pre[i] = run
+            run = unsafe_mul(run, n) % P
+            cs[unsafe_mul(3, i)] = e0
+            cs[unsafe_add(unsafe_mul(3, i), 1)] = e1
+            cs[unsafe_add(unsafe_mul(3, i), 2)] = e2
 '''
 
-
-
-TAIL = f'''    # 1 / (x - z) and 1 / (x - gz) for every query, in one batch.
-    pre: uint256[{12 * Q}] = empty(uint256[{12 * Q}])
-    r0: uint256 = 1
-    r1: uint256 = 0
-    r2: uint256 = 0
-    for i: uint256 in range({2 * Q}):
-        pre[3 * i] = r0
-        pre[3 * i + 1] = r1
-        pre[3 * i + 2] = r2
-        r0, r1, r2 = f3.mul3(r0, r1, r2, den[3 * i], den[3 * i + 1], den[3 * i + 2])
-    r0, r1, r2 = f3.inv3(r0, r1, r2)
+TAIL = f'''    inv: uint256 = f3.pow_p(run, P - 2)
     for j: uint256 in range({2 * Q}):
-        i: uint256 = {2 * Q - 1} - j
-        d0: uint256 = den[3 * i]
-        d1: uint256 = den[3 * i + 1]
-        d2: uint256 = den[3 * i + 2]
-        den[3 * i], den[3 * i + 1], den[3 * i + 2] = f3.mul3(pre[3 * i], pre[3 * i + 1], pre[3 * i + 2], r0, r1, r2)
-        r0, r1, r2 = f3.mul3(r0, r1, r2, d0, d1, d2)
+        i: uint256 = unsafe_sub({2 * Q - 1}, j)
+        n: uint256 = ns[i]
+        ns[i] = unsafe_mul(pre[i], inv) % P
+        inv = unsafe_mul(inv, n) % P
     es: uint256[{3 * Q}] = empty(uint256[{3 * Q}])
     for k: uint256 in range({Q}):
-        # DEEP: a / (x - z) + b / (x - gz) + R, layer 0's value at the query.
+        # DEEP: (S_z - A) / (x - z) + (S_gz - B) / (x - gz) + R, layer 0's
+        # value at the query.
+        r: uint256 = unsafe_mul(9, k)
+        c: uint256 = unsafe_mul(6, k)
+        n1: uint256 = ns[unsafe_mul(2, k)]
+        n2: uint256 = ns[unsafe_add(unsafe_mul(2, k), 1)]
         e0: uint256 = 0
         e1: uint256 = 0
         e2: uint256 = 0
-        e0, e1, e2 = f3.mul3(av[3 * k], av[3 * k + 1], av[3 * k + 2], den[6 * k], den[6 * k + 1], den[6 * k + 2])
-        u[0], u[1], u[2] = f3.mul3(bv[3 * k], bv[3 * k + 1], bv[3 * k + 2], den[6 * k + 3], den[6 * k + 4], den[6 * k + 5])
-        e0 = (e0 + u[0] + rv[3 * k]) % P
-        e1 = (e1 + u[1] + rv[3 * k + 1]) % P
-        e2 = (e2 + u[2] + rv[3 * k + 2]) % P
-        es[3 * k] = e0
-        es[3 * k + 1] = e1
-        es[3 * k + 2] = e2
-    return es
+        e0, e1, e2 = f3.mul3(unsafe_sub(unsafe_add(rows[r], P), a0) % P, unsafe_sub(unsafe_add(rows[unsafe_add(r, 1)], P), a1) % P, unsafe_sub(unsafe_add(rows[unsafe_add(r, 2)], P), a2) % P, unsafe_mul(cs[c], n1) % P, unsafe_mul(cs[unsafe_add(c, 1)], n1) % P, unsafe_mul(cs[unsafe_add(c, 2)], n1) % P)
+        u0, u1, u2 = f3.mul3(unsafe_sub(unsafe_add(rows[unsafe_add(r, 3)], P), b0) % P, unsafe_sub(unsafe_add(rows[unsafe_add(r, 4)], P), b1) % P, unsafe_sub(unsafe_add(rows[unsafe_add(r, 5)], P), b2) % P, unsafe_mul(cs[unsafe_add(c, 3)], n2) % P, unsafe_mul(cs[unsafe_add(c, 4)], n2) % P, unsafe_mul(cs[unsafe_add(c, 5)], n2) % P)
+        o: uint256 = unsafe_mul(3, k)
+        es[o] = unsafe_add(unsafe_add(e0, u0), rows[unsafe_add(r, 6)]) % P
+        es[unsafe_add(o, 1)] = unsafe_add(unsafe_add(e1, u1), rows[unsafe_add(r, 7)]) % P
+        es[unsafe_add(o, 2)] = unsafe_add(unsafe_add(e2, u2), rows[unsafe_add(r, 8)]) % P
+    return es, tz, tgz
 '''

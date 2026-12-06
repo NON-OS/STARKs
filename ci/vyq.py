@@ -29,7 +29,7 @@ ROWS_NOTE = """Per query, its trace row's
 DEEP_NOTE = """Every claim at z and gz and
         chunk, and every opened trace and composition value, below p; per
         query, DEEP's value a / (x - z) + b / (x - gz) + R, from its rows and
-        the claims, for FRI's layer 0."""
+        the claims, for FRI's layer 0; and the claims at z and gz, checked."""
 FRI_NOTE = """Every last-layer coefficient
         and FRI value below p; per query, its DEEP value equals layer 0's
         value, each radix-8 fold the next layer's, the last fold the last
@@ -46,6 +46,8 @@ S3: constant(uint256) = {pow(SHIFT, 512, P)}
 # w18^(d 64^t), t = 0, 1, 2 and d < 64: w18^e from e's three base-64 digits.
 TBL: constant(uint256[192]) = {TBL}
 SINV: constant(uint256[3]) = {SINV}
+ONE: constant(uint256) = 1
+N18: constant(uint256) = 262144
 
 
 '''

@@ -1,5 +1,5 @@
 # NONOS Operating System (AGPL-3.0-or-later)
-"""The Vyper composition at z (vyper/periodic_at.vy, p2_lane.vy for each lane,
+"""The Vyper composition at z (vyper/periodic_at.vy, p2_lane0.vy, p2_lane1.vy,
 transitions.vy, the rules_part contracts, divisors_inv1.vy, divisors_inv2.vy,
 then divisors.vy)
 against the Python reference's (ref/stark.py, ref/transfer_air.py) on random
@@ -42,7 +42,7 @@ def reference(air, z, tz, tgz, alpha):
 
 def test_the_composition_at_z_is_the_references():
     per_c = boa.load(os.path.join(ROOT, "vyper", "periodic_at.vy"))
-    lane = boa.load(os.path.join(ROOT, "vyper", "p2_lane.vy"))
+    lanes_c = [boa.load(os.path.join(ROOT, "vyper", f"p2_lane{i}.vy")) for i in (0, 1)]
     a = boa.load(os.path.join(ROOT, "vyper", "transitions.vy"))
     inv = [boa.load(os.path.join(ROOT, "vyper", f"divisors_inv{h}.vy")) for h in (1, 2)]
     b = boa.load(os.path.join(ROOT, "vyper", "divisors.vy"))
@@ -59,10 +59,10 @@ def test_the_composition_at_z_is_the_references():
         per = per_c.periodic(list(z))
         gp = per_c._computation.get_gas_used()
         lanes, ga = [], 0
-        for i in range(2):
-            lanes += list(lane.lane(flat(tz)[24 * i:24 * i + 24], flat(tgz)[24 * i:24 * i + 24], list(per)))
-            ga += lane._computation.get_gas_used()
-        acc, pw = a.transitions(lanes, list(per), flat(tz), flat(tgz), list(alpha))
+        for c in lanes_c:
+            lanes.append(list(c.lane(flat(tz), flat(tgz), list(per))))
+            ga += c._computation.get_gas_used()
+        acc, pw = a.transitions(lanes[0], lanes[1], list(per), flat(tz), flat(tgz), list(alpha))
         ga += a._computation.get_gas_used()
         sets, gr = [0] * 126, 0
         for c in parts:
@@ -70,9 +70,9 @@ def test_the_composition_at_z_is_the_references():
             gr += c._computation.get_gas_used()
         inverses, gb = [], 0
         for c in inv:
-            inverses += list(c.inverses(list(z)))
+            inverses.append(list(c.inverses(list(z))))
             gb += c._computation.get_gas_used()
-        h = b.rest(list(z), flat(tz), list(acc), list(sets), list(pw), inverses)
+        h = b.rest(list(z), flat(tz), list(acc), list(sets), list(pw), inverses[0], inverses[1])
         gb += b._computation.get_gas_used()
         assert tuple(h) == reference(air, z, tz, tgz, alpha)
         print(f"\ncomposition at z: periodic {gp}, transitions {ga}, rules {gr}, divisors {gb} gas")
