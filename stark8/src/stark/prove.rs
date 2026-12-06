@@ -112,7 +112,7 @@ pub fn prove_with<H: Hash, A: Air>(
         .iter()
         .map(|&i| rows::open(&comp, &comp_tree, &d, i, &salts, COMP))
         .collect();
-    Ok(Proof {
+    let proof = Proof {
         trace_root: trace_tree.root(),
         comp_root: comp_tree.root(),
         trace_z,
@@ -122,5 +122,11 @@ pub fn prove_with<H: Hash, A: Air>(
         fri,
         trace_rows,
         comp_rows,
-    })
+    };
+    // The coefficient check above misses a violation that is one constant on
+    // every real row: on E its quotient is a polynomial below the chunks'
+    // degree, though not the quotient off E. The verifier's check at z sees
+    // it; a proof that would be refused is not returned.
+    super::verify::verify_with::<H, A>(air, &proof, p).map_err(|_| ProveError::Unsatisfied)?;
+    Ok(proof)
 }
