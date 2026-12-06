@@ -3,7 +3,7 @@
 //! The prover, in transcript order.
 
 use super::domain::{Domains, SHIFT};
-use super::{compose, deep, draw_z, powers, rows, start, Params, Proof};
+use super::{compose, deep, draw_z, powers, rows, start, zk, Params, Proof};
 use crate::air::Air;
 use crate::fp::Fp;
 use crate::fp3::Fp3;
@@ -12,54 +12,66 @@ use alloc::vec::Vec;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ProveError {
-    /// The trace's shape differs from the AIR's.
+    /// The trace's shape, or the AIR's, is outside what format 8 admits.
     Shape,
     /// The trace breaks a constraint.
     Unsatisfied,
 }
 
-/// Prove that `trace` (columns of 2^log_rows values) satisfies `air`.
-pub fn prove<A: Air>(air: &A, trace: &[Vec<Fp>], p: &Params) -> Result<Proof, ProveError> {
-    let d = Domains::new(air.log_rows(), air.max_degree(), p.log_blowup);
-    let bad_periodic =
-        !super::periodic::fits(&air.periodic(), d.n()) || !super::caps::admits(air, p);
-    if bad_periodic || trace.len() != air.width() || trace.iter().any(|c| c.len() != d.n()) {
+/// The domains of `air` under `p`, if format 8 admits it: within the caps,
+/// periodic columns that fit, and no boundary on a random row.
+pub(crate) fn admit<A: Air>(air: &A, p: &Params) -> Option<Domains> {
+    let d = Domains::new(air.log_rows(), air.max_degree(), p.log_blowup, p.queries)?;
+    let real = d.exempt().start;
+    let ok = super::caps::admits(air, p)
+        && super::periodic::fits(&air.periodic(), d.n())
+        && air
+            .boundaries()
+            .iter()
+            .all(|b| b.row <= real && b.column < air.width());
+    ok.then_some(d)
+}
+
+fn eval3(c: &[Fp3], x: Fp3) -> Fp3 {
+    c.iter().rev().fold(Fp3::ZERO, |acc, &a| acc * x + a)
+}
+
+/// Prove that `trace` satisfies `air`. Its last `2q + 2` rows are replaced by
+/// randomness drawn from `entropy`; the AIR leaves them unconstrained.
+pub fn prove<A: Air>(
+    air: &A,
+    trace: &[Vec<Fp>],
+    p: &Params,
+    entropy: &[u8],
+) -> Result<Proof, ProveError> {
+    let d = admit(air, p).ok_or(ProveError::Shape)?;
+    if trace.len() != air.width() || trace.iter().any(|c| c.len() != d.n()) {
         return Err(ProveError::Shape);
     }
-    let coeffs: Vec<Vec<Fp>> = trace
-        .iter()
-        .map(|c| {
-            let mut c = c.clone();
-            intt(&mut c);
-            c
-        })
-        .collect();
+    let mut rng = zk::Rng::new(entropy);
+    let mut coeffs = trace.to_vec();
+    zk::randomize_rows(&mut coeffs, d.zk_rows, &mut rng);
+    for c in coeffs.iter_mut() {
+        intt(c);
+    }
     let mut t = start(air, p);
     let trace_tree = rows::commit(&coeffs, &d);
     t.absorb(&trace_tree.root());
     let alpha = powers(t.draw_fp3(), air.constraints() + air.boundaries().len());
-    let chunks = compose::chunks(air, &coeffs, &d, &alpha).ok_or(ProveError::Unsatisfied)?;
-    let comp = compose::as_base_columns(&chunks);
+    let h = compose::quotient(air, &coeffs, &d, &alpha).ok_or(ProveError::Unsatisfied)?;
+    let chunks = zk::masked_chunks(&h, d.chunks, d.stride, d.n() - d.stride, &mut rng);
+    let mask = rng.poly3(d.n());
+    let mut comp = compose::as_base_columns(&chunks);
+    comp.extend(compose::as_base_columns(core::slice::from_ref(&mask)));
     let comp_tree = rows::commit(&comp, &d);
     t.absorb(&comp_tree.root());
 
     let z = draw_z(&mut t, &d);
     let gz = z.scale(d.g());
-    let at = |cols: &[Vec<Fp>], x: Fp3| -> Vec<Fp3> {
-        cols.iter()
-            .map(|c| {
-                c.iter()
-                    .rev()
-                    .fold(Fp3::ZERO, |acc, &a| acc * x + Fp3::from_base(a))
-            })
-            .collect()
-    };
-    let trace_z = at(&coeffs, z);
-    let trace_gz = at(&coeffs, gz);
-    let comp_z: Vec<Fp3> = chunks
-        .iter()
-        .map(|h| h.iter().rev().fold(Fp3::ZERO, |acc, &a| acc * z + a))
-        .collect();
+    let lift = |c: &Vec<Fp>| -> Vec<Fp3> { c.iter().map(|&v| Fp3::from_base(v)).collect() };
+    let trace_z: Vec<Fp3> = coeffs.iter().map(|c| eval3(&lift(c), z)).collect();
+    let trace_gz: Vec<Fp3> = coeffs.iter().map(|c| eval3(&lift(c), gz)).collect();
+    let comp_z: Vec<Fp3> = chunks.iter().map(|c| eval3(c, z)).collect();
     t.absorb_fp3(&trace_z);
     t.absorb_fp3(&trace_gz);
     t.absorb_fp3(&comp_z);

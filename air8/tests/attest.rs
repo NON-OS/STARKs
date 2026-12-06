@@ -68,7 +68,7 @@ fn every_kind_proves_and_verifies() {
         let (st, w) = fixture(kind, index);
         let air = AttestAir::new(st);
         let t = trace(&st, &w, &air.p).expect("the witness walks to the root");
-        let proof = prove(&air, &t, &PARAMS).expect("proves");
+        let proof = prove(&air, &t, &PARAMS, b"attest entropy").expect("proves");
         assert_eq!(verify(&air, &proof, &PARAMS), Ok(()));
     }
 }
@@ -77,7 +77,13 @@ fn every_kind_proves_and_verifies() {
 fn another_statement_is_refused() {
     let (st, w) = fixture(0, 3);
     let air = AttestAir::new(st);
-    let proof = prove(&air, &trace(&st, &w, &air.p).unwrap(), &PARAMS).unwrap();
+    let proof = prove(
+        &air,
+        &trace(&st, &w, &air.p).unwrap(),
+        &PARAMS,
+        b"attest entropy",
+    )
+    .unwrap();
     let mut root = st;
     root.root[2] = root.root[2] + Fp::ONE;
     assert!(verify(&AttestAir::new(root), &proof, &PARAMS).is_err());

@@ -3,15 +3,16 @@
 //! The composition: every constraint over its divisor, batched by powers of α,
 //! computed on E one coset at a time and split into chunks of degree below n:
 //!
-//!   H(x) = Σ_c α^c C_c(x) (x - g^{n-1}) / (x^n - 1)
-//!        + Σ_b α^{C+b} (t_b(x) - v_b) / (x - g^{r_b}),     H = Σ_j x^{jn} H_j.
+//!   H(x) = Σ_c α^c C_c(x) Π_{i exempt} (x - g^i) / (x^n - 1)
+//!        + Σ_b α^{C+b} (t_b(x) - v_b) / (x - g^{r_b}),
 //!
-//! On a coset `σ <ω_n>` the next row of point k is point k + 1 (g = ω_n), and
-//! x^n = σ^n for every point, so the transition divisor costs one inversion a
-//! coset. A trace that breaks a constraint leaves H above the chunks' degree,
+//! the exempt rows being the last real row and the random ones. On a coset
+//! `σ <ω_n>` the next row of point k is point k + 1 (g = ω_n), and x^n = σ^n
+//! for every point, so `x^n - 1` costs one inversion a coset. The chunks and
+//! their masks are `zk::masked_chunks`. A trace that breaks a constraint leaves H above the chunks' degree,
 //! and the prover refuses it rather than emit a proof that cannot verify.
 
-use super::domain::{transition_divisor, Domains, SHIFT};
+use super::domain::{Domains, SHIFT};
 use crate::air::Air;
 use crate::fp::Fp;
 use crate::fp3::Fp3;
@@ -36,17 +37,16 @@ pub fn batch_inv(xs: &[Fp]) -> Vec<Fp> {
     out
 }
 
-/// The chunks H_j as coefficient vectors over F_p³, or None if the trace does
-/// not satisfy the AIR.
-pub fn chunks<A: Air>(
+/// H's coefficients, `chunks · stride` of them, or None if the trace does not
+/// satisfy the AIR (H then has a coefficient beyond them).
+pub fn quotient<A: Air>(
     air: &A,
     trace: &[Vec<Fp>],
     d: &Domains,
     alpha: &[Fp3],
-) -> Option<Vec<Vec<Fp3>>> {
+) -> Option<Vec<Fp3>> {
     let (n, e) = (d.n(), 1usize << d.log_eval_blowup);
     let w_e = Fp::root_of_unity(d.log_rows + d.log_eval_blowup);
-    let g_last = d.g().pow(n as u64 - 1);
     let per = super::periodic::coeffs(&air.periodic());
     let bounds = air.boundaries();
     let rows: Vec<Fp> = bounds.iter().map(|b| d.g().pow(b.row as u64)).collect();
@@ -57,8 +57,7 @@ pub fn chunks<A: Air>(
         let cols: Vec<Vec<Fp>> = trace.iter().map(|c| coset_evals(c, sigma, n)).collect();
         let per_c = super::periodic::on_coset(&per, sigma, n);
         let mut pv = vec![Fp::ZERO; per.len()];
-        let (xn1, _) = transition_divisor(sigma, n, g_last);
-        let zinv = xn1.inv();
+        let zinv = d.transition_parts(sigma).0.inv();
         let mut xs = Vec::with_capacity(n);
         let mut x = sigma;
         for _ in 0..n {
@@ -79,7 +78,7 @@ pub fn chunks<A: Air>(
                 *v = col[k % col.len()];
             }
             air.eval(&cur, &nxt, &pv, &mut out);
-            let t = (xs[k] - g_last) * zinv;
+            let t = d.transition_parts(xs[k]).1 * zinv;
             let mut acc = Fp3::ZERO;
             for (c, &v) in out.iter().enumerate() {
                 acc = acc + alpha[c].scale(v * t);
@@ -103,13 +102,15 @@ pub fn chunks<A: Air>(
             v
         })
         .collect();
-    if coeffs[d.chunks * n..].iter().any(|&c| c != Fp3::ZERO) {
+    let len = d.chunks * d.stride;
+    if coeffs.iter().skip(len).any(|&c| c != Fp3::ZERO) {
         return None;
     }
     Some(
-        coeffs[..d.chunks * n]
-            .chunks(n)
-            .map(<[Fp3]>::to_vec)
+        coeffs
+            .into_iter()
+            .chain(core::iter::repeat(Fp3::ZERO))
+            .take(len)
             .collect(),
     )
 }

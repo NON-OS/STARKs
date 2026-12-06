@@ -52,7 +52,7 @@ impl Air for Fib {
         };
     }
     fn boundaries(&self) -> Vec<Boundary> {
-        let last = (1 << self.log_rows) - 1;
+        let last = real_last(self.log_rows);
         vec![
             Boundary {
                 column: 0,
@@ -94,20 +94,27 @@ fn trace(log_rows: u32, pow7: bool) -> Vec<Vec<Fp>> {
     cols
 }
 
+/// The last row the AIR constrains; the rest are the prover's random rows.
+fn real_last(log_rows: u32) -> usize {
+    (1 << log_rows) - stark8::stark::zk::rows(P.queries) - 1
+}
+
 fn air(log_rows: u32, pow7: bool) -> Fib {
     let t = trace(log_rows, pow7);
     Fib {
         log_rows,
         pow7,
-        out: t[1][(1 << log_rows) - 1],
+        out: t[1][real_last(log_rows)],
     }
 }
+
+const SEED: &[u8] = b"test entropy";
 
 #[test]
 fn honest_traces_verify() {
     for pow7 in [false, true] {
         let a = air(8, pow7);
-        let proof = prove(&a, &trace(8, pow7), &P).expect("an honest trace proves");
+        let proof = prove(&a, &trace(8, pow7), &P, SEED).expect("an honest trace proves");
         assert_eq!(verify(&a, &proof, &P), Ok(()), "pow7 = {pow7}");
     }
 }
@@ -117,13 +124,13 @@ fn a_broken_trace_does_not_prove() {
     let a = air(6, true);
     let mut t = trace(6, true);
     t[2][9] = t[2][9] + Fp::ONE;
-    assert_eq!(prove(&a, &t, &P), Err(ProveError::Unsatisfied));
+    assert_eq!(prove(&a, &t, &P, SEED), Err(ProveError::Unsatisfied));
 }
 
 #[test]
 fn false_statements_and_tampering_are_refused() {
     let a = air(6, true);
-    let proof = prove(&a, &trace(6, true), &P).unwrap();
+    let proof = prove(&a, &trace(6, true), &P, SEED).unwrap();
     let lie = Fib {
         out: a.out + Fp::ONE,
         ..air(6, true)
@@ -171,13 +178,65 @@ impl Air for Wide {
 #[test]
 fn an_air_beyond_the_caps_is_refused() {
     let a = air(6, false);
-    let proof = prove(&a, &trace(6, false), &P).unwrap();
+    let proof = prove(&a, &trace(6, false), &P, SEED).unwrap();
     assert_eq!(
         verify(&Wide(air(6, false)), &proof, &P),
         Err(Refusal::Shape)
     );
     assert_eq!(
-        prove(&Wide(air(6, false)), &trace(6, false), &P),
+        prove(&Wide(air(6, false)), &trace(6, false), &P, SEED),
+        Err(ProveError::Shape)
+    );
+}
+
+#[test]
+fn entropy_moves_every_revealed_value_and_fixes_the_proof() {
+    let a = air(6, true);
+    let t = trace(6, true);
+    let p1 = prove(&a, &t, &P, b"one").unwrap();
+    let p2 = prove(&a, &t, &P, b"two").unwrap();
+    assert_eq!(p1, prove(&a, &t, &P, b"one").unwrap());
+    assert_eq!(verify(&a, &p2, &P), Ok(()));
+    assert!(p1.trace_z.iter().zip(&p2.trace_z).all(|(x, y)| x != y));
+    assert!(p1.comp_z.iter().zip(&p2.comp_z).all(|(x, y)| x != y));
+    assert_ne!(p1.trace_root, p2.trace_root);
+}
+
+/// A boundary on a random row is outside what format 8 admits.
+struct Late(Fib);
+
+impl Air for Late {
+    fn width(&self) -> usize {
+        3
+    }
+    fn log_rows(&self) -> u32 {
+        self.0.log_rows
+    }
+    fn max_degree(&self) -> usize {
+        self.0.max_degree()
+    }
+    fn constraints(&self) -> usize {
+        3
+    }
+    fn eval<F: Field>(&self, c: &[F], n: &[F], p: &[F], out: &mut [F]) {
+        self.0.eval(c, n, p, out)
+    }
+    fn boundaries(&self) -> Vec<Boundary> {
+        vec![Boundary {
+            column: 0,
+            row: real_last(self.0.log_rows) + 1,
+            value: Fp::ONE,
+        }]
+    }
+    fn statement(&self) -> Vec<u8> {
+        Vec::new()
+    }
+}
+
+#[test]
+fn a_boundary_on_a_random_row_is_refused() {
+    assert_eq!(
+        prove(&Late(air(6, false)), &trace(6, false), &P, SEED),
         Err(ProveError::Shape)
     );
 }

@@ -3,7 +3,7 @@
 //! The verifier: replay the transcript, check the composition identity at z,
 //! run FRI, and tie every query's FRI value to the committed rows.
 
-use super::domain::{transition_divisor, Domains, SHIFT};
+use super::domain::SHIFT;
 use super::{deep, draw_z, powers, start, Params, Proof};
 use crate::air::Air;
 use crate::fp3::Fp3;
@@ -29,10 +29,7 @@ pub enum Refusal {
 }
 
 pub fn verify<A: Air>(air: &A, proof: &Proof, p: &Params) -> Result<(), Refusal> {
-    if !super::caps::admits(air, p) {
-        return Err(Refusal::Shape);
-    }
-    let d = Domains::new(air.log_rows(), air.max_degree(), p.log_blowup);
+    let d = super::admit(air, p).ok_or(Refusal::Shape)?;
     let w = air.width();
     let shape = proof.trace_z.len() == w
         && proof.trace_gz.len() == w
@@ -43,7 +40,7 @@ pub fn verify<A: Air>(air: &A, proof: &Proof, p: &Params) -> Result<(), Refusal>
         && proof
             .comp_rows
             .iter()
-            .all(|r| r.values.len() == 3 * d.chunks);
+            .all(|r| r.values.len() == 3 * d.chunks + 3);
     if !shape {
         return Err(Refusal::Shape);
     }
@@ -55,34 +52,27 @@ pub fn verify<A: Air>(air: &A, proof: &Proof, p: &Params) -> Result<(), Refusal>
     let z = draw_z(&mut t, &d);
     let gz = z.scale(d.g());
 
-    // H(z) from the claims, against Σ z^{jn} H_j(z).
+    // H(z) from the claims, against Σ z^{j·stride} H'_j(z).
     let per = air.periodic();
-    if !super::periodic::fits(&per, d.n()) {
-        return Err(Refusal::Shape);
-    }
     let per_z = super::periodic::at(&super::periodic::coeffs(&per), z, d.n());
     let mut c = vec![Fp3::ZERO; air.constraints()];
     air.eval(&proof.trace_z, &proof.trace_gz, &per_z, &mut c);
-    let g_last = d.g().pow(d.n() as u64 - 1);
-    let (zn1, zg) = transition_divisor(z, d.n(), g_last);
+    let (zn1, zg) = d.transition_parts(z);
     let tf = zg * zn1.inv();
     let mut h = c
         .iter()
         .zip(&alpha)
         .fold(Fp3::ZERO, |acc, (&v, &a)| acc + a * v * tf);
     for (b, &a) in bounds.iter().zip(&alpha[air.constraints()..]) {
-        if b.column >= w || b.row >= d.n() {
-            return Err(Refusal::Shape);
-        }
         let den = (z - Fp3::from_base(d.g().pow(b.row as u64))).inv();
         h = h + a * (proof.trace_z[b.column] - Fp3::from_base(b.value)) * den;
     }
-    let zn = zn1 + Fp3::ONE;
+    let zs = z.pow(d.stride as u64);
     let chunks = proof
         .comp_z
         .iter()
         .rev()
-        .fold(Fp3::ZERO, |acc, &v| acc * zn + v);
+        .fold(Fp3::ZERO, |acc, &v| acc * zs + v);
     if h != chunks {
         return Err(Refusal::OutOfDomain);
     }

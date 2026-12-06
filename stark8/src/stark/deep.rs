@@ -6,7 +6,9 @@
 //!        + Σ_c γ'_c (t_c(x) - t_c(gz)) / (x - gz)
 //!        + Σ_j γ''_j (H_j(x) - H_j(z)) / (x - z),
 //!
-//! of degree below n exactly when every claimed value at z and gz is right.
+//! of degree below n exactly when every claimed value at z and gz is right,
+//! plus the committed mask G (`zk`), which is of degree below n itself and
+//! makes every FRI opening an opening of a uniform polynomial.
 //! The prover evaluates it on L coset by coset; the verifier at each query.
 
 use super::domain::{Domains, SHIFT};
@@ -43,8 +45,8 @@ pub fn batch_inv3(xs: &[Fp3]) -> Vec<Fp3> {
     out
 }
 
-/// D at one point, from that point's trace row and its 3·chunks composition
-/// coordinates, given 1/(x - z) and 1/(x - gz).
+/// D at one point, from that point's trace row and its composition row (3
+/// coordinates a chunk, then G's 3), given 1/(x - z) and 1/(x - gz).
 pub fn at(c: &Claims, trace: &[Fp], comp: &[Fp], inv_z: Fp3, inv_gz: Fp3) -> Fp3 {
     let w = trace.len();
     let (g1, rest) = c.gammas.split_at(w);
@@ -55,10 +57,15 @@ pub fn at(c: &Claims, trace: &[Fp], comp: &[Fp], inv_z: Fp3, inv_gz: Fp3) -> Fp3
         a = a + g1[i] * (t - c.trace_z[i]);
         b = b + g2[i] * (t - c.trace_gz[i]);
     }
-    for (j, [h0, h1, h2]) in comp.as_chunks::<3>().0.iter().enumerate() {
+    let coords = comp.as_chunks::<3>().0;
+    let (chunks, mask) = coords.split_at(coords.len().saturating_sub(1));
+    for (j, [h0, h1, h2]) in chunks.iter().enumerate() {
         a = a + g3[j] * (Fp3::new(*h0, *h1, *h2) - c.comp_z[j]);
     }
-    a * inv_z + b * inv_gz
+    let g = mask
+        .first()
+        .map_or(Fp3::ZERO, |[x, y, w]| Fp3::new(*x, *y, *w));
+    a * inv_z + b * inv_gz + g
 }
 
 /// D over L in natural order, extending the columns one coset at a time.
