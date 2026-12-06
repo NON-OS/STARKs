@@ -3,7 +3,7 @@
 A format 8 verifier in Python, standard library only, written from the
 protocol rather than ported line by line from the Rust. It exists to be read
 and to disagree: CI runs it against the gate's Rust check on the pinned
-attestation proofs and on mutants of them, and any difference in acceptance
+attestation and transfer proofs and on mutants of them, and any difference in acceptance
 or refusal class fails the build.
 
 | file | content | Rust counterpart |
@@ -21,6 +21,10 @@ or refusal class fails the build.
 | `differential.py` | the differential test | `nox_verify/src/bin/verify8_cases.rs` |
 | `poseidon2.py` | Poseidon2 width 8, the pool tree's node and EMPTY_ROOT | `stark8/src/poseidon2` |
 | `shield.py` | the note scheme's tagged hashes: nk, pk, cm, nf | `air8/src/shield/hash.rs` |
+| `transfer_layout.py` | the transfer AIR's columns, schedule and rule expressions | `air8/src/shield/layout.rs`, `expr.rs` |
+| `transfer_rules.py` | its row rules, in the engine's order | `air8/src/shield/program.rs`, `spend.rs`, `nullify.rs` |
+| `transfer_air.py` | the transfer AIR's constraints | `air8/src/shield/air.rs` |
+| `transfer8.py` | the pinned transfer proof and its known answers | `nox_verify::format8::verify_transfer` |
 | `kat.py` | every challenge drawn, against `kat.txt` | `air8/src/bin/emit_kat8.rs` |
 
 The attestation AIR's Poseidon constants are read from

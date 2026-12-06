@@ -191,6 +191,8 @@ jobs:
       - run: python3 ref/poseidon2.py
       # The note scheme's hashes, against the pinned vectors.
       - run: python3 ref/shield.py
+      # The pinned transfer proof: accepted, every draw reproduced.
+      - run: python3 ref/transfer8.py
 
   reproducible:
     name: format 8 builds, clean, reproducible

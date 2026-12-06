@@ -18,6 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import json  # noqa: E402
 
 from field import P  # noqa: E402
+from transfer8 import check as check_transfer  # noqa: E402
 from verify8 import check  # noqa: E402
 
 SPEC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "spec", "attest8")
@@ -59,6 +60,27 @@ def mutants(n, rng):
         yield f"w{i:04d}", proof, w
 
 
+def transfer_cases(n, rng):
+    """The pinned transfer proof, flips in its head and anywhere, and changed
+    words: a constrained one, a bound one, and a fee at 2^61."""
+    d = os.path.join(SPEC, "..", "transfer8")
+    proof = open(os.path.join(d, "proof.bin"), "rb").read()
+    words = json.load(open(os.path.join(d, "words.json")))["words"]
+    yield "transfer", proof, words
+    for i, at in enumerate((24, 6, 44)):
+        w = list(words)
+        w[at] = (w[at] + 1) % P
+        yield f"tw{i}", proof, w
+    w = list(words)
+    w[44] = 1 << 61
+    yield "tfee", proof, w
+    for i in range(n):
+        b = bytearray(proof)
+        at = rng.randrange(5, 6000) if i % 2 else rng.randrange(5, len(b))
+        b[at] ^= 1 << rng.randrange(8)
+        yield f"t{i:04d}", bytes(b), words
+
+
 def cls(reason):
     if reason is None:
         return "ok"
@@ -79,7 +101,8 @@ def main():
         print(__doc__.strip(), file=sys.stderr)
         sys.exit(2)
     n = int(sys.argv[2]) if len(sys.argv) > 2 else 48
-    cases = list(mutants(n, random.Random(8)))
+    rng = random.Random(8)
+    cases = list(mutants(n, rng)) + list(transfer_cases(max(n // 4, 4), rng))
     with tempfile.TemporaryDirectory() as d:
         for name, proof, words in cases:
             open(os.path.join(d, name + ".bin"), "wb").write(proof)
@@ -88,8 +111,9 @@ def main():
     rust = {l.split()[0]: rust_cls(l) for l in out.stdout.splitlines()}
     bad = 0
     for name, proof, words in cases:
-        ours = cls(check(proof, words))
-        if ours != rust.get(name) or (name in SLOTS and ours != "ok"):
+        ours = cls(check_transfer(proof, words) if len(words) == 66 else check(proof, words))
+        pinned = name in SLOTS or name == "transfer"
+        if ours != rust.get(name) or (pinned and ours != "ok"):
             print(f"DISAGREE {name}: reference {ours}, gate {rust.get(name)}")
             bad += 1
     accepted = sum(1 for v in rust.values() if v == "ok")
