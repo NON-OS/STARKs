@@ -82,9 +82,9 @@ pub fn at(c: &Claims, trace: &[Fp], comp: &[Fp], inv_z: Fp3, inv_gz: Fp3) -> Fp3
 pub fn over_l(c: &Claims, trace: &[Vec<Fp>], comp: &[Vec<Fp>], d: &Domains) -> Vec<Fp3> {
     let (n, bl) = (d.n(), 1usize << d.log_blowup);
     let w_l = Fp::root_of_unity(d.log_l());
-    let mut out = vec![Fp3::ZERO; n * bl];
-    let mut sigma = SHIFT;
-    for j in 0..bl {
+    // Each coset on its own, in parallel (`crate::par`).
+    let cosets = crate::par::map(bl, |j| {
+        let sigma = SHIFT * w_l.pow(j as u64);
         let t: Vec<Vec<Fp>> = trace.iter().map(|p| coset_evals(p, sigma, n)).collect();
         let h: Vec<Vec<Fp>> = comp.iter().map(|p| coset_evals(p, sigma, n)).collect();
         let mut xs = Vec::with_capacity(n);
@@ -104,12 +104,19 @@ pub fn over_l(c: &Claims, trace: &[Vec<Fp>], comp: &[Vec<Fp>], d: &Domains) -> V
                 .collect::<Vec<_>>(),
         );
         let (mut tr, mut hr) = (vec![Fp::ZERO; t.len()], vec![Fp::ZERO; h.len()]);
-        for k in 0..n {
-            tr.iter_mut().zip(&t).for_each(|(r, col)| *r = col[k]);
-            hr.iter_mut().zip(&h).for_each(|(r, col)| *r = col[k]);
-            out[j + bl * k] = at(c, &tr, &hr, iz[k], igz[k]);
+        (0..n)
+            .map(|k| {
+                tr.iter_mut().zip(&t).for_each(|(r, col)| *r = col[k]);
+                hr.iter_mut().zip(&h).for_each(|(r, col)| *r = col[k]);
+                at(c, &tr, &hr, iz[k], igz[k])
+            })
+            .collect::<Vec<_>>()
+    });
+    let mut out = vec![Fp3::ZERO; n * bl];
+    for (j, vals) in cosets.into_iter().enumerate() {
+        for (k, v) in vals.into_iter().enumerate() {
+            out[j + bl * k] = v;
         }
-        sigma = sigma * w_l;
     }
     out
 }

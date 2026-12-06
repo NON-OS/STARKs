@@ -14,7 +14,7 @@ use alloc::vec::Vec;
 /// Nonces a thread tries a round: a few milliseconds of hashing.
 const RUN: u64 = 1 << 14;
 
-fn threads() -> u64 {
+pub(crate) fn threads() -> u64 {
     std::env::var("NONOS_PROVER_THREADS")
         .ok()
         .and_then(|v| v.parse::<u64>().ok())
