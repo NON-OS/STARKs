@@ -58,7 +58,9 @@ pub fn exp2(x: f64) -> f64 {
     if !x.is_finite() || x < -1000.0 {
         return if x > 0.0 { f64::INFINITY } else { 0.0 };
     }
-    let i = x.floor();
+    // floor without std: truncate toward zero, then step down for negatives.
+    let t = x as i64;
+    let i = if (t as f64) > x { t - 1 } else { t } as f64;
     let f = (x - i) * core::f64::consts::LN_2;
     let (mut term, mut sum, mut k) = (1.0f64, 1.0f64, 1.0f64);
     while term > 1e-18 {
