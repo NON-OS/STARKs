@@ -1,0 +1,105 @@
+# NONOS Operating System (AGPL-3.0-or-later)
+"""Every T1 verifier figure, from the pinned proof (spec/t1), on titanoboa's
+local EVM: each Vyper part's execution gas and the Yul part beside it where
+one exists, the whole Vyper verifier's E, the call's calldata and the
+EIP-7623 total, and the prover's time and peak memory.
+
+    python3 evm/measure_t1.py [<t1_row binary>]
+
+Prints a Markdown table. Given t1lab's emit_t1_transfer binary (cargo build
+--release -p t1lab --bin emit_t1_transfer), it also proves spec/t1's
+statement at 1, 4 and 8 threads (NONOS_PROVER_THREADS) and reports each
+wall time and peak memory; the grinds use every thread, the rest of the
+prover one. Nothing leaves the machine: no network, no chain."""
+import json
+import os
+import subprocess
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tests"))
+import boa  # noqa: E402
+from eth_abi import encode  # noqa: E402
+from evm import deploy, gas  # noqa: E402
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+SPEC = os.path.join(ROOT, "..", "spec", "t1")
+PARTS = ["t1_replay", "t1_merkle", "t1_rows", "t1_deep", "t1_fri", "periodic_at", "p2_lane0",
+         "p2_lane1", "transitions", "rules_part1", "rules_part2", "rules_part3", "rules_part4",
+         "divisors_inv1", "divisors_inv2", "divisors"]
+
+
+def v(name):
+    return boa.load(os.path.join(ROOT, "vyper", name + ".vy"))
+
+
+def prover(binary, threads):
+    """Wall time and peak memory proving spec/t1's statement, the prover
+    alone in its own child; the proof must be spec/t1's."""
+    out = os.path.join(os.path.dirname(binary), f"t1-{threads}")
+    code = ("import os, resource, subprocess, sys, time; t = time.time(); "
+            "subprocess.run(sys.argv[1:], check=True, stdout=subprocess.DEVNULL, "
+            f"env={{**os.environ, 'NONOS_PROVER_THREADS': '{threads}'}}); "
+            "print(f'{time.time() - t:.2f} s, peak {resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss / 1024:.0f} MB')")
+    r = subprocess.run([sys.executable, "-c", code, binary, out], capture_output=True, text=True, check=True)
+    same = open(os.path.join(out, "proof.bin"), "rb").read() == open(os.path.join(SPEC, "proof.bin"), "rb").read()
+    return r.stdout.strip() + ("" if same else " (a different proof!)")
+
+
+def main():
+    proof = open(os.path.join(SPEC, "proof.bin"), "rb").read()
+    words = json.load(open(os.path.join(SPEC, "words.json")))["words"]
+    rows = []
+    alpha, z, gammas, betas, pos = (c := v("t1_replay")).replay(proof[:3002], words)
+    rows.append(("transcript", gas(c), None))
+    offs = (c := v("t1_merkle")).check(proof, pos)
+    y, _ = deploy("src/T1Merkle.sol", "T1Merkle")
+    y.check(proof, pos)
+    rows.append(("multiproofs, five trees", gas(c), gas(y)))
+    r = (c := v("t1_rows")).rows(proof[offs[130]:offs[130] + 11032], proof[offs[131]:offs[131] + 6040], offs, gammas)
+    rows.append(("DEEP row sums", gas(c), None))
+    es, tz, tgz = (c := v("t1_deep")).deep(proof[:3002], pos, z, gammas, r)
+    rows.append(("DEEP values", gas(c), None))
+    layers = b"".join(proof[offs[132 + l]:offs[132 + l] + 5416] for l in range(3))
+    (c := v("t1_fri")).fri(proof[2802:3002], layers, offs, pos, es, betas)
+    y, _ = deploy("src/T1Fri.sol", "T1Fri", via_ir=False)
+    y.fri(proof, list(offs), list(pos), list(es), list(betas))
+    rows.append(("FRI, 78 folds and the last layer", gas(c), gas(y)))
+    comp = 0
+    per = (c := v("periodic_at")).periodic(z)
+    comp += gas(c)
+    lanes = []
+    for n in ("p2_lane0", "p2_lane1"):
+        lanes.append((c := v(n)).lane(tz, tgz, per))
+        comp += gas(c)
+    acc, pw = (c := v("transitions")).transitions(lanes[0], lanes[1], per, tz, tgz, alpha)
+    comp += gas(c)
+    sets = [0] * 126
+    for k in range(1, 5):
+        sets, pw = (c := v(f"rules_part{k}")).part(tz, tgz, words, alpha, pw, sets)
+        comp += gas(c)
+    inv = []
+    for h in (1, 2):
+        inv.append((c := v(f"divisors_inv{h}")).inverses(z))
+        comp += gas(c)
+    (c := v("divisors")).rest(z, tz, acc, sets, pw, inv[0], inv[1])
+    rows.append(("composition at z", comp + gas(c), None))
+    ver = boa.load(os.path.join(ROOT, "vyper", "t1_verifier.vy"), [v(n).address for n in PARTS])
+    assert ver.verify(proof, words)
+    e = gas(ver)
+    data = bytes(4) + encode(["bytes", "uint256[66]"], [proof, words])
+    zero = data.count(0)
+    total = 21000 + max(4 * zero + 16 * (len(data) - zero) + e, 10 * zero + 40 * (len(data) - zero))
+    print("| part | Vyper gas | Yul gas | Vyper / Yul |\n|---|---:|---:|---:|")
+    for name, a, b in rows:
+        print(f"| {name} | {a:,} | {f'{b:,}' if b else ''} | {f'{a / b:.2f}' if b else ''} |")
+    print(f"| calls between parts, the proof's copy | {e - sum(a for _, a, _ in rows):,} | | |")
+    print(f"| **E, one verify call** | **{e:,}** | | |")
+    print(f"\nproof {len(proof):,} B; calldata {len(data):,} B ({zero:,} zero); "
+          f"EIP-7623 total {total:,} gas")
+    if len(sys.argv) > 1:
+        for n in (1, 4, 8):
+            print(f"prover, {n} threads on {os.cpu_count()} cores: {prover(sys.argv[1], n)}")
+
+
+if __name__ == "__main__":
+    main()
