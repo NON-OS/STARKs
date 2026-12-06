@@ -60,6 +60,53 @@ fn emit(e: &E, ops: &mut Vec<u16>, consts: &mut Vec<u64>) {
     }
 }
 
+/// A 256-bit word, given as its high and low halves, in decimal: Vyper reads
+/// a 64-digit hex literal as bytes32.
+fn decimal(hi: u128, lo: u128) -> String {
+    let mut limbs = [
+        (lo & 0xFFFF_FFFF_FFFF_FFFF) as u64,
+        (lo >> 64) as u64,
+        (hi & 0xFFFF_FFFF_FFFF_FFFF) as u64,
+        (hi >> 64) as u64,
+    ];
+    let mut digits = Vec::new();
+    while limbs.iter().any(|&l| l != 0) {
+        let mut rem = 0u128;
+        for l in limbs.iter_mut().rev() {
+            let cur = (rem << 64) | *l as u128;
+            *l = (cur / 10) as u64;
+            rem = cur % 10;
+        }
+        digits.push(b'0' + rem as u8);
+    }
+    if digits.is_empty() {
+        digits.push(b'0');
+    }
+    digits.reverse();
+    String::from_utf8(digits).unwrap_or_default()
+}
+
+/// Field elements four to a word, element i at bits 64 (i mod 4), so a table
+/// costs a quarter of the code it would one to a word.
+fn pack(v: &[String]) -> Vec<String> {
+    v.chunks(4)
+        .map(|c| {
+            let x: Vec<u64> = c.iter().map(|s| s.parse().expect("a number")).collect();
+            let lo = x
+                .iter()
+                .take(2)
+                .enumerate()
+                .fold(0u128, |a, (i, &e)| a | (e as u128) << (64 * i));
+            let hi = x
+                .iter()
+                .skip(2)
+                .enumerate()
+                .fold(0u128, |a, (i, &e)| a | (e as u128) << (64 * i));
+            decimal(hi, lo)
+        })
+        .collect()
+}
+
 fn array(name: &str, ty: &str, v: &[String]) -> String {
     format!(
         "{name}: constant({ty}[{}]) = [\n    {},\n]\n",
@@ -88,7 +135,7 @@ fn main() {
         .chunks(16)
         .map(|c| {
             let (lo, hi) = c.split_at(c.len().min(8));
-            format!("0x{:032x}{:032x}", half(hi), half(lo))
+            decimal(half(hi), half(lo))
         })
         .collect();
     let g = Fp::root_of_unity(air8::shield::layout::LOG_ROWS);
@@ -114,9 +161,18 @@ fn main() {
         sets.len()
     );
     println!("{}", array("PROG", "uint256", &packed));
-    println!("{}", array("CONSTS", "uint256", &consts_s));
+    println!(
+        "PROG_WORDS: constant(uint256) = {}\nCONSTS_WORDS: constant(uint256) = {}\nPOINTS_WORDS: constant(uint256) = {}\nPERIODIC_WORDS: constant(uint256) = {}\n",
+        packed.len(),
+        pack(&consts_s).len(),
+        pack(&pts).len(),
+        pack(&per_flat).len()
+    );
+    println!("# Index a copy of a table, not the table: Vyper rebuilds a constant array\n# in memory at every dynamic index.");
+    println!("# CONSTS, SET_POINTS and PERIODIC hold four field elements a word, low first.");
+    println!("{}", array("CONSTS", "uint256", &pack(&consts_s)));
     println!("{}", array("SET_START", "uint256", &starts));
-    println!("{}", array("SET_POINTS", "uint256", &pts));
+    println!("{}", array("SET_POINTS", "uint256", &pack(&pts)));
     println!("# Periodic columns: twelve of period 32, then two of period 64, low first.");
-    print!("{}", array("PERIODIC", "uint256", &per_flat));
+    print!("{}", array("PERIODIC", "uint256", &pack(&per_flat)));
 }

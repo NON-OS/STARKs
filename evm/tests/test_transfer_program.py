@@ -22,6 +22,8 @@ def constants():
     for name in ("PROG", "CONSTS", "SET_START", "SET_POINTS", "PERIODIC"):
         body = re.search(name + r": constant\(uint256\[\d+\]\) = \[(.*?)\]", src, re.S).group(1)
         out[name] = [int(x, 0) for x in body.replace("\n", "").split(",") if x.strip()]
+    for name in ("CONSTS", "SET_POINTS", "PERIODIC"):
+        out[name] = [(w >> (64 * i)) & (2**64 - 1) for w in out[name] for i in range(4)]
     return out
 
 
