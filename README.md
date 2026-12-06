@@ -47,12 +47,12 @@ soundness` prints every point.
 | system | point | queries | rate | summed, provable (Johnson radius, BCIKS20) | capacity heuristic¹ |
 |---|---|---:|---|---:|---:|
 | format 8 | every AIR within the caps (`spec/format8/params.txt`) | 54 | 2^-3 | **100.39 bits** | 182 bits |
-| format 7 | A, the wallet's default | 19 | 2^-6 | **78.05 bits** | 126 bits |
+| format 7 | A, the wallet's default | 19 | 2^-6 | **77.01 bits** | 126 bits |
 
 ¹ The capacity heuristic assumes the up-to-capacity proximity conjecture, which is disproved (ePrint
 2025/2046, 2026/782). It is shown for comparison only and is not a security level.
-| format 7 | A′ | 18 | 2^-6 | **78.08 bits** | 126 bits |
-| format 7 | B | 17 | 2^-6 | **77.95 bits** | 126 bits |
+| format 7 | A′ | 18 | 2^-6 | **77.14 bits** | 126 bits |
+| format 7 | B | 17 | 2^-6 | **76.66 bits** | 126 bits |
 | format 7 | attestation | 26 | 2^-6 | **78.29 bits** | 126 bits |
 
 Format 8's figure is proved in Lean over its caps (FORMAL, `formal/Formal/Stark/Soundness.lean`,
@@ -103,12 +103,12 @@ proof system ([docs/20-format8.md](docs/20-format8.md)); the transfer's format 8
 
 | | format 7 | format 8 |
 |---|---:|---:|
-| soundness, every round's error summed (Johnson radius, BCIKS20) | 77.95 to 78.29 bits | 100.39 bits |
+| soundness, every round's error summed (Johnson radius, BCIKS20) | 76.66 to 78.29 bits | 100.39 bits |
 | capacity heuristic (not a security level; its conjecture is disproved) | 126 bits | 182 bits |
 | zero knowledge | yes | yes |
 | attestation verifier | | 1.5 ms |
 | on-chain verifier (measurement instrument) | | 872,780 execution gas and 57.7 kB of calldata for an attestation-sized proof at the on-chain set ([docs/22](docs/22-format8-on-chain.md)) |
-| one transfer, one transaction | | 4,307,988 gas in Vyper, 3,108,223 in Yul, at 101.71 summed bits (computed; Lean proof pending) and 60.9 kB of calldata; 600k not reached ([docs/25](docs/25-t1-verifier.md)) |
+| one transfer, one transaction | | 4,307,988 gas in Vyper, 3,108,223 in Yul, at 101.71 summed bits (`Shield.T1.t1_summed_bits`) and 60.9 kB of calldata; 600k not reached ([docs/25](docs/25-t1-verifier.md)) |
 | reference verifier | | Python, run differentially against the gate in CI ([ref/](ref/README.md)) |
 
 The format 7 rows at 4 threads ran beside other compilation and read about 10 s slower than an idle

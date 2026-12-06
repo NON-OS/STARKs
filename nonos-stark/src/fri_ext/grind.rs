@@ -54,8 +54,10 @@ pub fn shape_accepts(n_queries: usize, grind_bits: u32) -> bool {
 
 /// How many chained searches the query grind is split into, on the launch
 /// transcript. `g` bits become this many grinds of `g - log2(GRIND_CHUNKS)`
-/// bits, each absorbed before the next is searched, so a retry of the query
-/// draw still costs `2^g` hashes on average; the time a prover waits is a sum
-/// of eight draws instead of one, and its spread a third of the mean's instead
-/// of all of it. A power of two.
+/// bits, each absorbed before the next is searched. An honest prover's work
+/// is their sum, `2^g`, and its wait has a third of the spread of one grind's.
+/// A prover that wants a fresh query draw keeps the first seven nonces and
+/// re-searches only the last, so a fresh draw costs `2^(g - 3)`: the grind is
+/// worth `g - 3` bits to soundness (NKA-2026-016, docs/12-soundness.md 3.5).
+/// A power of two.
 pub const GRIND_CHUNKS: u32 = 8;

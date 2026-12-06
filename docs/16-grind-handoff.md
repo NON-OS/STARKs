@@ -10,15 +10,16 @@ relayer or open-market worker can offer it and no prover has to depend on one.
 A verifier accepts a fixed set of parameter identities and nothing else. They differ only in
 the query count and the query grind; everything before the grind is identical.
 
-| shape | id byte | queries | grind | chunks x bits | query-phase bits | who grinds |
+| shape | id byte | queries | grind | chunks x bits | query-phase bits (grind credited at its last chunk) | who grinds |
 |---|---|---|---|---|---|---|
-| A | `0x01` | 19 | 28 | 8 x 25 | 80.8 | the prover |
-| A' | `0x02` | 18 | 31 | 8 x 28 | 81.0 | the prover, if its GPU is fast enough |
-| B | `0x03` | 17 | 33 | 8 x 30 | 80.2 | a helper, optionally |
+| A | `0x01` | 19 | 28 | 8 x 25 | 77.8 | the prover |
+| A' | `0x02` | 18 | 31 | 8 x 28 | 78.0 | the prover, if its GPU is fast enough |
+| B | `0x03` | 17 | 33 | 8 x 30 | 77.2 | a helper, optionally |
 
 Every other round is the same in all three (docs/12 Section 1), so the declared minimum of each
 shape is the smaller of its query phase and 80.1, the weakest round; summed over every round each
-shape is near 78 bits (`stark_params`).
+shape is near 77 bits (`stark_params`). The grind is credited at its last chunk's bits: a
+prover that wants a fresh draw keeps the first seven nonces (NKA-2026-016, docs/12 Section 3.5).
 
 ## Choosing late, and binding the choice
 
@@ -33,9 +34,9 @@ grind and the query draw then run on that state.
 **Why late choice is sound.**
 - A grind attempt is made against a state that already names its shape, so its work counts for
   that shape alone.
-- An attacker attempting shape s pays `2^g_s` hashes an attempt and succeeds with probability at
-  most `ε_s` for the query round. The best it can do is attempt the weakest shape every time, so
-  the query round is worth the minimum over the accepted shapes: 80.2 bits, shape B.
+- An attacker attempting shape s pays `2^(g_s - 3)` hashes a fresh draw (the last chained piece)
+  and succeeds with probability at most `ε_s` for the query round. The best it can do is attempt the weakest shape every time, so
+  the query round is worth the minimum over the accepted shapes: 77.2 bits, shape B.
 - Without the binding byte, one grind could be read under two shapes. With it, it cannot.
 
 ## The hand-off

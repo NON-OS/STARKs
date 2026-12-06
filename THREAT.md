@@ -40,9 +40,9 @@ region columns are committed. Each circuit has three guards:
 - tamper tests that change a public word, a lane, a path or a position and require the circuit itself to refuse;
 - a Lean model whose constants and wiring a test holds equal to the code.
 
-The figures are in [docs/12-soundness.md](docs/12-soundness.md): 80.8 bits on the query phase at
-point A and 80.1 bits for its weakest round, which summed over every round is 78.05 bits
-(`stark_params`). Format 8 ([docs/20](docs/20-format8.md)) is at 100.39 summed bits; its zero
+The figures are in [docs/12-soundness.md](docs/12-soundness.md): 77.8 bits on the query phase at
+point A, its weakest round once the chained query grind is credited at its last piece
+(NKA-2026-016), and 77.01 bits summed over every round (`stark_params`). Format 8 ([docs/20](docs/20-format8.md)) is at 100.39 summed bits; its zero
 knowledge covers Merkle paths by salting every leaf, its verifier is checked against a second one
 written from the specification (`ref/`), and its audit scope, with the test or theorem behind each
 figure, is [docs/23](docs/23-format8-audit.md).

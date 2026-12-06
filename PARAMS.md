@@ -45,12 +45,14 @@ node `compress(left, right)` (`PoolTree`).
 
 | point | queries | rate | query grind (8 chunks) | DEEP grind | fold grind | query capacity | weakest round | summed (Johnson radius, BCIKS20) | capacity heuristic |
 |---|---:|---|---:|---:|---:|---:|---:|---:|---:|
-| A | 19 | 2^-6 | 28 | 19 | 21 | 142 | 80.1 | 78.05 | 126 |
-| A′ | 18 | 2^-6 | 31 | 19 | 21 | 139 | 80.1 | 78.08 | 126 |
-| B | 17 | 2^-6 | 33 | 19 | 21 | 135 | 80.1 | 77.95 | 126 |
-| attestation | 26 | 2^-6 | 28 | 19 | 21 | 184 | 80.1 | 78.29 | 126 |
+| A | 19 | 2^-6 | 28, credited 25 | 19 | 21 | 139 | 77.8 (query) | 77.01 | 126 |
+| A′ | 18 | 2^-6 | 31, credited 28 | 19 | 21 | 136 | 78.0 (query) | 77.14 | 126 |
+| B | 17 | 2^-6 | 33, credited 30 | 19 | 21 | 132 | 77.2 (query) | 76.66 | 126 |
+| attestation | 26 | 2^-6 | 28, credited 25 | 19 | 21 | 181 | 80.1 (fold) | 78.29 | 126 |
 
-The summed column adds every round's error; the capacity heuristic caps the query capacity at a
+The query grind is searched as eight chained nonces of γ - 3 bits; a prover that wants a fresh
+query draw keeps the first seven and re-searches only the last, so the grind is credited at γ - 3
+(NKA-2026-016, `Shield.Outsourced.credited_query_phases`). The summed column adds every round's error; the capacity heuristic caps the query capacity at a
 fold's |F|/N over F_p², both by `stark_params`. The heuristic assumes the up-to-capacity proximity
 conjecture, which is disproved (ePrint 2025/2046, 2026/782): it is not a security level. Format 8
 (`spec/format8/params.txt`, [docs/20](docs/20-format8.md)) is at 100.39 summed bits.

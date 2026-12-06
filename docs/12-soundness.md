@@ -5,9 +5,9 @@ Lean theorem that decides it, and a figure that rests on a preprint or a conject
 Zero knowledge is its own file, [12-zero-knowledge.md](12-zero-knowledge.md).
 
 This page states format 7 round by round. Summed over every round, as `stark_params` computes,
-its points are at 77.95 to 78.29 bits (Johnson radius, BCIKS20), and the F_p² folds cap the capacity
+its points are at 76.66 to 78.29 bits (Johnson radius, BCIKS20, the chained query grind credited at γ - 3), and the F_p² folds cap the capacity
 heuristic at 126 bits;
-the 142 to 184 in Section 1 are query capacities. Format 8, at 100.39 summed bits, is
+the 132 to 181 in Section 1 are query capacities. Format 8, at 100.39 summed bits, is
 [20-format8.md](20-format8.md).
 
 ## 1. The points
@@ -17,12 +17,12 @@ at one of these points. The rate is ρ = 2^-(1+e) for extra blowup e = 5, so ρ 
 
 | point | queries q | query grind γ | capacity heuristic | statements |
 |---|---:|---:|---:|---|
-| A | 19 | 28 | 142 | transfer, transfer with not-before, claim, activity (the wallet's default) |
-| A′ | 18 | 31 | 139 | transfer, transfer with not-before, claim |
-| B | 17 | 33 | 135 | transfer, transfer with not-before, claim |
-| attestation | 26 | 28 | 184 | attestation |
+| A | 19 | 28 | 139 | transfer, transfer with not-before, claim, activity (the wallet's default) |
+| A′ | 18 | 31 | 136 | transfer, transfer with not-before, claim |
+| B | 17 | 33 | 132 | transfer, transfer with not-before, claim |
+| attestation | 26 | 28 | 181 | attestation |
 
-The capacity heuristic is q · log2(1/ρ) + γ, what the queries would give under the up-to-capacity
+The capacity heuristic is q · log2(1/ρ) + γ - 3 (the grind as credited, Section 3.5), what the queries would give under the up-to-capacity
 proximity conjecture. That conjecture is disproved (ePrint 2025/2046, 2026/782), so the column is
 not a security level. The provable figures are round by round, Section 2.
 
@@ -50,12 +50,13 @@ over 2^23, with proximity parameter m = 3 and challenges in F_p², is
 | out-of-domain point z | a root of a polynomial below 2^17 | none | above 110 | Section 3.1 |
 | DEEP coefficients | independent coefficients: an affine space, one line's error | 19 bits | 80.9 | `Shield.RoundByRound.independent_deep_grind_19` |
 | each FRI fold, radix 8 | a curve of degree 7 | 21 bits | 80.1 | `Shield.RoundByRound.radix8_fold_needs_21` |
-| query draw, point A | (7/48)^19 | 28 bits | 80.8 | `Shield.Launch` |
+| query draw, point A | (7/48)^19 | 28 bits, credited 25 | 77.8 | `Shield.Outsourced.credited_query_phases` |
 
-So point A's weakest round is 80.1 bits (the folds; 80.8 on the query phase), and **every round's
-error summed is 78.05 bits**: format 7's figure is 78, not 80. For A′ and B the weakest round is
-the smaller of the query phase and 80.1 ([16-grind-handoff.md](16-grind-handoff.md)), summed
-78.08 and 77.95. For the attestation the query phase is about 100 bits; summed, 78.29.
+So point A's weakest round is the query phase at 77.8 bits (the folds are at 80.1), and **every
+round's error summed is 77.01 bits**: format 7's figure is 77, not 80. For A′ and B the query
+phases are 78.0 and 77.2 ([16-grind-handoff.md](16-grind-handoff.md)), summed 77.14 and 76.66. For
+the attestation the query phase is 97.2 bits and the folds bind; summed, 78.29. Until NKA-2026-016
+these figures took the query grind at its full γ: 80.8 on A's query phase and 78.05 summed.
 
 **Under BCHKS25 (preprint, ePrint 2025/2055).** Ben-Sasson, Carmon, Haböck, Kopparty and Saraf
 (November 2025) prove a threshold linear in the domain. Under it a single line clears 87 bits and a
@@ -96,15 +97,22 @@ before each fold challenge lifts it to 80.1.
 
 Before the query positions are drawn, the prover finds nonces whose hashes with the transcript
 state have the grind's leading zero bits. Every query position is drawn after them, so a prover
-that wants different positions redoes the work: each attempt costs 2^γ hashes. γ is paid as 8
-chained searches of γ - 3 bits (`fri_ext::GRIND_CHUNKS`), each against the state with the previous
-nonce absorbed, so a retry still costs 2^γ, and only the prover's waiting time changes.
+that wants different positions redoes work. γ is paid as 8 chained searches of γ - 3 bits
+(`fri_ext::GRIND_CHUNKS`), each against the state with the previous nonce absorbed. An honest
+prover's work is the sum, 2^γ, but a prover that wants a fresh draw keeps the first seven nonces and
+re-searches only the last: each fresh set of positions costs it 2^(γ - 3) hashes. The query grind is
+therefore credited at γ - 3 bits (NKA-2026-016; `Shield.T1.Grind.credit`,
+`Shield.Outsourced.credited_query_phases`), and every figure on this page takes it so. Format 8
+searches each grind as one nonce, the positions squeezed from the state with it absorbed
+(`stark8::transcript`), and credits every grind in full (`Shield.T1.t1_grinds_count_in_full`).
+Either of the auditor's restoring fixes, a final piece of the full γ bits or three more bits on
+every piece, would raise format 7's credit back to γ.
 
 There is one set of query positions, drawn after the nonces and shared by FRI and the consistency
 check, so the grind applies to all of it.
 
 **Shapes and outsourced work.** A query at rate 2^-6 is worth 2.78 provable bits, so a query can be
-traded for about 2.8 bits of grind. A′ and B trade one and two queries for a longer grind, which a
+traded for about 2.8 bits of credited grind. A′ and B trade one and two queries for a longer grind, which a
 helper may search: the nonce is a function of public transcript state and the verifier checks it
 with one hash, so who finds it changes neither soundness nor what the proof reveals
 ([16-grind-handoff.md](16-grind-handoff.md)). `Shield.Outsourced` decides each shape's query

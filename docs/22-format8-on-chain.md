@@ -71,7 +71,7 @@ columns), 25-byte digests on the compact wire:
 
 | rate | q | proof B | floor gas | prover s | MB | bits |
 |---|---:|---:|---:|---:|---:|---|
-| 2^-6 | 26 | 66,153 | 2,730,740 | 7.7 | 50 | 101.71 summed, Johnson radius, BCIKS20 (computed; Lean proof pending) |
+| 2^-6 | 26 | 66,153 | 2,730,740 | 7.7 | 50 | 101.71 summed, Johnson radius, BCIKS20 (`Shield.T1.t1_summed_bits`) |
 | 2^-8 | 20 | 56,818 | 2,359,380 | 38.0 | 173 | 103.77 summed, Johnson radius, BCIKS20 |
 | 2^-10 | 16 | 51,309 | 2,139,290 | 58.1 | 667 | 103.75 summed, Johnson radius, BCIKS20 |
 | 2^-6, capacity heuristic² | 13 | 36,121 | 1,533,960 | 10.0 | 49 | not a security level |
