@@ -13,7 +13,7 @@ proof in `spec/t1` by `evm/tests/test_t1_verifier.py` on a local EVM; nothing is
 | FRI | radix 8, two folds, 64 last-layer coefficients (final degree 2^6) |
 | commitments | binary Keccak trees, digests cut to 25 bytes (`stark8::hash::Keccak25`) |
 | wire | compact, version 2: each distinct leaf once, one multiproof a tree |
-| soundness | 101.71 bits summed, Johnson radius, BCIKS20 ([docs/22](22-format8-on-chain.md)); decided in Lean, `Shield.T1.t1_summed_bits`, every grind one nonce and credited in full |
+| soundness | 101.708 summed bits, Johnson radius, BCIKS20, proved in Lean (`lean/Shield/T1.lean`, `t1_summed_bits`, no axioms); every grind one nonce and credited in full |
 
 `spec/t1/proof.bin` (58,660 bytes) is written by `t1lab`'s `emit_t1_transfer`, deterministically,
 with its words, every challenge drawn (`kat.txt`) and its shape. The reference verifier reads the
@@ -98,6 +98,16 @@ the least nonce (`stark8::grind`), so a proof's bytes do not depend on the core 
 reproduces `spec/t1` at one thread and at four. A grind's time is the statement's luck: about
 2^24 + 3 2^20 Keccak calls are expected, divided among the cores, and this statement's least
 nonces took 40.3M (its query nonce is 35,152,834). The rest of the prover runs on one core.
+
+| threads | measured, this statement | expected, any statement |
+|---:|---:|---:|
+| 1 | 19.09 s | 11.4 s |
+| 4 | 7.77 s | 5.7 s |
+| 8 (4 cores) | 9.12 s | 5.7 s |
+
+The expected column is the prover without grinds, 3.8 s on one core (`t1_row` at grinds 0), plus
+the expected 19.92M Keccak calls (2^24 + 3 2^20) at 2.64M a second a core, the rate the measured
+run implies, divided among the cores; past the core count, threads add nothing.
 
 ## 5. Against T1
 

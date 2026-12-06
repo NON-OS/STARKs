@@ -108,12 +108,29 @@ proof system ([docs/20-format8.md](docs/20-format8.md)); the transfer's format 8
 | zero knowledge | yes | yes |
 | attestation verifier | | 1.5 ms |
 | on-chain verifier (measurement instrument) | | 872,780 execution gas and 57.7 kB of calldata for an attestation-sized proof at the on-chain set ([docs/22](docs/22-format8-on-chain.md)) |
-| one transfer, one transaction | | 4,307,988 gas in Vyper, 3,108,223 in Yul, at 101.71 summed bits (`Shield.T1.t1_summed_bits`) and 60.9 kB of calldata; 600k not reached ([docs/25](docs/25-t1-verifier.md)) |
+| one transfer, one transaction | | 4,307,988 gas in Vyper, 3,108,223 in Yul, at 101.708 summed bits, proved in Lean (`lean/Shield/T1.lean`, no axioms), and 60.9 kB of calldata; 600k not reached ([docs/25](docs/25-t1-verifier.md)) |
 | reference verifier | | Python, run differentially against the gate in CI ([ref/](ref/README.md)) |
+| T1 prover, the pinned statement | | 19.09 s on 1 thread, 7.77 s on 4 (this statement's grinds ran long); expected 11.4 s and 5.7 s for any statement, 49 MB peak ([docs/25](docs/25-t1-verifier.md) section 4) |
 
 The format 7 rows at 4 threads ran beside other compilation and read about 10 s slower than an idle
 run (43 s for the transfer). CI runs the harness nightly, on demand and on release tags, and keeps
 the newest table as an artifact; this section is updated from it.
+
+## Format 7 and its consumers
+
+Format 7 is restated at 76.66 to 78.29 summed bits (its query grind is chained in eight pieces and
+credited at its last, NKA-2026-016, docs/12 section 3.5) and gets no transcript change; every
+consumer moves to format 8.
+
+| consumer | where | format 7 use | status |
+|---|---|---|---|
+| `nonos-stark` | this repository | the format 7 engine | kept for the consumers below; new statements are format 8 (`stark8`) |
+| `stark_proofs` | this repository | transfer, claim, activity and attestation circuits | moving to `air8` (transfer and attestation exist in format 8) |
+| `nox_prover` | this repository | the wallet's spend prover | moving to the format 8 transfer (`air8::shield`) |
+| `nox_verify` | this repository, pinned by kernel-full | boot and spawn gate verifier | carries format 8 beside it (`verify8`); the gate moves to format 8 attestation |
+| the v2 pool | L1-Shield | the Solidity verifier, point A | superseded by the v3 pool on the format 8 T1 verifier (L1-Shield 239500f) |
+| the v2 path | shield-core | wallet proving for the v2 pool | the v3 path proves with `stark8` and `air8`; v2 retires with the pool |
+| attestation | stark-attest | the format 7 attestation point, if used | to confirm in that repository |
 
 ## Security
 
