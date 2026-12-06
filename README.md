@@ -2,8 +2,8 @@
 
 # NØNOS Shield · STARK
 
-**The proof system behind private payments on Ethereum, and the circuits it proves: a
-transparent STARK over one 64-bit field, verified directly on chain.**
+**A transparent STARK over one 64-bit field, the private-payment and attestation circuits it
+proves, and the verifiers that check them: in Rust, in Python, in Lean and on chain.**
 
 Transparent STARK end to end · No wrap · No trusted setup · No pairing curve, no BN254 · One field · Machine-checked core
 
@@ -13,65 +13,112 @@ Transparent STARK end to end · No wrap · No trusted setup · No pairing curve,
 > **Testnet, pre-audit.** The pool and its verifier run on the Sepolia test network. Nothing here
 > has had an external audit. Do not put value you cannot lose behind it.
 
-<br/>
+## What it is
 
-| | |
+A payment in the pool is a proof that the spender owns two notes in the pool's tree, that their
+nullifiers are the ones published, and that the two new notes conserve value; an attestation is a
+proof that a measured image is enrolled. Each statement is an AIR, proved by a hash-based STARK and
+checked on chain by a verifier contract. Nothing rests on a setup ceremony, a pairing or an
+elliptic curve: soundness rests on the hash and on proximity gaps for Reed-Solomon codes.
+
+| | format 8 (current) |
 |---|---|
-| **Field** | Goldilocks, p = 2^64 − 2^32 + 1, with F_p² = F_p[X]/(X² − 7) for every challenge |
-| **Hash in the circuit** | Poseidon, width 8, rate 4, x^7, Cauchy MDS |
-| **Commitments** | Keccak-256 Merkle trees, 32-byte digests |
-| **Argument** | AIR over a two-row window, DEEP-FRI at radix 8, a two-round commitment for the copy constraint |
-| **Proof format** | format 7: one shared set of query paths, the parameter set's identity in a 40-byte header |
-| **On chain** | each payment's proof verified in Solidity by a compiled program image of its circuit |
-| **Notes to the payee** | sealed with X-Wing (ML-KEM-768 + X25519) and ChaCha20-Poly1305: post-quantum note privacy |
-| **Checked by** | Rust test suites with tamper tests and a cell-by-cell coverage audit, and a Lean core with no admitted proof |
+| **Field** | Goldilocks, p = 2^64 - 2^32 + 1; challenges in F_p^3 = F_p[X]/(X^3 - 2), about 2^192 elements |
+| **Argument** | AIR with constraints of any degree, a composition split into chunks, DEEP with one shared row sum, FRI at radix 8 |
+| **Commitments** | Keccak-256 Merkle trees (25-byte digests at T1), salted leaves, one multiproof a tree |
+| **Hash in the circuits** | Poseidon (attestation), Poseidon2 (transfer) |
+| **Zero knowledge** | masked composition and salted leaves ([docs/21](docs/21-format8-zk-wire.md)) |
+| **Engine** | `stark8`: `no_std`, no dependencies; the prover on every core, its bytes independent of the thread count |
+| **Notes to the payee** | X-Wing (ML-KEM-768 + X25519) and ChaCha20-Poly1305 (`note_seal`): post-quantum note privacy |
 
-## Contents
-
-- [What is proven](docs/00-what-is-proven.md): the statements, their public words, where each is verified
-- [Deployed](docs/00-deployed.md): the verifiers in service and what each pins
-- [Soundness](#soundness) and [Benchmarks](#benchmarks), below
-- [Tutorials](docs/00-tutorials.md): build, verify, prove, reproduce
-- [Repository](docs/00-repository.md): what each directory holds
-- [Security](#security)
-
----
-
-## Soundness
+## Security claim
 
 The figure that counts is **summed**: every round's error added (composition, out of domain, DEEP,
-one term per FRI fold, queries), each round charged under the Johnson-radius gaps bound of BCIKS20
-with challenges in the stated field. `stark_params` computes it; `cargo run -p stark_params --bin
-soundness` prints every point.
+each FRI fold, the queries), each charged under the Johnson-radius proximity gaps of BCIKS20 with
+challenges in F_p^3, every grind credited at what a re-drawing prover pays.
 
-| system | point | queries | rate | summed, provable (Johnson radius, BCIKS20) | capacity heuristic¹ |
-|---|---|---:|---|---:|---:|
-| format 8 | every AIR within the caps (`spec/format8/params.txt`) | 54 | 2^-3 | **100.39 bits** | 182 bits |
-| format 7 | A, the wallet's default | 19 | 2^-6 | **77.01 bits** | 126 bits |
+| set | queries | rate | summed bits | proved by |
+|---|---:|---|---:|---|
+| format 8, every AIR within its caps | 54 | 2^-3 | **100.39** | `stark_params`, FORMAL `format8_sum_100` |
+| T1, one transfer in one transaction | 26 | 2^-6 | **101.708** | `lean/Shield/T1.lean`, `t1_summed_bits`, no axioms |
 
-¹ The capacity heuristic assumes the up-to-capacity proximity conjecture, which is disproved (ePrint
-2025/2046, 2026/782). It is shown for comparison only and is not a security level.
-| format 7 | A′ | 18 | 2^-6 | **77.14 bits** | 126 bits |
-| format 7 | B | 17 | 2^-6 | **76.66 bits** | 126 bits |
-| format 7 | attestation | 26 | 2^-6 | **78.29 bits** | 126 bits |
+The capacity heuristic (182 and 180 bits) assumes the up-to-capacity proximity conjecture, which
+is disproved (ePrint 2025/2046, 2026/782); it is printed for comparison and is not a security
+level. The DEEP batch's one named assumption is first in the audit scope
+([docs/23](docs/23-format8-audit.md), [docs/27](docs/27-deep-delta.md)). Format 7, the previous
+system, is at 76.66 to 78.29 summed bits; see [Format 7 and its consumers](#format-7-and-its-consumers).
 
-Format 8's figure is proved in Lean over its caps (FORMAL, `formal/Formal/Stark/Soundness.lean`,
-`format8_sum_100`, `format8_sum_all`). Format 7 draws its challenges from F_p², which caps each fold
-near 2^-80 and the sum near 78 bits however many queries it makes; it stays deployed on the test
-network and is superseded by format 8. Its round-by-round arithmetic is in
-[docs/12-soundness.md](docs/12-soundness.md) and `lean/Shield`; format 8's in
-[docs/20-format8.md](docs/20-format8.md).
+## Verifier gas, one transfer in one transaction (T1)
 
-"Post-quantum" in this repository means one thing: the privacy of the notes sealed to a payee.
+Measured on a local EVM by `python3 evm/measure_t1.py`, which regenerates every figure
+([docs/25](docs/25-t1-verifier.md)). E is execution gas; the total is EIP-7623's
+21,000 + max(4z + 16n + E, 10z + 40n) over the call's 60,612 bytes of calldata.
+
+| | Vyper | Yul |
+|---|---:|---:|
+| transcript | 109,712 | 64,156 |
+| multiproofs, 4 trees | 883,264 | 468,635 |
+| DEEP | 631,420 | 378,202 |
+| FRI, 52 folds and the last layer | 689,349 | 471,443 |
+| composition at z | 589,427 | 418,921 |
+| calls between parts | 171,527 | 134,763 |
+| **E** | **3,074,699** | **1,936,120** |
+| **total, EIP-7623** | **4,039,271** | **2,900,692** |
+
+The T1 prover: 11.80 s on one thread and 3.32 s on four for the pinned statement, 11.4 s and 3.1 s
+expected for any, 49 MB peak.
+
+## Build, prove, verify
+
+    # build and test the format 8 engine, circuits and verifier gate
+    cargo build --release --workspace
+    cargo test --release -p stark8 -p air8 -p nox_verify
+
+    # prove the pinned T1 transfer on four threads, byte for byte spec/t1
+    cargo build --release -p t1lab --bin emit_t1_transfer
+    NONOS_PROVER_THREADS=4 target/release/emit_t1_transfer out/t1 && diff -r spec/t1 out/t1
+
+    # verify it with the reference verifier, and a pinned attestation
+    python3 ref/t1.py
+    python3 ref/verify8.py spec/attest8/kernel/proof.bin spec/attest8/kernel/publics.json
+
+    # verify it on a local EVM, Vyper and Yul, and print every gas figure
+    pip install -r evm/requirements.txt
+    (cd evm && python -m pytest -q) && python3 evm/measure_t1.py target/release/emit_t1_transfer
+
+    # the soundness of every set, and the Lean core
+    cargo run -p stark_params --bin soundness
+    (cd lean && lake build)
+
+More in [docs/00-tutorials.md](docs/00-tutorials.md): a browser verifier, a wallet's proof, a
+reproducible release build.
+
+## Repository
+
+| path | what it holds |
+|---|---|
+| [`stark8/`](stark8/README.md) | the format 8 engine |
+| [`air8/`](air8/README.md) | the format 8 circuits: transfer, attestation |
+| [`evm/`](evm/README.md) | the T1 verifier in Vyper and in Yul, the attestation verifier in Solidity, their tests |
+| [`ref/`](ref/README.md) | the reference verifier in Python, run differentially against the gate |
+| [`lean/`](lean/README.md) | the machine-checked core: soundness arithmetic, encodings, wiring |
+| [`stark_params/`](stark_params/README.md) | the soundness calculator |
+| [`nox_verify/`](nox_verify/README.md), [`nox_verify_wasm/`](nox_verify_wasm/README.md) | the verify-only gate, native and in a browser |
+| [`t1lab/`](t1lab/README.md) | the T1 measurements and the pinned T1 proof's emitter |
+| [`note_seal/`](note_seal/README.md) | the payee's sealed note data |
+| [`spec/`](spec/README.md) | pinned proofs, words, known answers and parameter sets |
+| [`ci/`](ci/README.md) | generators and checks CI runs |
+| [`nonos-stark/`](nonos-stark/README.md), [`stark_proofs/`](stark_proofs/README.md), `nox_prover/`, `ocean/` | format 7: engine, circuits, wallet prover, Zig client |
+| [`docs/`](docs/00-repository.md) | the specification, one subject a file |
 
 ## Benchmarks
 
 Measured on a 4-core, 15 GB Linux machine with `python3 ci/bench.py --root .`, which proves one
 transfer and one attestation at 1, 2 and 4 threads and under 2, 4 and 8 GB address-space limits,
 reads each prover's own peak resident memory, and times a clean and an incremental build. A memory
-limit is `RLIMIT_AS`, which counts reserved as well as resident pages. Format 8 is the successor
-proof system ([docs/20-format8.md](docs/20-format8.md)); the transfer's format 8 circuit is in
-[docs/24](docs/24-transfer-air.md).
+limit is `RLIMIT_AS`, which counts reserved as well as resident pages. The format 7 rows at 4
+threads ran beside other compilation and read about 10 s slower than an idle run. CI runs the
+harness nightly, on demand and on release tags, and keeps the newest table as an artifact.
 
 <!-- bench:begin -->
 | statement | threads | memory limit | prover time | peak RSS | proof size |
@@ -101,25 +148,11 @@ proof system ([docs/20-format8.md](docs/20-format8.md)); the transfer's format 8
 | incremental, one engine file touched | 54 s |
 <!-- bench:end -->
 
-| | format 7 | format 8 |
-|---|---:|---:|
-| soundness, every round's error summed (Johnson radius, BCIKS20) | 76.66 to 78.29 bits | 100.39 bits |
-| capacity heuristic (not a security level; its conjecture is disproved) | 126 bits | 182 bits |
-| zero knowledge | yes | yes |
-| attestation verifier | | 1.5 ms |
-| on-chain verifier (measurement instrument) | | 872,780 execution gas and 57.7 kB of calldata for an attestation-sized proof at the on-chain set ([docs/22](docs/22-format8-on-chain.md)) |
-| one transfer, one transaction | | 4,039,271 gas in Vyper, 2,900,692 in Yul, at 101.708 summed bits, proved in Lean (`lean/Shield/T1.lean`, no axioms), and 60.6 kB of calldata; 600k not reached ([docs/25](docs/25-t1-verifier.md)) |
-| reference verifier | | Python, run differentially against the gate in CI ([ref/](ref/README.md)) |
-| T1 prover, the pinned statement | | 11.80 s on 1 thread, 3.32 s on 4; expected 11.4 s and 3.1 s for any statement, 49 MB peak ([docs/25](docs/25-t1-verifier.md) section 4) |
-
-The format 7 rows at 4 threads ran beside other compilation and read about 10 s slower than an idle
-run (43 s for the transfer). CI runs the harness nightly, on demand and on release tags, and keeps
-the newest table as an artifact; this section is updated from it.
-
 ## Format 7 and its consumers
 
-Format 7 is restated at 76.66 to 78.29 summed bits (its query grind is chained in eight pieces and
-credited at its last, NKA-2026-016, docs/12 section 3.5) and gets no transcript change; every
+Format 7 draws its challenges from F_p^2, which caps each fold near 2^-80; it is restated at 76.66
+to 78.29 summed bits (its query grind is chained in eight pieces and credited at its last,
+NKA-2026-016, [docs/12](docs/12-soundness.md) section 3.5) and gets no transcript change. Every
 consumer moves to format 8.
 
 | consumer | where | format 7 use | status |
@@ -135,7 +168,8 @@ consumer moves to format 8.
 ## Security
 
 Report a vulnerability privately through this repository's **Security** tab ("Report a
-vulnerability"), not in a public issue.
+vulnerability"), not in a public issue. The threat model is [THREAT.md](THREAT.md), the audit
+scope [docs/23](docs/23-format8-audit.md).
 
 ## License
 
