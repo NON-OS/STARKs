@@ -86,14 +86,16 @@ def verify(air, pr, p, rec=lambda name, v: None):
         rec("gamma", x)
     try:
         layer0 = fri.verify(pr, SHIFT, d["log_l"], d["folds"], p["queries"],
-                            p["commit_grind"], p["query_grind"], p["log_arity"], t, rec)
+                            p["commit_grind"], p["query_grind"], p["log_arity"], t, rec,
+                            p.get("digest_bytes", 32))
     except ValueError as e:
         return str(e)
     m, ln = 1 << (d["log_l"] - 3), d["log_l"]
     for (pos, vals), q in zip(layer0, pr["queries"]):
         for name, root in (("trace", pr["trace_root"]), ("comp", pr["comp_root"])):
             salt, row, path = q[name]
-            if not merkle.verify(root, pos, merkle.leaf(salt, row), path, ln, p["log_arity"]):
+            dig = p.get("digest_bytes", 32)
+            if not merkle.verify(root, pos, merkle.leaf(salt, row, dig), path, ln, p["log_arity"], dig):
                 return "path"
         x = base(SHIFT * pow(root_of_unity(ln), pos, P))
         tr, cr = q["trace"][1], q["comp"][1]

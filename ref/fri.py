@@ -26,7 +26,7 @@ def leaf_row(values):
 
 
 def verify(pr, shift, log_n, folds, queries, commit_grind, query_grind, log_arity, t,
-           rec=lambda name, v: None):
+           rec=lambda name, v: None, dig=32):
     """Replay FRI on transcript t. Returns each query's (position, layer-0
     leaf values), or raises ValueError naming the refusal."""
     betas = []
@@ -48,8 +48,8 @@ def verify(pr, shift, log_n, folds, queries, commit_grind, query_grind, log_arit
         for l, (salt, values, path) in enumerate(q["fri"]):
             m = 1 << (log - 3)
             i, k = idx % m, idx // m
-            h = merkle.leaf(salt, leaf_row(values))
-            if not merkle.verify(pr["fri_roots"][l], i, h, path, log - 3, log_arity):
+            h = merkle.leaf(salt, leaf_row(values), dig)
+            if not merkle.verify(pr["fri_roots"][l], i, h, path, log - 3, log_arity, dig):
                 raise ValueError("fri path")
             if expected is not None and expected != values[k]:
                 raise ValueError("fold")
