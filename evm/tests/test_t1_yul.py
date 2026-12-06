@@ -78,3 +78,26 @@ def test_fri_agrees_and_costs(chain):
     bad[2802:2810] = (2**64 - 1).to_bytes(8, "big")
     with boa.reverts():
         yul.fri(bytes(bad), offs, pos, es, betas)
+
+
+def test_deep_agrees_and_costs(chain):
+    pr, offs, pos, es, betas = chain
+    import json
+    words = json.load(open(os.path.join(SPEC, "words.json")))["words"]
+    load = lambda n: boa.load(os.path.join(ROOT, "vyper", n))  # noqa: E731
+    _, z, gammas, _, _ = load("t1_replay.vy").replay(pr[:3002], words)
+    yul, size = deploy("src/T1Deep.sol", "T1Deep", via_ir=False)
+    got = yul.deep(pr, offs, pos, list(z), list(gammas))
+    ga = gas(yul)
+    assert list(got) == es
+    rows, deep = load("t1_rows.vy"), load("t1_deep.vy")
+    r = rows.rows(pr[offs[130]:offs[130] + 11032], pr[offs[131]:offs[131] + 6040], offs, gammas)
+    gb = rows._computation.get_gas_used()
+    deep.deep(pr[:3002], pos, z, gammas, r)
+    gb += deep._computation.get_gas_used()
+    print(f"\nDEEP: Yul {ga} gas ({size} B), Vyper {gb} gas, Vyper / Yul {gb / ga:.2f}")
+    for at in (offs[3] + 16, offs[26 + 3] + 40, 60):
+        bad = bytearray(pr)
+        bad[at:at + 8] = (2**64 - 1).to_bytes(8, "big")
+        with boa.reverts():
+            yul.deep(bytes(bad), offs, pos, list(z), list(gammas))
