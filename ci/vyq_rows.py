@@ -10,7 +10,6 @@ ROWS_HEAD = f'''
 @view
 def rows(trace: Bytes[{REGION[0]}], comp: Bytes[{REGION[1]}], offs: uint256[{OFFS}], gammas: uint256[330]) -> uint256[{9 * Q}]:
     out: uint256[{9 * Q}] = empty(uint256[{9 * Q}])
-    u: uint256[3] = empty(uint256[3])
     for k: uint256 in range({Q}):
 '''
 
@@ -41,11 +40,17 @@ def body():
                 break
             out.append(f"{pad}c{i}: uint256 = (h{q} >> {192 - 64 * r}) & M")
             out.append(f"{pad}assert c{i} < P, \"canonical\"")
-    out += [f"{pad}x{c} = x{c} % P" for c in range(3)]
+    # Each chunk's product with its gamma, inline and unreduced: a
+    # coordinate below 2^131, and x below 2^136 with all of them.
     for j in range(K):
-        g = ", ".join(f"gammas[{3 * (2 * W + j) + c}]" for c in range(3))
-        out.append(f"{pad}u[0], u[1], u[2] = f3.mul3({g}, c{3 * j}, c{3 * j + 1}, c{3 * j + 2})")
-        out += [f"{pad}x{c} = unsafe_add(x{c}, u[{c}])" for c in range(3)]
+        g0, g1, g2 = (f"gammas[{3 * (2 * W + j) + c}]" for c in range(3))
+        h0, h1, h2 = (f"c{3 * j + c}" for c in range(3))
+        out += [f"{pad}x0 = unsafe_add(x0, unsafe_add(unsafe_mul({g0}, {h0}), "
+                f"unsafe_mul(2, unsafe_add(unsafe_mul({g1}, {h2}), unsafe_mul({g2}, {h1})))))",
+                f"{pad}x1 = unsafe_add(x1, unsafe_add(unsafe_add(unsafe_mul({g0}, {h1}), unsafe_mul({g1}, {h0})), "
+                f"unsafe_mul(2, unsafe_mul({g2}, {h2}))))",
+                f"{pad}x2 = unsafe_add(x2, unsafe_add(unsafe_add(unsafe_mul({g0}, {h2}), unsafe_mul({g1}, {h1})), "
+                f"unsafe_mul({g2}, {h0})))"]
     for c in range(3):
         out.append(f"{pad}out[unsafe_add(r, {c})] = x{c} % P")
         out.append(f"{pad}out[unsafe_add(r, {3 + c})] = y{c} % P")

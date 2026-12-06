@@ -54,7 +54,14 @@ def deep(proof: Bytes[4313], pos: uint256[26], z: uint256[3], gammas: uint256[33
         c2: uint256 = (t >> 64) & M
         assert c0 < P and c1 < P and c2 < P, "canonical"
         j: uint256 = unsafe_mul(3, i)
-        u0, u1, u2 = f3.mul3(gammas[j], gammas[unsafe_add(j, 1)], gammas[unsafe_add(j, 2)], c0, c1, c2)
+        # gamma_i times the claim, inline and unreduced: each coordinate below
+        # 2^131, and the 110 of them below 2^138.
+        g0: uint256 = gammas[j]
+        g1: uint256 = gammas[unsafe_add(j, 1)]
+        g2: uint256 = gammas[unsafe_add(j, 2)]
+        u0 = unsafe_add(unsafe_mul(g0, c0), unsafe_mul(2, unsafe_add(unsafe_mul(g1, c2), unsafe_mul(g2, c1))))
+        u1 = unsafe_add(unsafe_add(unsafe_mul(g0, c1), unsafe_mul(g1, c0)), unsafe_mul(2, unsafe_mul(g2, c2)))
+        u2 = unsafe_add(unsafe_add(unsafe_mul(g0, c2), unsafe_mul(g1, c1)), unsafe_mul(g2, c0))
         if i < 51:
             tz[j] = c0
             tz[unsafe_add(j, 1)] = c1
