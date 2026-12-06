@@ -61,7 +61,8 @@ checked against its Vyper counterpart's output, end to end on `spec/t1` and on t
 
 The call's calldata is 60,612 bytes, 2,185 of them zero. At EIP-7623 the transaction costs
 21,000 + max(4z + 16n + E, 10z + 40n): **4,039,271** gas in Vyper, **2,900,692** in Yul; execution
-binds, not the floor. Vyper is more than 15% over Yul, so both are reported.
+binds, not the floor. Vyper is more than 15% over Yul, so both are reported. The floor binds once
+E is at most 1,415,358; [28-gas-floor.md](28-gas-floor.md) measures the distance opcode by opcode.
 
 The cost is Vyper's, not the arithmetic's. Every dynamic array index is bounds-checked and every
 `+` and `*` overflow-checked, so the parts use unchecked operations with their bounds written
