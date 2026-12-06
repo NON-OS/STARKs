@@ -77,3 +77,21 @@ fold coset: per query 7 more trace rows (7 × 51 × 8 = 2,856 bytes) and 7 more 
 (7 × 27 × 8 = 1,512), against about 600 bytes saved (layer 0's path and leaf, three levels off two
 paths): about 3.8 kB more a query. Folding by 16 or 32 grows each FRI leaf to 384 or 768 bytes to
 save one or two paths of about 250 bytes. Neither is built.
+
+**WHIR, measured and rejected.** WHIR at the Johnson radius rests on published results: mutual
+correlated agreement for Reed–Solomon codes by Bordage, Chiesa, Guan and Manzur (CCC 2026, ePrint
+2025/2051), Theorem 5 (Haböck, ePrint 2025/2110, is a sketch only). `t1lab/src/whir` proves and
+verifies it and states every round's error (`sound.rs`); `whir_row` runs it beside FRI on one
+polynomial of the transfer's proximity test (degree 2^12, rate 2^-6), both at 100 summed bits:
+
+| test | queries per round | bytes |
+|---|---|---:|
+| FRI, radix 8, three layers (Johnson radius, BCIKS20) | 26 | 28,940 |
+| WHIR, k = 4, two rounds (Johnson radius, BCGM) | 26, 18 | 27,738 |
+| WHIR, k = 3, three rounds | 26, 21, 17 | 28,795 |
+| WHIR, k = 2, four rounds | 26, 24, 21, 19 | 32,307 |
+
+The best saves 1.2 kB, 4% of the proximity test. On the whole transfer proof, composed from
+these parts and the measured proof rather than run end to end, about 64,055 bytes against 65,257:
+about 2.66M against 2.69M floor gas. Its rounds keep long paths, since each domain only halves.
+
