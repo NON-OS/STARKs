@@ -109,9 +109,34 @@ def rows():
     return out
 
 
+def inv():
+    """Per query at x, for y = z and gz (h = 0, 1): d = x - y0, adj(x - y)
+    and N(x - y), from y's parts at 0x7900 + 192 h; N's running product
+    (Montgomery's trick) in run."""
+    pad, out = " " * 20, []
+    for h in range(2):
+        yh = 0x7900 + 192 * h
+        y = lambda n: f"mload({yh + 32 * n})"
+        out += [f"{pad}{{",
+                f"{pad}    let d := addmod(x, sub({PX}, {y(0)}), {PX})",
+                f"{pad}    let e0 := addmod(mulmod(d, d, {PX}), {y(3)}, {PX})",
+                f"{pad}    let e1 := addmod({y(4)}, mulmod(d, {y(1)}, {PX}), {PX})",
+                f"{pad}    let e2 := addmod({y(5)}, mulmod(d, {y(2)}, {PX}), {PX})",
+                f"{pad}    let n := addmod(mulmod(d, e0, {PX}), sub({PX}, mulmod(2, addmod(mulmod({y(1)}, e2, {PX}), "
+                f"mulmod({y(2)}, e1, {PX}), {PX}), {PX})), {PX})",
+                f"{pad}    let i := add(shl(1, k), {h})",
+                f"{pad}    mstore(add(0x5000, shl(5, i)), n)",
+                f"{pad}    mstore(add(0x7000, shl(5, i)), run)",
+                f"{pad}    let c := add(0x5800, mul(96, i))",
+                f"{pad}    mstore(c, e0) mstore(add(c, 32), e1) mstore(add(c, 64), e2)",
+                f"{pad}    run := mulmod(run, n, {PX})",
+                f"{pad}}}"]
+    return out
+
+
 def text():
     tbl = "\n".join(f"            mstore({0x1000 + 32 * i}, {v})" for i, v in enumerate(TBL))
-    return HEAD.substitute(tbl=tbl, rows="\n".join(rows()), claims="\n".join(claims()), offs=OFFS, pos=POS, z=Z, gam=GAM, noffs=t1shape.OFFS,
+    return HEAD.substitute(tbl=tbl, inv="\n".join(inv()), rows="\n".join(rows()), claims="\n".join(claims()), offs=OFFS, pos=POS, z=Z, gam=GAM, noffs=t1shape.OFFS,
                            shift=SHIFT, delta=GAM + 96 * (W + K), ngam=3 * (W + K + 1), g12=pow(7, (P - 1) >> 12, P), q=Q, w=W, w2=2 * W,
                            n=2 * W + K, qq=2 * Q)
 

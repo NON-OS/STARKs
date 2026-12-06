@@ -331,24 +331,46 @@ contract T1Deep {
             // adj = (d^2 - 2 y1 y2, 2 y2^2 + d y1, y1^2 + d y2), N = d adj0 - 2 (y1
             // adj2 + y2 adj1), nonzero as y is off the domain.
             {
+                // y = z and gz, and the parts of adj that depend on y alone, once:
+                // at 0x7900 + 192 h, y0, y1, y2, p - 2 y1 y2, 2 y2^2, y1^2.
+                for { let h := 0 } lt(h, 2) { h := add(h, 1) } {
+                    let s := 1
+                    if h { s := 17492915097719143606 }
+                    let y0 := mulmod(calldataload(4324), s, 0xFFFFFFFF00000001)
+                    let y1 := mulmod(calldataload(add(4324, 32)), s, 0xFFFFFFFF00000001)
+                    let y2 := mulmod(calldataload(add(4324, 64)), s, 0xFFFFFFFF00000001)
+                    let yh := add(0x7900, mul(192, h))
+                    mstore(yh, y0) mstore(add(yh, 32), y1) mstore(add(yh, 64), y2)
+                    mstore(add(yh, 96), sub(0xFFFFFFFF00000001, mulmod(2, mulmod(y1, y2, 0xFFFFFFFF00000001), 0xFFFFFFFF00000001)))
+                    mstore(add(yh, 128), mulmod(2, mulmod(y2, y2, 0xFFFFFFFF00000001), 0xFFFFFFFF00000001))
+                    mstore(add(yh, 160), mulmod(y1, y1, 0xFFFFFFFF00000001))
+                }
                 let run := 1
                 for { let k := 0 } lt(k, 26) { k := add(k, 1) } {
                     let p := calldataload(add(3492, shl(5, k)))
                     let x := mulmod(7, mload(add(0x1000, shl(5, and(p, 63)))), 0xFFFFFFFF00000001)
                     x := mulmod(x, mload(add(0x1000, shl(5, add(64, and(shr(6, p), 63))))), 0xFFFFFFFF00000001)
                     x := mulmod(x, mload(add(0x1000, shl(5, add(128, shr(12, p))))), 0xFFFFFFFF00000001)
-                    for { let h := 0 } lt(h, 2) { h := add(h, 1) } {
-                        let s := 1
-                        if h { s := 17492915097719143606 }
-                        let y0 := mulmod(calldataload(4324), s, 0xFFFFFFFF00000001)
-                        let y1 := mulmod(calldataload(add(4324, 32)), s, 0xFFFFFFFF00000001)
-                        let y2 := mulmod(calldataload(add(4324, 64)), s, 0xFFFFFFFF00000001)
-                        let d := addmod(x, sub(0xFFFFFFFF00000001, y0), 0xFFFFFFFF00000001)
-                        let e0 := addmod(mulmod(d, d, 0xFFFFFFFF00000001), sub(0xFFFFFFFF00000001, mulmod(2, mulmod(y1, y2, 0xFFFFFFFF00000001), 0xFFFFFFFF00000001)), 0xFFFFFFFF00000001)
-                        let e1 := addmod(mulmod(2, mulmod(y2, y2, 0xFFFFFFFF00000001), 0xFFFFFFFF00000001), mulmod(d, y1, 0xFFFFFFFF00000001), 0xFFFFFFFF00000001)
-                        let e2 := addmod(mulmod(y1, y1, 0xFFFFFFFF00000001), mulmod(d, y2, 0xFFFFFFFF00000001), 0xFFFFFFFF00000001)
-                        let n := addmod(mulmod(d, e0, 0xFFFFFFFF00000001), sub(0xFFFFFFFF00000001, mulmod(2, addmod(mulmod(y1, e2, 0xFFFFFFFF00000001), mulmod(y2, e1, 0xFFFFFFFF00000001), 0xFFFFFFFF00000001), 0xFFFFFFFF00000001)), 0xFFFFFFFF00000001)
-                        let i := add(shl(1, k), h)
+                    {
+                        let d := addmod(x, sub(0xFFFFFFFF00000001, mload(30976)), 0xFFFFFFFF00000001)
+                        let e0 := addmod(mulmod(d, d, 0xFFFFFFFF00000001), mload(31072), 0xFFFFFFFF00000001)
+                        let e1 := addmod(mload(31104), mulmod(d, mload(31008), 0xFFFFFFFF00000001), 0xFFFFFFFF00000001)
+                        let e2 := addmod(mload(31136), mulmod(d, mload(31040), 0xFFFFFFFF00000001), 0xFFFFFFFF00000001)
+                        let n := addmod(mulmod(d, e0, 0xFFFFFFFF00000001), sub(0xFFFFFFFF00000001, mulmod(2, addmod(mulmod(mload(31008), e2, 0xFFFFFFFF00000001), mulmod(mload(31040), e1, 0xFFFFFFFF00000001), 0xFFFFFFFF00000001), 0xFFFFFFFF00000001)), 0xFFFFFFFF00000001)
+                        let i := add(shl(1, k), 0)
+                        mstore(add(0x5000, shl(5, i)), n)
+                        mstore(add(0x7000, shl(5, i)), run)
+                        let c := add(0x5800, mul(96, i))
+                        mstore(c, e0) mstore(add(c, 32), e1) mstore(add(c, 64), e2)
+                        run := mulmod(run, n, 0xFFFFFFFF00000001)
+                    }
+                    {
+                        let d := addmod(x, sub(0xFFFFFFFF00000001, mload(31168)), 0xFFFFFFFF00000001)
+                        let e0 := addmod(mulmod(d, d, 0xFFFFFFFF00000001), mload(31264), 0xFFFFFFFF00000001)
+                        let e1 := addmod(mload(31296), mulmod(d, mload(31200), 0xFFFFFFFF00000001), 0xFFFFFFFF00000001)
+                        let e2 := addmod(mload(31328), mulmod(d, mload(31232), 0xFFFFFFFF00000001), 0xFFFFFFFF00000001)
+                        let n := addmod(mulmod(d, e0, 0xFFFFFFFF00000001), sub(0xFFFFFFFF00000001, mulmod(2, addmod(mulmod(mload(31200), e2, 0xFFFFFFFF00000001), mulmod(mload(31232), e1, 0xFFFFFFFF00000001), 0xFFFFFFFF00000001), 0xFFFFFFFF00000001)), 0xFFFFFFFF00000001)
+                        let i := add(shl(1, k), 1)
                         mstore(add(0x5000, shl(5, i)), n)
                         mstore(add(0x7000, shl(5, i)), run)
                         let c := add(0x5800, mul(96, i))
