@@ -51,16 +51,16 @@ checked against its Vyper counterpart's output, end to end on `spec/t1` and on t
 
 | part | Vyper | Yul | Vyper / Yul |
 |---|---:|---:|---:|
-| transcript | 109,712 | 64,156 | 1.71 |
+| transcript | 109,712 | 50,875 | 2.16 |
 | multiproofs, 4 trees | 883,264 | 425,539 | 2.08 |
-| DEEP: row sums and values | 631,420 | 338,242 | 1.87 |
+| DEEP: row sums and values | 631,420 | 330,562 | 1.91 |
 | FRI, 52 folds and the last layer (64 coefficients) | 689,349 | 417,883 | 1.65 |
 | composition at z | 589,427 | 383,358 | 1.54 |
 | calls between parts, the proof's copy | 171,527 | 113,158 | |
-| **E, one verify call** | **3,074,699** | **1,742,336** | **1.76** |
+| **E, one verify call** | **3,074,699** | **1,721,375** | **1.79** |
 
 The call's calldata is 60,612 bytes, 2,185 of them zero. At EIP-7623 the transaction costs
-21,000 + max(4z + 16n + E, 10z + 40n): **4,039,271** gas in Vyper, **2,706,908** in Yul; execution
+21,000 + max(4z + 16n + E, 10z + 40n): **4,039,271** gas in Vyper, **2,685,947** in Yul; execution
 binds, not the floor. Vyper is more than 15% over Yul, so both are reported. The floor binds once
 E is at most 1,415,358; [28-gas-floor.md](28-gas-floor.md) measures the distance opcode by opcode.
 
