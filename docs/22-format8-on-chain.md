@@ -62,6 +62,17 @@ core at 2.3 GHz:
 Prover times vary with the grinds' luck (a 24-bit grind averages 6.7 s); rate 2^-12 breaks the
 256 MB budget. Floor gas counts the 1,826-byte record as nonzero and binds while E < 24n + 6z.
 
+On the transfer AIR itself (`python3 t1lab/table.py <release dir> - transfer`; 2^12 rows, 53
+columns), 25-byte digests on the compact wire:
+
+| rate | q | proof B | floor gas | prover s | MB | bits |
+|---|---:|---:|---:|---:|---:|---|
+| 2^-6 | 26 | 66,153 | 2,730,740 | 7.7 | 50 | 101.71 summed |
+| 2^-8 | 20 | 56,818 | 2,359,380 | 38.0 | 173 | 103.77 summed |
+| 2^-10 | 16 | 51,309 | 2,139,290 | 58.1 | 667 | 103.75 summed |
+| 2^-6, conjectured | 13 | 36,121 | 1,533,960 | 10.0 | 49 | 102 at capacity only |
+| 2^-8, conjectured | 10 | 31,183 | 1,337,160 | 19.1 | 173 | 104 at capacity only |
+
 **Digest length.** A Merkle commitment binds while no collision is found; with 25-byte digests a
 collision takes about 2^100 hash evaluations, the target. Leaves and nodes are Keccak-256 cut to
 25 bytes (`stark8::hash::Keccak25`), the cut bytes zero and never sent; the transcript is unchanged.
