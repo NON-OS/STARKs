@@ -15,9 +15,9 @@ NK 4, PK 5. A tree node is the untagged truncated permutation `node(l, r)`, at a
 |---|---|---:|
 | nk | `H_NK(sk)`, sk four elements | 1 |
 | pk | `H_PK(nk)` | 1 |
-| cm | `H_CM(v, a_0..a_4, pk, rho)`, a in five 32-bit limbs | 4 |
+| cm | `H_CM(pk, v, a_0..a_4, rho)`, a in five 32-bit limbs | 4 |
 | nf | `H_NF(nk, cm, pos)`, pos the leaf position | 3 |
-| nf of a dummy | `H_NF_DUMMY(seed)` | 1 |
+| nf of a dummy | `H_NF_DUMMY(seed, 0, 0, 0, 0, 0)`, nf's shape | 3 |
 
 ## 2. Layout
 

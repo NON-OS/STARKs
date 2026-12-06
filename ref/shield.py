@@ -42,7 +42,7 @@ def pk(nk_):
 
 def cm(v, asset, pk_, rho):
     """asset: five 32-bit limbs, low first; zero for ETH."""
-    return sponge(CM, [v] + list(asset) + list(pk_) + list(rho))
+    return sponge(CM, list(pk_) + [v] + list(asset) + list(rho))
 
 
 def nf(nk_, cm_, pos):
@@ -50,7 +50,7 @@ def nf(nk_, cm_, pos):
 
 
 def nf_dummy(seed):
-    return sponge(NF_DUMMY, seed)
+    return sponge(NF_DUMMY, list(seed) + [0] * 5)
 
 
 def main():

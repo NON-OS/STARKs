@@ -48,11 +48,13 @@ pub fn pk(nk: &Digest) -> Digest {
 /// A note's asset as five 32-bit limbs, low first: an address, or zero for ETH.
 pub type Asset = [Fp; 5];
 
-/// A note's commitment: value, asset, holder tag, blinding.
+/// A note's commitment: holder tag, value, asset, blinding. The holder tag
+/// comes first, so the circuit absorbs it straight from the permutation that
+/// computed it.
 pub fn cm(v: u64, a: &Asset, pk: &Digest, rho: &Digest) -> Digest {
-    let mut x = alloc::vec![Fp::new(v)];
+    let mut x = pk.to_vec();
+    x.push(Fp::new(v));
     x.extend_from_slice(a);
-    x.extend_from_slice(pk);
     x.extend_from_slice(rho);
     sponge(CM, &x)
 }
@@ -66,7 +68,10 @@ pub fn nf(nk: &Digest, cm: &Digest, pos: u64) -> Digest {
     sponge(NF, &x)
 }
 
-/// A dummy input's nullifier.
+/// A dummy input's nullifier: nf's shape, the seed in nk's place and zeros
+/// for cm and pos, under its own tag.
 pub fn nf_dummy(seed: &Digest) -> Digest {
-    sponge(NF_DUMMY, seed)
+    let mut x = seed.to_vec();
+    x.extend_from_slice(&[Fp::ZERO; 5]);
+    sponge(NF_DUMMY, &x)
 }

@@ -7,9 +7,9 @@ overwritten by each chunk of four and a permutation after each, the output lanes
 
 | value | inputs | tag |
 |---|---|---:|
-| cm | v, asset (five 32-bit limbs, low first), pk, rho | 1 |
+| cm | pk, v, asset (five 32-bit limbs, low first), rho | 1 |
 | nf | nk, cm, pos | 2 |
-| nf of a dummy | seed | 3 |
+| nf of a dummy | seed, then five zeros (nf's length) | 3 |
 | nk | sk | 4 |
 | pk | nk | 5 |
 
