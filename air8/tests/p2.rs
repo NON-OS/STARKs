@@ -82,18 +82,14 @@ fn message(k: usize) -> [Fp; 4] {
 }
 
 fn trace(start: [Fp; 8]) -> (Vec<Vec<Fp>>, [Fp; 4]) {
-    let n = 1usize << LOG_ROWS;
-    let mut cols = vec![vec![Fp::ZERO; n]; 12];
+    let mut cols = vec![Vec::new(); 12];
     let mut s = start;
     let mut digest = [Fp::ZERO; 4];
-    for row in 0..n {
+    for row in 0..1usize << LOG_ROWS {
         let (k, r) = (row / PERIOD, row % PERIOD);
         let m = message(k + 1);
-        for j in 0..8 {
-            cols[j][row] = s[j];
-        }
-        for j in 0..4 {
-            cols[8 + j][row] = m[j];
+        for (col, v) in cols.iter_mut().zip(s.iter().chain(m.iter())) {
+            col.push(*v);
         }
         if r < OUT {
             s = p2::step(&s, r);
