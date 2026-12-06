@@ -232,6 +232,9 @@ contract T1Merkle {
                 if iszero(eq(mload(qr), and(calldataload(add(base, r)), 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00000000000000))) { revert(0, 0) }
             }
             if iszero(eq(at, plen)) { revert(0, 0) }
+            // The static array's ABI encoding is its words: return them as they
+            // stand, not through a copy.
+            return(out, 3456)
         }
     }
 }

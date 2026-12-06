@@ -417,6 +417,9 @@ contract T1Deep {
                 mstore(add(out, 64), addmod(addmod(e2, u2, 0xFFFFFFFF00000001), mload(add(row, 256)), 0xFFFFFFFF00000001))
             }
             if bad { revert(0, 0) }
+            // The static array's ABI encoding is its words: return them as they
+            // stand, not through a copy.
+            return(es, 2496)
         }
     }
 }

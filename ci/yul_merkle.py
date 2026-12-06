@@ -91,6 +91,9 @@ $sort
                 if iszero(eq(mload(qr), and(calldataload(add(base, r)), $m))) { revert(0, 0) }
             }
             if iszero(eq(at, plen)) { revert(0, 0) }
+            // The static array's ABI encoding is its words: return them as they
+            // stand, not through a copy.
+            return(out, $outb)
         }
     }
 }

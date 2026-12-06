@@ -112,6 +112,9 @@ $words
             for { let k := 0 } lt(k, $q) { k := add(k, 1) } {
                 mstore(add(out, add($at_pos, shl(5, k))), and(shr(192, squeeze(s, k)), $lmask))
             }
+            // The static array's ABI encoding is its words: return them as they
+            // stand, not through a copy.
+            return(out, $outb)
         }
     }
 }

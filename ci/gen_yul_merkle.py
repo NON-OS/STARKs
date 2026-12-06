@@ -55,7 +55,7 @@ def text():
                      for i, j in cmp)
     cases = "\n".join(f"                case {t} {{ d := {DEPTHS[t]} lw := {WIDTHS[t]} r := {ROOTS[t]} }}"
                       for t in range(TREES))
-    return BODY.substitute(keys=hex(KEYS), leaf=hex(LEAF), queue=hex(QUEUE), queue1=hex(QUEUE + 32), trees=TREES, ncmp=len(cmp), q=Q, noffs=OFFS, head=HEAD, first=FIRST, m=M,
+    return BODY.substitute(outb=32 * OFFS, keys=hex(KEYS), leaf=hex(LEAF), queue=hex(QUEUE), queue1=hex(QUEUE + 32), trees=TREES, ncmp=len(cmp), q=Q, noffs=OFFS, head=HEAD, first=FIRST, m=M,
                            cases=cases, sort=sort)
 
 

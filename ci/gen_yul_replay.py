@@ -30,9 +30,10 @@ def words():
 
 
 def text():
+    assert 0x80 + 32 * (6 + 3 * GAMMAS + 3 * FOLDS + Q) <= 0x3000, "the scratch starts past the output array"
     src = open(os.path.join(ROOT, "evm", "vyper", "t1_consts.vy")).read()
     c = dict(re.findall(r"^(\w+): constant\(\w+\) = (\w+)$", src, re.M))
-    return BODY.substitute(words=words(), prefix=c["PREFIX"], per=c["PERIODIC_DIGEST"], rows=c["ROWSETS_DIGEST"],
+    return BODY.substitute(outb=32 * (6 + 3 * GAMMAS + 3 * FOLDS + Q), words=words(), prefix=c["PREFIX"], per=c["PERIODIC_DIGEST"], rows=c["ROWSETS_DIGEST"],
                            sinv=c["SHIFT_INV"], nout=6 + 3 * GAMMAS + 3 * FOLDS + Q, head1=HEAD + 1,
                            at_tz=AT["TRACE_Z"], at_tgz=AT["TRACE_GZ"], at_cz=AT["COMP_Z"], tw=24 * W, cw=24 * K,
                            at_dn=AT["DEEP_NONCE"], at_fr=AT["FRI_ROOTS"], at_cn=AT["COMMIT_NONCES"],
