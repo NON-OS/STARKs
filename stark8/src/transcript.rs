@@ -40,6 +40,12 @@ impl Transcript {
         }
     }
 
+    /// The chain's current state, for a verifier that starts from a constant
+    /// prefix (an on-chain one holds the state after the fixed absorbs).
+    pub fn state(&self) -> Digest {
+        self.state
+    }
+
     pub fn absorb(&mut self, data: &[u8]) {
         self.state = hash(&self.state, 0, data);
         self.counter = 0;
