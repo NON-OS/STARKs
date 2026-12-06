@@ -18,14 +18,14 @@ import os
 from gen_vyper_sort import network
 from t1shape import DEPTHS, FIRST, HEAD, OFFS, Q, ROOTS, TREES, WIDTHS
 from vygen import ROOT, emit
-from yul_merkle import BODY
+from yul_merkle import BODY, KEYS, TREE
 
 OUT = os.path.join(ROOT, "evm", "src", "T1Merkle.sol")
 M = "0x" + "FF" * 25 + "00" * 7
 # Scratch past the output array (0x80, OFFS words): the sorted keys, one
 # leaf's bytes, then the queue.
-KEYS = 0x80 + 32 * OFFS
-LEAF = KEYS + 32 * Q
+KEYS_AT = 0x80 + 32 * OFFS
+LEAF = KEYS_AT + 32 * Q
 QUEUE = LEAF + 32 * -(-max(WIDTHS) // 32)
 
 
@@ -50,13 +50,18 @@ def text():
     assert Q <= 32, "a key's low five bits name its query"
     cmp = pruned(Q)
     pad = " " * 20
-    sort = "\n".join(f"{pad}{{ let a := mload({KEYS + 32 * i}) let b := mload({KEYS + 32 * j}) "
-                     f"if gt(a, b) {{ mstore({KEYS + 32 * i}, b) mstore({KEYS + 32 * j}, a) }} }}"
+    sort = "\n".join(f"{pad}{{ let a := mload({KEYS_AT + 32 * i}) let b := mload({KEYS_AT + 32 * j}) "
+                     f"if gt(a, b) {{ mstore({KEYS_AT + 32 * i}, b) mstore({KEYS_AT + 32 * j}, a) }} }}"
                      for i, j in cmp)
-    cases = "\n".join(f"                case {t} {{ d := {DEPTHS[t]} lw := {WIDTHS[t]} r := {ROOTS[t]} }}"
-                      for t in range(TREES))
-    return BODY.substitute(outb=32 * OFFS, keys=hex(KEYS), leaf=hex(LEAF), queue=hex(QUEUE), queue1=hex(QUEUE + 32), trees=TREES, ncmp=len(cmp), q=Q, noffs=OFFS, head=HEAD, first=FIRST, m=M,
-                           cases=cases, sort=sort)
+    common = dict(keys=hex(KEYS_AT), leaf=hex(LEAF), queue=hex(QUEUE), queue1=hex(QUEUE + 32), m=M, q=Q)
+    trees = []
+    for tr in range(TREES):
+        d = DEPTHS[tr]
+        keys = KEYS.substitute(common, dmask=(1 << d) - 1, sort=sort) if tr == 0 or d != DEPTHS[tr - 1] else ""
+        trees.append("            {\n" + TREE.substitute(common, ft=FIRST + tr, qt=Q * tr, dtop=1 << d, r=ROOTS[tr],
+                                                         lw=WIDTHS[tr], keysblock=keys) + "            }")
+    return BODY.substitute(outb=32 * OFFS, keys=hex(KEYS_AT), treesbody="\n".join(trees), leaf=hex(LEAF),
+                           queue=hex(QUEUE), trees=TREES, ncmp=len(cmp), q=Q, noffs=OFFS, head=HEAD)
 
 
 if __name__ == "__main__":
