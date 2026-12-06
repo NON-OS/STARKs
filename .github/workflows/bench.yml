@@ -1,0 +1,31 @@
+# NONOS Operating System (AGPL-3.0-or-later)
+# The benchmark table, apart from the verdict: it takes the longest, and
+# only the newest commit's table matters, so a newer push replaces it.
+
+name: bench
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: bench
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  bench:
+    name: benchmark table
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      # Prover time and peak memory by threads and memory limit, proof sizes,
+      # clean and incremental builds, on the hosted 4-core runner; the README's
+      # benchmark section is updated from this table.
+      - run: python3 ci/bench.py --root . | tee -a "$GITHUB_STEP_SUMMARY"
