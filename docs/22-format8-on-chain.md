@@ -44,3 +44,25 @@ queries remain, each opening about four trees. With a 1,762-byte record, the flo
 both change the commitment). One transfer in one transaction under 600k total is out of reach at
 100 provable bits; what binds is the calldata floor times the query count times the bytes a query
 opens.
+
+## Levers, measured
+
+`t1lab/` proves, encodes, decodes and verifies each setting on the attestation circuit (13 columns,
+2^9 rows), queries the fewest that give 100 summed bits with grinds of 24 (queries), 20 (each fold)
+and 20 (DEEP), and records the prover's time and peak memory (`python3 t1lab/table.py`). On a Xeon
+core at 2.3 GHz:
+
+| rate | q | digest | wire | proof B | floor gas | prover s | MB |
+|---|---:|---:|---|---:|---:|---:|---:|
+| 2^-8 | 20 | 32 | version 1 | 54,797 | 2,278,870 | 9.3 | 23 |
+| 2^-8 | 20 | 25 | compact | 36,234 | 1,539,080 | 2.9 | 23 |
+| 2^-10 | 16 | 25 | compact | 32,891 | 1,405,600 | 12.1 | 85 |
+| 2^-12 | 13 | 25 | compact | 30,265 | 1,300,410 | 33.3 | 333 |
+
+Prover times vary with the grinds' luck (a 24-bit grind averages 6.7 s); rate 2^-12 breaks the
+256 MB budget. Floor gas counts the 1,826-byte record as nonzero and binds while E < 24n + 6z.
+
+**Digest length.** A Merkle commitment binds while no collision is found; with 25-byte digests a
+collision takes about 2^100 hash evaluations, the target. Leaves and nodes are Keccak-256 cut to
+25 bytes (`stark8::hash::Keccak25`), the cut bytes zero and never sent; the transcript is unchanged.
+This is a commitment change and is not part of the pinned set.

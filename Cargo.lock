@@ -862,6 +862,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "t1lab"
+version = "0.0.0"
+dependencies = [
+ "air8",
+ "stark8",
+ "stark_params",
+]
+
+[[package]]
 name = "thiserror"
 version = "2.0.21"
 source = "registry+https://github.com/rust-lang/crates.io-index"

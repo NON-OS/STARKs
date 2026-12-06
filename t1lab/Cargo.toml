@@ -1,0 +1,12 @@
+[package]
+name = "t1lab"
+version = "0.0.0"
+edition = "2021"
+license = "AGPL-3.0-or-later"
+publish = false
+description = "Measurements toward one transfer in one transaction: each lever proved, encoded and verified"
+
+[dependencies]
+stark8 = { path = "../stark8" }
+air8 = { path = "../air8" }
+stark_params = { path = "../stark_params" }
