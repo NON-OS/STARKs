@@ -188,6 +188,20 @@ jobs:
       # A kernel and a bootloader link it: nothing may reach for std.
       - run: cargo build --release -p stark8 --lib --target x86_64-unknown-none
 
+  reference:
+    name: reference verifier, differential
+    needs: hygiene
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      # The Python reference (standard library only) and the gate's Rust
+      # check must accept the pinned proofs and agree on every mutant.
+      - run: cargo build --release -p nox_verify --bin verify8_cases
+      - run: python3 ref/differential.py target/release/verify8_cases 96
+
   fuzz8:
     name: fuzz the format 8 decoder and verifier
     needs: hygiene
