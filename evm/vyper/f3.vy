@@ -40,12 +40,15 @@ def sub3(a0: uint256, a1: uint256, a2: uint256, b0: uint256, b1: uint256, b2: ui
 @internal
 @view
 def pow_p(b: uint256, e: uint256) -> uint256:
-    """b^e mod p by the modexp precompile."""
+    """b^e mod p by the modexp precompile, with a fixed gas stipend: three
+    32-byte operands cost at most 336 gas (EIP-2565), and a constant stipend
+    keeps the call clear of the GAS opcode, which ERC-7562 restricts during
+    validation."""
     out: Bytes[32] = raw_call(
         0x0000000000000000000000000000000000000005,
         concat(convert(32, bytes32), convert(32, bytes32), convert(32, bytes32),
                convert(b, bytes32), convert(e, bytes32), convert(P, bytes32)),
-        max_outsize=32, is_static_call=True)
+        max_outsize=32, gas=20000, is_static_call=True)
     return convert(out, uint256)
 
 
