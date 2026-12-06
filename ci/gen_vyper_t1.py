@@ -21,15 +21,16 @@ from transcript import Transcript, be64  # noqa: E402
 from transfer_air import TransferAir  # noqa: E402
 
 OUT = os.path.join(ROOT, "evm", "vyper", "t1_consts.vy")
-SET = {"log_blowup": 6, "queries": 26, "query_grind": 24, "commit_grind": 20,
-       "deep_grind": 20, "final_log": 6, "log_arity": 1}
 KEYS = ("log_blowup", "queries", "query_grind", "commit_grind", "deep_grind", "final_log", "log_arity")
+# The set, as spec/t1/shape.txt records it.
+SET = {k: int(v) for k, v in (ln.split() for ln in open(os.path.join(ROOT, "spec", "t1", "shape.txt"))) if k in KEYS}
 DIG = 25
 
 
 def shape():
+    """The counts the encoding depends on; the set's own values are SET."""
     path = os.path.join(ROOT, "spec", "t1", "shape.txt")
-    return {k: int(v) for k, v in (ln.split() for ln in open(path))}
+    return {k: int(v) for k, v in (ln.split() for ln in open(path)) if k not in SET or k in ("queries", "log_arity")}
 
 
 def text():

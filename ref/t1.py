@@ -18,12 +18,14 @@ from transfer_air import TransferAir  # noqa: E402
 from verify8 import params  # noqa: E402
 
 SPEC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "spec", "t1")
-T1 = {"log_blowup": 6, "queries": 26, "query_grind": 24, "commit_grind": 20,
-      "deep_grind": 20, "final_log": 6, "log_arity": 1, "digest_bytes": 25}
 
 
 def shape():
     return {k: int(v) for k, v in (ln.split() for ln in open(os.path.join(SPEC, "shape.txt")))}
+
+
+# The set, as spec/t1/shape.txt records it, with 25-byte digests.
+T1 = {k: shape()[k] for k in ("log_blowup", "queries", "query_grind", "commit_grind", "deep_grind", "final_log", "log_arity")} | {"digest_bytes": 25}
 
 
 def check(proof, words, rec=lambda name, v: None):
