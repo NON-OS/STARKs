@@ -187,3 +187,39 @@ def test_the_periodic_columns_and_divisors_agree_and_cost():
         g.append(gas(i1) + gas(i2) + gas(rest))
     assert out[0] == out[1]
     print(f"divisors: Yul {g[0]} gas, Vyper {g[1]} gas, Vyper / Yul {g[1] / g[0]:.2f}")
+
+
+YUL_PARTS = [("T1Replay", False, True), ("T1Merkle", True, True), ("T1Deep", False, True), ("T1Fri", False, True),
+             ("T1Periodic", False, False), ("T1Lane0", False, False), ("T1Lane1", False, False),
+             ("T1Transitions", False, False)] + [(f"T1Rules{k}", False, False) for k in range(1, 6)] + [
+             ("T1Inverses1", False, False), ("T1Inverses2", False, False), ("T1Rest", False, False)]
+
+
+@pytest.fixture(scope="module")
+def yul_verifier():
+    from evm import deploy_args
+    parts = [deploy(f"src/{n}.sol", n, via_ir=ir, optimize=opt)[0].address for n, ir, opt in YUL_PARTS]
+    return deploy_args("src/T1VerifierYul.sol", "T1VerifierYul", [parts])
+
+
+def test_the_yul_verifier_accepts_and_costs(yul_verifier):
+    import json
+    from eth_abi import encode
+    pr = proof()
+    words = json.load(open(os.path.join(SPEC, "words.json")))["words"]
+    assert yul_verifier.verify(pr, words)
+    e = gas(yul_verifier)
+    data = bytes(4) + encode(["bytes", "uint256[66]"], [pr, words])
+    z = data.count(0)
+    total = 21000 + max(4 * z + 16 * (len(data) - z) + e, 10 * z + 40 * (len(data) - z))
+    print(f"\nT1 verify, Yul: E {e}, EIP-7623 total {total}")
+
+
+@pytest.mark.parametrize("at", [5, 100, 2000, 2700, 2900, 3100, 20000, 45000, 64673])
+def test_the_yul_verifier_refuses_a_flipped_byte(yul_verifier, at):
+    import json
+    words = json.load(open(os.path.join(SPEC, "words.json")))["words"]
+    bad = bytearray(proof())
+    bad[at] ^= 1
+    with boa.reverts():
+        yul_verifier.verify(bytes(bad), words)

@@ -32,3 +32,18 @@ def deploy(path, name, via_ir=True, optimize=True):
 def gas(contract):
     """Execution gas of the contract's last call."""
     return contract._computation.get_gas_used()
+
+
+def deploy_args(path, name, args):
+    """deploy, with constructor arguments, by the IR pipeline."""
+    from eth_abi import encode
+    solcx.install_solc(SOLC)
+    out = solcx.compile_files(
+        [os.path.join(ROOT, path)], output_values=["abi", "bin"], solc_version=SOLC,
+        optimize=True, optimize_runs=200, via_ir=True, base_path=ROOT, allow_paths=[ROOT],
+    )
+    c = out[next(k for k in out if k.endswith(":" + name))]
+    ctor = next(x for x in c["abi"] if x["type"] == "constructor")
+    types = [i["type"] for i in ctor["inputs"]]
+    addr, _ = boa.env.deploy_code(bytecode=bytes.fromhex(c["bin"]) + encode(types, args))
+    return boa.loads_abi(json.dumps(c["abi"]), name=name).at(addr)

@@ -28,6 +28,13 @@ PARTS = ["t1_replay", "t1_merkle", "t1_rows", "t1_deep", "t1_fri", "periodic_at"
          "divisors_inv1", "divisors_inv2", "divisors"]
 
 
+# Each Yul part: its contract, whether by the IR pipeline, whether optimized.
+YUL = ([("T1Replay", False, True), ("T1Merkle", True, True), ("T1Deep", False, True), ("T1Fri", False, True),
+        ("T1Periodic", False, False), ("T1Lane0", False, False), ("T1Lane1", False, False),
+        ("T1Transitions", False, False)] + [(f"T1Rules{k}", False, False) for k in range(1, 6)]
+       + [("T1Inverses1", False, False), ("T1Inverses2", False, False), ("T1Rest", False, False)])
+
+
 def v(name):
     return boa.load(os.path.join(ROOT, "vyper", name + ".vy"))
 
@@ -86,7 +93,23 @@ def main():
         inv.append((c := v(f"divisors_inv{h}")).inverses(z))
         comp += gas(c)
     (c := v("divisors")).rest(z, tz, acc, sets, pw, inv[0], inv[1])
-    rows.append(("composition at z", comp + gas(c), None))
+    comp += gas(c)
+    ycomp = 0
+    y = {n: deploy(f"src/{n}.sol", n, via_ir=False, optimize=False)[0] for n, _, _ in YUL[4:]}
+    per = y["T1Periodic"].periodic(z)
+    ycomp += gas(y["T1Periodic"])
+    ls = [y[f"T1Lane{i}"].lane(tz, tgz, per) for i in (0, 1)]
+    ycomp += gas(y["T1Lane0"]) + gas(y["T1Lane1"])
+    acc, pw = y["T1Transitions"].transitions(ls[0], ls[1], per, tz, tgz, alpha)
+    ycomp += gas(y["T1Transitions"])
+    sets = [0] * 126
+    for k in range(1, 6):
+        sets, pw = y[f"T1Rules{k}"].part(tz, tgz, words, alpha, pw, sets)
+        ycomp += gas(y[f"T1Rules{k}"])
+    inv = [y[f"T1Inverses{h}"].inverses(z) for h in (1, 2)]
+    ycomp += gas(y["T1Inverses1"]) + gas(y["T1Inverses2"])
+    y["T1Rest"].rest(z, tz, acc, sets, pw, inv[0], inv[1])
+    rows.append(("composition at z", comp, ycomp + gas(y["T1Rest"])))
     ver = boa.load(os.path.join(ROOT, "vyper", "t1_verifier.vy"), [v(n).address for n in PARTS])
     assert ver.verify(proof, words)
     e = gas(ver)
@@ -96,10 +119,18 @@ def main():
     print("| part | Vyper gas | Yul gas | Vyper / Yul |\n|---|---:|---:|---:|")
     for name, a, b in rows:
         print(f"| {name} | {a:,} | {f'{b:,}' if b else ''} | {f'{a / b:.2f}' if b else ''} |")
-    print(f"| calls between parts, the proof's copy | {e - sum(a for _, a, _ in rows):,} | | |")
-    print(f"| **E, one verify call** | **{e:,}** | | |")
+    from evm import deploy_args
+    yparts = [deploy(f"src/{n}.sol", n, via_ir=ir, optimize=opt)[0].address for n, ir, opt in YUL]
+    yv = deploy_args("src/T1VerifierYul.sol", "T1VerifierYul", [yparts])
+    assert yv.verify(proof, words)
+    ey = gas(yv)
+    floor = 10 * zero + 40 * (len(data) - zero)
+    ty = 21000 + max(4 * zero + 16 * (len(data) - zero) + ey, floor)
+    print(f"| calls between parts, the proof's copy | {e - sum(a for _, a, _ in rows):,} | "
+          f"{ey - sum(b for _, _, b in rows):,} | |")
+    print(f"| **E, one verify call** | **{e:,}** | **{ey:,}** | **{e / ey:.2f}** |")
     print(f"\nproof {len(proof):,} B; calldata {len(data):,} B ({zero:,} zero); "
-          f"EIP-7623 total {total:,} gas")
+          f"EIP-7623 total {total:,} gas (Vyper), {ty:,} gas (Yul)")
     if len(sys.argv) > 1:
         for n in (1, 4, 8):
             print(f"prover, {n} threads on {os.cpu_count()} cores: {prover(sys.argv[1], n)}")
