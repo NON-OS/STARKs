@@ -23,6 +23,7 @@ or refusal class fails the build.
 | `shield.py` | the note scheme's tagged hashes: nk, pk, cm, nf | `air8/src/shield/hash.rs` |
 | `transfer_layout.py` | the transfer AIR's columns, schedule and rule expressions | `air8/src/shield/layout.rs`, `expr.rs` |
 | `transfer_rules.py` | its row rules, in the engine's order | `air8/src/shield/program.rs`, `spend.rs`, `nullify.rs` |
+| `transfer_inst.py` | its rules for given words, gathered on stand-ins | `air8::shield::instantiate` |
 | `transfer_air.py` | the transfer AIR's constraints | `air8/src/shield/air.rs` |
 | `transfer8.py` | the pinned transfer proof and its known answers | `nox_verify::format8::verify_transfer` |
 | `kat.py` | every challenge drawn, against `kat.txt` | `air8/src/bin/emit_kat8.rs` |

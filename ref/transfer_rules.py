@@ -47,7 +47,10 @@ def output_is(r, lane, blk, want, scale=None):
 
 def digest(words, at): return [c(words[at + i]) for i in range(4)]
 def reg4(col): return [cur(col + i) for i in range(4)]
-def asset_id(words, transfer): return int(transfer and any(words[ASSET:ASSET + 5]))
+def asset_id(words, transfer):
+    """The transfer asset's id; a 67th word, when present, is the id."""
+    i = words[66] if len(words) > 66 else int(any(words[ASSET:ASSET + 5]))
+    return i if transfer else 0
 
 
 def spend(r, lane, words):
@@ -118,3 +121,4 @@ def rules(words):
     insert(r, words)
     values(r, words)
     return r
+

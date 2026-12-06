@@ -121,8 +121,18 @@ pub fn reg4(col: usize) -> [E; 4] {
 /// A note's asset id: the transfer asset's (1 for the token, 0 for ETH)
 /// for a note in it, ETH's 0 otherwise.
 pub fn asset_id(words: &[u64], transfer: bool) -> u64 {
-    let a = &words[public::ASSET..public::ASSET + 5];
-    (transfer && a.iter().any(|&x| x != 0)) as u64
+    // A 67th word, when present, stands for the id itself (`rules_with_id`).
+    let id = match words.get(public::WORDS) {
+        Some(&id) => id,
+        None => words[public::ASSET..public::ASSET + 5]
+            .iter()
+            .any(|&x| x != 0) as u64,
+    };
+    if transfer {
+        id
+    } else {
+        0
+    }
 }
 
 /// The nullifier's tag: NF, or NF_DUMMY for a dummy.

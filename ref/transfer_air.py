@@ -8,7 +8,7 @@ import poseidon2 as p2
 from field import P, add3, mul3, scale3, sub3
 from transfer_layout import (ACC, BIT, COLUMNS, DUMMY, LANE, LOG_ROWS, RACC, RBIT, REGISTERS, V,
                              WT)
-from transfer_rules import rules
+from transfer_inst import instantiate
 
 AMOUNTS = (44, 45, 46, 47)
 VALUE_LIMIT = 1 << 61
@@ -91,9 +91,7 @@ class TransferAir:
                 or any(words[i] >= VALUE_LIMIT for i in AMOUNTS):
             raise ValueError("words")
         self.words = list(words)
-        r = rules(words)
-        self.exprs = [e for e, _ in r.rules]
-        self.sets, self.which = r.sets()
+        self.exprs, self.sets, self.which = instantiate(words)
 
     def periodic(self):
         return periodic()

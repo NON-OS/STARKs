@@ -54,6 +54,18 @@ impl E {
         }
     }
 
+    /// The same expression with every constant passed through `f`.
+    pub fn map_consts(&self, f: &dyn Fn(u64) -> u64) -> E {
+        match self {
+            E::C(v) => E::C(f(*v)),
+            E::Cur(i) => E::Cur(*i),
+            E::Next(i) => E::Next(*i),
+            E::Add(a, b) => E::Add(Box::new(a.map_consts(f)), Box::new(b.map_consts(f))),
+            E::Sub(a, b) => E::Sub(Box::new(a.map_consts(f)), Box::new(b.map_consts(f))),
+            E::Mul(a, b) => E::Mul(Box::new(a.map_consts(f)), Box::new(b.map_consts(f))),
+        }
+    }
+
     pub fn eval<F: Field>(&self, cur: &[F], next: &[F]) -> F {
         match self {
             E::C(v) => F::from(Fp::new(*v)),

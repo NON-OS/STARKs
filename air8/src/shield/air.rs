@@ -42,9 +42,7 @@ impl TransferAir {
         if !ok {
             return None;
         }
-        let r = super::rules(words);
-        let (sets, which) = r.sets();
-        let exprs = r.rules.into_iter().map(|(e, _)| e).collect();
+        let (exprs, sets, which) = super::instantiate(words);
         Some(TransferAir {
             words: words.to_vec(),
             exprs,
