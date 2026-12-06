@@ -188,3 +188,4 @@ being left to a reader to notice.
 #print axioms Shield.T1.chained_in_eight_it_would_not
 #print axioms Shield.Outsourced.credited_query_phases
 #print axioms Shield.Outsourced.credited_query_phases_miss_eighty
+#print axioms Shield.T1.delta_summed_bits

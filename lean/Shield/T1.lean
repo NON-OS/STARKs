@@ -90,4 +90,20 @@ theorem chained_in_eight_it_would_not :
       den 21 commit.credit deep.credit < num 21 commit.credit deep.credit * 2 ^ 100 := by
   decide
 
+/-! ### DEEP with one extra challenge (docs/27)
+
+Coefficients `γ_i` at z and `δ γ_i` at gz in place of independent ones: the
+DEEP round charges two lines after its grind instead of one, the same
+threshold each. Its error gains one term equal to today's DEEP term. -/
+
+/-- The numerator with that second DEEP line. -/
+def numDelta : Nat := numT1 + 129 ^ 7 * 2 ^ 38 * 2 ^ (260 + query.credit + commit.credit)
+
+/-- The DEEP round alone, two lines after 20 bits: still above 125 bits. -/
+theorem delta_deep_round : (2 * 129 ^ 7 * 2 ^ 38) * 2 ^ 125 < 3 * p ^ 3 * 2 ^ 20 := by decide
+
+/-- **With delta T1 stays at 101.7**, the query round still binding. -/
+theorem delta_summed_bits :
+    numDelta ^ 10 * 2 ^ 1017 < denT1 ^ 10 ∧ denT1 ^ 10 < numDelta ^ 10 * 2 ^ 1018 := by decide
+
 end Shield.T1
