@@ -54,13 +54,13 @@ checked against its Vyper counterpart's output, end to end on `spec/t1` and on t
 | transcript | 109,712 | 64,156 | 1.71 |
 | multiproofs, 4 trees | 883,264 | 425,539 | 2.08 |
 | DEEP: row sums and values | 631,420 | 348,900 | 1.81 |
-| FRI, 52 folds and the last layer (64 coefficients) | 689,349 | 471,443 | 1.46 |
+| FRI, 52 folds and the last layer (64 coefficients) | 689,349 | 417,883 | 1.65 |
 | composition at z | 589,427 | 418,921 | 1.41 |
 | calls between parts, the proof's copy | 171,527 | 134,763 | |
-| **E, one verify call** | **3,074,699** | **1,863,722** | **1.65** |
+| **E, one verify call** | **3,074,699** | **1,810,162** | **1.70** |
 
 The call's calldata is 60,612 bytes, 2,185 of them zero. At EIP-7623 the transaction costs
-21,000 + max(4z + 16n + E, 10z + 40n): **4,039,271** gas in Vyper, **2,828,294** in Yul; execution
+21,000 + max(4z + 16n + E, 10z + 40n): **4,039,271** gas in Vyper, **2,774,734** in Yul; execution
 binds, not the floor. Vyper is more than 15% over Yul, so both are reported. The floor binds once
 E is at most 1,415,358; [28-gas-floor.md](28-gas-floor.md) measures the distance opcode by opcode.
 
@@ -75,7 +75,8 @@ The final degree is 2^6, not 2^3: one fold fewer removes a tree, its 26 openings
 multiproof, and the last layer's 56 extra coefficients cost 1,344 bytes; the proof shrinks from
 64,674 bytes to 58,660, E by 115,952 gas in Vyper and 178,176 in Yul, at the same 101.71 bits. The
 last layer is three sums over its point's powers, unrolled at constant indices and reduced
-once (each product is below 2^128, the 64 below 2^134).
+once: four coefficients a term, y^j (c_j + y c_(j+1) + y^2 c_(j+2) + y^3 c_(j+3)), so one
+multiplication by y^4 serves four coefficients (each term is below 2^194, the sum below 2^199).
 
 A fold's inverse DFT is reduced lazily: a sum is a plain add, a difference adds the multiple of p
 above its subtrahend, only a twiddle's product is reduced, and every output stays below 8p, which
