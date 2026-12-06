@@ -1,0 +1,70 @@
+# NONOS Operating System (AGPL-3.0-or-later)
+"""The note scheme's hashes (docs/24-transfer-air.md, section 1;
+air8/src/shield/hash.rs), for a wallet to match byte for byte.
+
+    python3 ref/shield.py
+
+checks them against spec/shield/vectors.json."""
+
+import json
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from poseidon2 import compress, permute  # noqa: E402
+
+CM, NF, NF_DUMMY, NK, PK = 1, 2, 3, 4, 5
+SPEC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "spec", "shield")
+
+
+def sponge(tag, x):
+    """Lane 6 the tag, lane 7 the length; lanes 0..3 overwritten by each
+    chunk of four (the last zero-padded), a permutation after each."""
+    s = [0] * 6 + [tag, len(x)]
+    for i in range(0, len(x), 4):
+        chunk = list(x[i:i + 4]) + [0] * (4 - len(x[i:i + 4]))
+        s = permute(chunk + s[4:])
+    return s[:4]
+
+
+def node(l, r):
+    return compress(l, r)
+
+
+def nk(sk):
+    return sponge(NK, sk)
+
+
+def pk(nk_):
+    return sponge(PK, nk_)
+
+
+def cm(v, asset, pk_, rho):
+    """asset: five 32-bit limbs, low first; zero for ETH."""
+    return sponge(CM, [v] + list(asset) + list(pk_) + list(rho))
+
+
+def nf(nk_, cm_, pos):
+    return sponge(NF, list(nk_) + list(cm_) + [pos])
+
+
+def nf_dummy(seed):
+    return sponge(NF_DUMMY, seed)
+
+
+def main():
+    v = json.load(open(os.path.join(SPEC, "vectors.json")))
+    ok = True
+    for c in v["notes"]:
+        k = nk(c["sk"])
+        p = pk(k)
+        m = cm(c["v"], c["asset"], p, c["rho"])
+        ok &= [k, p, m, nf(k, m, c["pos"])] == [c["nk"], c["pk"], c["cm"], c["nf"]]
+    ok &= all(nf_dummy(c["seed"]) == c["nf"] for c in v["dummies"])
+    print("shield vectors agree" if ok else "shield vectors DIFFER")
+    sys.exit(0 if ok else 1)
+
+
+if __name__ == "__main__":
+    main()
