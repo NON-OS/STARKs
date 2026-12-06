@@ -217,3 +217,19 @@ jobs:
       # clean and incremental builds, on the hosted 4-core runner; the README's
       # benchmark section is updated from this table.
       - run: python3 ci/bench.py --root . | tee -a "$GITHUB_STEP_SUMMARY"
+
+  evm:
+    name: on-chain verifier on a local EVM
+    needs: hygiene
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      # titanoboa's local EVM and the pinned solc; nothing is deployed to a
+      # chain and no transaction is sent.
+      - run: pip install -r evm/requirements.txt
+      - working-directory: evm/tests
+        run: python -m pytest -q
