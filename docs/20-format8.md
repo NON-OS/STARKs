@@ -58,11 +58,11 @@ fold, and the query phase. At the caps:
 | DEEP, one line, after 20 bits | 123.0 |
 | each of 6 folds, a degree-7 curve, after 20 bits | 120.2 |
 | queries, (√ρ (1 + 1/2m))^54 after 20 bits, m = 64 | 100.4 |
-| **sum** | **100.39** |
-| conjectured | 182 |
+| **sum (Johnson radius, BCIKS20)** | **100.39** |
+| capacity heuristic: not a security level, its conjecture is disproved (ePrint 2025/2046, 2026/782) | 182 |
 
-Every admitted trace length clears 100 summed and 128 conjectured bits
-(`stark_params/tests/format8.rs`), as the Lean statement `format8_sum_all` proves over the caps.
+Every admitted trace length clears 100 summed bits (Johnson radius, BCIKS20;
+`stark_params/tests/format8.rs`), as the Lean statement `format8_sum_all` proves over the caps.
 Query positions are the low bits of a squeezed word over a power-of-two domain, exactly uniform.
 
 C counts every power of α: transition constraints, row constraints (a rule on a chosen set S of

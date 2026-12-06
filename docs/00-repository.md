@@ -17,7 +17,7 @@ What each directory holds.
 | `docs/` | the field, Poseidon, keys and notes, trees, soundness, zero knowledge, the transcript, verification |
 | `stark8/` | the format 8 engine: Goldilocks with cubic-extension challenges, a split and masked composition, FRI at radix 8, the wire encoding; `no_std`, no dependencies |
 | `air8/` | the format 8 circuits: the attestation statement, the same words as format 7's |
-| `stark_params/` | the soundness calculator: every round's bits, their sum and the conjectured figure, held to `spec/format8/params.txt` |
+| `stark_params/` | the soundness calculator: every round's bits, their sum (Johnson radius, BCIKS20) and the capacity heuristic, held to `spec/format8/params.txt` |
 | `fuzz/` | fuzzing the verifiers' parsers and checks, format 7 and format 8, with seed corpora |
 | `ref/` | a second format 8 verifier in Python, standard library only, run differentially against the gate in CI |
 | `evm/` | a format 8 verifier in Solidity and Yul, the instrument the on-chain gas is measured with |

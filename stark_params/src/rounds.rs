@@ -35,10 +35,11 @@ pub struct Report {
     pub folds: u32,
     /// Every round's error summed, fold counted once per layer.
     pub total: f64,
-    /// `q · log2(1/ρ) + γ`: the query phase under the proximity conjecture.
+    /// `q · log2(1/ρ) + γ`: the query phase counted at capacity.
     pub capacity: f64,
-    /// Under the proximity conjecture: the capacity, capped by a fold's
-    /// `|F| / N` after its grind.
+    /// The capacity heuristic: the capacity, capped by a fold's `|F| / N`
+    /// after its grind. Its up-to-capacity conjecture is disproved (ePrint
+    /// 2025/2046, 2026/782); not a security level.
     pub conjectured: f64,
 }
 

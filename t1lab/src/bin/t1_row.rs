@@ -5,7 +5,8 @@
 //!            <final_log> <hash: k32|k25> <wire: v1|compact> [attest|transfer]
 //!
 //! Prints one line of `key=value` pairs: proof bytes, zero bytes, prover and
-//! verifier seconds, and the summed and conjectured bits of the set.
+//! verifier seconds, and the summed bits (Johnson radius, BCIKS20) and the
+//! capacity heuristic (not a security level) of the set.
 
 use stark8::air::Air;
 use stark8::hash::{Hash, Keccak, Keccak25};
@@ -68,7 +69,7 @@ fn main() {
     let (_, r) = calc.best_m();
     let zeros = bytes.iter().filter(|&&b| b == 0).count();
     println!(
-        "bytes={} zeros={} prove_s={ps:.2} verify_ms={:.1} summed={:.2} conjectured={:.1}",
+        "bytes={} zeros={} prove_s={ps:.2} verify_ms={:.1} summed={:.2} capacity_heuristic={:.1}",
         bytes.len(),
         zeros,
         vs * 1e3,

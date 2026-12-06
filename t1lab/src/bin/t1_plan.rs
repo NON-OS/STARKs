@@ -4,7 +4,9 @@
 //!
 //!     t1_plan <log_blowup> <query_grind> <commit_grind> <deep_grind> <final_log> [attest|transfer]
 //!
-//! Prints `queries=<q> summed=<bits> conjectured=<bits>`.
+//! Prints `queries=<q> summed=<bits> capacity_heuristic=<bits>` (the summed
+//! figure under BCIKS20's Johnson radius; the heuristic is not a security
+//! level, its conjecture being disproved).
 
 use stark8::stark::Params;
 
@@ -34,7 +36,7 @@ fn main() {
         let (_, r) = calc.best_m();
         if r.total >= 100.0 {
             println!(
-                "queries={q} summed={:.2} conjectured={:.1}",
+                "queries={q} summed={:.2} capacity_heuristic={:.1}",
                 r.total, r.conjectured
             );
             return;

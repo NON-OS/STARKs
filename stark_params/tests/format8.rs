@@ -1,6 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! Format 8 clears 100 bits on the summed error and 128 conjectured at every
-//! admitted instance, and the calculator's set is the constants file's.
+//! Format 8 clears 100 bits on the summed error (Johnson radius, BCIKS20) and
+//! the capacity heuristic's margin of 128 (not a security level: its
+//! conjecture is disproved, ePrint 2025/2046, 2026/782) at every admitted
+//! instance, and the calculator's set is the constants file's.
 
 use stark_params::points::{FORMAT8, GOLDILOCKS};
 use stark_params::{Params, Report};

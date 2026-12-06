@@ -10,11 +10,15 @@
 //! included; the provable figure is the weakest round.
 //!
 //! **Total** bits sum every round's error instead: composition, out of
-//! domain, DEEP, one fold per FRI layer, and the query phase. It is the
-//! figure a pinned parameter set must hold at 100 or more.
+//! domain, DEEP, one fold per FRI layer, and the query phase, each under
+//! the Johnson-radius bound of BCIKS20. It is the figure a pinned parameter
+//! set must hold at 100 or more.
 //!
-//! **Conjectured** bits assume the FRI proximity conjecture up to capacity:
-//! `q · log2(1/ρ) + γ`, capped by what the challenge field can carry.
+//! The **capacity heuristic** (`Report::conjectured`) counts the queries at
+//! `log2(1/ρ)` bits each, as the up-to-capacity proximity conjecture would
+//! give, capped by what the challenge field can carry. That conjecture is
+//! disproved (ePrint 2025/2046, 2026/782): the heuristic is printed for
+//! comparison and is not a security level.
 //!
 //! Every figure is a pure function of [`Params`], so the same rule runs in a
 //! gate (`no_std`), in CI, and in the Lean model that proves it.

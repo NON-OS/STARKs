@@ -5,7 +5,8 @@ Lean theorem that decides it, and a figure that rests on a preprint or a conject
 Zero knowledge is its own file, [12-zero-knowledge.md](12-zero-knowledge.md).
 
 This page states format 7 round by round. Summed over every round, as `stark_params` computes,
-its points are at 77.95 to 78.29 bits, and the F_p² folds cap the conjectured figure at 126 bits;
+its points are at 77.95 to 78.29 bits (Johnson radius, BCIKS20), and the F_p² folds cap the capacity
+heuristic at 126 bits;
 the 142 to 184 in Section 1 are query capacities. Format 8, at 100.39 summed bits, is
 [20-format8.md](20-format8.md).
 
@@ -14,15 +15,16 @@ the 142 to 184 in Section 1 are query capacities. Format 8, at 100.39 summed bit
 Every statement in this repository is proven on the deployed transcript ([17-transcript.md](17-transcript.md))
 at one of these points. The rate is ρ = 2^-(1+e) for extra blowup e = 5, so ρ = 2^-6.
 
-| point | queries q | query grind γ | conjectured | statements |
+| point | queries q | query grind γ | capacity heuristic | statements |
 |---|---:|---:|---:|---|
 | A | 19 | 28 | 142 | transfer, transfer with not-before, claim, activity (the wallet's default) |
 | A′ | 18 | 31 | 139 | transfer, transfer with not-before, claim |
 | B | 17 | 33 | 135 | transfer, transfer with not-before, claim |
 | attestation | 26 | 28 | 184 | attestation |
 
-The conjectured column is q · log2(1/ρ) + γ, under the FRI proximity conjecture. The provable
-figures are round by round, Section 2.
+The capacity heuristic is q · log2(1/ρ) + γ, what the queries would give under the up-to-capacity
+proximity conjecture. That conjecture is disproved (ePrint 2025/2046, 2026/782), so the column is
+not a security level. The provable figures are round by round, Section 2.
 
 Each statement's trace is sized so its FRI domain is 2^23 (degree bound 2^17 at the trace's
 composition degree, blown up 2^6). The terms below that grow with the domain are computed at 2^23.
@@ -55,8 +57,8 @@ error summed is 78.05 bits**: format 7's figure is 78, not 80. For A′ and B th
 the smaller of the query phase and 80.1 ([16-grind-handoff.md](16-grind-handoff.md)), summed
 78.08 and 77.95. For the attestation the query phase is about 100 bits; summed, 78.29.
 
-**Under the 2025 proximity gaps.** Ben-Sasson, Carmon, Haböck, Kopparty and Saraf (November 2025,
-a preprint) prove a threshold linear in the domain. Under it a single line clears 87 bits and a
+**Under BCHKS25 (preprint, ePrint 2025/2055).** Ben-Sasson, Carmon, Haböck, Kopparty and Saraf
+(November 2025) prove a threshold linear in the domain. Under it a single line clears 87 bits and a
 radix-8 fold 84 with no grind at all (`Shield.Gaps2025.one_line`, `radix8_fold_no_grind`). The
 published figures do not rest on it.
 

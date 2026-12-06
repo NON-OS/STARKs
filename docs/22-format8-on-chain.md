@@ -71,11 +71,14 @@ columns), 25-byte digests on the compact wire:
 
 | rate | q | proof B | floor gas | prover s | MB | bits |
 |---|---:|---:|---:|---:|---:|---|
-| 2^-6 | 26 | 66,153 | 2,730,740 | 7.7 | 50 | 101.71 summed |
-| 2^-8 | 20 | 56,818 | 2,359,380 | 38.0 | 173 | 103.77 summed |
-| 2^-10 | 16 | 51,309 | 2,139,290 | 58.1 | 667 | 103.75 summed |
-| 2^-6, conjectured | 13 | 36,121 | 1,533,960 | 10.0 | 49 | 102 at capacity only |
-| 2^-8, conjectured | 10 | 31,183 | 1,337,160 | 19.1 | 173 | 104 at capacity only |
+| 2^-6 | 26 | 66,153 | 2,730,740 | 7.7 | 50 | 101.71 summed, Johnson radius, BCIKS20 |
+| 2^-8 | 20 | 56,818 | 2,359,380 | 38.0 | 173 | 103.77 summed, Johnson radius, BCIKS20 |
+| 2^-10 | 16 | 51,309 | 2,139,290 | 58.1 | 667 | 103.75 summed, Johnson radius, BCIKS20 |
+| 2^-6, capacity heuristic² | 13 | 36,121 | 1,533,960 | 10.0 | 49 | not a security level |
+| 2^-8, capacity heuristic² | 10 | 31,183 | 1,337,160 | 19.1 | 173 | not a security level |
+
+² Queries counted at log2(1/ρ) bits each, as the up-to-capacity proximity conjecture would give;
+that conjecture is disproved (ePrint 2025/2046, 2026/782). For comparison only.
 
 **Digest length.** A Merkle commitment binds while no collision is found; with 25-byte digests a
 collision takes about 2^100 hash evaluations, the target. Leaves and nodes are Keccak-256 cut to

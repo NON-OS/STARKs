@@ -44,10 +44,13 @@ one term per FRI fold, queries), each round charged under the Johnson-radius gap
 with challenges in the stated field. `stark_params` computes it; `cargo run -p stark_params --bin
 soundness` prints every point.
 
-| system | point | queries | rate | summed, provable | conjectured |
+| system | point | queries | rate | summed, provable (Johnson radius, BCIKS20) | capacity heuristic¹ |
 |---|---|---:|---|---:|---:|
 | format 8 | every AIR within the caps (`spec/format8/params.txt`) | 54 | 2^-3 | **100.39 bits** | 182 bits |
 | format 7 | A, the wallet's default | 19 | 2^-6 | **78.05 bits** | 126 bits |
+
+¹ The capacity heuristic assumes the up-to-capacity proximity conjecture, which is disproved (ePrint
+2025/2046, 2026/782). It is shown for comparison only and is not a security level.
 | format 7 | A′ | 18 | 2^-6 | **78.08 bits** | 126 bits |
 | format 7 | B | 17 | 2^-6 | **77.95 bits** | 126 bits |
 | format 7 | attestation | 26 | 2^-6 | **78.29 bits** | 126 bits |
@@ -99,8 +102,8 @@ proof system ([docs/20-format8.md](docs/20-format8.md)); the transfer has no for
 
 | | format 7 | format 8 |
 |---|---:|---:|
-| soundness, every round's error summed | 77.95 to 78.29 bits | 100.39 bits |
-| conjectured | 126 bits | 182 bits |
+| soundness, every round's error summed (Johnson radius, BCIKS20) | 77.95 to 78.29 bits | 100.39 bits |
+| capacity heuristic (not a security level; its conjecture is disproved) | 126 bits | 182 bits |
 | zero knowledge | yes | yes |
 | attestation verifier | | 1.5 ms |
 | on-chain verifier (measurement instrument) | | 872,780 execution gas and 57.7 kB of calldata for an attestation-sized proof at the on-chain set ([docs/22](docs/22-format8-on-chain.md)) |

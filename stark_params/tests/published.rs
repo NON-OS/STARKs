@@ -33,9 +33,10 @@ fn capacity_matches_the_parameter_table() {
     }
 }
 
-/// The published conjectured column is the query capacity alone. Under the
-/// conjecture a fold over F_p² still errs with about N/|F|, so with its
-/// 21-bit grind no deployed point is above 126 conjectured bits.
+/// The capacity heuristic column is the query capacity alone. Even at
+/// capacity a fold over F_p² errs with about N/|F|, so with its 21-bit grind
+/// no deployed point's heuristic is above 126 bits. The heuristic's conjecture
+/// is disproved (ePrint 2025/2046, 2026/782); not a security level.
 #[test]
 fn the_challenge_field_caps_every_deployed_point_at_126() {
     for (_, p) in NAMED {

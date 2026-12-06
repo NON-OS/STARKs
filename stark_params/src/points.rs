@@ -56,11 +56,13 @@ pub const NAMED: [(&str, Params); 4] =
 
 /// The floor every use must clear: provable bits.
 pub const PROVABLE_FLOOR: f64 = 100.0;
-/// The floor every use must clear: conjectured bits.
+/// A sanity margin on the capacity heuristic, kept so no set is weaker than
+/// before; it is not a security level (the heuristic's conjecture is
+/// disproved, ePrint 2025/2046, 2026/782).
 pub const CONJECTURED_FLOOR: f64 = 128.0;
 
-/// Whether a set clears both binding floors: the summed error at 100 bits
-/// or more, and the conjectured figure at 128 or more.
+/// Whether a set clears the floor, the summed error (Johnson radius, BCIKS20)
+/// at 100 bits or more, and the capacity heuristic's margin at 128.
 pub fn meets_targets(p: &Params) -> bool {
     let r = crate::Report::of(p);
     r.total >= PROVABLE_FLOOR && r.conjectured >= CONJECTURED_FLOOR

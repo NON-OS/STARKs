@@ -27,7 +27,7 @@ fn arg(a: &[String], i: usize) -> u64 {
 
 fn main() {
     let a: Vec<String> = std::env::args().collect();
-    println!("| point | k | N | ρ | q | grinds q/fold/deep | comp | ood | deep | fold ×layers | query | weakest round | summed | conjectured | ≥100/128 |");
+    println!("| point | k | N | ρ | q | grinds q/fold/deep | comp | ood | deep | fold ×layers | query | weakest round | summed (Johnson, BCIKS20) | capacity heuristic (not a security level) | ≥100 summed, margin 128 |");
     println!("|---|---:|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---|");
     if a.get(1).map(String::as_str) != Some("search") {
         for (name, p) in NAMED {

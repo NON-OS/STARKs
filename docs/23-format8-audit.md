@@ -35,7 +35,7 @@ The protocol is in [20-format8.md](20-format8.md), zero knowledge and the wire i
 
 | figure | held by |
 |---|---|
-| 100.39 summed bits, 182 conjectured, at the caps | `stark_params/tests/format8.rs`, every admitted instance; a Lean statement re-run on each parameter change |
+| 100.39 summed bits (Johnson radius, BCIKS20) at the caps | `stark_params/tests/format8.rs`, every admitted instance; a Lean statement re-run on each parameter change |
 | the parameter set and caps the verifier uses | `stark8/tests/format8.rs`, `stark_params/tests/format8.rs`, key by key against `params.txt` |
 | an AIR beyond the caps is refused by both sides | `stark8/tests/stark.rs`, `an_air_beyond_the_caps_is_refused` |
 | tampered proofs and false statements are refused | `stark8/tests/stark.rs`, `false_statements_and_tampering_are_refused`; `air8/tests/wire.rs`, a flip at 97 offsets |
@@ -51,8 +51,9 @@ The protocol is in [20-format8.md](20-format8.md), zero knowledge and the wire i
 ## 4. Assumptions
 
 - Keccak-256 behaves as a random oracle for Fiat-Shamir, the leaf salts and the grinds.
-- The proximity-gaps bound of BCIKS20 up to the Johnson radius, with m = 64; the conjectured figure
-  assumes capacity and is stated only beside the provable one.
+- The proximity-gaps bound of BCIKS20 up to the Johnson radius, with m = 64. The capacity heuristic
+  printed beside it assumes a conjecture that is disproved (ePrint 2025/2046, 2026/782) and is not
+  a security level.
 - Grinds are charged at their bits: a prover with 2^g more work than the honest one gains g bits on
   the round a grind precedes, and no more.
 

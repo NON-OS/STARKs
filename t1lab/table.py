@@ -31,7 +31,7 @@ def main():
     rel = sys.argv[1]
     e = int(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[2] != "-" else None
     circuit = sys.argv[3] if len(sys.argv) > 3 else "attest"
-    print("| rate | q | digest | wire | proof B | zero B | floor gas | total | prover s | MB | summed | conjectured |")
+    print("| rate | q | digest | wire | proof B | zero B | floor gas | total | prover s | MB | summed (Johnson, BCIKS20) | capacity heuristic |")
     print("|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|")
     for b, h, w in ROWS:
         plan, _ = run([f"{rel}/t1_plan", str(b), *map(str, GRINDS), "3", circuit])
@@ -42,7 +42,7 @@ def main():
         total = "" if e is None else f"{21000 + max(4 * z + 16 * n + e, 10 * z + 40 * n):,}"
         dig = "25" if h == "k25" else "32"
         print(f"| 2^-{b} | {q} | {dig} | {w} | {int(r['bytes']):,} | {z:,} | {floor:,} | {total} | "
-              f"{float(r['prove_s']):.1f} | {mb:.0f} | {float(r['summed']):.2f} | {r['conjectured']} |")
+              f"{float(r['prove_s']):.1f} | {mb:.0f} | {float(r['summed']):.2f} | {r['capacity_heuristic']} |")
 
 
 if __name__ == "__main__":

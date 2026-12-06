@@ -17,6 +17,7 @@ carry is range-checked, and the closing constraints then force integer conservat
 ## 5. What is assumed
 
 - Fiat-Shamir in the random-oracle model, with Keccak-256 for the transcript.
-- The provable column rests on BCIKS20. The 2025 margins in Section 2 rest on a preprint and are
-  not used in any published figure.
-- The conjectured column rests on the FRI proximity conjecture.
+- The provable column rests on BCIKS20 (Johnson radius). The BCHKS25 margins in Section 2 rest on
+  a preprint (ePrint 2025/2055) and are not used in any published figure.
+- The capacity heuristic rests on the up-to-capacity proximity conjecture, which is disproved
+  (ePrint 2025/2046, 2026/782); it is not a security level.
