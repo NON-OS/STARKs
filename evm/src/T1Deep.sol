@@ -443,20 +443,12 @@ contract T1Deep {
                 let row := add(0x2300, mul(288, k))
                 let n1 := mload(add(0x4040, shl(6, k)))
                 let c := add(0x46c0, mul(192, k))
-                let e0, e1, e2 := mul3(
-                    addmod(mload(row), sub(0xFFFFFFFF00000001, mload(0x2240)), 0xFFFFFFFF00000001),
-                    addmod(mload(add(row, 32)), sub(0xFFFFFFFF00000001, mload(0x2260)), 0xFFFFFFFF00000001),
-                    addmod(mload(add(row, 64)), sub(0xFFFFFFFF00000001, mload(0x2280)), 0xFFFFFFFF00000001),
-                    mulmod(mload(c), n1, 0xFFFFFFFF00000001), mulmod(mload(add(c, 32)), n1, 0xFFFFFFFF00000001),
-                    mulmod(mload(add(c, 64)), n1, 0xFFFFFFFF00000001))
+                let e0 := 0 let e1 := 0 let e2 := 0
+                { let x0 := addmod(mload(row), sub(0xFFFFFFFF00000001, mload(0x2240)), 0xFFFFFFFF00000001) let x1 := addmod(mload(add(row, 32)), sub(0xFFFFFFFF00000001, mload(0x2260)), 0xFFFFFFFF00000001) let x2 := addmod(mload(add(row, 64)), sub(0xFFFFFFFF00000001, mload(0x2280)), 0xFFFFFFFF00000001) let y0 := mulmod(mload(c), n1, 0xFFFFFFFF00000001) let y1 := mulmod(mload(add(c, 32)), n1, 0xFFFFFFFF00000001) let y2 := mulmod(mload(add(c, 64)), n1, 0xFFFFFFFF00000001) e0 := mod(add(mul(x0, y0), shl(1, add(mul(x1, y2), mul(x2, y1)))), 0xFFFFFFFF00000001) e1 := mod(add(add(mul(x0, y1), mul(x1, y0)), shl(1, mul(x2, y2))), 0xFFFFFFFF00000001) e2 := mod(add(add(mul(x0, y2), mul(x1, y1)), mul(x2, y0)), 0xFFFFFFFF00000001) }
                 let n2 := mload(add(0x4060, shl(6, k)))
-                let u0, u1, u2 := mul3(
-                    addmod(mload(add(row, 96)), sub(0xFFFFFFFF00000001, mload(0x22a0)), 0xFFFFFFFF00000001),
-                    addmod(mload(add(row, 128)), sub(0xFFFFFFFF00000001, mload(0x22c0)), 0xFFFFFFFF00000001),
-                    addmod(mload(add(row, 160)), sub(0xFFFFFFFF00000001, mload(0x22e0)), 0xFFFFFFFF00000001),
-                    mulmod(mload(add(c, 96)), n2, 0xFFFFFFFF00000001), mulmod(mload(add(c, 128)), n2, 0xFFFFFFFF00000001),
-                    mulmod(mload(add(c, 160)), n2, 0xFFFFFFFF00000001))
-                u0, u1, u2 := mul3(u0, u1, u2, calldataload(10084), calldataload(add(10084, 32)), calldataload(add(10084, 64)))
+                let u0 := 0 let u1 := 0 let u2 := 0
+                { let x0 := addmod(mload(add(row, 96)), sub(0xFFFFFFFF00000001, mload(0x22a0)), 0xFFFFFFFF00000001) let x1 := addmod(mload(add(row, 128)), sub(0xFFFFFFFF00000001, mload(0x22c0)), 0xFFFFFFFF00000001) let x2 := addmod(mload(add(row, 160)), sub(0xFFFFFFFF00000001, mload(0x22e0)), 0xFFFFFFFF00000001) let y0 := mulmod(mload(add(c, 96)), n2, 0xFFFFFFFF00000001) let y1 := mulmod(mload(add(c, 128)), n2, 0xFFFFFFFF00000001) let y2 := mulmod(mload(add(c, 160)), n2, 0xFFFFFFFF00000001) u0 := mod(add(mul(x0, y0), shl(1, add(mul(x1, y2), mul(x2, y1)))), 0xFFFFFFFF00000001) u1 := mod(add(add(mul(x0, y1), mul(x1, y0)), shl(1, mul(x2, y2))), 0xFFFFFFFF00000001) u2 := mod(add(add(mul(x0, y2), mul(x1, y1)), mul(x2, y0)), 0xFFFFFFFF00000001) }
+                { let x0 := u0 let x1 := u1 let x2 := u2 let y0 := calldataload(10084) let y1 := calldataload(add(10084, 32)) let y2 := calldataload(add(10084, 64)) u0 := mod(add(mul(x0, y0), shl(1, add(mul(x1, y2), mul(x2, y1)))), 0xFFFFFFFF00000001) u1 := mod(add(add(mul(x0, y1), mul(x1, y0)), shl(1, mul(x2, y2))), 0xFFFFFFFF00000001) u2 := mod(add(add(mul(x0, y2), mul(x1, y1)), mul(x2, y0)), 0xFFFFFFFF00000001) }
                 let out := add(es, mul(96, k))
                 mstore(out, addmod(addmod(e0, u0, 0xFFFFFFFF00000001), mload(add(row, 192)), 0xFFFFFFFF00000001))
                 mstore(add(out, 32), addmod(addmod(e1, u1, 0xFFFFFFFF00000001), mload(add(row, 224)), 0xFFFFFFFF00000001))
