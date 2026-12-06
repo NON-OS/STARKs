@@ -16,13 +16,16 @@ from vygen import ROOT, emit
 from yulexpr import MUL3, YulCode
 
 OUT = [os.path.join(ROOT, "evm", "src", f) for f in ("T1Lane0.sol", "T1Lane1.sol", "T1Transitions.sol")]
-RET = 0x1000
+# The outputs at 0x80, written last: over the modexp scratch, which is dead
+# by then, and below the slots, which start past both.
+RET = 0x80
 
 
 def contract(name, doc, sig, ret, k, values, mut="pure"):
     body = "\n".join(" " * 12 + ln for ln in k.lines)
     fn = " " * 12 + MUL3 + "\n" if k.call else ""
     out = "\n".join(f"            mstore({RET + 32 * i}, {k.out(v)})" for i, v in enumerate(values))
+    to = max(RET + 32 * len(values), k.scratch + 192)
     return k.compact(f'''// SPDX-License-Identifier: AGPL-3.0-or-later
 // NONOS Operating System
 pragma solidity 0.8.28;
@@ -39,7 +42,7 @@ contract {name} {{
         }}
     }}
 }}
-''')
+''', to)
 
 
 def lane(ln):

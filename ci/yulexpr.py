@@ -20,19 +20,20 @@ LAZY = 64
 
 
 class YulCode:
-    def __init__(self, arrays, slots=0x2000, aid=0x1fe0, call=False):
+    def __init__(self, arrays, slots=0x2000, aid=0x1fe0, call=False, scratch=0x80):
         """call: extension products by a call to MUL3, smaller code than
         inline, where few calldata arguments leave the stack room."""
         self.lines, self.next, self.arrays, self.aid, self.call = [], slots, arrays, aid, call
-        self.base = slots
+        self.base, self.scratch = slots, scratch
         self.bound = {}
 
-    def compact(self, text):
+    def compact(self, text, to=None):
         """text with this builder's slots renumbered by liveness: a slot's
         address is reused once the line holding its last read is done, never
         within one line, so a statement's reads all precede its writes. The
         code is straight-line; memory, whose cost is quadratic, ends at the
-        most slots live at once rather than at every temporary ever made."""
+        most slots live at once rather than at every temporary ever made. The
+        slots move to `to` when given."""
         lo, hi = self.base, self.next
         slot = re.compile(r"(mload|mstore)\((\d+)")
         lines = text.split("\n")
@@ -41,7 +42,7 @@ class YulCode:
             for op, a in slot.findall(ln):
                 if lo <= int(a) < hi:
                     last[int(a)] = n
-        new, free, top = {}, [], lo
+        new, free, top = {}, [], lo if to is None else to
         for n, ln in enumerate(lines):
             for op, a in slot.findall(ln):
                 a = int(a)
@@ -147,17 +148,18 @@ class YulCode:
 
     def inv3(self, a):
         """1 / a for a nonzero: its adjugate over its norm, the norm inverted by
-        the modexp precompile (at 0x1f00)."""
+        the modexp precompile, its 192 bytes at `scratch`."""
         a0, a1, a2 = (self.y(e) for e in a)
         m = lambda x, y: f"mulmod({x}, {y}, {P})"  # noqa: E731
         c = self.temp([f"addmod({m(a0, a0)}, sub({P}, {m(2, m(a1, a2))}), {P})",
                        f"addmod({m(2, m(a2, a2))}, sub({P}, {m(a0, a1)}), {P})",
                        f"addmod({m(a1, a1)}, sub({P}, {m(a0, a2)}), {P})"])
         n = f"addmod({m(a0, c[0])}, {m(2, f'addmod({m(a1, c[2])}, {m(a2, c[1])}, {P})')}, {P})"
-        self.lines += ["mstore(0x1f00, 32) mstore(0x1f20, 32) mstore(0x1f40, 32)",
-                       f"mstore(0x1f60, {n}) mstore(0x1f80, 0xFFFFFFFEFFFFFFFF) mstore(0x1fa0, {P})",
-                       "if iszero(staticcall(gas(), 5, 0x1f00, 192, 0x1f00, 32)) { revert(0, 0) }"]
-        return self.temp([m(x, "mload(0x1f00)") for x in c])
+        s = self.scratch
+        self.lines += [f"mstore({hex(s)}, 32) mstore({hex(s + 32)}, 32) mstore({hex(s + 64)}, 32)",
+                       f"mstore({hex(s + 96)}, {n}) mstore({hex(s + 128)}, 0xFFFFFFFEFFFFFFFF) mstore({hex(s + 160)}, {P})",
+                       f"if iszero(staticcall(gas(), 5, {hex(s)}, 192, {hex(s)}, 32)) {{ revert(0, 0) }}"]
+        return self.temp([m(x, f"mload({hex(s)})") for x in c])
 
     def inverse_all(self, ds):
         """Every 1 / d in one batch: prefix products, one inv3, back."""
