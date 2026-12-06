@@ -49,8 +49,8 @@ fn the_position_is_held_from_the_last_level_to_the_nullifier() {
     for lane in 0..2 {
         for r in first..=read {
             let mut t = honest.clone();
-            for row in r..=read {
-                t[ACC[lane]][row] = t[ACC[lane]][row] + Fp::ONE;
+            for v in &mut t[ACC[lane]][r..=read] {
+                *v = *v + Fp::ONE;
             }
             assert!(!holds(&air, &t), "lane {lane} row {r}");
         }

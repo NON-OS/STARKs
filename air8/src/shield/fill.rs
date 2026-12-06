@@ -93,8 +93,8 @@ fn registers(t: &mut T, w: &Witness, acc: &[Vec<(usize, Fp, Fp)>; 2]) {
         for (j, &v) in vals.iter().enumerate() {
             t.set(V + j, row, Fp::new(v));
         }
-        for i in 0..2 {
-            t.set(DUMMY[i], row, Fp::new(w.inputs[i].dummy as u64));
+        for (&col, x) in DUMMY.iter().zip(&w.inputs) {
+            t.set(col, row, Fp::new(x.dummy as u64));
         }
     }
     for (lane, recs) in acc.iter().enumerate() {
