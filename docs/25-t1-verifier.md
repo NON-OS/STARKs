@@ -51,16 +51,16 @@ checked against its Vyper counterpart's output, end to end on `spec/t1` and on t
 
 | part | Vyper | Yul | Vyper / Yul |
 |---|---:|---:|---:|
-| transcript | 140,081 | 73,123 | 1.92 |
+| transcript | 109,712 | 64,156 | 1.71 |
 | multiproofs, 4 trees | 883,264 | 468,635 | 1.88 |
 | DEEP: row sums and values | 631,420 | 378,202 | 1.67 |
 | FRI, 52 folds and the last layer (64 coefficients) | 689,349 | 471,443 | 1.46 |
 | composition at z | 589,427 | 418,921 | 1.41 |
 | calls between parts, the proof's copy | 171,527 | 134,763 | |
-| **E, one verify call** | **3,105,068** | **1,945,087** | **1.60** |
+| **E, one verify call** | **3,074,699** | **1,936,120** | **1.59** |
 
 The call's calldata is 60,612 bytes, 2,185 of them zero. At EIP-7623 the transaction costs
-21,000 + max(4z + 16n + E, 10z + 40n): **4,069,640** gas in Vyper, **2,909,659** in Yul; execution
+21,000 + max(4z + 16n + E, 10z + 40n): **4,039,271** gas in Vyper, **2,900,692** in Yul; execution
 binds, not the floor. Vyper is more than 15% over Yul, so both are reported.
 
 The cost is Vyper's, not the arithmetic's. Every dynamic array index is bounds-checked and every
