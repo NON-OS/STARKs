@@ -31,9 +31,10 @@ No trusted setup · No elliptic curves in the proof system · One field · Machi
 1. [What is proven](#what-is-proven)
 2. [Deployed](#deployed)
 3. [Soundness](#soundness)
-4. [Tutorials](#tutorials)
-5. [Repository](#repository)
-6. [Security](#security)
+4. [Benchmarks](#benchmarks)
+5. [Tutorials](#tutorials)
+6. [Repository](#repository)
+7. [Security](#security)
 
 ---
 
@@ -166,6 +167,54 @@ carries the arithmetic, and [docs/12-zero-knowledge.md](docs/12-zero-knowledge.m
 zero-knowledge argument and its per-proof rank certificate.
 
 "Post-quantum" in this repository means one thing: the privacy of the notes sealed to a payee.
+
+## Benchmarks
+
+Measured on a 4-core, 15 GB Linux machine with `python3 ci/bench.py --root .`, which proves one
+transfer and one attestation at 1, 2 and 4 threads and under 2, 4 and 8 GB address-space limits,
+reads each prover's own peak resident memory, and times a clean and an incremental build. A memory
+limit is `RLIMIT_AS`, which counts reserved as well as resident pages. Format 8 is the successor
+proof system ([docs/20-format8.md](docs/20-format8.md)); the transfer has no format 8 circuit yet.
+
+<!-- bench:begin -->
+| statement | threads | memory limit | prover time | peak RSS | proof size |
+|---|---:|---:|---:|---:|---:|
+| transfer (37 words) | 1 | none | 188.0 s | 1309 MB | 117.7 kB |
+| transfer (37 words) | 2 | none | 122.5 s | 1373 MB | 117.7 kB |
+| transfer (37 words) | 4 | none | 53.6 s | 1340 MB | 117.7 kB |
+| transfer (37 words) | 4 | 8 GB | 64.9 s | 1372 MB | 117.7 kB |
+| transfer (37 words) | 4 | 4 GB | 59.6 s | 1339 MB | 117.7 kB |
+| transfer (37 words) | 4 | 2 GB | 65.1 s | 1339 MB | 117.7 kB |
+| attestation | 1 | none | 188.8 s | 1311 MB | 113.7 kB |
+| attestation | 2 | none | 93.9 s | 1375 MB | 113.7 kB |
+| attestation | 4 | none | 58.1 s | 1342 MB | 113.7 kB |
+| attestation | 4 | 8 GB | 54.7 s | 1376 MB | 113.7 kB |
+| attestation | 4 | 4 GB | 53.1 s | 1342 MB | 113.7 kB |
+| attestation | 4 | 2 GB | 57.5 s | 1440 MB | 113.7 kB |
+| attestation, format 8 | 1 | none | 3.0 s | 9 MB | 109.2 kB |
+| attestation, format 8 | 2 | none | 2.5 s | 9 MB | 109.2 kB |
+| attestation, format 8 | 4 | none | 2.4 s | 9 MB | 109.2 kB |
+| attestation, format 8 | 4 | 8 GB | 2.4 s | 9 MB | 109.2 kB |
+| attestation, format 8 | 4 | 4 GB | 2.4 s | 9 MB | 109.2 kB |
+| attestation, format 8 | 4 | 2 GB | 2.4 s | 9 MB | 109.2 kB |
+
+| build (4 jobs) | time |
+|---|---:|
+| clean workspace, release | 61 s |
+| incremental, one engine file touched | 54 s |
+<!-- bench:end -->
+
+| | format 7 | format 8 |
+|---|---:|---:|
+| soundness, every round's error summed | 78.0 to 78.3 bits | 100.39 bits |
+| conjectured | 126 bits | 182 bits |
+| zero knowledge | yes | yes |
+| attestation verifier | | 1.5 ms |
+| on-chain gas | | not yet measured: the final layer is not built |
+
+The format 7 rows at 4 threads ran beside other compilation and read about 10 s slower than an idle
+run (43 s for the transfer). CI runs the harness on every push to `main` and publishes the table in
+the run's summary; this section is updated from it.
 
 ## Tutorials
 
@@ -303,7 +352,10 @@ can move alone.
 | `lean/` | the machine-checked core |
 | `spec/` | each statement's program, pinned proofs and manifest, and the wallet vectors |
 | `docs/` | the field, Poseidon, keys and notes, trees, soundness, zero knowledge, the transcript, verification |
-| `fuzz/` | fuzzing the verifier's parsers and checks |
+| `stark8/` | the format 8 engine: Goldilocks with cubic-extension challenges, a split and masked composition, FRI at radix 8, the wire encoding; `no_std`, no dependencies |
+| `air8/` | the format 8 circuits: the attestation statement, the same words as format 7's |
+| `stark_params/` | the soundness calculator: every round's bits, their sum and the conjectured figure, held to `spec/format8/params.txt` |
+| `fuzz/` | fuzzing the verifiers' parsers and checks, format 7 and format 8 |
 
 Read next: [docs/03-keys-notes-nullifiers.md](docs/03-keys-notes-nullifiers.md) for keys, notes
 and nullifiers, [docs/12-soundness.md](docs/12-soundness.md) for the soundness argument,
