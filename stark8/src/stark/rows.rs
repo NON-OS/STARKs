@@ -9,7 +9,7 @@
 
 use super::domain::{Domains, SHIFT};
 use crate::fp::Fp;
-use crate::merkle::{leaf, Tree};
+use crate::merkle::Tree;
 use crate::ntt::coset_evals;
 use alloc::vec;
 use alloc::vec::Vec;
@@ -23,7 +23,7 @@ pub fn row_at(cols: &[Vec<Fp>], x: Fp) -> Vec<Fp> {
 
 /// The tree over L whose leaf i hashes every column's value at L's i-th point.
 /// Coset j of L is `s ω_L^j <ω_n>`, the points `j + 2^b k`.
-pub fn commit(cols: &[Vec<Fp>], d: &Domains, log_arity: u32) -> Tree {
+pub fn commit<H: crate::hash::Hash>(cols: &[Vec<Fp>], d: &Domains, log_arity: u32) -> Tree {
     let (n, b) = (d.n(), 1usize << d.log_blowup);
     let w_l = Fp::root_of_unity(d.log_l());
     let mut leaves = vec![[0u8; 32]; n * b];
@@ -35,11 +35,11 @@ pub fn commit(cols: &[Vec<Fp>], d: &Domains, log_arity: u32) -> Tree {
             for (r, e) in row.iter_mut().zip(&evals) {
                 *r = e[k];
             }
-            leaves[j + b * k] = leaf(&row);
+            leaves[j + b * k] = H::leaf(&row);
         }
         shift = shift * w_l;
     }
-    Tree::new(leaves, log_arity)
+    Tree::new_with(leaves, log_arity, H::node)
 }
 
 /// One opened row: the values and the path, at a query's position in L.

@@ -241,3 +241,22 @@ fn a_boundary_on_a_random_row_is_refused() {
         Err(ProveError::Shape)
     );
 }
+
+#[test]
+fn poseidon2_commitments_prove_and_verify() {
+    use stark8::hash::{Keccak, Poseidon2};
+    use stark8::stark::{prove_with, verify_with};
+    let a = air(6, true);
+    let proof = prove_with::<Poseidon2, _>(&a, &trace(6, true), &P, SEED).expect("proves");
+    assert_eq!(verify_with::<Poseidon2, _>(&a, &proof, &P), Ok(()));
+    // The same proof read under Keccak is another transcript: refused.
+    assert!(verify_with::<Keccak, _>(&a, &proof, &P).is_err());
+    let keccak = prove(&a, &trace(6, true), &P, SEED).unwrap();
+    assert!(verify_with::<Poseidon2, _>(&a, &keccak, &P).is_err());
+    let mut bad = proof.clone();
+    bad.trace_z[0] = bad.trace_z[0] + stark8::Fp3::ONE;
+    assert_eq!(
+        verify_with::<Poseidon2, _>(&a, &bad, &P),
+        Err(Refusal::OutOfDomain)
+    );
+}

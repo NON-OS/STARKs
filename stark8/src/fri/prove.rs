@@ -6,7 +6,8 @@
 use super::{fold_leaf, leaf_row, Opening, Params, Proof, RADIX};
 use crate::fp::Fp;
 use crate::fp3::Fp3;
-use crate::merkle::{leaf, Tree};
+use crate::hash::{Challenger, Hash, Keccak};
+use crate::merkle::Tree;
 use crate::ntt::intt;
 use crate::transcript::Transcript;
 use alloc::vec::Vec;
@@ -37,19 +38,30 @@ fn interpolate(evals: &[Fp3], s: Fp) -> Vec<Fp3> {
 /// polynomial of degree below N / 2^rate_bits. Returns the proof and the
 /// query positions in layer 0, which the caller opens its own trees at.
 pub fn prove(evals: Vec<Fp3>, shift: Fp, p: &Params, t: &mut Transcript) -> (Proof, Vec<usize>) {
+    prove_with::<Keccak>(evals, shift, p, t)
+}
+
+/// `prove` under another commitment and transcript hash.
+pub fn prove_with<H: Hash>(
+    evals: Vec<Fp3>,
+    shift: Fp,
+    p: &Params,
+    t: &mut H::Challenger,
+) -> (Proof, Vec<usize>) {
     assert_eq!(evals.len(), 1 << p.log_n, "layer 0 has 2^log_n values");
     let (mut layers, mut trees) = (Vec::new(), Vec::new());
     let (mut roots, mut commit_nonces) = (Vec::new(), Vec::new());
     let (mut layer, mut s) = (evals, shift);
     for _ in 0..p.folds() {
         let m = layer.len() / RADIX;
-        let tree = Tree::new(
+        let tree = Tree::new_with(
             (0..m)
-                .map(|i| leaf(&leaf_row(&gather(&layer, i))))
+                .map(|i| H::leaf(&leaf_row(&gather(&layer, i))))
                 .collect(),
             p.log_arity,
+            H::node,
         );
-        t.absorb(&tree.root());
+        t.absorb_digest(&tree.root());
         roots.push(tree.root());
         commit_nonces.push(t.grind(p.commit_grind));
         let beta = t.draw_fp3();

@@ -62,6 +62,11 @@ impl Tree {
     /// Build from the leaf digests, 2^d of them, grouping 2^log_arity
     /// children a node (the top level takes what is left).
     pub fn new(leaves: Vec<Digest>, log_arity: u32) -> Tree {
+        Tree::new_with(leaves, log_arity, node)
+    }
+
+    /// `new` with another hash's node.
+    pub fn new_with(leaves: Vec<Digest>, log_arity: u32, node: fn(&[Digest]) -> Digest) -> Tree {
         assert!(leaves.len().is_power_of_two(), "a tree has 2^d leaves");
         let log_n = leaves.len().trailing_zeros();
         let mut levels = alloc::vec![leaves];
@@ -105,11 +110,24 @@ impl Tree {
 /// tree, is refused.
 pub fn verify(
     root: &Digest,
+    i: usize,
+    leaf: Digest,
+    path: &[Digest],
+    log_n: u32,
+    log_arity: u32,
+) -> bool {
+    verify_with(root, i, leaf, path, log_n, log_arity, node)
+}
+
+/// `verify` with another hash's node.
+pub fn verify_with(
+    root: &Digest,
     mut i: usize,
     leaf: Digest,
     path: &[Digest],
     log_n: u32,
     log_arity: u32,
+    node: fn(&[Digest]) -> Digest,
 ) -> bool {
     if log_n >= usize::BITS || i >> log_n != 0 || path.len() != path_len(log_n, log_arity) {
         return false;

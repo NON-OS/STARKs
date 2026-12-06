@@ -17,6 +17,7 @@ pub mod field;
 pub mod fp;
 pub mod fp3;
 pub mod fri;
+pub mod hash;
 pub mod keccak;
 pub mod merkle;
 pub mod ntt;

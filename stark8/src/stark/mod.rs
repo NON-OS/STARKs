@@ -17,13 +17,13 @@ pub mod zk;
 
 pub use caps::FORMAT8;
 pub(crate) use prove::domains_of;
-pub use prove::{prove, ProveError};
-pub use verify::{verify, Refusal};
+pub use prove::{prove, prove_with, ProveError};
+pub use verify::{verify, verify_with, Refusal};
 
 use crate::air::Air;
 use crate::fp3::Fp3;
+use crate::hash::Challenger;
 use crate::merkle::Digest;
-use crate::transcript::Transcript;
 use alloc::vec::Vec;
 use domain::Domains;
 use rows::RowOpening;
@@ -91,8 +91,8 @@ pub struct Proof {
 
 /// The transcript as both sides start it: the protocol, the parameter set,
 /// the AIR's shape and its statement.
-pub(crate) fn start<A: Air>(air: &A, p: &Params) -> Transcript {
-    let mut t = Transcript::new(b"NONOS-STARK8");
+pub(crate) fn start<A: Air, C: Challenger>(air: &A, p: &Params) -> C {
+    let mut t = C::new(b"NONOS-STARK8");
     t.absorb(&p.identity());
     let shape = [
         air.width() as u64,
@@ -107,7 +107,7 @@ pub(crate) fn start<A: Air>(air: &A, p: &Params) -> Transcript {
             .collect::<Vec<u8>>(),
     );
     t.absorb(&air.statement());
-    t.absorb(&periodic_digest(air));
+    t.absorb_digest(&periodic_digest(air));
     t
 }
 
@@ -138,7 +138,7 @@ pub(crate) fn powers(alpha: Fp3, count: usize) -> Vec<Fp3> {
 
 /// Draw z outside H and L: z^n ≠ 1 and (z/s)^N ≠ 1. Each fails with
 /// probability below 2^-150; both sides redraw identically.
-pub(crate) fn draw_z(t: &mut Transcript, d: &Domains) -> Fp3 {
+pub(crate) fn draw_z<C: Challenger>(t: &mut C, d: &Domains) -> Fp3 {
     let s_inv = domain::SHIFT.inv();
     loop {
         let z = t.draw_fp3();

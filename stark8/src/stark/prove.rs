@@ -7,6 +7,7 @@ use super::{compose, deep, draw_z, powers, rows, start, zk, Params, Proof};
 use crate::air::Air;
 use crate::fp::Fp;
 use crate::fp3::Fp3;
+use crate::hash::{Challenger, Hash, Keccak};
 use crate::ntt::intt;
 use alloc::vec::Vec;
 
@@ -44,6 +45,16 @@ pub fn prove<A: Air>(
     p: &Params,
     entropy: &[u8],
 ) -> Result<Proof, ProveError> {
+    prove_with::<Keccak, A>(air, trace, p, entropy)
+}
+
+/// `prove` under another commitment and transcript hash.
+pub fn prove_with<H: Hash, A: Air>(
+    air: &A,
+    trace: &[Vec<Fp>],
+    p: &Params,
+    entropy: &[u8],
+) -> Result<Proof, ProveError> {
     let d = domains_of(air, p).ok_or(ProveError::Shape)?;
     if trace.len() != air.width() || trace.iter().any(|c| c.len() != d.n()) {
         return Err(ProveError::Shape);
@@ -54,17 +65,17 @@ pub fn prove<A: Air>(
     for c in coeffs.iter_mut() {
         intt(c);
     }
-    let mut t = start(air, p);
-    let trace_tree = rows::commit(&coeffs, &d, p.log_arity);
-    t.absorb(&trace_tree.root());
+    let mut t: H::Challenger = start(air, p);
+    let trace_tree = rows::commit::<H>(&coeffs, &d, p.log_arity);
+    t.absorb_digest(&trace_tree.root());
     let alpha = powers(t.draw_fp3(), air.constraints() + air.boundaries().len());
     let h = compose::quotient(air, &coeffs, &d, &alpha).ok_or(ProveError::Unsatisfied)?;
     let chunks = zk::masked_chunks(&h, d.chunks, d.stride, d.n() - d.stride, &mut rng);
     let mask = rng.poly3(d.n());
     let mut comp = compose::as_base_columns(&chunks);
     comp.extend(compose::as_base_columns(core::slice::from_ref(&mask)));
-    let comp_tree = rows::commit(&comp, &d, p.log_arity);
-    t.absorb(&comp_tree.root());
+    let comp_tree = rows::commit::<H>(&comp, &d, p.log_arity);
+    t.absorb_digest(&comp_tree.root());
 
     let z = draw_z(&mut t, &d);
     let gz = z.scale(d.g());
@@ -88,7 +99,7 @@ pub fn prove<A: Air>(
         gammas: &gammas,
     };
     let layer0 = deep::over_l(&claims, &coeffs, &comp, &d);
-    let (fri, positions) = crate::fri::prove(layer0, SHIFT, &p.fri(&d), &mut t);
+    let (fri, positions) = crate::fri::prove_with::<H>(layer0, SHIFT, &p.fri(&d), &mut t);
     let trace_rows = positions
         .iter()
         .map(|&i| rows::open(&coeffs, &trace_tree, &d, i))

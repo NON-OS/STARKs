@@ -7,7 +7,8 @@ use super::domain::SHIFT;
 use super::{deep, draw_z, powers, start, Params, Proof};
 use crate::air::Air;
 use crate::fp3::Fp3;
-use crate::merkle::{leaf, verify as path_ok};
+use crate::hash::{Challenger, Hash, Keccak};
+use crate::merkle::verify_with as path_ok;
 use alloc::vec;
 use alloc::vec::Vec;
 
@@ -29,6 +30,11 @@ pub enum Refusal {
 }
 
 pub fn verify<A: Air>(air: &A, proof: &Proof, p: &Params) -> Result<(), Refusal> {
+    verify_with::<Keccak, A>(air, proof, p)
+}
+
+/// `verify` under another commitment and transcript hash.
+pub fn verify_with<H: Hash, A: Air>(air: &A, proof: &Proof, p: &Params) -> Result<(), Refusal> {
     let d = super::domains_of(air, p).ok_or(Refusal::Shape)?;
     let w = air.width();
     let shape = proof.trace_z.len() == w
@@ -44,11 +50,11 @@ pub fn verify<A: Air>(air: &A, proof: &Proof, p: &Params) -> Result<(), Refusal>
     if !shape {
         return Err(Refusal::Shape);
     }
-    let mut t = start(air, p);
-    t.absorb(&proof.trace_root);
+    let mut t: H::Challenger = start(air, p);
+    t.absorb_digest(&proof.trace_root);
     let bounds = air.boundaries();
     let alpha = powers(t.draw_fp3(), air.constraints() + bounds.len());
-    t.absorb(&proof.comp_root);
+    t.absorb_digest(&proof.comp_root);
     let z = draw_z(&mut t, &d);
     let gz = z.scale(d.g());
 
@@ -85,7 +91,8 @@ pub fn verify<A: Air>(air: &A, proof: &Proof, p: &Params) -> Result<(), Refusal>
     }
     let gammas: Vec<Fp3> = (0..2 * w + d.chunks).map(|_| t.draw_fp3()).collect();
     let fri_p = p.fri(&d);
-    let layer0 = crate::fri::verify(&proof.fri, SHIFT, &fri_p, &mut t).map_err(Refusal::Fri)?;
+    let layer0 =
+        crate::fri::verify_with::<H>(&proof.fri, SHIFT, &fri_p, &mut t).map_err(Refusal::Fri)?;
     let claims = deep::Claims {
         z,
         gz,
@@ -97,9 +104,23 @@ pub fn verify<A: Air>(air: &A, proof: &Proof, p: &Params) -> Result<(), Refusal>
     let m = 1usize << (d.log_l() - crate::fri::FOLD_LOG);
     for ((&(pos, ref vals), tr), cr) in layer0.iter().zip(&proof.trace_rows).zip(&proof.comp_rows) {
         let (ln, a) = (d.log_l(), p.log_arity);
-        if !path_ok(&proof.trace_root, pos, leaf(&tr.values), &tr.path, ln, a)
-            || !path_ok(&proof.comp_root, pos, leaf(&cr.values), &cr.path, ln, a)
-        {
+        if !path_ok(
+            &proof.trace_root,
+            pos,
+            H::leaf(&tr.values),
+            &tr.path,
+            ln,
+            a,
+            H::node,
+        ) || !path_ok(
+            &proof.comp_root,
+            pos,
+            H::leaf(&cr.values),
+            &cr.path,
+            ln,
+            a,
+            H::node,
+        ) {
             return Err(Refusal::Path);
         }
         let x = Fp3::from_base(d.l_point(pos));

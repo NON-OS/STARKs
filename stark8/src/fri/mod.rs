@@ -16,8 +16,8 @@ mod prove;
 pub mod verify;
 
 pub use fold::fold_leaf;
-pub use prove::prove;
-pub use verify::verify;
+pub use prove::{prove, prove_with};
+pub use verify::{verify, verify_with};
 
 use crate::fp::Fp;
 use crate::fp3::Fp3;

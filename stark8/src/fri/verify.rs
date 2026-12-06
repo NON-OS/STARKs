@@ -6,7 +6,8 @@
 use super::{fold_leaf, leaf_row, Params, Proof, RADIX};
 use crate::fp::Fp;
 use crate::fp3::Fp3;
-use crate::merkle::{leaf, verify as path_ok};
+use crate::hash::{Challenger, Hash, Keccak};
+use crate::merkle::verify_with as path_ok;
 use crate::transcript::Transcript;
 use alloc::vec::Vec;
 
@@ -34,6 +35,16 @@ pub fn verify(
     p: &Params,
     t: &mut Transcript,
 ) -> Result<Vec<(usize, [Fp3; RADIX])>, Refusal> {
+    verify_with::<Keccak>(proof, shift, p, t)
+}
+
+/// `verify` under another commitment and transcript hash.
+pub fn verify_with<H: Hash>(
+    proof: &Proof,
+    shift: Fp,
+    p: &Params,
+    t: &mut H::Challenger,
+) -> Result<Vec<(usize, [Fp3; RADIX])>, Refusal> {
     let folds = p.folds() as usize;
     let shape = proof.roots.len() == folds
         && proof.commit_nonces.len() == folds
@@ -45,7 +56,7 @@ pub fn verify(
     }
     let mut betas = Vec::with_capacity(folds);
     for (root, &nonce) in proof.roots.iter().zip(&proof.commit_nonces) {
-        t.absorb(root);
+        t.absorb_digest(root);
         if !t.check_grind(nonce, p.commit_grind) {
             return Err(Refusal::Grind);
         }
@@ -70,10 +81,11 @@ pub fn verify(
             if !path_ok(
                 &proof.roots[l],
                 i,
-                leaf(&leaf_row(&o.values)),
+                H::leaf(&leaf_row(&o.values)),
                 &o.path,
                 depth,
                 p.log_arity,
+                H::node,
             ) {
                 return Err(Refusal::Path);
             }
