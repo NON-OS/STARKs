@@ -213,8 +213,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@nightly
       - run: cargo install cargo-fuzz --locked
-      # Arbitrary bytes into both decoders, and flips of an honest proof: no
-      # panic, one encoding per proof, and only the honest bytes verify.
+      # From the committed seeds (fuzz/corpus): arbitrary bytes into both
+      # decoders, and flips of an honest proof. No panic, one encoding per
+      # proof, and only the honest bytes verify.
       - working-directory: fuzz
         run: |
           cargo +nightly fuzz run decode8 -- -max_total_time=60
