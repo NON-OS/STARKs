@@ -58,7 +58,10 @@ def text():
                rz2=hex(r0 + 160), rg=hex(r0 + 192), r1=hex(r1), r2=hex(r2), r3=hex(r3), big=hex(big),
                posm=hex(r0 + 32 * (6 + 3 * GAMMAS + 3 * FOLDS)), betm=hex(r0 + 32 * (6 + 3 * GAMMAS)), qb=32 * Q, offb=32 * OFFS, hpos=hpos, hz=hz,
                hgam=hz + 96, gamb=96 * GAMMAS, esb=96 * Q, hbet=hz + 96 * Q, betb=96 * FOLDS)
-    return BODY.substitute(imm=imm, init=init, load=load, n=N, **lay, **{f"s_{k}": v for k, v in sel.items()})
+    # The claims at z and gz, straight-line: 153 of each, 8 bytes apart.
+    claims = "\n".join(f"                mstore({0x6000 + 32 * i}, shr(192, calldataload(add(po, {55 + 8 * i})))) "
+                       f"mstore({0x7400 + 32 * i}, shr(192, calldataload(add(po, {1279 + 8 * i}))))" for i in range(153))
+    return BODY.substitute(claims=claims, imm=imm, init=init, load=load, n=N, **lay, **{f"s_{k}": v for k, v in sel.items()})
 
 
 if __name__ == "__main__":

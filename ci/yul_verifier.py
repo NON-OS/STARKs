@@ -66,9 +66,9 @@ $load
             part(mload(add(at, 96)), big, isz, $r3, 32)
             if iszero(eq(mload($r3), 1)) { revert(0, 0) }
             // The claims at z and gz, which t1 DEEP checked canonical.
-            for { let i := 0 } lt(i, 153) { i := add(i, 1) } {
-                mstore(add(0x6000, shl(5, i)), shr(192, calldataload(add(proof.offset, add(55, shl(3, i))))))
-                mstore(add(0x7400, shl(5, i)), shr(192, calldataload(add(proof.offset, add(1279, shl(3, i))))))
+            {
+                let po := proof.offset
+$claims
             }
             // The composition at z.
             let s := 0xc000
