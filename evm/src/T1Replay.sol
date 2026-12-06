@@ -66,7 +66,13 @@ contract T1Replay {
             for {} 1 {} {
                 let z0, z1, z2, j := draw3(s, i)
                 i := j
-                let off := iszero(or(isone(z0, z1, z2, 12), isone(mulmod(z0, 2635249152773512046, 0xFFFFFFFF00000001), mulmod(z1, 2635249152773512046, 0xFFFFFFFF00000001), mulmod(z2, 2635249152773512046, 0xFFFFFFFF00000001), 18)))
+                // Every 2^k-th root of unity of F_p^3 lies in F_p (p^3 - 1 = (p - 1)
+                // (p^2 + p + 1), the second factor odd), so a z outside F_p is off
+                // both domains; the powers are taken only for z in F_p.
+                let off := 1
+                if iszero(or(z1, z2)) {
+                    off := iszero(or(isone(z0, z1, z2, 12), isone(mulmod(z0, 2635249152773512046, 0xFFFFFFFF00000001), mulmod(z1, 2635249152773512046, 0xFFFFFFFF00000001), mulmod(z2, 2635249152773512046, 0xFFFFFFFF00000001), 18)))
+                }
                 if off { mstore(add(out, 96), z0) mstore(add(out, 128), z1) mstore(add(out, 160), z2) break }
                 if gt(i, 64) { revert(0, 0) }
             }
