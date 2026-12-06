@@ -3,12 +3,19 @@
 expressions, "0" a known zero), each temporary in a memory slot at a constant
 address, so a long straight line never runs into Yul's stack limit. Inputs
 named like Vyper's (`tz[7]`, `words[3]`) are read from calldata at the
-offsets `arrays` gives; `aid` is a memory word."""
+offsets `arrays` gives; `aid` is a memory word.
+
+Sums and differences are reduced lazily: each temporary carries a bound, a
+multiple of p, inputs and products at 1. A sum is a plain add and a
+difference adds the multiple of p above its subtrahend while the bound stays
+at most LAZY; a product's operands are then below 2^70, its terms below
+2^140, and it reduces. `out` reduces a value before it leaves the part."""
 
 import re
 
 P = "0xFFFFFFFF00000001"
 REF = re.compile(r"([a-z0-9_]+)\[(\d+)\]")
+LAZY = 64
 
 
 class YulCode:
@@ -16,6 +23,15 @@ class YulCode:
         """call: extension products by a call to MUL3, smaller code than
         inline, where few calldata arguments leave the stack room."""
         self.lines, self.next, self.arrays, self.aid, self.call = [], slots, arrays, aid, call
+        self.bound = {}
+
+    def b(self, e):
+        """The bound of a value, in multiples of p."""
+        return self.bound.get(self.y(e), 1)
+
+    def out(self, e):
+        """The value reduced below p."""
+        return f"mod({self.y(e)}, {P})" if self.b(e) > 1 else self.y(e)
 
     def y(self, e):
         """A Vyper atom as Yul."""
@@ -37,21 +53,44 @@ class YulCode:
     def muladd(self, x, c, s):
         return f"addmod(mulmod({self.y(x)}, {c}, {P}), {self.y(s)}, {P})"
 
-    def temp(self, exprs):
+    def temp(self, exprs, bounds=None):
         out = []
-        for e in exprs:
+        for i, e in enumerate(exprs):
             self.lines.append(f"mstore({self.next}, {e})")
             out.append(f"mload({self.next})")
+            if bounds and bounds[i] > 1:
+                self.bound[out[-1]] = bounds[i]
             self.next += 32
         return out
 
     def add(self, a, b):
-        return self.temp([self.y(y) if x == "0" else self.y(x) if y == "0"
-                          else f"addmod({self.y(x)}, {self.y(y)}, {P})" for x, y in zip(a, b)])
+        exprs, bounds = [], []
+        for x, y in zip(a, b):
+            if x == "0" or y == "0":
+                e = y if x == "0" else x
+                exprs.append(self.y(e))
+                bounds.append(self.b(e))
+            elif self.b(x) + self.b(y) <= LAZY:
+                exprs.append(f"add({self.y(x)}, {self.y(y)})")
+                bounds.append(self.b(x) + self.b(y))
+            else:
+                exprs.append(f"addmod({self.y(x)}, {self.y(y)}, {P})")
+                bounds.append(1)
+        return self.temp(exprs, bounds)
 
     def sub(self, a, b):
-        return self.temp([self.y(x) if y == "0" else f"addmod({self.y(x)}, sub({P}, {self.y(y)}), {P})"
-                          for x, y in zip(a, b)])
+        exprs, bounds = [], []
+        for x, y in zip(a, b):
+            if y == "0":
+                exprs.append(self.y(x))
+                bounds.append(self.b(x))
+            elif x != "0" and self.b(x) + self.b(y) <= LAZY:
+                exprs.append(f"add({self.y(x)}, sub({self.b(y) * int(P, 16)}, {self.y(y)}))")
+                bounds.append(self.b(x) + self.b(y))
+            else:
+                exprs.append(f"addmod({self.out(x)}, sub({P}, {self.out(y)}), {P})")
+                bounds.append(1)
+        return self.temp(exprs, bounds)
 
     def mul(self, a, b):
         if a[1:] == ["0", "0"]:

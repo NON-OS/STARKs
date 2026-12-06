@@ -22,7 +22,7 @@ RET = 0x1000
 def contract(name, doc, sig, ret, k, values, mut="pure"):
     body = "\n".join(" " * 12 + ln for ln in k.lines)
     fn = " " * 12 + MUL3 + "\n" if k.call else ""
-    out = "\n".join(f"            mstore({RET + 32 * i}, {v})" for i, v in enumerate(values))
+    out = "\n".join(f"            mstore({RET + 32 * i}, {k.out(v)})" for i, v in enumerate(values))
     return f'''// SPDX-License-Identifier: AGPL-3.0-or-later
 // NONOS Operating System
 pragma solidity 0.8.28;

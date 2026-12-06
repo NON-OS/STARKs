@@ -27,7 +27,7 @@ contract T1Periodic {
             { let c0, c1, c2 := mul3(mload(9056), mload(9088), mload(9120), mload(9056), mload(9088), mload(9120)) mstore(9152, c0) mstore(9184, c1) mstore(9216, c2) }
             { let c0, c1, c2 := mul3(mload(9152), mload(9184), mload(9216), mload(9152), mload(9184), mload(9216)) mstore(9248, c0) mstore(9280, c1) mstore(9312, c2) }
             { let c0, c1, c2 := mul3(mload(9248), mload(9280), mload(9312), mload(9248), mload(9280), mload(9312)) mstore(9344, c0) mstore(9376, c1) mstore(9408, c2) }
-            mstore(9440, addmod(mload(9344), sub(0xFFFFFFFF00000001, 1), 0xFFFFFFFF00000001))
+            mstore(9440, add(mload(9344), sub(18446744069414584321, 1)))
             mstore(9472, mload(9376))
             mstore(9504, mload(9408))
             mstore(9536, addmod(mload(8768), 18446673700670423041, 0xFFFFFFFF00000001))
