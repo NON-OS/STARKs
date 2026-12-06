@@ -22,6 +22,8 @@ import Shield.Poly
 import Shield.Tie
 import Shield.Gas
 import Shield.Grind
+import Shield.T1
+import Shield.Outsourced
 import Shield.Hash
 import Shield.Header
 import Shield.Horner
@@ -181,3 +183,8 @@ being left to a reader to notice.
 #print axioms Shield.ClientData.the_regions_tile_the_blob
 #print axioms Shield.ClientData.opened_means_every_check
 #print axioms Shield.ClientData.by_note_separates_notes
+#print axioms Shield.T1.t1_clears_one_hundred
+#print axioms Shield.T1.t1_summed_bits
+#print axioms Shield.T1.chained_in_eight_it_would_not
+#print axioms Shield.Outsourced.credited_query_phases
+#print axioms Shield.Outsourced.credited_query_phases_miss_eighty

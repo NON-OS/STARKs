@@ -1,6 +1,7 @@
 -- NONOS Operating System (AGPL-3.0-or-later)
 
 import Shield.Launch
+import Shield.T1
 
 /-!
 The `fri8` points that buy queries with outsourced grinding, checked the way
@@ -77,21 +78,47 @@ theorem q16_needs_36 : epsNum 16 * 2 ^ 80 < epsDen 16 36 ∧ epsDen 16 35 ≤ ep
 
 /-! ### Both points clear the floor with the commit phase
 
-The provable figure is the smaller of the query and commit terms. -/
+The provable figure is the smaller of the query and commit terms. The query
+terms here take the grind at its full bits; the chained grind is credited at
+three fewer below, and then neither point clears 80. -/
 
 theorem provable_clears_eighty :
     epsNum 17 * 2 ^ 80 < epsDen 17 33 ∧ epsNum 15 * 2 ^ 80 < epsDen 15 39 ∧
       Shield.Launch.cNum * 2 ^ 80 < Shield.Launch.cDen * 2 ^ Shield.Launch.commitGrind := by
   decide
 
-/-! ### The chunked grind
+/-! ### The chunked grind, credited (NKA-2026-016)
 
 The query grind is searched in 8 chained pieces (`GRIND_CHUNKS`), each of
-g - 3 bits, so a retry of the query draw still costs 2^g hashes on average. -/
+g - 3 bits. An honest prover's work is the sum, 2^g. A prover that wants a
+fresh query draw keeps the first seven nonces and searches only the last, so
+each fresh draw costs it 2^(g - 3): the grind is credited at g - 3 bits
+(`Shield.T1.Grind.credit`), and every figure above at g overstates the query
+phase by 3 bits. -/
 
 def chunks : Nat := 8
 
+/-- what an honest prover does: eight pieces add up to the whole grind -/
 theorem chunked_work : chunks * 2 ^ 30 = 2 ^ 33 ∧ chunks * 2 ^ 36 = 2 ^ 39 := by decide
+
+/-- what a re-drawing prover pays: the last piece -/
+theorem chained_credit :
+    (⟨28, 3⟩ : Shield.T1.Grind).credit = 25 ∧ (⟨31, 3⟩ : Shield.T1.Grind).credit = 28 ∧
+      (⟨33, 3⟩ : Shield.T1.Grind).credit = 30 ∧ (⟨39, 3⟩ : Shield.T1.Grind).credit = 36 := by
+  decide
+
+/-- Credited, the shapes' query phases: A (19, 28) 77.7, A' (18, 31) 77.9,
+B (17, 33) 77.2 and the accelerator point (15, 39) 77.6, each to the tenth. -/
+theorem credited_query_phases :
+    bitsAbove 19 25 777 ∧ bitsAtMost 19 25 778 ∧ bitsAbove 18 28 779 ∧ bitsAtMost 18 28 780 ∧
+      bitsAbove 17 30 772 ∧ bitsAtMost 17 30 773 ∧ bitsAbove 15 36 776 ∧ bitsAtMost 15 36 777 := by
+  unfold bitsAbove bitsAtMost; decide
+
+/-- None of them clears 80 bits on the query phase once the grind is credited. -/
+theorem credited_query_phases_miss_eighty :
+    epsDen 19 25 ≤ epsNum 19 * 2 ^ 80 ∧ epsDen 18 28 ≤ epsNum 18 * 2 ^ 80 ∧
+      epsDen 17 30 ≤ epsNum 17 * 2 ^ 80 ∧ epsDen 15 36 ≤ epsNum 15 * 2 ^ 80 := by
+  decide
 
 /-! ### The collision class at fewer queries
 
