@@ -11,7 +11,7 @@ test network; it has had no external audit.
 | B | a lander (relayer) | sees each proof before it is on chain; can delay, withhold or reorder what it lands |
 | C | a payer or payee | sends a wrong note, reuses one, tries to spend what is not theirs, publishes what it received |
 | D | a malicious prover | chooses any witness and any proof bytes, with unbounded compute short of breaking the hash |
-| E | the owner of the contracts | the Safe that can pause the pool and change its policy contracts |
+| E | a privileged role | none: the verifiers and the v3 pool have no owner, pause or operator |
 | F | a quantum adversary | breaks discrete logarithms and pairings; keeps only hash and lattice assumptions |
 
 ## 2. What is claimed
@@ -67,8 +67,9 @@ what "post-quantum" means in this repository: the privacy of sealed notes, nothi
   in docs/12.
 - **Side channels on the proving device.** The prover holds the spending secret and the blindings in
   memory for the length of a proof.
-- **The owner (E).** A change made through the Safe is a governance matter, not a cryptographic one.
-  The owner cannot move shielded value: notes leave the pool only through valid proofs.
+- **A privileged role (E).** There is none to trust. No verifier here can write storage, read its
+  caller, call out except statically, or change or destroy code: `evm/tests/test_no_privilege.py`
+  scans every deployable contract's runtime bytecode. The v3 pool has no owner, pause or operator.
 
 ## 4. Reporting
 
