@@ -60,8 +60,16 @@ unbalanced transfer does not.
 
 ## 5. Cost
 
-2^12 rows by 51 columns, degree 8; it proves in about 2 s at the test set. The single-transaction
-figures are re-measured on this AIR in [22-format8-on-chain.md](22-format8-on-chain.md).
+2^12 rows by 51 columns, degree 8. Two figures, each at its own parameter set, are not to be
+compared with each other:
+
+| set | rate | queries | wire | digests | proof bytes | where |
+|---|---|---:|---|---:|---:|---|
+| format 8, the pinned set | 2^-3 | 54 | version 1 | 32 | 170,653 | `spec/transfer8` |
+| the single-transaction measurements | 2^-6 | 26 | compact | 25 | 65,257 | `t1lab`, [22](22-format8-on-chain.md) |
+
+Both clear 100 summed bits; the second trades a larger domain (2^18 points) for fewer queries and
+shorter encoding.
 
 **Levers refuted by their own arithmetic.** Leaving FRI's layer 0 uncommitted (the verifier
 recomputing it from the rows) needs each trace and composition leaf to hold the eight points of a
