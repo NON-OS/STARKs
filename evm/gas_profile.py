@@ -17,6 +17,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tests"))
 import boa  # noqa: E402
+from eth.vm import mnemonics, opcode_values  # noqa: E402
 from eth_abi import encode  # noqa: E402
 from evm import deploy, deploy_args, gas  # noqa: E402
 
@@ -26,6 +27,9 @@ YUL = ([("T1Replay", False, True), ("T1Merkle", True, True), ("T1Deep", False, T
         ("T1Periodic", False, False), ("T1Lane0", False, False), ("T1Lane1", False, False),
         ("T1Transitions", False, False)] + [(f"T1Rules{k}", False, False) for k in range(1, 6)]
        + [("T1Inverses1", False, False), ("T1Inverses2", False, False), ("T1Rest", False, False)])
+
+NAMES = {getattr(opcode_values, k): getattr(mnemonics, k) for k in dir(opcode_values)
+         if k.isupper() and hasattr(mnemonics, k)}
 
 # The opcode classes the floor is argued over (docs/28).
 CLASS = {
@@ -48,15 +52,15 @@ def kind(mnemonic):
 
 
 def instrument(names):
-    """Wrap every opcode of the running VM's computation class; return the
+    """Count every opcode of the running VM's computation class; return the
     tally, part name -> class -> [count, gas], and the mnemonic tally."""
     comp = boa.env.evm.vm.state.computation_class
     tally = collections.defaultdict(lambda: collections.defaultdict(lambda: [0, 0]))
     ops = collections.Counter()
     for code, fn in list(comp.opcodes.items()):
-        mnem = getattr(fn, "mnemonic", None) or fn.__wrapped__.mnemonic
+        mnem = NAMES.get(code, f"0x{code:02x}")
 
-        def wrapped(computation, fn=fn, mnem=mnem):
+        def counted(computation, fn=fn, mnem=mnem):
             before = computation.get_gas_remaining()
             kids = len(computation.children)
             fn(computation=computation)
@@ -73,8 +77,8 @@ def instrument(names):
             row[1] += spent
             ops[mnem] += spent
 
-        wrapped.mnemonic = mnem
-        comp.opcodes[code] = wrapped
+        counted.mnemonic = mnem
+        comp.opcodes[code] = counted
     return tally, ops
 
 
