@@ -15,6 +15,7 @@ extern crate alloc;
 pub mod fp;
 pub mod fp3;
 pub mod keccak;
+pub mod merkle;
 pub mod ntt;
 
 pub use fp::Fp;
