@@ -193,3 +193,46 @@ fn an_eth_transfer_balances_as_one_asset_and_both_inputs_may_be_dummies() {
     let proof = prove(&air, &trace(&w), &P, b"deposit").expect("a deposit proves");
     assert_eq!(verify(&air, &proof, &P), Ok(()));
 }
+
+/// The words the circuit only binds: flipping any one of them makes the
+/// honest proof fail verification, so the payee, the pool, the chain, the
+/// counterparty and the ciphertext cannot be redirected.
+#[test]
+fn every_bound_word_is_bound_by_the_transcript() {
+    let w = witness();
+    let air = TransferAir::new(&w.words()).unwrap();
+    let proof = prove(&air, &trace(&w), &P, b"bound").unwrap();
+    let bound: Vec<usize> = (0..11).chain(48..66).collect();
+    for i in bound {
+        let mut words = w.words();
+        words[i] = (words[i] + 1) % stark8::fp::P;
+        let other = TransferAir::new(&words).unwrap();
+        assert!(verify(&other, &proof, &P).is_err(), "word {i}");
+    }
+}
+
+/// An ETH transfer whose one real input (slot 1) pays the payment, the
+/// change and the fee proves; the same notes with the transfer asset a
+/// token do not balance.
+#[test]
+fn one_eth_note_pays_everything_only_in_eth() {
+    for (asset, ok) in [
+        ([Fp::ZERO; 5], true),
+        ([7u64, 8, 9, 10, 11].map(Fp::new), false),
+    ] {
+        let mut w = witness();
+        w.asset = asset;
+        (w.inputs[0].dummy, w.inputs[0].v, w.inputs[0].seed) = (true, 0, d([3; 4]));
+        w.inputs[1].v = 1000;
+        (w.outputs[0].v, w.outputs[1].v, w.outputs[2].v) = (600, 0, 385);
+        let (paths, _) = sparse(&[(5, w.cm_in(0)), (9, w.cm_in(1))], 32, 0);
+        w.inputs[0].siblings = paths[0].clone();
+        w.inputs[1].siblings = paths[1].clone();
+        let air = TransferAir::new(&w.words()).unwrap();
+        let r = prove(&air, &trace(&w), &P, b"eth");
+        assert_eq!(r.is_ok(), ok, "asset {asset:?}");
+        if let Ok(p) = r {
+            assert_eq!(verify(&air, &p, &P), Ok(()));
+        }
+    }
+}
