@@ -2,13 +2,13 @@
 """t1_rows.vy's body: per query, the trace row's sums against the gammas of z
 and of gz, the composition chunks' against theirs, and its last column."""
 
-from vyq import K, Q, W
+from vyq import FIRST, K, OFFS, Q, REGION, W
 
 ROWS_HEAD = f'''
 
 @external
 @view
-def rows(trace: Bytes[{Q * (16 + 8 * W) + 8}], comp: Bytes[{Q * (40 + 24 * K) + 8}], offs: uint256[135], gammas: uint256[330]) -> uint256[{9 * Q}]:
+def rows(trace: Bytes[{REGION[0]}], comp: Bytes[{REGION[1]}], offs: uint256[{OFFS}], gammas: uint256[330]) -> uint256[{9 * Q}]:
     out: uint256[{9 * Q}] = empty(uint256[{9 * Q}])
     u: uint256[3] = empty(uint256[3])
     for k: uint256 in range({Q}):
@@ -19,7 +19,7 @@ def body():
     row's chunks, its last column."""
     out, pad = [], "        "
     out += [f"{pad}x{c}: uint256 = 0" for c in range(3)] + [f"{pad}y{c}: uint256 = 0" for c in range(3)]
-    out.append(f"{pad}o: uint256 = unsafe_sub(offs[k], offs[130])")
+    out.append(f"{pad}o: uint256 = unsafe_sub(offs[k], offs[{FIRST}])")
     out.append(f"{pad}r: uint256 = unsafe_mul(9, k)")
     out.append(f"{pad}# Bound: {W} products below 2^128 each: sums below 2^134.")
     for q in range(-(-W // 4)):
@@ -32,7 +32,7 @@ def body():
             out.append(f"{pad}assert v{i} < P, \"canonical\"")
             out += [f"{pad}x{c} = unsafe_add(x{c}, unsafe_mul(gammas[{3 * i + c}], v{i}))" for c in range(3)]
             out += [f"{pad}y{c} = unsafe_add(y{c}, unsafe_mul(gammas[{3 * (W + i) + c}], v{i}))" for c in range(3)]
-    out.append(f"{pad}o = unsafe_sub(offs[unsafe_add({Q}, k)], offs[131])")
+    out.append(f"{pad}o = unsafe_sub(offs[unsafe_add({Q}, k)], offs[{FIRST + 1}])")
     for q in range(7):
         out.append(f"{pad}h{q}: uint256 = convert(extract32(comp, unsafe_add(o, {16 + 32 * q})), uint256)")
         for r in range(4):

@@ -22,7 +22,7 @@ from transfer_air import TransferAir  # noqa: E402
 
 OUT = os.path.join(ROOT, "evm", "vyper", "t1_consts.vy")
 SET = {"log_blowup": 6, "queries": 26, "query_grind": 24, "commit_grind": 20,
-       "deep_grind": 20, "final_log": 3, "log_arity": 1}
+       "deep_grind": 20, "final_log": 6, "log_arity": 1}
 KEYS = ("log_blowup", "queries", "query_grind", "commit_grind", "deep_grind", "final_log", "log_arity")
 DIG = 25
 

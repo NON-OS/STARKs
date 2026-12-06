@@ -76,7 +76,7 @@ def statement(words: uint256[66]) -> Bytes[544]:
 
 @external
 @view
-def replay(proof: Bytes[C.AT_OPENINGS], words: uint256[66]) -> (uint256[3], uint256[3], uint256[330], uint256[9], uint256[26]):
+def replay(proof: Bytes[C.AT_OPENINGS], words: uint256[66]) -> (uint256[3], uint256[3], uint256[3 * C.GAMMAS], uint256[3 * C.FOLDS], uint256[C.QUERIES]):
     """alpha, z, the gammas, the betas and layer 0's query positions, from
     the proof's head: everything before the openings."""
     assert len(proof) == C.AT_OPENINGS and slice(proof, 0, 5) == b"NOX8\x02", "header"
@@ -101,7 +101,7 @@ def replay(proof: Bytes[C.AT_OPENINGS], words: uint256[66]) -> (uint256[3], uint
     s = keccak256(concat(s, b"\x00", slice(proof, C.AT_TRACE_GZ, 24 * C.WIDTH)))
     s = keccak256(concat(s, b"\x00", slice(proof, C.AT_COMP_Z, 24 * C.CHUNKS)))
     s = self.grind(s, slice(proof, C.AT_DEEP_NONCE, 8), C.DEEP_GRIND)
-    gammas: uint256[330] = empty(uint256[330])
+    gammas: uint256[3 * C.GAMMAS] = empty(uint256[3 * C.GAMMAS])
     i = 0
     for k: uint256 in range(C.GAMMAS):
         g: uint256[3] = empty(uint256[3])
@@ -109,7 +109,7 @@ def replay(proof: Bytes[C.AT_OPENINGS], words: uint256[66]) -> (uint256[3], uint
         gammas[3 * k] = g[0]
         gammas[3 * k + 1] = g[1]
         gammas[3 * k + 2] = g[2]
-    betas: uint256[9] = empty(uint256[9])
+    betas: uint256[3 * C.FOLDS] = empty(uint256[3 * C.FOLDS])
     for l: uint256 in range(C.FOLDS):
         s = keccak256(concat(s, b"\x00", concat(slice(proof, C.AT_FRI_ROOTS + C.DIG * l, C.DIG), PAD)))
         s = self.grind(s, slice(proof, C.AT_COMMIT_NONCES + 8 * l, 8), C.COMMIT_GRIND)
@@ -120,7 +120,7 @@ def replay(proof: Bytes[C.AT_OPENINGS], words: uint256[66]) -> (uint256[3], uint
         betas[3 * l + 2] = b[2]
     s = keccak256(concat(s, b"\x00", slice(proof, C.AT_LAST, 24 * C.LAST)))
     s = self.grind(s, slice(proof, C.AT_QUERY_NONCE, 8), C.QUERY_GRIND)
-    pos: uint256[26] = empty(uint256[26])
+    pos: uint256[C.QUERIES] = empty(uint256[C.QUERIES])
     for k: uint256 in range(C.QUERIES):
         pos[k] = (convert(self.squeeze(s, k), uint256) >> 192) & ((1 << C.LOG_L) - 1)
     return alpha, z, gammas, betas, pos

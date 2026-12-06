@@ -3,13 +3,13 @@
 each query's denominators x - z and x - gz inverted in one batch, and its
 DEEP value."""
 
-from vyq import K, Q, W
+from vyq import HEAD, K, Q, W
 
 DEEP_HEAD = f'''
 
 @external
 @view
-def deep(proof: Bytes[3002], pos: uint256[{Q}], z: uint256[3], gammas: uint256[330], rows: uint256[{9 * Q}]) -> (uint256[{3 * Q}], uint256[{3 * W}], uint256[{3 * W}]):
+def deep(proof: Bytes[{HEAD}], pos: uint256[{Q}], z: uint256[3], gammas: uint256[330], rows: uint256[{9 * Q}]) -> (uint256[{3 * Q}], uint256[{3 * W}], uint256[{3 * W}]):
     tbl: uint256[192] = TBL
     # Bound, here and below: every index below 2^16, every value below p;
     # a sum of at most 110 values below p, or a product of two, never

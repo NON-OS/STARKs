@@ -2,6 +2,6 @@ width 51
 chunks 8
 queries 26
 log_l 18
-folds 3
-last 8
+folds 2
+last 64
 log_arity 1

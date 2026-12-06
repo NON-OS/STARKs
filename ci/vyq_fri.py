@@ -1,10 +1,10 @@
 # NONOS Operating System (AGPL-3.0-or-later)
-"""t1_fri.vy's body: the last layer canonical; per query, each layer's leaf
-canonical, its value at the query equal to the fold before, folded, and the
-last fold equal to the last layer at its point."""
+"""t1_fri.vy's body: per query, each layer's leaf canonical, its value at
+the query equal to the fold before, folded; the last fold returned for
+t1_last.vy (vyq_last.py) to check against the last layer."""
 
 import vyq_fold
-from vyq import Q
+from vyq import FIRST, FOLDS, LOG_L, OFFS, Q, REGION
 
 def w18(s, e):
     """s times w18^e, e below 2^18, from TBL's three base-64 digits."""
@@ -15,25 +15,16 @@ def w18(s, e):
     return x
 
 
-LAST = "\n".join(
-    [f"    t{j}: uint256 = convert(extract32(last, {24 * j}), uint256)" for j in range(8)]
-    + [f"    l{3 * j + c}: uint256 = {'t%d >> 192' % j if c == 0 else '(t%d >> %d) & M' % (j, 192 - 64 * c)}"
-       for j in range(8) for c in range(3)]
-    + [f"    assert l{i} < P, \"canonical\"" for i in range(24)])
-HORNER = "\n".join(
-    [f"        h{c}: uint256 = l{21 + c}" for c in range(3)]
-    + [f"        h{c} = unsafe_add(unsafe_mul(h{c}, y), l{3 * j + c}) % P" for j in reversed(range(7)) for c in range(3)])
-
 FRI_HEAD = f'''
 
 @external
 @view
-def fri(last: Bytes[200], layers: Bytes[16248], offs: uint256[135], pos: uint256[{Q}], es: uint256[{3 * Q}], betas: uint256[9]) -> bool:
+def fri(layers: Bytes[{FOLDS * REGION[2]}], offs: uint256[{OFFS}], pos: uint256[{Q}], es: uint256[{3 * Q}], betas: uint256[{3 * FOLDS}]) -> uint256[{3 * Q}]:
     tbl: uint256[192] = TBL
-    sinv: uint256[3] = SINV
+    sinv: uint256[{FOLDS}] = SINV
     # Bound, here and below: every index and offset is below 2^24, every
     # value below p, so no unchecked sum or product of two overflows.
-{LAST}
+    fs: uint256[{3 * Q}] = empty(uint256[{3 * Q}])
     for k: uint256 in range({Q}):
         e0: uint256 = es[unsafe_mul(3, k)]
         e1: uint256 = es[unsafe_add(unsafe_mul(3, k), 1)]
@@ -45,10 +36,10 @@ def fri(last: Bytes[200], layers: Bytes[16248], offs: uint256[135], pos: uint256
         f0: uint256 = 0
         f1: uint256 = 0
         f2: uint256 = 0
-        for l: uint256 in range(3):
-            # Layer l's region starts at 5416 l in layers.
-            o: uint256 = unsafe_add(unsafe_sub(offs[unsafe_add(unsafe_mul({Q}, unsafe_add(2, l)), k)], offs[unsafe_add(132, l)]), unsafe_mul(5416, l))
-            sh: uint256 = unsafe_sub(15, unsafe_mul(3, l))
+        for l: uint256 in range({FOLDS}):
+            # Layer l's region starts at {REGION[2]} l in layers.
+            o: uint256 = unsafe_add(unsafe_sub(offs[unsafe_add(unsafe_mul({Q}, unsafe_add(2, l)), k)], offs[unsafe_add({FIRST + 2}, l)]), unsafe_mul({REGION[2]}, l))
+            sh: uint256 = unsafe_sub({LOG_L - 3}, unsafe_mul(3, l))
             t: uint256 = convert(extract32(layers, unsafe_add(unsafe_add(o, 16), unsafe_mul(24, (p >> sh) & 7))), uint256)
             assert t >> 192 == e0 and (t >> 128) & M == e1 and (t >> 64) & M == e2, "fold"
             # beta over the leaf's point s_l w18^(i 8^l), by its inverse.
@@ -64,12 +55,10 @@ def fri(last: Bytes[200], layers: Bytes[16248], offs: uint256[135], pos: uint256
 END = f'''            e0 = f0
             e1 = f1
             e2 = f2
-        # The last layer, its coefficients at s_3 w9^i, by Horner.
-        ey: uint256 = (p & 511) << 9
-        y: uint256 = {w18("S3", "ey")}
-{HORNER}
-        assert h0 == e0 and h1 == e1 and h2 == e2, "last"
-    return True
+        fs[unsafe_mul(3, k)] = e0
+        fs[unsafe_add(unsafe_mul(3, k), 1)] = e1
+        fs[unsafe_add(unsafe_mul(3, k), 2)] = e2
+    return fs
 '''
 
 

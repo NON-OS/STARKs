@@ -9,6 +9,7 @@ import sys
 
 import boa
 import pytest
+from t1shape import FIRST, HEAD, Q, TREES
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SPEC = os.path.join(ROOT, "..", "spec", "t1")
@@ -42,13 +43,13 @@ def test_the_trees_reach_their_roots(merkle):
         at = out[k]
         got = [int.from_bytes(pr[at + 8 * i:at + 8 * i + 8], "big") for i in range(2 + len(row))]
         assert got == list(salt) + list(row)
-        salt, vals, _ = q["fri"][2]
-        at = out[4 * 26 + k]
+        salt, vals, _ = q["fri"][-1]
+        at = out[(TREES - 1) * Q + k]
         assert int.from_bytes(pr[at + 16:at + 24], "big") == vals[0][0]
-    assert out[130] == 3002 and all(out[130 + t] == min(out[26 * t:26 * t + 26]) for t in range(5))
+    assert out[FIRST] == HEAD and all(out[FIRST + t] == min(out[Q * t:Q * t + Q]) for t in range(TREES))
 
 
-@pytest.mark.parametrize("at", [3010, 20000, 40000, 64000, 64673, 10, 2710])
+@pytest.mark.parametrize("at", [HEAD + 8, 20000, 40000, 55000, -1, 10, 2710])
 def test_a_flipped_byte_is_refused(merkle, at):
     bad = bytearray(proof())
     bad[at] ^= 1

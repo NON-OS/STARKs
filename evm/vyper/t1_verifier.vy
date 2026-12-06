@@ -19,16 +19,31 @@ M: constant(uint256) = 18446744073709551615
 STRIDE: constant(uint256) = 4069
 
 
+# The shape's sizes (t1_consts): the head, the offsets t1_merkle returns
+# (each query's leaf per tree, then each tree's first), each region handed
+# to a part (a tree's leaves and 8 bytes more), the last layer's bytes.
+HEAD: constant(uint256) = C.AT_OPENINGS
+TREES: constant(uint256) = 2 + C.FOLDS
+FIRST: constant(uint256) = C.QUERIES * TREES
+OFFS: constant(uint256) = FIRST + TREES
+TRACE_R: constant(uint256) = C.QUERIES * (16 + 8 * C.WIDTH) + 8
+COMP_R: constant(uint256) = C.QUERIES * (40 + 24 * C.CHUNKS) + 8
+FRI_R: constant(uint256) = C.QUERIES * 208 + 8
+LAST_R: constant(uint256) = 24 * C.LAST + 8
+
+
 interface Replay:
-    def replay(proof: Bytes[3002], words: uint256[66]) -> (uint256[3], uint256[3], uint256[330], uint256[9], uint256[26]): view
+    def replay(proof: Bytes[HEAD], words: uint256[66]) -> (uint256[3], uint256[3], uint256[3 * C.GAMMAS], uint256[3 * C.FOLDS], uint256[C.QUERIES]): view
 interface Merkle:
-    def check(proof: Bytes[70000], pos: uint256[26]) -> uint256[135]: view
+    def check(proof: Bytes[70000], pos: uint256[C.QUERIES]) -> uint256[OFFS]: view
 interface Rows:
-    def rows(trace: Bytes[11032], comp: Bytes[6040], offs: uint256[135], gammas: uint256[330]) -> uint256[234]: view
+    def rows(trace: Bytes[TRACE_R], comp: Bytes[COMP_R], offs: uint256[OFFS], gammas: uint256[3 * C.GAMMAS]) -> uint256[9 * C.QUERIES]: view
 interface Deep:
-    def deep(proof: Bytes[3002], pos: uint256[26], z: uint256[3], gammas: uint256[330], rows: uint256[234]) -> (uint256[78], uint256[153], uint256[153]): view
+    def deep(proof: Bytes[HEAD], pos: uint256[C.QUERIES], z: uint256[3], gammas: uint256[3 * C.GAMMAS], rows: uint256[9 * C.QUERIES]) -> (uint256[3 * C.QUERIES], uint256[153], uint256[153]): view
 interface Fri:
-    def fri(last: Bytes[200], layers: Bytes[16248], offs: uint256[135], pos: uint256[26], es: uint256[78], betas: uint256[9]) -> bool: view
+    def fri(layers: Bytes[C.FOLDS * FRI_R], offs: uint256[OFFS], pos: uint256[C.QUERIES], es: uint256[3 * C.QUERIES], betas: uint256[3 * C.FOLDS]) -> uint256[3 * C.QUERIES]: view
+interface Last:
+    def last(last: Bytes[LAST_R], pos: uint256[C.QUERIES], fs: uint256[3 * C.QUERIES]) -> bool: view
 interface Periodic:
     def periodic(z: uint256[3]) -> uint256[42]: view
 interface Lane:
@@ -43,13 +58,13 @@ interface Rest:
     def rest(z: uint256[3], tz: uint256[153], acc: uint256[3], sets: uint256[126], pw: uint256[3], inv1: uint256[66], inv2: uint256[66]) -> uint256[3]: view
 
 
-# replay, merkle, rows, deep, fri, periodic, two lanes, transitions, four
-# rule parts, two inverse halves, rest.
-PARTS: immutable(address[16])
+# replay, merkle, rows, deep, fri, last, periodic, two lanes, transitions,
+# four rule parts, two inverse halves, rest.
+PARTS: immutable(address[17])
 
 
 @deploy
-def __init__(parts: address[16]):
+def __init__(parts: address[17]):
     PARTS = parts
 
 
@@ -58,32 +73,35 @@ def __init__(parts: address[16]):
 def verify(proof: Bytes[70000], words: uint256[66]) -> bool:
     alpha: uint256[3] = empty(uint256[3])
     z: uint256[3] = empty(uint256[3])
-    gammas: uint256[330] = empty(uint256[330])
-    betas: uint256[9] = empty(uint256[9])
-    pos: uint256[26] = empty(uint256[26])
+    gammas: uint256[3 * C.GAMMAS] = empty(uint256[3 * C.GAMMAS])
+    betas: uint256[3 * C.FOLDS] = empty(uint256[3 * C.FOLDS])
+    pos: uint256[C.QUERIES] = empty(uint256[C.QUERIES])
     # Each part gets the region it reads: the head, the trace and
-    # composition leaves, the FRI leaves; a read past a region's last leaf
-    # stays within the proof, its multiproof following.
-    assert len(proof) > C.AT_OPENINGS, "length"
-    head: Bytes[3002] = slice(proof, 0, 3002)
+    # composition leaves, the FRI leaves, the last layer; a read past a
+    # region's last leaf stays within the proof, its multiproof following.
+    assert len(proof) > HEAD, "length"
+    head: Bytes[HEAD] = slice(proof, 0, HEAD)
     alpha, z, gammas, betas, pos = staticcall Replay(PARTS[0]).replay(head, words)
-    offs: uint256[135] = staticcall Merkle(PARTS[1]).check(proof, pos)
-    rows: uint256[234] = staticcall Rows(PARTS[2]).rows(slice(proof, offs[130], 11032), slice(proof, offs[131], 6040), offs, gammas)
-    es: uint256[78] = empty(uint256[78])
+    offs: uint256[OFFS] = staticcall Merkle(PARTS[1]).check(proof, pos)
+    rows: uint256[9 * C.QUERIES] = staticcall Rows(PARTS[2]).rows(slice(proof, offs[FIRST], TRACE_R), slice(proof, offs[FIRST + 1], COMP_R), offs, gammas)
+    es: uint256[3 * C.QUERIES] = empty(uint256[3 * C.QUERIES])
     tz: uint256[153] = empty(uint256[153])
     tgz: uint256[153] = empty(uint256[153])
     es, tz, tgz = staticcall Deep(PARTS[3]).deep(head, pos, z, gammas, rows)
-    layers: Bytes[16248] = concat(slice(proof, offs[132], 5416), slice(proof, offs[133], 5416), slice(proof, offs[134], 5416))
-    assert staticcall Fri(PARTS[4]).fri(slice(proof, C.AT_LAST, 200), layers, offs, pos, es, betas), "fri"
+    # Two FRI layers: the concatenation's type is two regions, so a set with
+    # another count does not compile.
+    layers: Bytes[C.FOLDS * FRI_R] = concat(slice(proof, offs[FIRST + 2], FRI_R), slice(proof, offs[FIRST + 3], FRI_R))
+    fs: uint256[3 * C.QUERIES] = staticcall Fri(PARTS[4]).fri(layers, offs, pos, es, betas)
+    assert staticcall Last(PARTS[5]).last(slice(proof, C.AT_LAST, LAST_R), pos, fs), "last"
     # The composition identity at z.
-    per: uint256[42] = staticcall Periodic(PARTS[5]).periodic(z)
+    per: uint256[42] = staticcall Periodic(PARTS[6]).periodic(z)
     acc: uint256[3] = empty(uint256[3])
     pw: uint256[3] = empty(uint256[3])
-    acc, pw = staticcall Transitions(PARTS[8]).transitions(staticcall Lane(PARTS[6]).lane(tz, tgz, per), staticcall Lane(PARTS[7]).lane(tz, tgz, per), per, tz, tgz, alpha)
+    acc, pw = staticcall Transitions(PARTS[9]).transitions(staticcall Lane(PARTS[7]).lane(tz, tgz, per), staticcall Lane(PARTS[8]).lane(tz, tgz, per), per, tz, tgz, alpha)
     sets: uint256[126] = empty(uint256[126])
     for k: uint256 in range(4):
-        sets, pw = staticcall Part(PARTS[9 + k]).part(tz, tgz, words, alpha, pw, sets)
-    hz: uint256[3] = staticcall Rest(PARTS[15]).rest(z, tz, acc, sets, pw, staticcall Inverses(PARTS[13]).inverses(z), staticcall Inverses(PARTS[14]).inverses(z))
+        sets, pw = staticcall Part(PARTS[10 + k]).part(tz, tgz, words, alpha, pw, sets)
+    hz: uint256[3] = staticcall Rest(PARTS[16]).rest(z, tz, acc, sets, pw, staticcall Inverses(PARTS[14]).inverses(z), staticcall Inverses(PARTS[15]).inverses(z))
     # sum_j C_j(z) (z^stride)^j, by Horner from the last chunk.
     zs: uint256[3] = [1, 0, 0]
     for b: uint256 in range(12):

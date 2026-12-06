@@ -16,11 +16,12 @@ import os
 import vyq_deep
 import vyq_fold
 import vyq_fri
+import vyq_last
 import vyq_rows
-from vyq import CONSTS, DEEP_NOTE, FRI_NOTE, PRE, ROWS_NOTE
+from vyq import CONSTS, DEEP_NOTE, FRI_NOTE, LAST_NOTE, PRE, ROWS_NOTE
 from vygen import ROOT, emit
 
-OUT = [os.path.join(ROOT, "evm", "vyper", f) for f in ("t1_rows.vy", "t1_deep.vy", "t1_fri.vy")]
+OUT = [os.path.join(ROOT, "evm", "vyper", f) for f in ("t1_rows.vy", "t1_deep.vy", "t1_fri.vy", "t1_last.vy")]
 
 
 def text():
@@ -31,7 +32,8 @@ def text():
          + vyq_deep.DEEP_HEAD + vyq_deep.TAIL)
     f = (PRE.format(title="The T1 transfer verifier's FRI folds", notice=FRI_NOTE) + CONSTS
          + vyq_fri.FRI_HEAD + vyq_fri.body() + "\n" + vyq_fri.END)
-    return r, d, f
+    la = PRE.format(title="The T1 transfer verifier's last layer", notice=LAST_NOTE) + CONSTS + vyq_last.BODY
+    return r, d, f, la
 
 
 if __name__ == "__main__":

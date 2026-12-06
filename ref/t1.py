@@ -19,7 +19,7 @@ from verify8 import params  # noqa: E402
 
 SPEC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "spec", "t1")
 T1 = {"log_blowup": 6, "queries": 26, "query_grind": 24, "commit_grind": 20,
-      "deep_grind": 20, "final_log": 3, "log_arity": 1, "digest_bytes": 25}
+      "deep_grind": 20, "final_log": 6, "log_arity": 1, "digest_bytes": 25}
 
 
 def shape():

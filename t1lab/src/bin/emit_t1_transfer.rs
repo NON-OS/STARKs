@@ -1,7 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! A pinned transfer proof at the T1 set, for the on-chain verifier's tests
 //! and gas: the example transfer (`air8::shield::fixture`) proved at rate
-//! 2^-6, 26 queries, grinds 24/20/20, final degree 2^3, binary trees,
+//! 2^-6, 26 queries, grinds 24/20/20, final degree 2^6, binary trees,
 //! 25-byte Keccak digests, the compact wire, from fixed entropy.
 //!
 //!     emit_t1_transfer <out-dir>
@@ -21,7 +21,7 @@ pub const T1: Params = Params {
     query_grind: 24,
     commit_grind: 20,
     deep_grind: 20,
-    final_log: 3,
+    final_log: 6,
     log_arity: 1,
 };
 
@@ -49,7 +49,7 @@ fn main() {
         .map(|b| format!("{b:02x}"))
         .collect();
     let manifest = format!(
-        "# Transfer at the T1 set, pinned proof\n\nThe example transfer (`air8::shield::fixture`) proved at rate 2^-6, 26 queries, grinds 24 (query), 20 (commit) and 20 (DEEP), final degree 2^3, binary trees, from the entropy `t1 transfer`; 25-byte Keccak digests (`stark8::hash::Keccak25`), compact wire (version 2). `words.json` holds its 66 public words, `kat.txt` every challenge its transcript draws, `shape.txt` the counts its encoding depends on. Written by `t1lab`'s `emit_t1_transfer`.\n\n| bytes | keccak256 |\n|---|---|\n| {} | `{hex}` |\n",
+        "# Transfer at the T1 set, pinned proof\n\nThe example transfer (`air8::shield::fixture`) proved at rate 2^-6, 26 queries, grinds 24 (query), 20 (commit) and 20 (DEEP), final degree 2^6, binary trees, from the entropy `t1 transfer`; 25-byte Keccak digests (`stark8::hash::Keccak25`), compact wire (version 2). `words.json` holds its 66 public words, `kat.txt` every challenge its transcript draws, `shape.txt` the counts its encoding depends on. Written by `t1lab`'s `emit_t1_transfer`.\n\n| bytes | keccak256 |\n|---|---|\n| {} | `{hex}` |\n",
         bytes.len()
     );
     let write = |name: &str, data: &[u8]| {

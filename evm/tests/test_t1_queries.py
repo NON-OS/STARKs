@@ -9,6 +9,7 @@ import os
 
 import boa
 import pytest
+from t1shape import AT_LAST, HEAD, Q, regions
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SPEC = os.path.join(ROOT, "..", "spec", "t1")
@@ -23,26 +24,28 @@ def load(name):
 def run():
     proof = open(os.path.join(SPEC, "proof.bin"), "rb").read()
     words = json.load(open(os.path.join(SPEC, "words.json")))["words"]
-    alpha, z, gammas, betas, pos = load("t1_replay.vy").replay(proof[:3002], words)
+    alpha, z, gammas, betas, pos = load("t1_replay.vy").replay(proof[:HEAD], words)
     offs = load("t1_merkle.vy").check(proof, pos)
-    rows, deep, fri = load("t1_rows.vy"), load("t1_deep.vy"), load("t1_fri.vy")
+    rows, deep, fri, last = load("t1_rows.vy"), load("t1_deep.vy"), load("t1_fri.vy"), load("t1_last.vy")
 
     def go(pr=proof, g=gammas, b=betas):
-        r = rows.rows(pr[offs[130]:offs[130] + 11032], pr[offs[131]:offs[131] + 6040], offs, g)
+        trace, comp, layers, lastb = regions(pr, offs)
+        r = rows.rows(trace, comp, offs, g)
         gas = [rows._computation.get_gas_used()]
-        es = deep.deep(pr[:3002], pos, z, g, r)[0]
+        es = deep.deep(pr[:HEAD], pos, z, g, r)[0]
         gas.append(deep._computation.get_gas_used())
-        layers = b"".join(pr[offs[132 + l]:offs[132 + l] + 5416] for l in range(3))
-        fri.fri(pr[2802:3002], layers, offs, pos, es, b)
+        fs = fri.fri(layers, offs, pos, es, b)
         gas.append(fri._computation.get_gas_used())
+        assert last.last(lastb, pos, fs)
+        gas.append(last._computation.get_gas_used())
         return gas
     return go, proof, offs, list(gammas), list(betas)
 
 
 def test_the_pinned_proof_passes_deep_and_fri(run):
     go = run[0]
-    r, d, f = go()
-    print(f"\nT1 rows {r}, DEEP {d}, FRI {f} gas: {r + d + f}")
+    r, d, f, la = go()
+    print(f"\nT1 rows {r}, DEEP {d}, FRI {f}, last layer {la} gas: {r + d + f + la}")
 
 
 def test_a_changed_challenge_is_refused(run):
@@ -52,7 +55,7 @@ def test_a_changed_challenge_is_refused(run):
         g[3 * i] = (g[3 * i] + 1) % P
         with boa.reverts():
             go(g=g)
-    for l in range(3):
+    for l in range(len(betas) // 3):
         b = list(betas)
         b[3 * l + 1] = (b[3 * l + 1] + 1) % P
         with boa.reverts():
@@ -61,20 +64,20 @@ def test_a_changed_challenge_is_refused(run):
 
 def test_a_changed_value_is_refused(run):
     go, proof, offs, _, _ = run
-    for t, at in ((0, 16), (0, 16 + 8 * 50), (1, 16 + 8 * 13), (1, 16 + 8 * 26), (2, 40), (4, 200)):
+    for t, at in ((0, 16), (0, 16 + 8 * 50), (1, 16 + 8 * 13), (1, 16 + 8 * 26), (2, 40), (3, 200)):
         bad = bytearray(proof)
-        bad[offs[26 * t + 3] + at + 7] ^= 1
+        bad[offs[Q * t + 3] + at + 7] ^= 1
         with boa.reverts():
             go(pr=bytes(bad))
     bad = bytearray(proof)
-    bad[2802 + 7] ^= 1  # the last layer's first coefficient
+    bad[AT_LAST + 7] ^= 1  # the last layer's first coefficient
     with boa.reverts():
         go(pr=bytes(bad))
 
 
 def test_a_value_at_or_above_p_is_refused(run):
     go, proof, offs, _, _ = run
-    for at in (offs[5] + 16, offs[26 + 5] + 24, offs[52 + 5] + 32, 60, 2802):
+    for at in (offs[5] + 16, offs[Q + 5] + 24, offs[2 * Q + 5] + 32, 60, AT_LAST):
         bad = bytearray(proof)
         bad[at:at + 8] = (2**64 - 1).to_bytes(8, "big")
         with boa.reverts():

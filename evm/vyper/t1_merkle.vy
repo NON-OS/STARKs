@@ -3,8 +3,8 @@
 # NONOS Operating System
 """
 @title The T1 transfer verifier's Merkle multiproofs
-@notice Checks a compact proof's five trees (trace, composition, the three
-        FRI layers) against their roots in the head (stark8/src/multiproof):
+@notice Checks a compact proof's trees (trace, composition, each FRI
+        layer) against their roots in the head (stark8/src/multiproof):
         per tree, each distinct opened leaf once, ascending, then the
         multiproof, walked level by level with the known indices ascending;
         where an index's sibling is not itself known, the next digest is that
@@ -22,31 +22,38 @@ MAX_PROOF: constant(uint256) = 70000
 # The top 25 bytes of a word: a digest cut to 25 bytes.
 CUT: constant(uint256) = ((1 << 200) - 1) << 56
 IDX: constant(uint256) = (1 << 56) - 1
-TREES: constant(uint256) = 5
-Q: constant(uint256) = 26
+Q: constant(uint256) = C.QUERIES
+TREES: constant(uint256) = 2 + C.FOLDS
+OUT: constant(uint256) = Q * TREES + TREES
 
 
 @external
 @view
-def check(proof: Bytes[MAX_PROOF], pos: uint256[Q]) -> uint256[135]:
-    depths: uint256[TREES] = [C.LOG_L, C.LOG_L, C.LOG_L - 3, C.LOG_L - 6, C.LOG_L - 9]
-    widths: uint256[TREES] = [16 + 8 * C.WIDTH, 16 + 24 * C.CHUNKS + 24, 208, 208, 208]
-    roots: uint256[TREES] = [C.AT_ROOTS, C.AT_ROOTS + C.DIG, C.AT_FRI_ROOTS, C.AT_FRI_ROOTS + C.DIG, C.AT_FRI_ROOTS + 2 * C.DIG]
+def check(proof: Bytes[MAX_PROOF], pos: uint256[Q]) -> uint256[OUT]:
     at: uint256 = C.AT_OPENINGS
     plen: uint256 = len(proof)
     # Bound: offsets below 2^17 and counts below 2^5, so no unchecked sum or
     # product here overflows.
-    out: uint256[135] = empty(uint256[135])
+    out: uint256[OUT] = empty(uint256[OUT])
     for t: uint256 in range(TREES):
-        d: uint256 = depths[t]
-        w: uint256 = widths[t]
+        # Trace and composition at depth log_l; FRI layer l at log_l - 3 (l + 1).
+        d: uint256 = C.LOG_L
+        w: uint256 = 16 + 8 * C.WIDTH
+        r: uint256 = C.AT_ROOTS
+        if t == 1:
+            w = 16 + 24 * C.CHUNKS + 24
+            r = C.AT_ROOTS + C.DIG
+        elif t >= 2:
+            d = unsafe_sub(C.LOG_L, unsafe_mul(3, unsafe_sub(t, 1)))
+            w = 208
+            r = unsafe_add(C.AT_FRI_ROOTS, unsafe_mul(C.DIG, unsafe_sub(t, 2)))
         # Each query's index with the query below it, sorted: the distinct
         # indices ascending, and each query's rank among them.
         keys: uint256[Q] = empty(uint256[Q])
         for k: uint256 in range(Q):
             keys[k] = ((pos[k] & ((1 << d) - 1)) << 5) | k
         keys = S.sort26(keys)
-        out[unsafe_add(130, t)] = at
+        out[unsafe_add(Q * TREES, t)] = at
         # Known entries: a 25-byte digest in the top 200 bits, its index in
         # the low 56.
         known: uint256[Q + 1] = empty(uint256[Q + 1])
@@ -92,7 +99,7 @@ def check(proof: Bytes[MAX_PROOF], pos: uint256[Q]) -> uint256[135]:
                     known[m] = (convert(keccak256(abi_encode(sib, h)), uint256) & CUT) | (i >> 1)
                 m = unsafe_add(m, 1)
             n = m
-        r: uint256 = convert(convert(slice(proof, roots[t], C.DIG), bytes25), uint256) << 56
-        assert n == 1 and known[0] == r, "root"
+        root: uint256 = convert(convert(slice(proof, r, C.DIG), bytes25), uint256) << 56
+        assert n == 1 and known[0] == root, "root"
     assert at == len(proof), "length"
     return out

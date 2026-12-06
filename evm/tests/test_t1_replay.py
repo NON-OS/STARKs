@@ -7,13 +7,14 @@ import os
 
 import boa
 import pytest
+from t1shape import HEAD
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SPEC = os.path.join(ROOT, "..", "spec", "t1")
 
 
 def pinned():
-    proof = open(os.path.join(SPEC, "proof.bin"), "rb").read()[:3002]
+    proof = open(os.path.join(SPEC, "proof.bin"), "rb").read()[:HEAD]
     words = json.load(open(os.path.join(SPEC, "words.json")))["words"]
     kat = [ln.split() for ln in open(os.path.join(SPEC, "kat.txt"))]
     return proof, words, kat
