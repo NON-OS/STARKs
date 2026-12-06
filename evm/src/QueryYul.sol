@@ -18,6 +18,7 @@ import {Attest8Constants as K} from "./Attest8Constants.sol";
 library QueryYul {
     function check(uint256 ctx, uint256 tabs, uint256 off, uint256 pos) internal view returns (bool ok) {
         (uint256 w, uint256 kc, uint256 ln, uint256 nf, uint256 nl) = (K.WIDTH, K.CHUNKS, K.LOG_L, K.FOLDS, K.LAST);
+        uint256 ar = K.LOG_ARITY;
         assembly ("memory-safe") {
             let P := 0xFFFFFFFF00000001
             function word(c, i) -> v { v := mload(add(c, shl(5, i))) }
@@ -36,14 +37,28 @@ library QueryYul {
                     if and(shr(b, e), 1) { r := mulmod(r, tab(t, add(base, b)), 0xFFFFFFFF00000001) }
                 }
             }
-            function path(h, i, o, depth) -> r {
-                let end := add(o, shl(5, depth))
-                for {} lt(o, end) { o := add(o, 32) } {
-                    let b := shl(5, and(i, 1))
-                    mstore(b, h)
-                    mstore(xor(b, 32), calldataload(o))
-                    h := keccak256(0, 64)
-                    i := shr(1, i)
+            // The digests a path holds at depth d: d binary, or three a full
+            // four-ary level and one for an odd top bit.
+            function plen(d, a) -> r {
+                r := d
+                if eq(a, 2) { r := add(mul(shr(1, d), 3), and(d, 1)) }
+            }
+            // Up the tree from h at index i, siblings at calldata o, 2^a
+            // children a node (the top level takes what is left), hashing
+            // each group in the scratch at sc.
+            function path(h, i, o, depth, a, sc) -> r {
+                for {} gt(depth, 0) {} {
+                    let bits := a
+                    if lt(depth, a) { bits := depth }
+                    let g := shl(bits, 1)
+                    let own := and(i, sub(g, 1))
+                    calldatacopy(sc, o, shl(5, own))
+                    mstore(add(sc, shl(5, own)), h)
+                    calldatacopy(add(sc, shl(5, add(own, 1))), add(o, shl(5, own)), shl(5, sub(sub(g, 1), own)))
+                    h := keccak256(sc, shl(5, g))
+                    o := add(o, shl(5, sub(g, 1)))
+                    i := shr(bits, i)
+                    depth := sub(depth, bits)
                 }
                 r := h
             }
@@ -80,12 +95,13 @@ library QueryYul {
             }
             let buf := word(ctx, 18)
             let tl := shl(3, w)
-            let comp := add(add(off, tl), shl(5, ln))
+            let rp := shl(5, plen(ln, ar))
+            let comp := add(add(off, tl), rp)
             let cl := add(mul(24, kc), 24)
             calldatacopy(buf, off, tl)
-            ok := eq(path(keccak256(buf, tl), pos, add(off, tl), ln), word(ctx, 12))
+            ok := eq(path(keccak256(buf, tl), pos, add(off, tl), ln, ar, buf), word(ctx, 12))
             calldatacopy(buf, comp, cl)
-            ok := and(ok, eq(path(keccak256(buf, cl), pos, add(comp, cl), ln), word(ctx, 13)))
+            ok := and(ok, eq(path(keccak256(buf, cl), pos, add(comp, cl), ln, ar, buf), word(ctx, 13)))
             // DEEP at x = s ω^pos.
             let x := mulmod(7, pw(word(tabs, 0), 0, ln, pos), P)
             let g := word(ctx, 15)
@@ -121,14 +137,14 @@ library QueryYul {
             let m := add(comp, mul(24, kc))
             v0 := addmod(v0, u64(m), P) v1 := addmod(v1, u64(add(m, 8)), P) v2 := addmod(v2, u64(add(m, 16)), P)
             // FRI, layer by layer.
-            let fo := add(comp, add(cl, shl(5, ln)))
+            let fo := add(comp, add(cl, rp))
             let idx := pos
             let lg := ln
             for { let l := 0 } lt(l, nf) { l := add(l, 1) } {
                 let i := and(idx, sub(shl(sub(lg, 3), 1), 1))
                 let at := add(fo, mul(24, shr(sub(lg, 3), idx)))
                 calldatacopy(buf, fo, 192)
-                ok := and(ok, eq(path(keccak256(buf, 192), i, add(fo, 192), sub(lg, 3)), word(word(ctx, 17), l)))
+                ok := and(ok, eq(path(keccak256(buf, 192), i, add(fo, 192), sub(lg, 3), ar, buf), word(word(ctx, 17), l)))
                 ok := and(ok, and(eq(u64(at), v0), and(eq(u64(add(at, 8)), v1), eq(u64(add(at, 16)), v2))))
                 for { let k := 0 } lt(k, 24) { k := add(k, 1) } { mstore(add(buf, shl(5, k)), u64(add(fo, shl(3, k)))) }
                 let xi := mulmod(tab(word(tabs, 3), l), pw(word(tabs, 1), mul(3, l), sub(lg, 3), i), P)
@@ -145,7 +161,7 @@ library QueryYul {
                 level(buf, 1, c0, c1, c2, xi, 1)
                 let inv8 := 0xdfffffff20000001
                 v0 := mulmod(mload(buf), inv8, P) v1 := mulmod(mload(add(buf, 32)), inv8, P) v2 := mulmod(mload(add(buf, 64)), inv8, P)
-                fo := add(fo, add(192, shl(5, sub(lg, 3))))
+                fo := add(fo, add(192, shl(5, plen(sub(lg, 3), ar))))
                 idx := i
                 lg := sub(lg, 3)
             }

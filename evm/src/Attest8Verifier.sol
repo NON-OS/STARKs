@@ -29,11 +29,9 @@ contract Attest8Verifier {
     uint256 internal constant QN = LAST + 24 * K.LAST;
     uint256 internal constant Q = QN + 8;
     /// A query's trace row and path, then its composition row and path.
-    uint256 internal constant ROWS = 2 * 32 * K.LOG_L + 8 * W + 24 * K.CHUNKS + 24;
-    /// A query's FRI openings: per layer l, eight values and a path of
-    /// LOG_L - 3 - 3l siblings.
-    uint256 internal constant FRI_BYTES =
-        192 * K.FOLDS + 32 * (K.FOLDS * (K.LOG_L - 3) - 3 * K.FOLDS * (K.FOLDS - 1) / 2);
+    uint256 internal constant ROWS = 2 * K.ROW_PATH + 8 * W + 24 * K.CHUNKS + 24;
+    /// A query's FRI openings: per layer, eight values and a path.
+    uint256 internal constant FRI_BYTES = K.FRI_BYTES;
 
     function fp3s(uint256 off, uint256 n) internal pure returns (uint256[] memory a) {
         a = new uint256[](3 * n);

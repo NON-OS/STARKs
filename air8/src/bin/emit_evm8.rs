@@ -1,7 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! The on-chain verifier's constants and a pinned proof at the measurement
-//! set: the attestation statement of format 7's kernel slot, ρ = 2^-8, 19
-//! queries after 28 bits, 20-bit fold and DEEP grinds, a last layer below 8.
+//! set: the attestation statement of format 7's kernel slot, ρ = 2^-12, 13
+//! queries after 28 bits, 20-bit fold and DEEP grinds, a last layer below 8,
+//! four-ary Merkle trees (`stark_params::points::EVM8_ATTEST`).
 //!
 //!     emit_evm8 <constants.sol> <proof-dir>
 
@@ -9,19 +10,20 @@ use air8::attest::{trace, AttestAir, Statement, Witness, DEPTH, ROOT_ROW};
 use air8::poseidon::{Params as Poseidon, RATE};
 use stark8::fp::Fp;
 use stark8::keccak::keccak256;
+use stark8::merkle::path_len;
 use stark8::stark::{domain::Domains, periodic, periodic_digest, prove, verify, zk, Params};
 use stark8::transcript::Transcript;
 use stark8::wire::{encode, Shape};
 use std::fmt::Write as _;
 
 pub const EVM8: Params = Params {
-    log_blowup: 8,
-    queries: 19,
+    log_blowup: 12,
+    queries: 13,
     query_grind: 28,
     commit_grind: 20,
     deep_grind: 20,
     final_log: 3,
-    log_arity: 1,
+    log_arity: 2,
 };
 
 fn words(d: &[u8; 32]) -> [Fp; RATE] {
@@ -127,6 +129,14 @@ fn main() {
         ("QUERY_GRIND", 28),
         ("COMMIT_GRIND", 20),
         ("DEEP_GRIND", 20),
+        ("LOG_ARITY", EVM8.log_arity as usize),
+        ("ROW_PATH", 32 * path_len(s.log_l, EVM8.log_arity)),
+        (
+            "FRI_BYTES",
+            (0..s.folds)
+                .map(|l| 192 + 32 * path_len(s.log_l - 3 - 3 * l as u32, EVM8.log_arity))
+                .sum(),
+        ),
     ] {
         k(&mut c, n, v.to_string());
     }
