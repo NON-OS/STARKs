@@ -203,3 +203,17 @@ jobs:
         run: |
           cargo +nightly fuzz run decode8 -- -max_total_time=60
           cargo +nightly fuzz run mutate8 -- -max_total_time=60
+
+  bench:
+    name: benchmark table
+    if: github.event_name == 'push'
+    needs: hygiene
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      # Prover time and peak memory by threads and memory limit, proof sizes,
+      # clean and incremental builds, on the hosted 4-core runner; the README's
+      # benchmark section is updated from this table.
+      - run: python3 ci/bench.py --root . | tee -a "$GITHUB_STEP_SUMMARY"
