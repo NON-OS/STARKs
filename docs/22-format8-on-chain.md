@@ -99,5 +99,5 @@ one contract per Poseidon2 lane, and one for the other 33 constraints and the ba
 |---|---:|
 | 14 periodic columns | 71,856 |
 | 49 transition constraints (two Poseidon2 lanes) | 166,888 |
-| 214 row rules over 42 row sets | 317,874 |
+| 214 row rules over 42 row sets | 227,709 |
 | divisors, batch inversion, boundary | 237,129 |
