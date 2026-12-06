@@ -22,7 +22,7 @@ SETS0 = 4 + 32 * 378
 # the slots past it.
 SETS = 0x80
 AID, SLOTS = SETS + 4128, SETS + 4160
-PARTS = 5
+PARTS = 4
 
 
 def part(k_, rs, consts, first):

@@ -19,7 +19,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tests"))
 import boa  # noqa: E402
 from eth_abi import encode  # noqa: E402
-from evm import deploy, gas  # noqa: E402
+from evm import RULES, deploy, gas  # noqa: E402
 from t1shape import FOLDS, HEAD, LAST, Q, TREES, regions  # noqa: E402
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -32,7 +32,7 @@ PARTS = ["t1_replay", "t1_merkle", "t1_rows", "t1_deep", "t1_fri", "t1_last", "p
 # Each Yul part: its contract, whether by the IR pipeline, whether optimized.
 YUL = ([("T1Replay", False, True), ("T1Merkle", True, True), ("T1Deep", False, True), ("T1Fri", False, True),
         ("T1Periodic", False, False), ("T1Lane0", False, False), ("T1Lane1", False, False),
-        ("T1Transitions", False, False)] + [(f"T1Rules{k}", False, False) for k in range(1, 6)]
+        ("T1Transitions", False, False)] + [(f"T1Rules{k}", False, False) for k in range(1, RULES + 1)]
        + [("T1Inverses1", False, False), ("T1Inverses2", False, False), ("T1Rest", False, False)])
 
 
@@ -106,7 +106,7 @@ def main():
     acc, pw = y["T1Transitions"].transitions(ls[0], ls[1], per, tz, tgz, alpha)
     ycomp += gas(y["T1Transitions"])
     sets = [0] * 126
-    for k in range(1, 6):
+    for k in range(1, RULES + 1):
         sets, pw = y[f"T1Rules{k}"].part(tz, tgz, words, alpha, pw, sets)
         ycomp += gas(y[f"T1Rules{k}"])
     inv = [y[f"T1Inverses{h}"].inverses(z) for h in (1, 2)]

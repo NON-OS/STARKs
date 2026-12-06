@@ -6,7 +6,7 @@ figures reported."""
 import os
 import boa
 import pytest
-from evm import ROOT, deploy, gas
+from evm import ROOT, RULES, deploy, gas
 from t1shape import AT_LAST, HEAD, regions
 
 SPEC = os.path.join(ROOT, "..", "spec", "t1")
@@ -16,7 +16,7 @@ def test_the_rules_agree_and_cost():
     import random
     P = 2**64 - 2**32 + 1
     rng = random.Random(3)
-    yul = [deploy(f"src/T1Rules{k}.sol", f"T1Rules{k}", via_ir=False, optimize=False)[0] for k in range(1, 6)]
+    yul = [deploy(f"src/T1Rules{k}.sol", f"T1Rules{k}", via_ir=False, optimize=False)[0] for k in range(1, RULES + 1)]
     vy = [boa.load(os.path.join(ROOT, "vyper", f"rules_part{k}.vy")) for k in range(1, 5)]
     for asset in ([7, 8, 9, 10, 11], [0] * 5):
         words = [rng.randrange(1 << 61) for _ in range(66)]

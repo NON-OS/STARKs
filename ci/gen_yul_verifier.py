@@ -1,6 +1,6 @@
 # NONOS Operating System (AGPL-3.0-or-later)
 """The T1 transfer verifier in Yul, end to end, a measurement beside
-evm/vyper/t1_verifier.vy: the sixteen Yul parts called in the same order on
+evm/vyper/t1_verifier.vy: the Yul parts (fifteen, the row rules in four) called in the same order on
 the same values. The proof is copied once, into a call buffer whose bytes
 argument sits after the largest static head, so each proof-reading call
 rewrites only its selector and head.
@@ -14,6 +14,7 @@ import sys
 
 from vygen import ROOT, emit
 from t1shape import FOLDS, GAMMAS, OFFS, Q
+from gen_yul_rules import PARTS as RULES
 from yul_verifier import BODY
 
 sys.path.insert(0, os.path.join(ROOT, "ref"))
@@ -32,7 +33,9 @@ SIGS = {
     "inverses": "inverses(uint256[3])",
     "rest": "rest(uint256[3],uint256[153],uint256[3],uint256[126],uint256[3],uint256[66],uint256[66])",
 }
-N = 16
+# The parts: transcript, multiproofs, DEEP, FRI, periodic, two lanes,
+# transitions, the row rules' parts, two inverses and the rest.
+N = 11 + RULES
 
 
 def text():
@@ -61,6 +64,7 @@ def text():
     # The claims at z and gz, straight-line: 153 of each, 8 bytes apart.
     claims = "\n".join(f"                mstore({0x6000 + 32 * i}, shr(192, calldataload(add(po, {55 + 8 * i})))) "
                        f"mstore({0x7400 + 32 * i}, shr(192, calldataload(add(po, {1279 + 8 * i}))))" for i in range(153))
+    lay.update(rules=RULES, ainv1=32 * (8 + RULES), ainv2=32 * (9 + RULES), arest=32 * (10 + RULES))
     return BODY.substitute(claims=claims, imm=imm, init=init, load=load, n=N, **lay, **{f"s_{k}": v for k, v in sel.items()})
 
 

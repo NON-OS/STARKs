@@ -1,5 +1,5 @@
 # NONOS Operating System (AGPL-3.0-or-later)
-"""The Yul verifier end to end (src/T1VerifierYul.sol over its sixteen parts) on the
+"""The Yul verifier end to end (src/T1VerifierYul.sol over its parts) on the
 pinned T1 proof: accepted, its gas and EIP-7623 total reported, and a flipped byte refused."""
 
 import os

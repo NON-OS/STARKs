@@ -1,6 +1,7 @@
 # NONOS Operating System (AGPL-3.0-or-later)
 """Compile a Solidity contract with the pinned solc and deploy it on
 titanoboa's local EVM. Nothing leaves the process: no network, no chain."""
+import glob
 import json
 import os
 
@@ -49,19 +50,21 @@ def deploy_args(path, name, args):
     return boa.loads_abi(json.dumps(c["abi"]), name=name).at(addr)
 
 
-# The Yul verifier's sixteen parts, in its order: each contract, whether by
+# The row rules' parts, as many as ci/gen_yul_rules.py writes.
+RULES = len(glob.glob(os.path.join(ROOT, "src", "T1Rules*.sol")))
+# The Yul verifier's parts, in its order: each contract, whether by
 # the IR pipeline, whether optimized. T1Deep carries the transcript's replay
 # too (it inherits T1Replay), so the two share one address and the second
 # call is warm.
 YUL_PARTS = ([("T1Replay", False, True), ("T1Merkle", True, True), ("T1Deep", False, True), ("T1Fri", False, True),
               ("T1Periodic", False, False), ("T1Lane0", False, False), ("T1Lane1", False, False),
-              ("T1Transitions", False, False)] + [(f"T1Rules{k}", False, False) for k in range(1, 6)]
+              ("T1Transitions", False, False)] + [(f"T1Rules{k}", False, False) for k in range(1, RULES + 1)]
              + [("T1Inverses1", False, False), ("T1Inverses2", False, False), ("T1Rest", False, False)])
 SHARED = {"T1Replay": "T1Deep"}
 
 
 def yul_parts():
-    """The sixteen part contracts, deployed, in the verifier's order; a part
+    """The part contracts, deployed, in the verifier's order; a part
     another contract carries is that contract."""
     made = {n: deploy(f"src/{n}.sol", n, via_ir=ir, optimize=opt)[0] for n, ir, opt in YUL_PARTS if n not in SHARED}
     return [made[SHARED.get(n, n)] for n, _, _ in YUL_PARTS]
