@@ -8,3 +8,5 @@ lake-manifest.json
 __pycache__/
 .zig-cache/
 zig-out/
+__pycache__/
+.pytest_cache/
