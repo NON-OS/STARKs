@@ -59,7 +59,7 @@ The attestation, one slot of a 256-slot tree, on one thread:
 |---|---:|---:|
 | rows | 2^14 | 2^9 |
 | committed domain | 2^23 | 2^12 |
-| prover time | 52 s on 4 threads | 2.7 s on 1 |
+| prover time | 52 s on 4 threads | 2.0 s on 1 |
 | peak memory | 1.38 GB | 13 MB |
 | proof | 113.7 kB | 112.7 kB, salts included |
 | verifier | | 1.5 ms |
