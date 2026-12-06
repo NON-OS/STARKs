@@ -22,6 +22,7 @@ pub fn calc_of<A: Air>(air: &A, p: &Params) -> stark_params::Params {
         query_chunks_log: 0,
         commit_grind: p.commit_grind,
         deep_grind: p.deep_grind,
+        deep_lines: 2,
         log_trace: air.log_rows(),
         max_degree: air.max_degree() as u32,
         constraints: (air.constraints() + air.row_constraints().len() + air.boundaries().len())

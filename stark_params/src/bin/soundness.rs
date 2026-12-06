@@ -57,6 +57,7 @@ fn main() {
             query_chunks_log: 0,
             commit_grind: g,
             deep_grind: g,
+            deep_lines: 2,
             log_trace: lt,
             max_degree: d,
             constraints: 1024,

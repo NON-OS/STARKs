@@ -85,7 +85,7 @@ impl Report {
         let composition = f - log2(p.constraints.max(1) as f64);
         let degree = (p.max_degree.max(1) as f64) * (1u64 << p.log_trace) as f64;
         let out_of_domain = f - log2(degree);
-        let deep = line + p.deep_grind as f64;
+        let deep = line + p.deep_grind as f64 - log2(p.deep_lines.max(1) as f64);
         let fold = line - log2((radix - 1) as f64) + p.commit_grind as f64;
         let query = p.queries as f64 * query_bits_each(p) + p.query_credit() as f64;
         let rounds = [
