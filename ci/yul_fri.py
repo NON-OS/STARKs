@@ -41,28 +41,7 @@ $tbl
                 let e1 := calldataload(add($es, add(mul(96, k), 32)))
                 let e2 := calldataload(add($es, add(mul(96, k), 64)))
                 let p := calldataload(add($pos, shl(5, k)))
-                for { let l := 0 } lt(l, $folds) { l := add(l, 1) } {
-                    let o := add(base, calldataload(add($offs, shl(5, add(mul($q, add(2, l)), k)))))
-                    {
-                        let t := calldataload(add(add(o, 16), mul(24, and(shr(sub(15, mul(3, l)), p), 7))))
-                        bad := or(bad, iszero(and(and(eq(shr(192, t), e0), eq(and(shr(128, t), 0xFFFFFFFFFFFFFFFF), e1)), eq(and(shr(64, t), 0xFFFFFFFFFFFFFFFF), e2))))
-                    }
-                    let r0 := 0
-                    let r1 := 0
-                    let r2 := 0
-                    {
-                        let sh := sub(15, mul(3, l))
-                        let ex := and(sub(262144, shl(mul(3, l), and(p, sub(shl(sh, 1), 1)))), 262143)
-                        let xi := $sinv0
-$sinvs                        xi := mulmod(xi, mload(add($tbl0, shl(5, and(ex, 63)))), 0xFFFFFFFF00000001)
-                        xi := mulmod(xi, mload(add($tbl0, shl(5, add(64, and(shr(6, ex), 63))))), 0xFFFFFFFF00000001)
-                        xi := mulmod(xi, mload(add($tbl0, shl(5, add(128, shr(12, ex))))), 0xFFFFFFFF00000001)
-                        r0 := mulmod(calldataload(add($betas, mul(96, l))), xi, 0xFFFFFFFF00000001)
-                        r1 := mulmod(calldataload(add($betas, add(mul(96, l), 32))), xi, 0xFFFFFFFF00000001)
-                        r2 := mulmod(calldataload(add($betas, add(mul(96, l), 64))), xi, 0xFFFFFFFF00000001)
-                    }
-$fold
-                }
+$layers
                 // The last layer at its point: sum_j c_j y^j, $lastb coefficients a term,
                 // y^j (c_j + y c_(j+1) + ...): each term below 2^194 and the sum of
                 // the $nlast_c below 2^199, so one mod a coordinate.

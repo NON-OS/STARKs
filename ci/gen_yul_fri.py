@@ -97,6 +97,7 @@ def fold():
 def text():
     vyq_fold.check()
     body, slots = fold()
+    fold_body = [" " * 16 + ln for ln in body]
     pad = " " * 20
     tbl = "\n".join(f"            mstore({TBL0 + 32 * i}, {v})" for i, v in enumerate(TBL))
     last = BUF + 32 * slots
@@ -127,12 +128,37 @@ def text():
             hl.append(f"{pad}yj := mulmod(yj, {powv[nb]}, {PX})")
     hl.append(pad + " ".join(f"h{d} := mod(h{d}, {PX})" for d in range(3)))
     horner = "\n".join(hl)
-    sinvs = "".join(f"                        switch l case {l} {{ xi := {SINV[l]} }}\n" for l in range(1, FOLDS))
+    # Each fold written out, its layer l a constant in every offset and
+    # shift, its coset's inverse SINV[l] a literal.
+    pad8 = " " * 16
+    layers = []
+    for l in range(FOLDS):
+        sh = 15 - 3 * l
+        low = f"and(p, {(1 << sh) - 1})"
+        ex = f"and(sub(262144, {low if l == 0 else f'shl({3 * l}, {low})'}), 262143)"
+        layers += [pad8 + "{",
+                   f"{pad8}    let o := add(base, calldataload(add({offs + 32 * Q * (2 + l)}, shl(5, k))))",
+                   f"{pad8}    {{ let t := calldataload(add(o, add(16, mul(24, and(shr({sh}, p), 7))))) "
+                   f"bad := or(bad, iszero(and(and(eq(shr(192, t), e0), eq(and(shr(128, t), 0xFFFFFFFFFFFFFFFF), e1)), "
+                   f"eq(and(shr(64, t), 0xFFFFFFFFFFFFFFFF), e2)))) }}",
+                   f"{pad8}    let r0 := 0 let r1 := 0 let r2 := 0",
+                   f"{pad8}    {{",
+                   f"{pad8}        let ex := {ex}",
+                   f"{pad8}        let xi := mulmod({SINV[l]}, mload(add({TBL0}, shl(5, and(ex, 63)))), {PX})",
+                   f"{pad8}        xi := mulmod(xi, mload(add({TBL0}, shl(5, add(64, and(shr(6, ex), 63))))), {PX})",
+                   f"{pad8}        xi := mulmod(xi, mload(add({TBL0}, shl(5, add(128, shr(12, ex))))), {PX})",
+                   f"{pad8}        r0 := mulmod(calldataload({betas + 96 * l}), xi, {PX})",
+                   f"{pad8}        r1 := mulmod(calldataload({betas + 96 * l + 32}), xi, {PX})",
+                   f"{pad8}        r2 := mulmod(calldataload({betas + 96 * l + 64}), xi, {PX})",
+                   f"{pad8}    }}"]
+        layers += [" " * 4 + ln for ln in fold_body]
+        layers.append(pad8 + "}")
+
     return HEAD.substitute(offs=offs, pos=pos, es=es, betas=betas, tbl=tbl, tbl0=hex(TBL0), buf=hex(BUF), lastp=hex(last),
-                           s3=S3, sinv0=SINV[0], sinvs=sinvs, noffs=OFFS, q=Q, nes=3 * Q, nbetas=3 * FOLDS,
+                           s3=S3, noffs=OFFS, q=Q, nes=3 * Q, nbetas=3 * FOLDS,
                            nlast=3 * LAST, at_last=AT["LAST"], folds=FOLDS, eysh=3 * FOLDS,
                            eymask=(1 << (LOG_L - 3 * FOLDS)) - 1, horner=horner, nlast_c=LAST, lastb=LAST_BLOCK,
-                           fold="\n".join(pad + ln for ln in body))
+                           layers="\n".join(layers))
 
 if __name__ == "__main__":
     emit([(OUT, text())])
