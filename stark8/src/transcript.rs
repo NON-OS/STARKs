@@ -99,8 +99,17 @@ impl Transcript {
         Fp::new(self.word_below(P))
     }
 
+    /// A uniform element of F_p³ from one squeezed block: its first three
+    /// big-endian words, the whole block redrawn unless all three are below
+    /// p, so the three coordinates are uniform and independent.
     pub fn draw_fp3(&mut self) -> Fp3 {
-        Fp3::new(self.draw_fp(), self.draw_fp(), self.draw_fp())
+        loop {
+            let b = self.squeeze();
+            let w = |i: usize| u64::from_be_bytes(b[8 * i..8 * i + 8].try_into().unwrap_or([0xFF; 8]));
+            if (0..3).all(|i| w(i) < P) {
+                return Fp3::new(Fp::new(w(0)), Fp::new(w(1)), Fp::new(w(2)));
+            }
+        }
     }
 
     /// A uniform index below `2^bits`, bits ≤ 63: the low bits of one

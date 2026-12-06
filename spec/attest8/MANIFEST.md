@@ -4,6 +4,6 @@ The kernel, capsule and bootloader slots of format 7's fixture tree, at the form
 
 | slot | kind | index | bytes | keccak256 |
 |---|---|---|---|---|
-| kernel | 0 | 3 | 109221 | `1bd2708e1a2326840acc1bfe1e8fa434f2b49ea0da270c1655c1f06e003445ce` |
-| capsule | 1 | 77 | 109221 | `45f0b6d7c5133ef9ee3a19d3960c0c22f9278170702bb9bc087815f58810ec10` |
-| bootloader | 3 | 200 | 109221 | `71663cdc6a261d46143cac5970eb500361e607828b765b2898532859f08c62f8` |
+| kernel | 0 | 3 | 109221 | `e1411a9cfb51f60375a6c74cdb91301ec668495caee7b2254fc6affede640463` |
+| capsule | 1 | 77 | 109221 | `825f9aea65f2eaf128600c800c6d5266e15614ae5cec2d85a3f8d56b75f11317` |
+| bootloader | 3 | 200 | 109221 | `c3614e75d00746dfeb7d4e6d50fa76fdd5789f9e4149de79600b9a90e9266c03` |

@@ -80,10 +80,14 @@ library Transcript {
         }
     }
 
+    /// A uniform element of F_p^3 from one squeezed block: its first three
+    /// big-endian words, the block redrawn unless all three are below p.
     function drawFp3(uint256 t) internal pure returns (uint256 a, uint256 b, uint256 c) {
-        a = drawFp(t);
-        b = drawFp(t);
-        c = drawFp(t);
+        while (true) {
+            uint256 h = squeeze(t);
+            (a, b, c) = (h >> 192, (h >> 128) & 0xFFFFFFFFFFFFFFFF, (h >> 64) & 0xFFFFFFFFFFFFFFFF);
+            if (a < P && b < P && c < P) return (a, b, c);
+        }
     }
 
     /// The low `bits` bits of a squeezed block's first big-endian word.

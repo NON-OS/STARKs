@@ -13,7 +13,7 @@ blowup, zero knowledge by masking, and one parameter set for every use. The engi
 | base field | Goldilocks, p = 2^64 − 2^32 + 1 |
 | challenge field | F_p³ = F_p[X]/(X³ − 2), about 2^192 elements; 2 is not a cube and 3 divides p − 1 |
 | commitments | Keccak-256 Merkle trees, 32-byte digests; a leaf hashes a whole row |
-| transcript | a Keccak-256 chain; field draws by rejection, so exactly uniform |
+| transcript | a Keccak-256 chain; field draws by rejection, so exactly uniform; an F_p³ draw takes three words of one squeeze |
 
 ## 2. The protocol
 
