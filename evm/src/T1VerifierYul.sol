@@ -275,19 +275,42 @@ contract T1VerifierYul {
             part(mload(add(at, 448)), s, 13444, 0xb700, 96)
             // H(z) = sum_j C_j(z) (z^4069)^j, by Horner from the last chunk.
             let z0 := mload(0x2c0) let z1 := mload(0x2e0) let z2 := mload(0x300)
-            let w0 := 1 let w1 := 0 let w2 := 0
-            for { let b := 12 } b { b := sub(b, 1) } {
-                w0, w1, w2 := mul3(w0, w1, w2, w0, w1, w2)
-                if and(shr(sub(b, 1), 4069), 1) { w0, w1, w2 := mul3(w0, w1, w2, z0, z1, z2) }
-            }
+            let w0 := z0 let w1 := z1 let w2 := z2
+            w0, w1, w2 := mul3(w0, w1, w2, w0, w1, w2)
+            w0, w1, w2 := mul3(w0, w1, w2, z0, z1, z2)
+            w0, w1, w2 := mul3(w0, w1, w2, w0, w1, w2)
+            w0, w1, w2 := mul3(w0, w1, w2, z0, z1, z2)
+            w0, w1, w2 := mul3(w0, w1, w2, w0, w1, w2)
+            w0, w1, w2 := mul3(w0, w1, w2, z0, z1, z2)
+            w0, w1, w2 := mul3(w0, w1, w2, w0, w1, w2)
+            w0, w1, w2 := mul3(w0, w1, w2, z0, z1, z2)
+            w0, w1, w2 := mul3(w0, w1, w2, w0, w1, w2)
+            w0, w1, w2 := mul3(w0, w1, w2, z0, z1, z2)
+            w0, w1, w2 := mul3(w0, w1, w2, w0, w1, w2)
+            w0, w1, w2 := mul3(w0, w1, w2, z0, z1, z2)
+            w0, w1, w2 := mul3(w0, w1, w2, w0, w1, w2)
+            w0, w1, w2 := mul3(w0, w1, w2, w0, w1, w2)
+            w0, w1, w2 := mul3(w0, w1, w2, w0, w1, w2)
+            w0, w1, w2 := mul3(w0, w1, w2, z0, z1, z2)
+            w0, w1, w2 := mul3(w0, w1, w2, w0, w1, w2)
+            w0, w1, w2 := mul3(w0, w1, w2, w0, w1, w2)
+            w0, w1, w2 := mul3(w0, w1, w2, z0, z1, z2)
             let c0 := 0 let c1 := 0 let c2 := 0
-            for { let j := 8 } j { j := sub(j, 1) } {
-                c0, c1, c2 := mul3(c0, c1, c2, w0, w1, w2)
-                let at_ := add(proof.offset, add(2503, mul(24, sub(j, 1))))
-                c0 := addmod(c0, shr(192, calldataload(at_)), 0xFFFFFFFF00000001)
-                c1 := addmod(c1, shr(192, calldataload(add(at_, 8))), 0xFFFFFFFF00000001)
-                c2 := addmod(c2, shr(192, calldataload(add(at_, 16))), 0xFFFFFFFF00000001)
-            }
+            c0 := addmod(c0, shr(192, calldataload(add(proof.offset, 2671))), 0xFFFFFFFF00000001) c1 := addmod(c1, shr(192, calldataload(add(proof.offset, 2679))), 0xFFFFFFFF00000001) c2 := addmod(c2, shr(192, calldataload(add(proof.offset, 2687))), 0xFFFFFFFF00000001)
+            c0, c1, c2 := mul3(c0, c1, c2, w0, w1, w2)
+            c0 := addmod(c0, shr(192, calldataload(add(proof.offset, 2647))), 0xFFFFFFFF00000001) c1 := addmod(c1, shr(192, calldataload(add(proof.offset, 2655))), 0xFFFFFFFF00000001) c2 := addmod(c2, shr(192, calldataload(add(proof.offset, 2663))), 0xFFFFFFFF00000001)
+            c0, c1, c2 := mul3(c0, c1, c2, w0, w1, w2)
+            c0 := addmod(c0, shr(192, calldataload(add(proof.offset, 2623))), 0xFFFFFFFF00000001) c1 := addmod(c1, shr(192, calldataload(add(proof.offset, 2631))), 0xFFFFFFFF00000001) c2 := addmod(c2, shr(192, calldataload(add(proof.offset, 2639))), 0xFFFFFFFF00000001)
+            c0, c1, c2 := mul3(c0, c1, c2, w0, w1, w2)
+            c0 := addmod(c0, shr(192, calldataload(add(proof.offset, 2599))), 0xFFFFFFFF00000001) c1 := addmod(c1, shr(192, calldataload(add(proof.offset, 2607))), 0xFFFFFFFF00000001) c2 := addmod(c2, shr(192, calldataload(add(proof.offset, 2615))), 0xFFFFFFFF00000001)
+            c0, c1, c2 := mul3(c0, c1, c2, w0, w1, w2)
+            c0 := addmod(c0, shr(192, calldataload(add(proof.offset, 2575))), 0xFFFFFFFF00000001) c1 := addmod(c1, shr(192, calldataload(add(proof.offset, 2583))), 0xFFFFFFFF00000001) c2 := addmod(c2, shr(192, calldataload(add(proof.offset, 2591))), 0xFFFFFFFF00000001)
+            c0, c1, c2 := mul3(c0, c1, c2, w0, w1, w2)
+            c0 := addmod(c0, shr(192, calldataload(add(proof.offset, 2551))), 0xFFFFFFFF00000001) c1 := addmod(c1, shr(192, calldataload(add(proof.offset, 2559))), 0xFFFFFFFF00000001) c2 := addmod(c2, shr(192, calldataload(add(proof.offset, 2567))), 0xFFFFFFFF00000001)
+            c0, c1, c2 := mul3(c0, c1, c2, w0, w1, w2)
+            c0 := addmod(c0, shr(192, calldataload(add(proof.offset, 2527))), 0xFFFFFFFF00000001) c1 := addmod(c1, shr(192, calldataload(add(proof.offset, 2535))), 0xFFFFFFFF00000001) c2 := addmod(c2, shr(192, calldataload(add(proof.offset, 2543))), 0xFFFFFFFF00000001)
+            c0, c1, c2 := mul3(c0, c1, c2, w0, w1, w2)
+            c0 := addmod(c0, shr(192, calldataload(add(proof.offset, 2503))), 0xFFFFFFFF00000001) c1 := addmod(c1, shr(192, calldataload(add(proof.offset, 2511))), 0xFFFFFFFF00000001) c2 := addmod(c2, shr(192, calldataload(add(proof.offset, 2519))), 0xFFFFFFFF00000001)
             if iszero(and(and(eq(c0, mload(0xb700)), eq(c1, mload(0xb720))), eq(c2, mload(0xb740)))) { revert(0, 0) }
         }
         return true;

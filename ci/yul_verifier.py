@@ -97,19 +97,7 @@ $claims
             part(mload(add(at, $arest)), s, 13444, 0xb700, 96)
             // H(z) = sum_j C_j(z) (z^4069)^j, by Horner from the last chunk.
             let z0 := mload($rz) let z1 := mload($rz1) let z2 := mload($rz2)
-            let w0 := 1 let w1 := 0 let w2 := 0
-            for { let b := 12 } b { b := sub(b, 1) } {
-                w0, w1, w2 := mul3(w0, w1, w2, w0, w1, w2)
-                if and(shr(sub(b, 1), 4069), 1) { w0, w1, w2 := mul3(w0, w1, w2, z0, z1, z2) }
-            }
-            let c0 := 0 let c1 := 0 let c2 := 0
-            for { let j := 8 } j { j := sub(j, 1) } {
-                c0, c1, c2 := mul3(c0, c1, c2, w0, w1, w2)
-                let at_ := add(proof.offset, add(2503, mul(24, sub(j, 1))))
-                c0 := addmod(c0, shr(192, calldataload(at_)), 0xFFFFFFFF00000001)
-                c1 := addmod(c1, shr(192, calldataload(add(at_, 8))), 0xFFFFFFFF00000001)
-                c2 := addmod(c2, shr(192, calldataload(add(at_, 16))), 0xFFFFFFFF00000001)
-            }
+$hzcode
             if iszero(and(and(eq(c0, mload(0xb700)), eq(c1, mload(0xb720))), eq(c2, mload(0xb740)))) { revert(0, 0) }
         }
         return true;

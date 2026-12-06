@@ -64,6 +64,22 @@ def text():
     # The claims at z and gz, straight-line: 153 of each, 8 bytes apart.
     claims = "\n".join(f"                mstore({0x6000 + 32 * i}, shr(192, calldataload(add(po, {55 + 8 * i})))) "
                        f"mstore({0x7400 + 32 * i}, shr(192, calldataload(add(po, {1279 + 8 * i}))))" for i in range(153))
+    # z^4069 by its bits, high first, then Horner over the 8 chunks from the
+    # last, straight-line.
+    hz = ["            let w0 := z0 let w1 := z1 let w2 := z2"]
+    for bit in bin(4069)[3:]:
+        hz.append("            w0, w1, w2 := mul3(w0, w1, w2, w0, w1, w2)")
+        if bit == "1":
+            hz.append("            w0, w1, w2 := mul3(w0, w1, w2, z0, z1, z2)")
+    hz.append("            let c0 := 0 let c1 := 0 let c2 := 0")
+    for j in range(8, 0, -1):
+        at_ = 2503 + 24 * (j - 1)
+        if j < 8:
+            hz.append("            c0, c1, c2 := mul3(c0, c1, c2, w0, w1, w2)")
+        hz.append(f"            c0 := addmod(c0, shr(192, calldataload(add(proof.offset, {at_}))), 0xFFFFFFFF00000001) "
+                  f"c1 := addmod(c1, shr(192, calldataload(add(proof.offset, {at_ + 8}))), 0xFFFFFFFF00000001) "
+                  f"c2 := addmod(c2, shr(192, calldataload(add(proof.offset, {at_ + 16}))), 0xFFFFFFFF00000001)")
+    lay.update(hzcode="\n".join(hz))
     lay.update(rules=RULES, ainv1=32 * (8 + RULES), ainv2=32 * (9 + RULES), arest=32 * (10 + RULES))
     return BODY.substitute(claims=claims, imm=imm, init=init, load=load, n=N, **lay, **{f"s_{k}": v for k, v in sel.items()})
 
