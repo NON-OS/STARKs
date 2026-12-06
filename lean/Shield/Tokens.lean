@@ -95,7 +95,7 @@ theorem one_byte : nonZeroOf 1 = 0 ∧ tokensOf 1 = 1 := by decide
 
 theorem a_thousand_bytes : nonZeroOf 1000 = 977 ∧ tokensOf 1000 = 3931 := by decide
 
-theorem wrap_sized : tokensOf 24224 = 95276 := by decide
+theorem recursion_sized : tokensOf 24224 = 95276 := by decide
 
 theorem size_ceiling : tokensOf 131072 = 515534 := by decide
 

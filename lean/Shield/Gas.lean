@@ -53,56 +53,56 @@ theorem the_larger_two_miss_even_at_the_zero_byte_bound :
     ∧ oneMillion < total afterFoldEight 0 0
     ∧ total afterRetune 0 0 < oneMillion := by decide
 
-/-- The wrap, at the size the envelope allows. -/
-def wrapBytes : Nat := 24224
+/-- The recursion, at the size the envelope allows. -/
+def recursionBytes : Nat := 24224
 
 /-- It fits, densely, with the verifier's work absorbed under the floor. -/
-theorem the_wrap_fits : dense wrapBytes 285000 < oneMillion := by decide
+theorem the_recursion_fits : dense recursionBytes 285000 < oneMillion := by decide
 
 /-- The margin is thin. Ten thousand gas is about two hundred and fifty extra
 bytes, so a codec change that grows the proof by one percent spends it. -/
-theorem the_margin_is_thin : oneMillion - dense wrapBytes 285000 < 11000 := by decide
+theorem the_margin_is_thin : oneMillion - dense recursionBytes 285000 < 11000 := by decide
 
 /-- The verifier has room to be five hundred thousand gas before the floor
 lifts and execution starts adding to the bill. -/
 theorem the_verifier_has_room :
-    500000 < executionUntilTheFloorLifts wrapBytes := by decide
+    500000 < executionUntilTheFloorLifts recursionBytes := by decide
 
 theorem more_verifier_work_is_free_under_the_floor :
-    dense wrapBytes 285000 = dense wrapBytes 500000 := by decide
+    dense recursionBytes 285000 = dense recursionBytes 500000 := by decide
 
 /-- Two output commitments per payment, published so wallets can build the
 tree. Nullifiers ride calldata too and are not stored, which is what turns
 forty thousand gas of cold storage into five thousand of bytes. -/
 def perIntentBytes : Nat := 64
 
-/-- The wrap amortised over a batch, plus each payment's own bytes. -/
-def perPayment (wrapGas n : Nat) : Nat := wrapGas / n + 10 * tokens 0 perIntentBytes
+/-- The recursion amortised over a batch, plus each payment's own bytes. -/
+def perPayment (recursionGas n : Nat) : Nat := recursionGas / n + 10 * tokens 0 perIntentBytes
 
-def wrapGas : Nat := dense wrapBytes 285000
+def recursionGas : Nat := dense recursionBytes 285000
 
 /-- One payment under one proof is already inside the budget. -/
-theorem one_payment_fits : perPayment wrapGas 1 < oneMillion := by decide
+theorem one_payment_fits : perPayment recursionGas 1 < oneMillion := by decide
 
 /-- Twenty payments under one proof cost less each than a token transfer. -/
-theorem twenty_payments_beat_a_token_transfer : perPayment wrapGas 20 < 65000 := by
+theorem twenty_payments_beat_a_token_transfer : perPayment recursionGas 20 < 65000 := by
   decide
 
 /-- Ten do not. The crossover sits between them, and the difference is one
 doubling of the batch. -/
-theorem ten_payments_do_not : 65000 < perPayment wrapGas 10 := by decide
+theorem ten_payments_do_not : 65000 < perPayment recursionGas 10 := by decide
 
 /-- A hundred payments, which is also the anonymity set. -/
-theorem a_hundred_payments_are_cheap : perPayment wrapGas 100 < 13000 := by decide
+theorem a_hundred_payments_are_cheap : perPayment recursionGas 100 < 13000 := by decide
 
 /-- Amortisation falls as the batch grows, and the per payment bytes are the
 floor it falls to. -/
 theorem amortisation_falls :
-    perPayment wrapGas 100 < perPayment wrapGas 20
-    ∧ perPayment wrapGas 20 < perPayment wrapGas 10
-    ∧ perPayment wrapGas 10 < perPayment wrapGas 1 := by decide
+    perPayment recursionGas 100 < perPayment recursionGas 20
+    ∧ perPayment recursionGas 20 < perPayment recursionGas 10
+    ∧ perPayment recursionGas 10 < perPayment recursionGas 1 := by decide
 
 theorem the_per_payment_floor_is_its_own_bytes :
-    10 * tokens 0 perIntentBytes ≤ perPayment wrapGas 1000000 := by decide
+    10 * tokens 0 perIntentBytes ≤ perPayment recursionGas 1000000 := by decide
 
 end Shield.Gas

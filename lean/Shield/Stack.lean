@@ -15,7 +15,7 @@ open Shield.Params
 
 /-- The layers, bottom first: what a sender proves, what a settler folds it
 into, and what the chain reads. -/
-def layers : List Point := [transfer, settlement, wrap]
+def layers : List Point := [transfer, settlement, recursion]
 
 /-- A stack is no stronger than its weakest layer. -/
 def weakestProvable : List Point → Nat
@@ -34,19 +34,19 @@ theorem the_stack_clears_eighty : 80 ≤ weakestProvable layers := by decide
 /-- And it is exactly eighty, at every layer, which is not a coincidence: it
 is what holding the provable floor while moving the rate looks like. -/
 theorem every_layer_sits_at_eighty :
-    provable transfer = 80 ∧ provable settlement = 80 ∧ provable wrap = 80 := by
+    provable transfer = 80 ∧ provable settlement = 80 ∧ provable recursion = 80 := by
   decide
 
 /-- The conjectured figure is not uniform, and the layer that steps down is
 the one on chain, where the step buys the proof size. -/
-theorem the_wrap_is_the_layer_that_steps_down :
-    conjectured wrap < conjectured settlement
-    ∧ conjectured wrap < conjectured transfer := by decide
+theorem the_recursion_is_the_layer_that_steps_down :
+    conjectured recursion < conjectured settlement
+    ∧ conjectured recursion < conjectured transfer := by decide
 
-/-- The weakest layer by the conjectured figure is the wrap, so a document
+/-- The weakest layer by the conjectured figure is the recursion, so a document
 that quotes one number for the stack is quoting 128, not 144. -/
-theorem the_stack_conjectured_is_the_wrap :
-    weakestConjectured layers = conjectured wrap := by decide
+theorem the_stack_conjectured_is_the_recursion :
+    weakestConjectured layers = conjectured recursion := by decide
 
 /-- Adding a layer never strengthens a stack. -/
 theorem a_layer_never_strengthens (p : Point) (rest : List Point) (hne : rest ≠ []) :

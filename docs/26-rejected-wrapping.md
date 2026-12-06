@@ -40,7 +40,8 @@ The transparent verifier costs several times that (docs/25 gives the measured fi
 difference is the price of no setup, no pairing curve and a proven bound, and it is paid on
 purpose; the gas is reduced inside the STARK (FRI shape, multiproofs, calldata), not by wrapping it.
 
-## Note on the word "wrap" in lean/Shield
+## The recursion layer in lean/Shield
 
-`lean/Shield/Wrap.lean`, `Params.wrap` and `Stack.layers` model a STARK verifying a STARK, a
-transparent recursion layer hashed with Poseidon; they involve no SNARK, curve or setup.
+`lean/Shield/RecursionLayer.lean`, `Params.recursion` and `Stack.layers` model a STARK verifying a
+STARK, a transparent recursion layer hashed with Poseidon; they involve no SNARK, curve or setup.
+They were named "wrap" until this record; the rename changed no statement.

@@ -20,21 +20,21 @@ def at_ (pt : Params.Point) : Params :=
 def dev : Params.Point := Params.dev
 def transfer : Params.Point := Params.transfer
 def settlement : Params.Point := Params.settlement
-def wrap : Params.Point := Params.wrap
+def recursion : Params.Point := Params.recursion
 def twoTx : Params.Point := ⟨12, 32, 7⟩
 
 def named : List (String × Params.Point) :=
-  [("dev", dev), ("transfer", transfer), ("settlement", settlement), ("wrap", wrap), ("two_tx", twoTx)]
+  [("dev", dev), ("transfer", transfer), ("settlement", settlement), ("recursion", recursion), ("two_tx", twoTx)]
 
 /-! soundness -/
 
 theorem provable_bits :
     Params.provable dev = 24 ∧ Params.provable transfer = 80 ∧ Params.provable settlement = 80 ∧
-    Params.provable wrap = 80 ∧ Params.provable twoTx = 80 := by decide
+    Params.provable recursion = 80 ∧ Params.provable twoTx = 80 := by decide
 
 theorem conjectured_bits :
     Params.conjectured dev = 40 ∧ Params.conjectured transfer = 144 ∧
-    Params.conjectured settlement = 144 ∧ Params.conjectured wrap = 128 ∧
+    Params.conjectured settlement = 144 ∧ Params.conjectured recursion = 128 ∧
     Params.conjectured twoTx = 128 := by decide
 
 /-- dev is the only named point under the floor -/
@@ -49,13 +49,13 @@ theorem the_production_points_sit_on_the_floor :
 
 theorem domains :
     logDomain (at_ dev) = 22 ∧ logDomain (at_ transfer) = 23 ∧
-    logDomain (at_ settlement) = 25 ∧ logDomain (at_ wrap) = 33 ∧ logDomain (at_ twoTx) = 29 := by
+    logDomain (at_ settlement) = 25 ∧ logDomain (at_ recursion) = 33 ∧ logDomain (at_ twoTx) = 29 := by
   decide
 
-/-- the wrap point does not fit this circuit: its domain passes the two-adicity -/
-theorem the_wrap_point_does_not_fit_this_circuit : 32 < logDomain (at_ wrap) := by decide
+/-- the recursion point does not fit this circuit: its domain passes the two-adicity -/
+theorem the_recursion_point_does_not_fit_this_circuit : 32 < logDomain (at_ recursion) := by decide
 
-theorem every_other_point_fits : ∀ e ∈ named, e.1 ≠ "wrap" → logDomain (at_ e.2) ≤ 32 := by decide
+theorem every_other_point_fits : ∀ e ∈ named, e.1 ≠ "recursion" → logDomain (at_ e.2) ≤ 32 := by decide
 
 /-! bytes -/
 
@@ -70,7 +70,7 @@ theorem two_tx_is_the_smallest_eighty :
 
 /-- and the only one under the ceiling -/
 theorem only_two_tx_is_under_the_ceiling :
-    ∀ e ∈ named, e.1 ≠ "wrap" → (total (at_ e.2) ≤ 131072 ↔ e.1 = "two_tx") := by decide
+    ∀ e ∈ named, e.1 ≠ "recursion" → (total (at_ e.2) ≤ 131072 ↔ e.1 = "two_tx") := by decide
 
 /-! the trade the points make -/
 

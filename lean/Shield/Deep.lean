@@ -20,7 +20,7 @@ private def upTo (n : Nat) : Nat → Nat → Nat
 /-- Rows of a DEEP region over `terms` terms. -/
 def rows (terms : Nat) : Nat := upTo (terms + 1) 64 1
 
-/-- Terms of a wrap over a layer `width` columns wide with `periodic`
+/-- Terms of a recursion layer over one `width` columns wide with `periodic`
 preprocessed columns: the opened frame is two rows of the trace, every
 periodic column is claimed at `z`, and the composition value is one more. -/
 def terms (width periodic : Nat) : Nat := 2 * width + periodic + 1

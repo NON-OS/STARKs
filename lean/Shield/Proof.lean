@@ -69,7 +69,7 @@ def proofBytes (logD foldBits finalLog queries width : Nat) : Nat :=
   queries * (friPerQuery logD foldBits finalLog + rowsPerQuery width logD)
     + 2 ^ finalLog * elemBytes
 
-/-- The wrap at the parameters the one transaction spec names. -/
+/-- The recursion at the parameters the one transaction spec names. -/
 def specLogD : Nat := 27
 def specQueries : Nat := 8
 def specWidth : Nat := 50

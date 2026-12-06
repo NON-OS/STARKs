@@ -64,7 +64,7 @@ import Shield.Transcript
 import Shield.Walk
 import Shield.Wire
 import Shield.Wiring
-import Shield.Wrap
+import Shield.RecursionLayer
 
 /-!
 What each headline theorem depends on.
@@ -91,12 +91,12 @@ being left to a reader to notice.
 #print axioms Shield.Stack.the_stack_clears_eighty
 #print axioms Shield.Deep.shedding_seventy_one_halves_it
 #print axioms Shield.Gas.the_settlement_proof_never_fits
-#print axioms Shield.Gas.the_wrap_fits
+#print axioms Shield.Gas.the_recursion_fits
 #print axioms Shield.Gas.amortisation_falls
 #print axioms Shield.Spend.a_moved_nullifier_moved_something
 #print axioms Shield.Spend.an_opening_names_one_note
-#print axioms Shield.Wrap.deep_is_the_larger_term
-#print axioms Shield.Wrap.the_boundary_beats_both
+#print axioms Shield.RecursionLayer.deep_is_the_larger_term
+#print axioms Shield.RecursionLayer.the_boundary_beats_both
 #print axioms Shield.Proof.fri_is_the_larger_term
 #print axioms Shield.Proof.the_spec_does_not_fit
 #print axioms Shield.Proof.a_bigger_fold_inverts_without_it
