@@ -52,15 +52,15 @@ checked against its Vyper counterpart's output, end to end on `spec/t1` and on t
 | part | Vyper | Yul | Vyper / Yul |
 |---|---:|---:|---:|
 | transcript | 200,527 | 108,314 | 1.85 |
-| multiproofs, 4 trees | 938,745 | 604,740 | 1.55 |
+| multiproofs, 4 trees | 889,202 | 472,161 | 1.88 |
 | DEEP: row sums and values | 810,044 | 508,162 | 1.59 |
 | FRI, 52 folds and the last layer (64 coefficients) | 827,246 | 662,055 | 1.25 |
 | composition at z | 640,219 | 481,619 | 1.33 |
 | calls between parts, the proof's copy | 177,127 | 138,348 | |
-| **E, one verify call** | **3,593,908** | **2,503,238** | **1.44** |
+| **E, one verify call** | **3,544,365** | **2,370,659** | **1.50** |
 
 The call's calldata is 60,868 bytes, 2,180 of them zero. At EIP-7623 the transaction costs
-21,000 + max(4z + 16n + E, 10z + 40n): **4,562,636** gas in Vyper, **3,471,966** in Yul; execution
+21,000 + max(4z + 16n + E, 10z + 40n): **4,513,093** gas in Vyper, **3,339,387** in Yul; execution
 binds, not the floor. Vyper is more than 15% over Yul, so both are reported.
 
 The cost is Vyper's, not the arithmetic's. Every dynamic array index is bounds-checked and every
@@ -74,6 +74,13 @@ The final degree is 2^6, not 2^3: one fold fewer removes a tree, its 26 openings
 multiproof, and the last layer's 56 extra coefficients cost 1,344 bytes; the proof shrinks from
 64,674 bytes to 58,660, E by 115,952 gas in Vyper and 178,176 in Yul, at the same 101.71 bits. In
 the Yul FRI the last layer's Horner is unrolled at constant addresses, one `mod` a step.
+
+Each tree's multiproof is one queue of nodes by heap index (2^d + i): a node's sibling is the next
+queued node or the wire's next digest, the parent goes to the back, and the walk ends at index 1.
+Its 1,259 compressions are the proof's; what the queue removes is the bookkeeping around them, a
+pass a level and a bound a read (one length check at the end bounds them all). The query keys
+are sorted by Batcher's network pruned to 26 keys, 147 compare-exchanges, and trees of one depth
+share the sort.
 
 ## 4. The prover
 
