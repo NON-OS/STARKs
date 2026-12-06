@@ -1,0 +1,19 @@
+# Format 8: the one parameter set every format 8 proof is made and checked
+# under. The calculator (stark_params::points::FORMAT8), the verifier
+# (stark8::stark::FORMAT8 and its caps), the Lean statement and the on-chain
+# constants are each checked against this file; none of them is edited alone.
+modulus = 18446744069414584321
+ext_degree = 3
+ext_nonresidue = 2
+log_blowup = 3
+fold_log = 3
+queries = 54
+query_grind = 20
+commit_grind = 20
+deep_grind = 20
+final_log = 3
+johnson_m = 64
+max_log_domain = 22
+max_log_rows = 19
+max_degree = 16
+max_constraints = 1024
