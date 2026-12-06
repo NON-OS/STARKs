@@ -13,6 +13,7 @@ members = [
     "stark_proofs",
     "stark_params",
     "stark8",
+    "air8",
 ]
 
 # What a wallet links: the release build with whole-program optimisation, one
