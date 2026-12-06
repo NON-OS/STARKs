@@ -1,6 +1,6 @@
 # The transfer AIR (format 8), design
 
-The statement is PRIVATE's v3 (the pool's specification, in the contracts repository): one
+The statement is the shielded pool's version 3 (its specification is in the contracts repository): one
 transfer, two inputs, three outputs, its own insert, 66 public words. This page fixes how the AIR
 proves it on the format 8 engine. It is a design under construction, not a pinned statement.
 
@@ -48,9 +48,9 @@ and an accumulator over a 64-row segment (a period-64 periodic selector), its se
 value's register. Public values are range-checked by the pool. Conservation is a linear relation
 among registers.
 
-## 4. Open with PRIVATE
+## 4. Open with the pool's specification
 
-- The hash layouts above (sent for confirmation).
+- The hash layouts above, to be confirmed against the wallet.
 - The asset rule: input 0 and outputs 0 and 1 in the transfer asset A, input 1 and output 2 in ETH;
   whether an ETH payment folds both equations into one.
 - Whether a dummy input may stand in either slot.
