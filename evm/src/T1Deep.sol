@@ -385,12 +385,58 @@ contract T1Deep {
                 mstore(0x6120, run) mstore(0x6140, 0xFFFFFFFEFFFFFFFF) mstore(0x6160, 0xFFFFFFFF00000001)
                 if iszero(staticcall(gas(), 5, 0x60c0, 192, 0x60c0, 32)) { revert(0, 0) }
                 let inv := mload(0x60c0)
-                for { let j := 0 } lt(j, 52) { j := add(j, 1) } {
-                    let i := sub(sub(52, 1), j)
-                    let n := mload(add(0x4040, shl(5, i)))
-                    mstore(add(0x4040, shl(5, i)), mulmod(mload(add(0x5a40, shl(5, i))), inv, 0xFFFFFFFF00000001))
-                    inv := mulmod(inv, n, 0xFFFFFFFF00000001)
-                }
+                { let n := mload(18080) mstore(18080, mulmod(mload(24736), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(18048) mstore(18048, mulmod(mload(24704), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(18016) mstore(18016, mulmod(mload(24672), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(17984) mstore(17984, mulmod(mload(24640), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(17952) mstore(17952, mulmod(mload(24608), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(17920) mstore(17920, mulmod(mload(24576), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(17888) mstore(17888, mulmod(mload(24544), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(17856) mstore(17856, mulmod(mload(24512), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(17824) mstore(17824, mulmod(mload(24480), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(17792) mstore(17792, mulmod(mload(24448), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(17760) mstore(17760, mulmod(mload(24416), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(17728) mstore(17728, mulmod(mload(24384), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(17696) mstore(17696, mulmod(mload(24352), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(17664) mstore(17664, mulmod(mload(24320), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(17632) mstore(17632, mulmod(mload(24288), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(17600) mstore(17600, mulmod(mload(24256), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(17568) mstore(17568, mulmod(mload(24224), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(17536) mstore(17536, mulmod(mload(24192), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(17504) mstore(17504, mulmod(mload(24160), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(17472) mstore(17472, mulmod(mload(24128), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(17440) mstore(17440, mulmod(mload(24096), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(17408) mstore(17408, mulmod(mload(24064), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(17376) mstore(17376, mulmod(mload(24032), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(17344) mstore(17344, mulmod(mload(24000), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(17312) mstore(17312, mulmod(mload(23968), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(17280) mstore(17280, mulmod(mload(23936), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(17248) mstore(17248, mulmod(mload(23904), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(17216) mstore(17216, mulmod(mload(23872), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(17184) mstore(17184, mulmod(mload(23840), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(17152) mstore(17152, mulmod(mload(23808), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(17120) mstore(17120, mulmod(mload(23776), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(17088) mstore(17088, mulmod(mload(23744), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(17056) mstore(17056, mulmod(mload(23712), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(17024) mstore(17024, mulmod(mload(23680), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(16992) mstore(16992, mulmod(mload(23648), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(16960) mstore(16960, mulmod(mload(23616), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(16928) mstore(16928, mulmod(mload(23584), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(16896) mstore(16896, mulmod(mload(23552), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(16864) mstore(16864, mulmod(mload(23520), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(16832) mstore(16832, mulmod(mload(23488), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(16800) mstore(16800, mulmod(mload(23456), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(16768) mstore(16768, mulmod(mload(23424), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(16736) mstore(16736, mulmod(mload(23392), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(16704) mstore(16704, mulmod(mload(23360), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(16672) mstore(16672, mulmod(mload(23328), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(16640) mstore(16640, mulmod(mload(23296), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(16608) mstore(16608, mulmod(mload(23264), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(16576) mstore(16576, mulmod(mload(23232), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(16544) mstore(16544, mulmod(mload(23200), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(16512) mstore(16512, mulmod(mload(23168), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(16480) mstore(16480, mulmod(mload(23136), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
+                { let n := mload(16448) mstore(16448, mulmod(mload(23104), inv, 0xFFFFFFFF00000001)) inv := mulmod(inv, n, 0xFFFFFFFF00000001) }
             }
             // DEEP: (S_z - A) adj_z / N_z + delta (S_gz - B) adj_gz / N_gz + R.
             for { let k := 0 } lt(k, 26) { k := add(k, 1) } {

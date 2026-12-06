@@ -148,7 +148,11 @@ def text():
     lay = dict(tbl0=hex(TBL0), ab=hex(AB), rowsm=hex(ROWS), norm=hex(NORM), norm1=hex(NORM + 32), adj=hex(ADJ),
                run=hex(RUN), mx=hex(MX), yh=hex(YH), **{f"ab{i}": hex(AB + 32 * i) for i in range(1, 6)},
                **{f"mx{i}": hex(MX + 32 * i) for i in range(1, 6)})
-    return HEAD.substitute(**lay, tbl=tbl, inv="\n".join(inv()), rows="\n".join(rows()), claims="\n".join(claims()), offs=OFFS, pos=POS, z=Z, gam=GAM, noffs=t1shape.OFFS,
+    # The batch inversion's way back, last norm first, straight-line.
+    back = "\n".join(f"                {{ let n := mload({NORM + 32 * i}) "
+                     f"mstore({NORM + 32 * i}, mulmod(mload({RUN + 32 * i}), inv, {PX})) inv := mulmod(inv, n, {PX}) }}"
+                     for i in reversed(range(2 * Q)))
+    return HEAD.substitute(**lay, back=back, tbl=tbl, inv="\n".join(inv()), rows="\n".join(rows()), claims="\n".join(claims()), offs=OFFS, pos=POS, z=Z, gam=GAM, noffs=t1shape.OFFS,
                            shift=SHIFT, delta=GAM + 96 * (W + K), ngam=3 * (W + K + 1), g12=pow(7, (P - 1) >> 12, P), q=Q, w=W, w2=2 * W,
                            n=2 * W + K, qq=2 * Q)
 

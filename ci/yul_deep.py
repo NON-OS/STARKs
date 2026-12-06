@@ -78,12 +78,7 @@ $inv
                 mstore($mx3, run) mstore($mx4, 0xFFFFFFFEFFFFFFFF) mstore($mx5, 0xFFFFFFFF00000001)
                 if iszero(staticcall(gas(), 5, $mx, 192, $mx, 32)) { revert(0, 0) }
                 let inv := mload($mx)
-                for { let j := 0 } lt(j, $qq) { j := add(j, 1) } {
-                    let i := sub(sub($qq, 1), j)
-                    let n := mload(add($norm, shl(5, i)))
-                    mstore(add($norm, shl(5, i)), mulmod(mload(add($run, shl(5, i))), inv, 0xFFFFFFFF00000001))
-                    inv := mulmod(inv, n, 0xFFFFFFFF00000001)
-                }
+$back
             }
             // DEEP: (S_z - A) adj_z / N_z + delta (S_gz - B) adj_gz / N_gz + R.
             for { let k := 0 } lt(k, $q) { k := add(k, 1) } {
