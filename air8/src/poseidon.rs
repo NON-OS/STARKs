@@ -56,6 +56,23 @@ impl Params {
         })
     }
 
+    /// Every constant as text, `mds` then `rc` lines (`emit_poseidon8`).
+    pub fn as_text(&self) -> alloc::string::String {
+        use core::fmt::Write;
+        let mut s = alloc::string::String::new();
+        for (j, row) in self.mds.iter().enumerate() {
+            for (i, v) in row.iter().enumerate() {
+                let _ = writeln!(s, "mds {j} {i} {}", v.value());
+            }
+        }
+        for (r, row) in self.rc.iter().enumerate() {
+            for (i, v) in row.iter().enumerate() {
+                let _ = writeln!(s, "rc {r} {i} {}", v.value());
+            }
+        }
+        s
+    }
+
     /// The two-to-one compression: permute `[l | r]`, keep the rate lanes.
     pub fn compress(&self, l: &[Fp; RATE], r: &[Fp; RATE]) -> [Fp; RATE] {
         let mut s = [Fp::ZERO; WIDTH];

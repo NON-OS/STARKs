@@ -104,3 +104,9 @@ fn a_witness_for_another_slot_does_not_make_a_trace() {
     assert!(Statement::from_words(&[0, 0, 0, 0, 0, 0, 0, 0, 2]).is_none());
     assert!(Statement::from_words(&[u64::MAX, 0, 0, 0, 0, 0, 0, 0, 0]).is_none());
 }
+
+#[test]
+fn the_pinned_poseidon_constants_are_the_engines() {
+    let pinned = include_str!("../../spec/attest8/poseidon.txt");
+    assert_eq!(air8::poseidon::Params::new().as_text(), pinned);
+}
