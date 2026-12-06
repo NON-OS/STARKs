@@ -13,7 +13,7 @@ library Field {
     function add3(uint256 a0, uint256 a1, uint256 a2, uint256 b0, uint256 b1, uint256 b2)
         internal pure returns (uint256 c0, uint256 c1, uint256 c2)
     {
-        assembly {
+        assembly ("memory-safe") {
             c0 := addmod(a0, b0, P)
             c1 := addmod(a1, b1, P)
             c2 := addmod(a2, b2, P)
@@ -23,7 +23,7 @@ library Field {
     function sub3(uint256 a0, uint256 a1, uint256 a2, uint256 b0, uint256 b1, uint256 b2)
         internal pure returns (uint256 c0, uint256 c1, uint256 c2)
     {
-        assembly {
+        assembly ("memory-safe") {
             c0 := addmod(a0, sub(P, b0), P)
             c1 := addmod(a1, sub(P, b1), P)
             c2 := addmod(a2, sub(P, b2), P)
@@ -34,7 +34,7 @@ library Field {
     function mul3(uint256 a0, uint256 a1, uint256 a2, uint256 b0, uint256 b1, uint256 b2)
         internal pure returns (uint256 c0, uint256 c1, uint256 c2)
     {
-        assembly {
+        assembly ("memory-safe") {
             let x3 := add(mul(a1, b2), mul(a2, b1))
             c0 := mod(add(mul(a0, b0), shl(1, x3)), P)
             c1 := mod(add(add(mul(a0, b1), mul(a1, b0)), shl(1, mul(a2, b2))), P)
@@ -45,7 +45,7 @@ library Field {
     function scale3(uint256 a0, uint256 a1, uint256 a2, uint256 s)
         internal pure returns (uint256 c0, uint256 c1, uint256 c2)
     {
-        assembly {
+        assembly ("memory-safe") {
             c0 := mulmod(a0, s, P)
             c1 := mulmod(a1, s, P)
             c2 := mulmod(a2, s, P)
@@ -54,7 +54,7 @@ library Field {
 
     /// x^e by the modexp precompile.
     function pow(uint256 x, uint256 e) internal view returns (uint256 r) {
-        assembly {
+        assembly ("memory-safe") {
             let m := mload(0x40)
             mstore(m, 32)
             mstore(add(m, 32), 32)
@@ -79,7 +79,7 @@ library Field {
         uint256 d1;
         uint256 d2;
         uint256 norm;
-        assembly {
+        assembly ("memory-safe") {
             d0 := addmod(mulmod(a0, a0, P), sub(P, mulmod(shl(1, a1), a2, P)), P)
             d1 := addmod(mulmod(shl(1, a2), a2, P), sub(P, mulmod(a0, a1, P)), P)
             d2 := addmod(mulmod(a1, a1, P), sub(P, mulmod(a0, a2, P)), P)
