@@ -21,8 +21,8 @@ import "./T1Replay.sol";
 /// (S_z - A) / (x - z) + (S_gz - B) / (x - gz) + R. Offsets are T1Merkle's;
 /// compiled by the legacy pipeline (evm/tests/evm.py).
 contract T1Deep is T1Replay {
-    function deep(bytes calldata proof, uint256[$noffs] calldata offs, uint256[26] calldata pos,
-                  uint256[3] calldata z, uint256[$ngam] calldata gammas) external view returns (uint256[78] memory es) {
+    function deep(bytes calldata proof, uint256[$noffs] calldata offs, uint256[$q] calldata pos,
+                  uint256[3] calldata z, uint256[$ngam] calldata gammas) external view returns (uint256[$nes] memory es) {
         assembly ("memory-safe") {
             function mul3(a0, a1, a2, b0, b1, b2) -> c0, c1, c2 {
                 let q := 0xFFFFFFFF00000001
@@ -101,7 +101,7 @@ $back
             if bad { revert(0, 0) }
             // The static array's ABI encoding is its words: return them as they
             // stand, not through a copy.
-            return(es, 2496)
+            return(es, $esb)
         }
     }
 }
