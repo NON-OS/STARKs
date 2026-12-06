@@ -35,7 +35,8 @@ pub unsafe extern "C" fn nox_activity_prove(
         )
     };
     let result = match (req, sd) {
-        (Ok(r), Ok(s)) => crate::activity::prove_activity(r, s, ent).map(|(p, w)| crate::activity::to_json(&p, &w)),
+        (Ok(r), Ok(s)) => crate::activity::prove_activity(r, s, ent)
+            .map(|(p, w)| crate::activity::to_json(&p, &w)),
         _ => Err("the request or the seed is not UTF-8".to_string()),
     };
     let (code, text) = match result {

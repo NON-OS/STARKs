@@ -25,7 +25,11 @@ const ROOT_32: [u8; 32] = [
 /// still pins the root of the width it hashes at. A cache whose root is
 /// anything else is refused before use.
 pub const PERIODIC_ROOT: [u8; DIGEST_BYTES] = {
-    let src: &[u8] = if DIGEST_BYTES == 24 { &ROOT_24 } else { &ROOT_32 };
+    let src: &[u8] = if DIGEST_BYTES == 24 {
+        &ROOT_24
+    } else {
+        &ROOT_32
+    };
     let mut out = [0u8; DIGEST_BYTES];
     let mut i = 0;
     while i < DIGEST_BYTES {
