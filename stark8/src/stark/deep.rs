@@ -55,8 +55,8 @@ pub fn at(c: &Claims, trace: &[Fp], comp: &[Fp], inv_z: Fp3, inv_gz: Fp3) -> Fp3
         a = a + g1[i] * (t - c.trace_z[i]);
         b = b + g2[i] * (t - c.trace_gz[i]);
     }
-    for (j, h) in comp.chunks_exact(3).enumerate() {
-        a = a + g3[j] * (Fp3::new(h[0], h[1], h[2]) - c.comp_z[j]);
+    for (j, [h0, h1, h2]) in comp.as_chunks::<3>().0.iter().enumerate() {
+        a = a + g3[j] * (Fp3::new(*h0, *h1, *h2) - c.comp_z[j]);
     }
     a * inv_z + b * inv_gz
 }

@@ -82,13 +82,12 @@ impl Air for Fib {
 }
 
 fn trace(log_rows: u32, pow7: bool) -> Vec<Vec<Fp>> {
-    let n = 1 << log_rows;
-    let mut cols = vec![vec![Fp::ZERO; n]; 3];
+    let mut cols = vec![Vec::new(), Vec::new(), Vec::new()];
     let (mut a, mut b, mut x) = (Fp::ONE, Fp::ONE, Fp::new(3));
-    for i in 0..n {
-        cols[0][i] = a;
-        cols[1][i] = b;
-        cols[2][i] = x;
+    for _ in 0..1 << log_rows {
+        cols[0].push(a);
+        cols[1].push(b);
+        cols[2].push(x);
         x = if pow7 { x.pow(7) + a } else { x + a };
         (a, b) = (b, a + b);
     }
