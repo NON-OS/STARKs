@@ -20,6 +20,7 @@ PROVERS = {
         ["nox_prover", "parallel not_before", "nox_bench"],
         [f"{TRANSFER}/request.json", f"{TRANSFER}/seed.json"]),
     "attestation": (["stark_proofs", "parallel fri8", "bench_attest"], []),
+    "attestation, format 8": (["air8", "", "bench_attest8"], []),
 }
 
 
@@ -28,7 +29,8 @@ def sh(cmd, root, env=None):
 
 
 def build(root, pkg, feats, binary):
-    r = sh(["cargo", "build", "--release", "-q", "-p", pkg, "--features", feats, "--bin", binary], root)
+    flags = ["--features", feats] if feats else []
+    r = sh(["cargo", "build", "--release", "-q", "-p", pkg, *flags, "--bin", binary], root)
     if r.returncode:
         sys.exit(r.stderr)
     return os.path.join(root, "target", "release", binary)
