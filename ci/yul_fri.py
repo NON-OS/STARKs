@@ -63,8 +63,9 @@ $sinvs                        xi := mulmod(xi, mload(add($tbl0, shl(5, and(ex, 6
                     }
 $fold
                 }
-                // The last layer at its point: sum_j c_j y^j, each product below 2^128
-                // and the $nlast_c of them below 2^134, so one mod a coordinate.
+                // The last layer at its point: sum_j c_j y^j, $lastb coefficients a term,
+                // y^j (c_j + y c_(j+1) + ...): each term below 2^194 and the sum of
+                // the $nlast_c below 2^199, so one mod a coordinate.
                 let ey := shl($eysh, and(p, $eymask))
                 let y := mulmod($s3, mload(add($tbl0, shl(5, and(ey, 63)))), 0xFFFFFFFF00000001)
                 y := mulmod(y, mload(add($tbl0, shl(5, add(64, and(shr(6, ey), 63))))), 0xFFFFFFFF00000001)

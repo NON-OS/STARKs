@@ -22,6 +22,8 @@ OUT = os.path.join(ROOT, "evm", "src", "T1Fri.sol")
 
 
 TBL0, BUF, PX = 0x1000, 0x2800, "0xFFFFFFFF00000001"
+# Last-layer coefficients a term of its sum (text()).
+LAST_BLOCK = 4
 
 
 def m(i):
@@ -99,20 +101,34 @@ def text():
     offs, pos = 36, 36 + 32 * OFFS
     es, betas = pos + 32 * Q, pos + 32 * 4 * Q
     # The last layer, unrolled at constant addresses: three lazy sums over
-    # the powers of y, each reduced once.
+    # the powers of y, LAST_BLOCK coefficients a term, y^j (c_j + y c_(j+1)
+    # + ...): an inner sum is below LAST_BLOCK 2^128, a term below
+    # LAST_BLOCK 2^192, the sum of all below 2^199; each coordinate reduced
+    # once.
     pad = " " * 16
-    hl = [pad + " ".join(f"let h{c} := mload({last + 32 * c})" for c in range(3)), pad + "let yj := y"]
-    for j in range(1, LAST):
-        hl.append(pad + " ".join(f"h{c} := add(h{c}, mul(mload({last + 96 * j + 32 * c}), yj))" for c in range(3)))
-        if j < LAST - 1:
-            hl.append(f"{pad}yj := mulmod(yj, y, {PX})")
-    hl.append(pad + " ".join(f"h{c} := mod(h{c}, {PX})" for c in range(3)))
+    nb = LAST_BLOCK
+    assert LAST % nb == 0 and LAST * (1 << 192) < 1 << 256
+    c = lambda j, d: f"mload({last + 96 * j + 32 * d})"
+    hl = [pad + "let yj := 1"]
+    for s in range(2, nb + 1):
+        hl.append(pad + f"let y{s} := mulmod(y{s - 1 if s > 2 else ''}, y, {PX})")
+    powv = ["", "y"] + [f"y{s}" for s in range(2, nb + 1)]
+    hl.append(pad + " ".join(f"let h{d} := 0" for d in range(3)))
+    for j in range(0, LAST, nb):
+        for d in range(3):
+            inner = c(j, d)
+            for s in range(1, nb):
+                inner = f"add({inner}, mul({powv[s]}, {c(j + s, d)}))"
+            hl.append(pad + f"h{d} := add(h{d}, mul({inner}, yj))")
+        if j + nb < LAST:
+            hl.append(f"{pad}yj := mulmod(yj, {powv[nb]}, {PX})")
+    hl.append(pad + " ".join(f"h{d} := mod(h{d}, {PX})" for d in range(3)))
     horner = "\n".join(hl)
     sinvs = "".join(f"                        switch l case {l} {{ xi := {SINV[l]} }}\n" for l in range(1, FOLDS))
     return HEAD.substitute(offs=offs, pos=pos, es=es, betas=betas, tbl=tbl, tbl0=hex(TBL0), buf=hex(BUF), lastp=hex(last),
                            s3=S3, sinv0=SINV[0], sinvs=sinvs, noffs=OFFS, q=Q, nes=3 * Q, nbetas=3 * FOLDS,
                            nlast=3 * LAST, at_last=AT["LAST"], folds=FOLDS, eysh=3 * FOLDS,
-                           eymask=(1 << (LOG_L - 3 * FOLDS)) - 1, horner=horner, nlast_c=LAST,
+                           eymask=(1 << (LOG_L - 3 * FOLDS)) - 1, horner=horner, nlast_c=LAST, lastb=LAST_BLOCK,
                            fold="\n".join(pad + ln for ln in body))
 
 if __name__ == "__main__":
