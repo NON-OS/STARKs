@@ -70,7 +70,8 @@ Measured on a 4-core, 15 GB Linux machine with `python3 ci/bench.py --root .`, w
 transfer and one attestation at 1, 2 and 4 threads and under 2, 4 and 8 GB address-space limits,
 reads each prover's own peak resident memory, and times a clean and an incremental build. A memory
 limit is `RLIMIT_AS`, which counts reserved as well as resident pages. Format 8 is the successor
-proof system ([docs/20-format8.md](docs/20-format8.md)); the transfer has no format 8 circuit yet.
+proof system ([docs/20-format8.md](docs/20-format8.md)); the transfer's format 8 circuit is in
+[docs/24](docs/24-transfer-air.md).
 
 <!-- bench:begin -->
 | statement | threads | memory limit | prover time | peak RSS | proof size |
@@ -107,12 +108,12 @@ proof system ([docs/20-format8.md](docs/20-format8.md)); the transfer has no for
 | zero knowledge | yes | yes |
 | attestation verifier | | 1.5 ms |
 | on-chain verifier (measurement instrument) | | 872,780 execution gas and 57.7 kB of calldata for an attestation-sized proof at the on-chain set ([docs/22](docs/22-format8-on-chain.md)) |
-| one transfer, one transaction | | about 1.3M to 1.5M gas at 100 provable bits, floor term binding; 600k not reached ([docs/22](docs/22-format8-on-chain.md)) |
+| one transfer, one transaction | | 4,770,235 gas at 101.71 provable bits, Vyper, E 3.71M and 66.9 kB of calldata; 600k not reached ([docs/25](docs/25-t1-verifier.md)) |
 | reference verifier | | Python, run differentially against the gate in CI ([ref/](ref/README.md)) |
 
 The format 7 rows at 4 threads ran beside other compilation and read about 10 s slower than an idle
-run (43 s for the transfer). CI runs the harness on every push to `main` and publishes the table in
-the run's summary; this section is updated from it.
+run (43 s for the transfer). CI runs the harness nightly, on demand and on release tags, and keeps
+the newest table as an artifact; this section is updated from it.
 
 ## Security
 
