@@ -6,9 +6,10 @@ import {Field} from "./Field.sol";
 import {Transcript as T} from "./Transcript.sol";
 import {AttestOod as O} from "./AttestOod.sol";
 import {Compose} from "./Compose.sol";
-import {Ctx, Deep} from "./Deep.sol";
-import {QueryYul} from "./QueryYul.sol";
-import {Merkle} from "./Merkle.sol";
+import {Ctx, Wire} from "./Ctx.sol";
+import {Replay} from "./Replay.sol";
+import {QueryRows} from "./QueryRows.sol";
+import {QueryFri} from "./QueryFri.sol";
 import {Attest8Constants as K} from "./Attest8Constants.sol";
 
 /// A format 8 attestation proof checked on chain, in the transcript order of
@@ -35,7 +36,7 @@ contract Attest8Verifier {
 
     function fp3s(uint256 off, uint256 n) internal pure returns (uint256[] memory a) {
         a = new uint256[](3 * n);
-        for (uint256 i = 0; i < 3 * n; i++) a[i] = Deep.u64(off + 8 * i);
+        for (uint256 i = 0; i < 3 * n; i++) a[i] = Wire.u64(off + 8 * i);
     }
 
     /// The statement's bytes, "NONOS-ATTEST-8" and the nine words as 8-byte
@@ -103,14 +104,14 @@ contract Attest8Verifier {
         T.absorbCalldata(t, b + TZ, 24 * W);
         T.absorbCalldata(t, b + TGZ, 24 * W);
         T.absorbCalldata(t, b + CZ, 24 * K.CHUNKS);
-        if (!T.grind(t, Deep.u64(b + DN), K.DEEP_GRIND)) return false;
+        if (!T.grind(t, Wire.u64(b + DN), K.DEEP_GRIND)) return false;
         return finish(t, b, c, tz, cz);
     }
 
     function finish(uint256 t, uint256 b, Ctx memory c, uint256[] memory tz, uint256[] memory cz) internal view returns (bool) {
-        c.gammas = gammas(t);
-        constants(c, tz, fp3s(b + TGZ, W), cz);
-        if (!replay(t, b, c)) return false;
+        c.gammas = Replay.gammas(t);
+        Replay.constants(c, tz, fp3s(b + TGZ, W), cz);
+        if (!Replay.replay(t, b, c)) return false;
         bytes memory scratch = new bytes(1024);
         uint256 buf;
         assembly ("memory-safe") { buf := add(scratch, 32) }
@@ -118,83 +119,14 @@ contract Attest8Verifier {
         return queries(t, b, c);
     }
 
-    /// The independent DEEP coefficients: γ for t(z), γ' for t(gz), γ'' for the chunks.
-    function gammas(uint256 t) internal pure returns (uint256[] memory g) {
-        g = new uint256[](3 * (2 * W + K.CHUNKS));
-        for (uint256 i = 0; i < 2 * W + K.CHUNKS; i++) (g[3 * i], g[3 * i + 1], g[3 * i + 2]) = T.drawFp3(t);
-    }
-
-    /// The DEEP sum's constant parts: a = Σ γ t(z) + Σ γ'' H'(z), b = Σ γ' t(gz).
-    function constants(Ctx memory c, uint256[] memory tz, uint256[] memory tgz, uint256[] memory cz) internal pure {
-        uint256[] memory g = c.gammas;
-        for (uint256 i = 0; i < W; i++) {
-            (uint256 e0, uint256 e1, uint256 e2) = Field.mul3(g[3 * i], g[3 * i + 1], g[3 * i + 2], tz[3 * i], tz[3 * i + 1], tz[3 * i + 2]);
-            (c.a[0], c.a[1], c.a[2]) = Field.add3(c.a[0], c.a[1], c.a[2], e0, e1, e2);
-            uint256 j = 3 * (W + i);
-            (e0, e1, e2) = Field.mul3(g[j], g[j + 1], g[j + 2], tgz[3 * i], tgz[3 * i + 1], tgz[3 * i + 2]);
-            (c.b[0], c.b[1], c.b[2]) = Field.add3(c.b[0], c.b[1], c.b[2], e0, e1, e2);
-        }
-        for (uint256 j = 0; j < K.CHUNKS; j++) {
-            uint256 k = 3 * (2 * W + j);
-            (uint256 e0, uint256 e1, uint256 e2) = Field.mul3(g[k], g[k + 1], g[k + 2], cz[3 * j], cz[3 * j + 1], cz[3 * j + 2]);
-            (c.a[0], c.a[1], c.a[2]) = Field.add3(c.a[0], c.a[1], c.a[2], e0, e1, e2);
-        }
-    }
-
-    /// FRI's commit phase: each layer's root, its grind and β; the last layer; the query grind.
-    function replay(uint256 t, uint256 b, Ctx memory c) internal pure returns (bool) {
-        c.roots = new bytes32[](K.FOLDS);
-        c.betas = new uint256[](3 * K.FOLDS);
-        for (uint256 l = 0; l < K.FOLDS; l++) {
-            uint256 at = b + FR + 32 * l;
-            uint256 r;
-            assembly ("memory-safe") { r := calldataload(at) }
-            c.roots[l] = bytes32(r);
-            T.absorbWord(t, c.roots[l]);
-            if (!T.grind(t, Deep.u64(b + FN + 8 * l), K.COMMIT_GRIND)) return false;
-            (c.betas[3 * l], c.betas[3 * l + 1], c.betas[3 * l + 2]) = T.drawFp3(t);
-        }
-        T.absorbCalldata(t, b + LAST, 24 * K.LAST);
-        return T.grind(t, Deep.u64(b + QN), K.QUERY_GRIND);
-    }
-
-    function ptr(uint256[] memory a) internal pure returns (uint256 p) {
-        assembly ("memory-safe") { p := add(a, 32) }
-    }
-
-    function bptr(bytes memory a) internal pure returns (uint256 p) {
-        assembly ("memory-safe") { p := add(a, 32) }
-    }
-
-    /// The words QueryYul reads (its documentation gives the layout).
-    function context(uint256 b, Ctx memory c) internal pure returns (uint256 cw, uint256 tw) {
-        uint256[] memory x = new uint256[](19);
-        for (uint256 i = 0; i < 3; i++) (x[i], x[3 + i], x[6 + i], x[9 + i]) = (c.z[i], c.gz[i], c.a[i], c.b[i]);
-        (x[12], x[13], x[14]) = (uint256(c.traceRoot), uint256(c.compRoot), b + LAST);
-        uint256[] memory roots = new uint256[](K.FOLDS);
-        for (uint256 l = 0; l < K.FOLDS; l++) roots[l] = uint256(c.roots[l]);
-        (x[15], x[16], x[17], x[18]) = (ptr(c.gammas), ptr(c.betas), ptr(roots), c.buf);
-        uint256[] memory t = new uint256[](4);
-        (t[0], t[1], t[2], t[3]) = (bptr(K.OMEGA_POW), bptr(K.OMEGA_INV_POW), bptr(K.SHIFT_POW), bptr(K.SHIFT_INV_POW));
-        (cw, tw) = (ptr(x), ptr(t));
-    }
-
     function queries(uint256 t, uint256 b, Ctx memory c) internal view returns (bool) {
-        (uint256 cw, uint256 tw) = context(b, c);
+        (uint256 cw, uint256 tw) = Replay.context(b, c);
         for (uint256 q = 0; q < K.QUERIES; q++) {
             uint256 pos = T.drawIndex(t, K.LOG_L);
-            if (!QueryYul.check(cw, tw, b + Q + q * (ROWS + FRI_BYTES), pos)) return false;
+            uint256 off = b + Q + q * (ROWS + FRI_BYTES);
+            (bool ok, uint256 v0, uint256 v1, uint256 v2) = QueryRows.deep(cw, tw, off, pos);
+            if (!ok || !QueryFri.walk(cw, tw, off + ROWS, pos, v0, v1, v2)) return false;
         }
         return true;
-    }
-
-    /// The trace row at `off` and the composition row after its path, each
-    /// under its root at `pos`.
-    function rowsUnder(Ctx memory c, uint256 off, uint256 pos) internal pure returns (bool) {
-        uint256 tl = 8 * W;
-        uint256 cl = 24 * K.CHUNKS + 24;
-        uint256 comp = off + tl + 32 * K.LOG_L;
-        if (!Merkle.check(Merkle.leaf(c.buf, off, tl), pos, off + tl, K.LOG_L, c.traceRoot)) return false;
-        return Merkle.check(Merkle.leaf(c.buf, comp, cl), pos, comp + cl, K.LOG_L, c.compRoot);
     }
 }
