@@ -12,6 +12,7 @@ members = [
     "nox_verify_wasm",
     "stark_proofs",
     "stark_params",
+    "stark8",
 ]
 
 # What a wallet links: the release build with whole-program optimisation, one
