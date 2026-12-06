@@ -10,6 +10,8 @@ cargo-fuzz = true
 [dependencies]
 libfuzzer-sys = "0.4"
 stark_proofs = { path = "../stark_proofs", features = ["fri8"] }
+stark8 = { path = "../stark8" }
+air8 = { path = "../air8" }
 
 # Its own workspace, so the fuzz build never touches the main one's lock or profile.
 [workspace]
@@ -25,6 +27,20 @@ bench = false
 [[bin]]
 name = "mutate_verify"
 path = "fuzz_targets/mutate_verify.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode8"
+path = "fuzz_targets/decode8.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "mutate8"
+path = "fuzz_targets/mutate8.rs"
 test = false
 doc = false
 bench = false
