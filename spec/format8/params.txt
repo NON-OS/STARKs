@@ -18,3 +18,4 @@ max_log_domain = 22
 max_log_rows = 19
 max_degree = 16
 max_constraints = 1024
+max_row_set_rows = 4096

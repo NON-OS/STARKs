@@ -47,9 +47,10 @@ fn the_calculator_holds_the_constants_file() {
     for (k, v) in pairs {
         assert_eq!(get(k), v, "{k}");
     }
-    // modulus and the cubic's non-residue and the Merkle arity are the
-    // engine's alone (stark8/tests/format8.rs); everything else is here.
-    assert_eq!(constants().len(), pairs.len() + 3, "every key is checked");
+    // modulus and the cubic's non-residue, the Merkle arity and the row-set
+    // rows are the engine's alone (stark8/tests/format8.rs): the rows bound
+    // the verifier's work, not any round's error. Everything else is here.
+    assert_eq!(constants().len(), pairs.len() + 4, "every key is checked");
 }
 
 #[test]

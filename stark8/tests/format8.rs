@@ -1,7 +1,9 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! The verifier's parameter set and caps are the constants file's.
 
-use stark8::stark::caps::{MAX_CONSTRAINTS, MAX_DEGREE, MAX_LOG_DOMAIN, MAX_LOG_ROWS};
+use stark8::stark::caps::{
+    MAX_CONSTRAINTS, MAX_DEGREE, MAX_LOG_DOMAIN, MAX_LOG_ROWS, MAX_ROW_SET_ROWS,
+};
 use stark8::stark::FORMAT8;
 use stark8::{fp::P, Fp, Fp3};
 
@@ -32,4 +34,5 @@ fn the_verifier_holds_the_constants_file() {
     assert_eq!(get("max_log_rows"), MAX_LOG_ROWS as u64);
     assert_eq!(get("max_degree"), MAX_DEGREE as u64);
     assert_eq!(get("max_constraints"), MAX_CONSTRAINTS as u64);
+    assert_eq!(get("max_row_set_rows"), MAX_ROW_SET_ROWS as u64);
 }

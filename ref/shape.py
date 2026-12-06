@@ -25,7 +25,8 @@ def domains(air, p):
         return None
     sets, rc = row_sets(air), row_constraints(air)
     if any(not s or len(set(s)) != len(s) or max(s) >= n - zk - 1 for s in sets) \
-            or any(k >= len(sets) for k in rc):
+            or any(k >= len(sets) for k in rc) \
+            or sum(len(s) for s in sets) > p["max_row_set_rows"]:
         return None
     deg = max(md * (n - 1) + zk + 1 - n, n - 2)
     log_l = lr + p["log_blowup"]

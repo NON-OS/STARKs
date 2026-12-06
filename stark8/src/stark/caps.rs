@@ -29,6 +29,10 @@ pub const MAX_DEGREE: usize = 16;
 /// powers of α.
 pub const MAX_CONSTRAINTS: usize = 1024;
 
+/// Rows over every row set together: what the verifier's `Z_S(z)` costs, one
+/// multiplication a row.
+pub const MAX_ROW_SET_ROWS: usize = 4096;
+
 /// Whether `air` under `p` is within the caps.
 pub fn admits<A: Air>(air: &A, p: &Params) -> bool {
     air.log_rows() >= 1
@@ -37,4 +41,5 @@ pub fn admits<A: Air>(air: &A, p: &Params) -> bool {
         && (1..=MAX_DEGREE).contains(&air.max_degree())
         && air.constraints() + air.row_constraints().len() + air.boundaries().len()
             <= MAX_CONSTRAINTS
+        && air.row_sets().iter().map(|s| s.len()).sum::<usize>() <= MAX_ROW_SET_ROWS
 }
