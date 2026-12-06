@@ -35,13 +35,14 @@ $keysblock                // The queue at $queue, cleared of the last tree's nod
                 // the proof are refused once, by the length check at the end.
                 let qr := $queue
                 let i := mload($queue1)
+                let cp := add(base, at)
                 for {} gt(i, 1) {} {
                     let b := shl(5, and(i, 1))
                     mstore(b, mload(qr))
                     switch eq(mload(add(qr, 96)), xor(i, 1))
                     case 0 {
-                        mstore(xor(b, 32), and(calldataload(add(base, at)), $m))
-                        at := add(at, 25)
+                        mstore(xor(b, 32), and(calldataload(cp), $m))
+                        cp := add(cp, 25)
                         qr := add(qr, 64)
                     }
                     default {
@@ -53,6 +54,7 @@ $keysblock                // The queue at $queue, cleared of the last tree's nod
                     qw := add(qw, 64)
                     i := mload(add(qr, 32))
                 }
+                at := sub(cp, base)
                 if gt(qw, top) { top := qw }
                 if iszero(eq(mload(qr), and(calldataload(add(base, $r)), $m))) { revert(0, 0) }
 ''')

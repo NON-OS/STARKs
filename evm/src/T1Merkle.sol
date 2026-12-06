@@ -197,13 +197,14 @@ contract T1Merkle {
                 // the proof are refused once, by the length check at the end.
                 let qr := 0x1300
                 let i := mload(0x1320)
+                let cp := add(base, at)
                 for {} gt(i, 1) {} {
                     let b := shl(5, and(i, 1))
                     mstore(b, mload(qr))
                     switch eq(mload(add(qr, 96)), xor(i, 1))
                     case 0 {
-                        mstore(xor(b, 32), and(calldataload(add(base, at)), 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00000000000000))
-                        at := add(at, 25)
+                        mstore(xor(b, 32), and(calldataload(cp), 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00000000000000))
+                        cp := add(cp, 25)
                         qr := add(qr, 64)
                     }
                     default {
@@ -215,6 +216,7 @@ contract T1Merkle {
                     qw := add(qw, 64)
                     i := mload(add(qr, 32))
                 }
+                at := sub(cp, base)
                 if gt(qw, top) { top := qw }
                 if iszero(eq(mload(qr), and(calldataload(add(base, 5)), 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00000000000000))) { revert(0, 0) }
             }
@@ -245,13 +247,14 @@ contract T1Merkle {
                 // the proof are refused once, by the length check at the end.
                 let qr := 0x1300
                 let i := mload(0x1320)
+                let cp := add(base, at)
                 for {} gt(i, 1) {} {
                     let b := shl(5, and(i, 1))
                     mstore(b, mload(qr))
                     switch eq(mload(add(qr, 96)), xor(i, 1))
                     case 0 {
-                        mstore(xor(b, 32), and(calldataload(add(base, at)), 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00000000000000))
-                        at := add(at, 25)
+                        mstore(xor(b, 32), and(calldataload(cp), 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00000000000000))
+                        cp := add(cp, 25)
                         qr := add(qr, 64)
                     }
                     default {
@@ -263,6 +266,7 @@ contract T1Merkle {
                     qw := add(qw, 64)
                     i := mload(add(qr, 32))
                 }
+                at := sub(cp, base)
                 if gt(qw, top) { top := qw }
                 if iszero(eq(mload(qr), and(calldataload(add(base, 30)), 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00000000000000))) { revert(0, 0) }
             }
@@ -445,13 +449,14 @@ contract T1Merkle {
                 // the proof are refused once, by the length check at the end.
                 let qr := 0x1300
                 let i := mload(0x1320)
+                let cp := add(base, at)
                 for {} gt(i, 1) {} {
                     let b := shl(5, and(i, 1))
                     mstore(b, mload(qr))
                     switch eq(mload(add(qr, 96)), xor(i, 1))
                     case 0 {
-                        mstore(xor(b, 32), and(calldataload(add(base, at)), 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00000000000000))
-                        at := add(at, 25)
+                        mstore(xor(b, 32), and(calldataload(cp), 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00000000000000))
+                        cp := add(cp, 25)
                         qr := add(qr, 64)
                     }
                     default {
@@ -463,6 +468,7 @@ contract T1Merkle {
                     qw := add(qw, 64)
                     i := mload(add(qr, 32))
                 }
+                at := sub(cp, base)
                 if gt(qw, top) { top := qw }
                 if iszero(eq(mload(qr), and(calldataload(add(base, 2703)), 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00000000000000))) { revert(0, 0) }
             }
@@ -645,13 +651,14 @@ contract T1Merkle {
                 // the proof are refused once, by the length check at the end.
                 let qr := 0x1300
                 let i := mload(0x1320)
+                let cp := add(base, at)
                 for {} gt(i, 1) {} {
                     let b := shl(5, and(i, 1))
                     mstore(b, mload(qr))
                     switch eq(mload(add(qr, 96)), xor(i, 1))
                     case 0 {
-                        mstore(xor(b, 32), and(calldataload(add(base, at)), 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00000000000000))
-                        at := add(at, 25)
+                        mstore(xor(b, 32), and(calldataload(cp), 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00000000000000))
+                        cp := add(cp, 25)
                         qr := add(qr, 64)
                     }
                     default {
@@ -663,6 +670,7 @@ contract T1Merkle {
                     qw := add(qw, 64)
                     i := mload(add(qr, 32))
                 }
+                at := sub(cp, base)
                 if gt(qw, top) { top := qw }
                 if iszero(eq(mload(qr), and(calldataload(add(base, 2728)), 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00000000000000))) { revert(0, 0) }
             }
