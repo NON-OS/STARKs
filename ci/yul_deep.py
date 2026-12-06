@@ -1,10 +1,11 @@
 # NONOS Operating System (AGPL-3.0-or-later)
 """The Solidity around ci/gen_yul_deep.py's generated Yul ($-substituted).
 
-Memory, at fixed addresses past the return buffer and never kept after
-return: the w18 tables at 0x1000, A and B at 0x2800, each query's row sums at
-0x3000, the norms at 0x5000, their adjugates at 0x5800, the prefix products
-at 0x7000, the modexp call at 0x7800."""
+Memory, at fixed addresses packed past the output array Solidity allocates
+at 0x80 (which the part checks) and never kept after return, in order: the
+w18 tables, A and B, each query's row sums, the norms, their adjugates, the
+prefix products, the modexp call and y's parts (gen_yul_deep.py: TBL0 to
+YH)."""
 
 from string import Template
 
@@ -27,6 +28,7 @@ contract T1Deep {
                 c1 := mod(add(add(mul(a0, b1), mul(a1, b0)), shl(1, mul(a2, b2))), q)
                 c2 := mod(add(add(mul(a0, b2), mul(a1, b1)), mul(a2, b0)), q)
             }
+            if iszero(eq(es, 0x80)) { revert(0, 0) }
             let base := add(36, calldataload(4))
 $tbl
             let bad := 0
@@ -35,8 +37,8 @@ $tbl
             {
                 let a0 := 0 let a1 := 0 let a2 := 0 let b0 := 0 let b1 := 0 let b2 := 0
 $claims
-                mstore(0x2800, mod(a0, 0xFFFFFFFF00000001)) mstore(0x2820, mod(a1, 0xFFFFFFFF00000001)) mstore(0x2840, mod(a2, 0xFFFFFFFF00000001))
-                mstore(0x2860, mod(b0, 0xFFFFFFFF00000001)) mstore(0x2880, mod(b1, 0xFFFFFFFF00000001)) mstore(0x28a0, mod(b2, 0xFFFFFFFF00000001))
+                mstore($ab, mod(a0, 0xFFFFFFFF00000001)) mstore($ab1, mod(a1, 0xFFFFFFFF00000001)) mstore($ab2, mod(a2, 0xFFFFFFFF00000001))
+                mstore($ab3, mod(b0, 0xFFFFFFFF00000001)) mstore($ab4, mod(b1, 0xFFFFFFFF00000001)) mstore($ab5, mod(b2, 0xFFFFFFFF00000001))
             }
             // Each query's row sums: below 2^134 before reduction.
             for { let k := 0 } lt(k, $q) { k := add(k, 1) } {
@@ -50,14 +52,14 @@ $rows
             // adj2 + y2 adj1), nonzero as y is off the domain.
             {
                 // y = z and gz, and the parts of adj that depend on y alone, once:
-                // at 0x7900 + 192 h, y0, y1, y2, p - 2 y1 y2, 2 y2^2, y1^2.
+                // at $yh + 192 h, y0, y1, y2, p - 2 y1 y2, 2 y2^2, y1^2.
                 for { let h := 0 } lt(h, 2) { h := add(h, 1) } {
                     let s := 1
                     if h { s := $g12 }
                     let y0 := mulmod(calldataload($z), s, 0xFFFFFFFF00000001)
                     let y1 := mulmod(calldataload(add($z, 32)), s, 0xFFFFFFFF00000001)
                     let y2 := mulmod(calldataload(add($z, 64)), s, 0xFFFFFFFF00000001)
-                    let yh := add(0x7900, mul(192, h))
+                    let yh := add($yh, mul(192, h))
                     mstore(yh, y0) mstore(add(yh, 32), y1) mstore(add(yh, 64), y2)
                     mstore(add(yh, 96), sub(0xFFFFFFFF00000001, mulmod(2, mulmod(y1, y2, 0xFFFFFFFF00000001), 0xFFFFFFFF00000001)))
                     mstore(add(yh, 128), mulmod(2, mulmod(y2, y2, 0xFFFFFFFF00000001), 0xFFFFFFFF00000001))
@@ -66,39 +68,39 @@ $rows
                 let run := 1
                 for { let k := 0 } lt(k, $q) { k := add(k, 1) } {
                     let p := calldataload(add($pos, shl(5, k)))
-                    let x := mulmod($shift, mload(add(0x1000, shl(5, and(p, 63)))), 0xFFFFFFFF00000001)
-                    x := mulmod(x, mload(add(0x1000, shl(5, add(64, and(shr(6, p), 63))))), 0xFFFFFFFF00000001)
-                    x := mulmod(x, mload(add(0x1000, shl(5, add(128, shr(12, p))))), 0xFFFFFFFF00000001)
+                    let x := mulmod($shift, mload(add($tbl0, shl(5, and(p, 63)))), 0xFFFFFFFF00000001)
+                    x := mulmod(x, mload(add($tbl0, shl(5, add(64, and(shr(6, p), 63))))), 0xFFFFFFFF00000001)
+                    x := mulmod(x, mload(add($tbl0, shl(5, add(128, shr(12, p))))), 0xFFFFFFFF00000001)
 $inv
                 }
                 // run^(p - 2) by the modexp precompile.
-                mstore(0x7800, 32) mstore(0x7820, 32) mstore(0x7840, 32)
-                mstore(0x7860, run) mstore(0x7880, 0xFFFFFFFEFFFFFFFF) mstore(0x78a0, 0xFFFFFFFF00000001)
-                if iszero(staticcall(gas(), 5, 0x7800, 192, 0x7800, 32)) { revert(0, 0) }
-                let inv := mload(0x7800)
+                mstore($mx, 32) mstore($mx1, 32) mstore($mx2, 32)
+                mstore($mx3, run) mstore($mx4, 0xFFFFFFFEFFFFFFFF) mstore($mx5, 0xFFFFFFFF00000001)
+                if iszero(staticcall(gas(), 5, $mx, 192, $mx, 32)) { revert(0, 0) }
+                let inv := mload($mx)
                 for { let j := 0 } lt(j, $qq) { j := add(j, 1) } {
                     let i := sub(sub($qq, 1), j)
-                    let n := mload(add(0x5000, shl(5, i)))
-                    mstore(add(0x5000, shl(5, i)), mulmod(mload(add(0x7000, shl(5, i))), inv, 0xFFFFFFFF00000001))
+                    let n := mload(add($norm, shl(5, i)))
+                    mstore(add($norm, shl(5, i)), mulmod(mload(add($run, shl(5, i))), inv, 0xFFFFFFFF00000001))
                     inv := mulmod(inv, n, 0xFFFFFFFF00000001)
                 }
             }
             // DEEP: (S_z - A) adj_z / N_z + delta (S_gz - B) adj_gz / N_gz + R.
             for { let k := 0 } lt(k, $q) { k := add(k, 1) } {
-                let row := add(0x3000, mul(288, k))
-                let n1 := mload(add(0x5000, shl(6, k)))
-                let c := add(0x5800, mul(192, k))
+                let row := add($rowsm, mul(288, k))
+                let n1 := mload(add($norm, shl(6, k)))
+                let c := add($adj, mul(192, k))
                 let e0, e1, e2 := mul3(
-                    addmod(mload(row), sub(0xFFFFFFFF00000001, mload(0x2800)), 0xFFFFFFFF00000001),
-                    addmod(mload(add(row, 32)), sub(0xFFFFFFFF00000001, mload(0x2820)), 0xFFFFFFFF00000001),
-                    addmod(mload(add(row, 64)), sub(0xFFFFFFFF00000001, mload(0x2840)), 0xFFFFFFFF00000001),
+                    addmod(mload(row), sub(0xFFFFFFFF00000001, mload($ab)), 0xFFFFFFFF00000001),
+                    addmod(mload(add(row, 32)), sub(0xFFFFFFFF00000001, mload($ab1)), 0xFFFFFFFF00000001),
+                    addmod(mload(add(row, 64)), sub(0xFFFFFFFF00000001, mload($ab2)), 0xFFFFFFFF00000001),
                     mulmod(mload(c), n1, 0xFFFFFFFF00000001), mulmod(mload(add(c, 32)), n1, 0xFFFFFFFF00000001),
                     mulmod(mload(add(c, 64)), n1, 0xFFFFFFFF00000001))
-                let n2 := mload(add(0x5020, shl(6, k)))
+                let n2 := mload(add($norm1, shl(6, k)))
                 let u0, u1, u2 := mul3(
-                    addmod(mload(add(row, 96)), sub(0xFFFFFFFF00000001, mload(0x2860)), 0xFFFFFFFF00000001),
-                    addmod(mload(add(row, 128)), sub(0xFFFFFFFF00000001, mload(0x2880)), 0xFFFFFFFF00000001),
-                    addmod(mload(add(row, 160)), sub(0xFFFFFFFF00000001, mload(0x28a0)), 0xFFFFFFFF00000001),
+                    addmod(mload(add(row, 96)), sub(0xFFFFFFFF00000001, mload($ab3)), 0xFFFFFFFF00000001),
+                    addmod(mload(add(row, 128)), sub(0xFFFFFFFF00000001, mload($ab4)), 0xFFFFFFFF00000001),
+                    addmod(mload(add(row, 160)), sub(0xFFFFFFFF00000001, mload($ab5)), 0xFFFFFFFF00000001),
                     mulmod(mload(add(c, 96)), n2, 0xFFFFFFFF00000001), mulmod(mload(add(c, 128)), n2, 0xFFFFFFFF00000001),
                     mulmod(mload(add(c, 160)), n2, 0xFFFFFFFF00000001))
                 u0, u1, u2 := mul3(u0, u1, u2, calldataload($delta), calldataload(add($delta, 32)), calldataload(add($delta, 64)))

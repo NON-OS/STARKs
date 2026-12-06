@@ -23,6 +23,18 @@ OFFS, POS = 36, 36 + 32 * t1shape.OFFS
 Z = POS + 32 * t1shape.Q
 GAM = Z + 96
 PX = "0xFFFFFFFF00000001"
+# Scratch packed past the output array (0x80, 3 Q words): the w18 tables, A
+# and B, the rows (288 bytes a query), the norms and prefix products (one
+# word each a point a query), the adjugates (three), the modexp call, y's
+# parts (six words each point).
+TBL0 = 0x80 + 96 * Q
+AB = TBL0 + 32 * len(TBL)
+ROWS = AB + 192
+NORM = ROWS + 288 * Q
+ADJ = NORM + 64 * Q
+RUN = ADJ + 192 * Q
+MX = RUN + 64 * Q
+YH = MX + 192
 # Trace values summed a block at a time (rows()).
 BLOCK = 5
 
@@ -51,7 +63,7 @@ def acc3(acc, a, b):
 def claims():
     """The claims, canonical: A = sum gamma_i tz_i + sum gamma_(w+j) cz_j and
     B = sum gamma_i tgz_i (z and gz share the columns' gammas), unreduced (110
-    terms below 2^138), stored reduced at 0x2800. Three loops, tz's and cz's
+    terms below 2^138), stored reduced at AB. Three loops, tz's and cz's
     into A and tgz's into B, each stepping a claim pointer and a gamma
     pointer, so none branches or indexes."""
     pad, out = " " * 16, []
@@ -71,7 +83,7 @@ def claims():
 def rows():
     """Per query k at trace leaf o and composition leaf oc: x = sum gamma_i
     v_i, y = sum gamma_(w+i) v_i over the trace row, x += sum gamma_(2w+j)
-    h_j over the chunks; stores x, y and R at 0x3000 + 288 k."""
+    h_j over the chunks; stores x, y and R at ROWS + 288 k."""
     pad, out = " " * 16, []
     # BLOCK values a block: one assignment a coordinate and one range check
     # a block, not one a value. More than five runs out of stack slots.
@@ -94,7 +106,7 @@ def rows():
                    f"let h2 := shr(192, calldataload(add(oc, {32 + 24 * j})))")
         out.append(f"{pad}  bad := or(bad, iszero(and(and(lt(h0, {PX}), lt(h1, {PX})), lt(h2, {PX}))))")
         out.append(f"{pad}  " + acc3(("x0", "x1", "x2"), [gam(W + j, c) for c in range(3)], ("h0", "h1", "h2")) + " }")
-    out.append(f"{pad}let row := add(0x3000, mul(288, k))")
+    out.append(f"{pad}let row := add({ROWS}, mul(288, k))")
     out.append(f"{pad}mstore(row, mod(x0, {PX})) mstore(add(row, 32), mod(x1, {PX})) "
                f"mstore(add(row, 64), mod(x2, {PX}))")
     out.append(f"{pad}mstore(add(row, 96), mod(y0, {PX})) mstore(add(row, 128), mod(y1, {PX})) "
@@ -108,11 +120,11 @@ def rows():
 
 def inv():
     """Per query at x, for y = z and gz (h = 0, 1): d = x - y0, adj(x - y)
-    and N(x - y), from y's parts at 0x7900 + 192 h; N's running product
+    and N(x - y), from y's parts at YH + 192 h; N's running product
     (Montgomery's trick) in run."""
     pad, out = " " * 20, []
     for h in range(2):
-        yh = 0x7900 + 192 * h
+        yh = YH + 192 * h
         y = lambda n: f"mload({yh + 32 * n})"
         out += [f"{pad}{{",
                 f"{pad}    let d := addmod(x, sub({PX}, {y(0)}), {PX})",
@@ -122,9 +134,9 @@ def inv():
                 f"{pad}    let n := addmod(mulmod(d, e0, {PX}), sub({PX}, mulmod(2, addmod(mulmod({y(1)}, e2, {PX}), "
                 f"mulmod({y(2)}, e1, {PX}), {PX}), {PX})), {PX})",
                 f"{pad}    let i := add(shl(1, k), {h})",
-                f"{pad}    mstore(add(0x5000, shl(5, i)), n)",
-                f"{pad}    mstore(add(0x7000, shl(5, i)), run)",
-                f"{pad}    let c := add(0x5800, mul(96, i))",
+                f"{pad}    mstore(add({NORM}, shl(5, i)), n)",
+                f"{pad}    mstore(add({RUN}, shl(5, i)), run)",
+                f"{pad}    let c := add({ADJ}, mul(96, i))",
                 f"{pad}    mstore(c, e0) mstore(add(c, 32), e1) mstore(add(c, 64), e2)",
                 f"{pad}    run := mulmod(run, n, {PX})",
                 f"{pad}}}"]
@@ -132,8 +144,11 @@ def inv():
 
 
 def text():
-    tbl = "\n".join(f"            mstore({0x1000 + 32 * i}, {v})" for i, v in enumerate(TBL))
-    return HEAD.substitute(tbl=tbl, inv="\n".join(inv()), rows="\n".join(rows()), claims="\n".join(claims()), offs=OFFS, pos=POS, z=Z, gam=GAM, noffs=t1shape.OFFS,
+    tbl = "\n".join(f"            mstore({TBL0 + 32 * i}, {v})" for i, v in enumerate(TBL))
+    lay = dict(tbl0=hex(TBL0), ab=hex(AB), rowsm=hex(ROWS), norm=hex(NORM), norm1=hex(NORM + 32), adj=hex(ADJ),
+               run=hex(RUN), mx=hex(MX), yh=hex(YH), **{f"ab{i}": hex(AB + 32 * i) for i in range(1, 6)},
+               **{f"mx{i}": hex(MX + 32 * i) for i in range(1, 6)})
+    return HEAD.substitute(**lay, tbl=tbl, inv="\n".join(inv()), rows="\n".join(rows()), claims="\n".join(claims()), offs=OFFS, pos=POS, z=Z, gam=GAM, noffs=t1shape.OFFS,
                            shift=SHIFT, delta=GAM + 96 * (W + K), ngam=3 * (W + K + 1), g12=pow(7, (P - 1) >> 12, P), q=Q, w=W, w2=2 * W,
                            n=2 * W + K, qq=2 * Q)
 
