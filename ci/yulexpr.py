@@ -60,10 +60,13 @@ def inline_once(lines, lo, hi):
 
 
 class YulCode:
-    def __init__(self, arrays, slots=0x2000, aid=0x1fe0, call=False, scratch=0x80):
+    def __init__(self, arrays, slots=0x2000, aid=0x1fe0, call=False, scratch=0x80, inline=0):
         """call: extension products by a call to MUL3, smaller code than
-        inline, where few calldata arguments leave the stack room."""
+        inline, where few calldata arguments leave the stack room; the first
+        `inline` of them inline all the same, as many as the code limit
+        allows."""
         self.lines, self.next, self.arrays, self.aid, self.call = [], slots, arrays, aid, call
+        self.inline = inline
         self.base, self.scratch = slots, scratch
         self.bound = {}
 
@@ -173,7 +176,8 @@ class YulCode:
             return self.temp(["0" if x == "0" else f"mulmod({self.y(x)}, {self.y(b[0])}, {P})" for x in a])
         a0, a1, a2 = (self.y(e) for e in a)
         b0, b1, b2 = (self.y(e) for e in b)
-        if self.call:
+        self.inline -= 1
+        if self.call and self.inline < 0:
             s = self.next
             self.lines.append(f"{{ let c0, c1, c2 := mul3({a0}, {a1}, {a2}, {b0}, {b1}, {b2}) "
                               f"mstore({s}, c0) mstore({s + 32}, c1) mstore({s + 64}, c2) }}")

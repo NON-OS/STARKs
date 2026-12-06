@@ -17,6 +17,9 @@ from yulexpr import P, YulCode
 
 OUT = [os.path.join(ROOT, "evm", "src", f) for f in ("T1Inverses1.sol", "T1Inverses2.sol", "T1Rest.sol")]
 PI = int(P, 16)
+# The first half's extension products inline before the rest go by a call
+# to MUL3: as many as the 24,576-byte code limit allows.
+INLINE1 = 94
 
 
 def points():
@@ -44,8 +47,8 @@ def inverses(h, lo, hi, divs):
     powers once, then each divisor three lazy sums of base-by-extension
     products (each below 2^128, at most 62 of them below 2^134)."""
     # Products by a call to MUL3 where inline ones would pass the code limit
-    # (the first half); the second half fits inline.
-    k = YulCode({"z": 4}, call=h == 1)
+    # (the first half, after INLINE1 inline); the second half fits inline.
+    k = YulCode({"z": 4}, call=h == 1, inline=INLINE1)
     z = ["z[0]", "z[1]", "z[2]"]
     top = max(len(d) for d in divs[lo:hi] if d)
     pw = [["1", "0", "0"], k.temp([k.y(e) for e in z])]

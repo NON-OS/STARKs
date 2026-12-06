@@ -14,6 +14,9 @@ from vygen import MASK, ROOT, emit, scalar, source, table
 from yulexpr import P, YulCode
 
 OUT = os.path.join(ROOT, "evm", "src", "T1Periodic.sol")
+# Extension products inline before the rest go by a call to MUL3: as many
+# as the 24,576-byte code limit allows.
+INLINE = 114
 
 
 def text():
@@ -22,7 +25,7 @@ def text():
     n = scalar(src, "PER_TERMS_N")
     terms = [(w >> (80 * i)) & (2**80 - 1) for w in table(src, "PER_TERMS") for i in range(3)][:n]
     cols = 1 + max(t >> 72 for t in terms)
-    k = YulCode({"z": 4}, call=True)
+    k = YulCode({"z": 4}, call=True, inline=INLINE)
     y = ["z[0]", "z[1]", "z[2]"]
     for _ in range(6):
         y = k.mul(y, y)
