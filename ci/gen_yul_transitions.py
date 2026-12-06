@@ -13,14 +13,15 @@ import os
 
 from gen_vyper_transitions import batch_values, lane_values
 from vygen import ROOT, emit
-from yulexpr import YulCode
+from yulexpr import MUL3, YulCode
 
 OUT = [os.path.join(ROOT, "evm", "src", f) for f in ("T1Lane0.sol", "T1Lane1.sol", "T1Transitions.sol")]
 RET = 0x1000
 
 
-def contract(name, doc, sig, ret, k, values):
+def contract(name, doc, sig, ret, k, values, mut="pure"):
     body = "\n".join(" " * 12 + ln for ln in k.lines)
+    fn = " " * 12 + MUL3 + "\n" if k.call else ""
     out = "\n".join(f"            mstore({RET + 32 * i}, {v})" for i, v in enumerate(values))
     return f'''// SPDX-License-Identifier: AGPL-3.0-or-later
 // NONOS Operating System
@@ -30,9 +31,9 @@ pragma solidity 0.8.28;
 /// beside the Vyper contract of the same interface. Every temporary in memory
 /// at a constant address; inputs below p, which the caller checks.
 contract {name} {{
-    function {sig} external pure returns ({ret}) {{
+    function {sig} external {mut} returns ({ret}) {{
         assembly {{
-{body}
+{fn}{body}
 {out}
             return({RET}, {32 * len(values)})
         }}

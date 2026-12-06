@@ -12,8 +12,10 @@ REF = re.compile(r"([a-z0-9_]+)\[(\d+)\]")
 
 
 class YulCode:
-    def __init__(self, arrays, slots=0x2000, aid=0x1fe0):
-        self.lines, self.next, self.arrays, self.aid = [], slots, arrays, aid
+    def __init__(self, arrays, slots=0x2000, aid=0x1fe0, call=False):
+        """call: extension products by a call to MUL3, smaller code than
+        inline, where few calldata arguments leave the stack room."""
+        self.lines, self.next, self.arrays, self.aid, self.call = [], slots, arrays, aid, call
 
     def y(self, e):
         """A Vyper atom as Yul."""
@@ -56,14 +58,47 @@ class YulCode:
             a, b = b, a
         if b[1:] == ["0", "0"]:
             return self.temp(["0" if x == "0" else f"mulmod({self.y(x)}, {self.y(b[0])}, {P})" for x in a])
-        # Inline, each operand a single load: products below 2^128, sums
-        # below 2^131.
         a0, a1, a2 = (self.y(e) for e in a)
         b0, b1, b2 = (self.y(e) for e in b)
+        if self.call:
+            s = self.next
+            self.lines.append(f"{{ let c0, c1, c2 := mul3({a0}, {a1}, {a2}, {b0}, {b1}, {b2}) "
+                              f"mstore({s}, c0) mstore({s + 32}, c1) mstore({s + 64}, c2) }}")
+            self.next += 96
+            return [f"mload({s})", f"mload({s + 32})", f"mload({s + 64})"]
+        # Inline, each operand a single load: products below 2^128, sums
+        # below 2^131.
         return self.temp([
             f"mod(add(mul({a0}, {b0}), shl(1, add(mul({a1}, {b2}), mul({a2}, {b1})))), {P})",
             f"mod(add(add(mul({a0}, {b1}), mul({a1}, {b0})), shl(1, mul({a2}, {b2}))), {P})",
             f"mod(add(add(mul({a0}, {b2}), mul({a1}, {b1})), mul({a2}, {b0})), {P})"])
+
+    def inv3(self, a):
+        """1 / a for a nonzero: its adjugate over its norm, the norm inverted by
+        the modexp precompile (at 0x1f00)."""
+        a0, a1, a2 = (self.y(e) for e in a)
+        m = lambda x, y: f"mulmod({x}, {y}, {P})"  # noqa: E731
+        c = self.temp([f"addmod({m(a0, a0)}, sub({P}, {m(2, m(a1, a2))}), {P})",
+                       f"addmod({m(2, m(a2, a2))}, sub({P}, {m(a0, a1)}), {P})",
+                       f"addmod({m(a1, a1)}, sub({P}, {m(a0, a2)}), {P})"])
+        n = f"addmod({m(a0, c[0])}, {m(2, f'addmod({m(a1, c[2])}, {m(a2, c[1])}, {P})')}, {P})"
+        self.lines += ["mstore(0x1f00, 32) mstore(0x1f20, 32) mstore(0x1f40, 32)",
+                       f"mstore(0x1f60, {n}) mstore(0x1f80, 0xFFFFFFFEFFFFFFFF) mstore(0x1fa0, {P})",
+                       "if iszero(staticcall(gas(), 5, 0x1f00, 192, 0x1f00, 32)) { revert(0, 0) }"]
+        return self.temp([m(x, "mload(0x1f00)") for x in c])
+
+    def inverse_all(self, ds):
+        """Every 1 / d in one batch: prefix products, one inv3, back."""
+        pre, run = [], ["1", "0", "0"]
+        for d in ds:
+            pre.append(run)
+            run = d if run == ["1", "0", "0"] else self.mul(run, d)
+        cur, out = self.inv3(run), [None] * len(ds)
+        for i in reversed(range(len(ds))):
+            out[i] = cur if i == 0 else self.mul(pre[i], cur)
+            if i:
+                cur = self.mul(cur, ds[i])
+        return out
 
 
 MUL3 = """function mul3(a0, a1, a2, b0, b1, b2) -> c0, c1, c2 {

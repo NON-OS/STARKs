@@ -167,3 +167,23 @@ def test_the_transitions_agree_and_cost():
         g.append(gas(l0) + gas(l1) + gas(t))
     assert out[0] == out[1]
     print(f"\ntransitions: Yul {g[0]} gas, Vyper {g[1]} gas, Vyper / Yul {g[1] / g[0]:.2f}")
+
+
+def test_the_periodic_columns_and_divisors_agree_and_cost():
+    import random
+    P = 2**64 - 2**32 + 1
+    rng = random.Random(8)
+    yp = deploy("src/T1Periodic.sol", "T1Periodic", via_ir=False, optimize=False)[0]
+    vp = boa.load(os.path.join(ROOT, "vyper", "periodic_at.vy"))
+    yd = [deploy(f"src/{n}.sol", n, via_ir=False, optimize=False)[0] for n in ("T1Inverses1", "T1Inverses2", "T1Rest")]
+    vd = [boa.load(os.path.join(ROOT, "vyper", f"{n}.vy")) for n in ("divisors_inv1", "divisors_inv2", "divisors")]
+    z, tz, acc, sets, pw = ([rng.randrange(P) for _ in range(n)] for n in (3, 153, 3, 126, 3))
+    assert list(yp.periodic(z)) == list(vp.periodic(z))
+    print(f"\nperiodic: Yul {gas(yp)} gas, Vyper {gas(vp)} gas, Vyper / Yul {gas(vp) / gas(yp):.2f}")
+    out, g = [], []
+    for i1, i2, rest in (yd, vd):
+        a, b = list(i1.inverses(z)), list(i2.inverses(z))
+        out.append((a, b, list(rest.rest(z, tz, acc, sets, pw, a, b))))
+        g.append(gas(i1) + gas(i2) + gas(rest))
+    assert out[0] == out[1]
+    print(f"divisors: Yul {g[0]} gas, Vyper {g[1]} gas, Vyper / Yul {g[1] / g[0]:.2f}")
