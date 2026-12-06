@@ -1,12 +1,12 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! The settlement outer with its regions kept by name: the inner a wrap
+//! The settlement outer with its regions kept by name: the inner a recursion layer
 //! recurses over.
 //!
 //! `Assembly` is what every emitter and gate consumes and it holds the engine
 //! as boxes. A recursion one layer up cannot use boxes, because it has to
 //! recompute each region's transition over the tower and a trait object
 //! offers it over one field only. These are the same assemblies with the
-//! names kept, produced by the same laying and binding, so the circuit a wrap
+//! names kept, produced by the same laying and binding, so the circuit a recursion layer
 //! verifies is byte for byte the circuit the settlement prover proves. The
 //! boxed forms are built from these and never beside them.
 
@@ -70,7 +70,7 @@ pub fn assemble_over_gen<A: AirExt + GenericTransition + 'static>(
     assemble_over_gen_form(h, inner, tamper, cap, wiring, anchors, ComposeForm::Strip)
 }
 
-/// The same assembly with the composition in the form named: the wrap takes
+/// The same assembly with the composition in the form named: the recursion layer takes
 /// `ComposeForm::Program`.
 pub fn assemble_over_gen_form<A: AirExt + GenericTransition + 'static>(
     h: &Poseidon,

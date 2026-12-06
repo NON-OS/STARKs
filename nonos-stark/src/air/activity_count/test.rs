@@ -57,9 +57,9 @@ fn a_repeated_or_falling_position_is_refused() {
         let mut t = r.trace();
         let w = ActivityCount::WIDTH;
         // The honest gap for a repeat or a fall does not exist below 2^16; the
-        // trace writes the field's wrap, which the range region refuses. Here
+        // trace writes the field's reduction, which the range region refuses. Here
         // the region alone must still relate the cells: check the gap cell is
-        // the wrapped value, which no 16-bit range admits.
+        // the reduced value, which no 16-bit range admits.
         let g = t[ActivityCount::GAP].to_u64();
         assert!(
             g >= 1 << 16,

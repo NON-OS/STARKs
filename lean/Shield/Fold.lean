@@ -16,12 +16,12 @@ theorem fold_six_six : fold 6 6 12345 999 = 6 := by decide
 theorem fold_zero_zero : fold 0 0 5 7 = 0 := by decide
 
 /-- The pair `p - 1, 1` sums to `p`, so its mean is zero. -/
-theorem fold_wraps_to_zero : fold (p - 1) 1 0 1 = 0 := by decide
+theorem fold_reduces_to_zero : fold (p - 1) 1 0 1 = 0 := by decide
 
 /-- The same pair at challenge one: the odd part is `p - 1`. -/
-theorem fold_wraps_at_one : fold (p - 1) 1 1 1 = p - 1 := by decide
+theorem fold_reduces_at_one : fold (p - 1) 1 1 1 = p - 1 := by decide
 
-theorem odd_of_the_wrapping_pair : odd (p - 1) 1 1 = p - 1 := by decide
+theorem odd_of_the_reducing_pair : odd (p - 1) 1 1 = p - 1 := by decide
 
 /-- The pair `1, 2` has a mean that is not a small number. -/
 theorem fold_one_two_at_zero : fold 1 2 0 1 = 9223372034707292162 := by decide

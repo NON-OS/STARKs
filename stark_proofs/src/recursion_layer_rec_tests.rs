@@ -2,12 +2,12 @@
 
 //! The outer's constraints at z, recorded as a program, replay to the same
 //! values the outer computes, and the program's length is printed: it is
-//! the row count of the region a narrow wrap enforces them in.
+//! the row count of the region a narrow recursion layer enforces them in.
 
 use crate::crypto::stark::air::{Air, AirExt, GenericTransition};
 use crate::crypto::stark::field::{Fp, Fp2};
-use crate::wrap::{Op, Rec};
-use crate::wrap_gen_tests::typed_outer;
+use crate::recursion_layer::{Op, Rec};
+use crate::recursion_layer_gen_tests::typed_outer;
 
 fn stream(seed: u64) -> impl FnMut() -> Fp2 {
     let mut x = seed;

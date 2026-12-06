@@ -33,7 +33,7 @@ pub(super) const BINDINGS: &[Binding] = &[
     Binding { what: "public amount and fee are the summed values", forgery: "publics" },
     Binding { what: "asset id is the committed asset", forgery: "publics" },
     Binding { what: "the batch clears at one price", forgery: "batch_price" },
-    Binding { what: "each balance limb, room and carry is its range segment", forgery: "value_wrap" },
+    Binding { what: "each balance limb, room and carry is its range segment", forgery: "value_overflow" },
 ];
 
 /// The list is the acceptance criterion for the shrink, so it must not rot: a

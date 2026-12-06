@@ -43,7 +43,7 @@ pub mod direct {
 }
 
 /// Points no settlement uses: the fast point tests run at, the transfer inner
-/// the `Transfer` recursion proves over, and the outer under the wrap.
+/// the `Transfer` recursion proves over, and the outer under the recursion layer.
 pub mod rehearsal {
     /// Rate one half, grind 8: tests, gates and local emits.
     pub mod dev {
@@ -61,7 +61,7 @@ pub mod rehearsal {
     }
 
     /// 16 queries at rate 1/64, grind 32: 128 conjectured and 80 provable bits.
-    pub mod under_wrap {
+    pub mod under_recursion {
         pub const N_QUERIES: usize = 16;
         pub const GRIND_BITS: u32 = 32;
         pub const EXTRA_BLOWUP_BITS: u32 = 5;
@@ -87,7 +87,7 @@ pub const fn provable_bits(n_queries: usize, grind_bits: u32, extra_blowup_bits:
 
 #[cfg(test)]
 mod tests {
-    use super::rehearsal::{dev, transfer, under_wrap};
+    use super::rehearsal::{dev, transfer, under_recursion};
     use super::*;
 
     /// The settlement point is point B, and its bits are the published ones.
@@ -124,7 +124,7 @@ mod tests {
             ("inner", inner::N_QUERIES, inner::GRIND_BITS, inner::EXTRA_BLOWUP_BITS),
             ("settlement", settlement::N_QUERIES, settlement::GRIND_BITS, settlement::EXTRA_BLOWUP_BITS),
             ("transfer", transfer::N_QUERIES, transfer::GRIND_BITS, transfer::EXTRA_BLOWUP_BITS),
-            ("under_wrap", under_wrap::N_QUERIES, under_wrap::GRIND_BITS, under_wrap::EXTRA_BLOWUP_BITS),
+            ("under_recursion", under_recursion::N_QUERIES, under_recursion::GRIND_BITS, under_recursion::EXTRA_BLOWUP_BITS),
         ] {
             let bits = provable_bits(q, g, b);
             assert!(bits >= 80, "{name} is {bits} provable bits, below the 80-bit floor");

@@ -1,6 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
-//! The wrap: the settlement outer verified inside a circuit narrow enough
+//! The recursion layer: the settlement outer verified inside a circuit narrow enough
 //! for one transaction. Its pieces, by name.
 
 mod outer;

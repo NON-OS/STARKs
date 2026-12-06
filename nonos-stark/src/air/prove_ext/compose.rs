@@ -126,8 +126,8 @@ fn coset<A: AirExt>(
 /// Every coset evaluated.
 ///
 /// The window at position `j` reads `(j + k * blowup) % n`, which shares j's
-/// residue mod blowup: a window never leaves its coset, it wraps to row
-/// `(i + k) % t` of the same one. That wrap is what makes streaming exact.
+/// residue mod blowup: a window never leaves its coset, it cycles to row
+/// `(i + k) % t` of the same one. That cycle is what makes streaming exact.
 ///
 /// Every point of the domain is a base field element and so is every trace
 /// and periodic value at it, so the constraints are evaluated in the base

@@ -40,7 +40,7 @@ conditional subtraction is enough because $x < 2^{64} = p + \varepsilon < 2p$.
 
 ### 1.2 Addition, subtraction, negation
 
-For canonical $a, b$ the sum $a + b$ lies in $0, 2p)$. The code computes the 64-bit wrapping
+For canonical $a, b$ the sum $a + b$ lies in $0, 2p)$. The code computes the 64-bit overflowing
 sum and its carry (`ops.rs:14`):
 
 - if the sum carried past $2^{64}$, the true value is $s + 2^{64} \equiv s + \varepsilon$, and
@@ -48,7 +48,7 @@ sum and its carry (`ops.rs:14`):
 - otherwise one conditional subtraction of $p$ makes the value canonical.
 
 Subtraction (`ops.rs:33`) computes $a - b$ modulo $2^{64}$ with a borrow flag. On a borrow the
-wrapped word is $a - b + 2^{64}$, and the field result $a - b + p$ is that word minus
+overflowed word is $a - b + 2^{64}$, and the field result $a - b + p$ is that word minus
 $\varepsilon$. Negation maps $0$ to $0$ and $a \neq 0$ to $p - a$ (`ops.rs:46`).
 
 ## 2. Multiplication and the 128-bit reduction
@@ -73,7 +73,7 @@ $x < 2^{128}$.
 
 1. $`t \leftarrow \ell - h_1 \bmod 2^{64}`$. If there is no borrow, $`t = \ell - h_1`$. If there is
    a borrow, the word is $`\ell - h_1 + 2^{64}`$, and the code subtracts $\varepsilon$ to obtain
-   $`\ell - h_1 + p`$, congruent to $`\ell - h_1`$. The subtraction does not wrap, because the word is
+   $`\ell - h_1 + p`$, congruent to $`\ell - h_1`$. The subtraction does not overflow, because the word is
    at least $`2^{64} - h_1 > 2^{64} - 2^{32} > \varepsilon`$.
 2. $`r \leftarrow t + \varepsilon h_0 \bmod 2^{64}`$. The term $`\varepsilon h_0`$ is at most
    $(2^{32} - 1)^2 = 18\,446\,744\,065\,119\,617\,025 < p$. If the sum carries, the true value is

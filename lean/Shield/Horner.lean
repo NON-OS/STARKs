@@ -97,7 +97,7 @@ theorem minus_one_is_minus_one : eval p (p - 1) [0, 1] = p - 1 := by decide
 /-- A coefficient equal to p is a zero coefficient. -/
 theorem a_coefficient_of_p_is_zero : eval p 5 [p, 1] = 5 := by decide
 
-theorem the_sum_wraps : eval p 2 [p - 1, 1] = 1 := by decide
+theorem the_sum_reduces : eval p 2 [p - 1, 1] = 1 := by decide
 
 theorem padded_twice_is_unchanged : eval p 2 (pad [1, 1, 1] 2) = 7 := by decide
 

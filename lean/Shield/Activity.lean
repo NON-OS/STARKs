@@ -66,7 +66,7 @@ theorem there_are_sixteen_vectors : allBits.length = 16 := rfl
 
 /-- The field equation the count enforces between two live neighbours holds
 over the integers: both sides are below `p`. -/
-theorem the_step_does_not_wrap (a b g : Nat) (ha : a < 2 ^ 16) (hb : b < 2 ^ 16) (hg : g < 2 ^ 16)
+theorem the_step_does_not_overflow (a b g : Nat) (ha : a < 2 ^ 16) (hb : b < 2 ^ 16) (hg : g < 2 ^ 16)
     (h : b % p = (a + 1 + g) % p) : b = a + 1 + g := by
   have h1 : b % p = b := Nat.mod_eq_of_lt (by unfold p; omega)
   have h2 : (a + 1 + g) % p = a + 1 + g := Nat.mod_eq_of_lt (by unfold p; omega)
@@ -74,7 +74,7 @@ theorem the_step_does_not_wrap (a b g : Nat) (ha : a < 2 ^ 16) (hb : b < 2 ^ 16)
 
 theorem the_step_rises (a b g : Nat) (ha : a < 2 ^ 16) (hb : b < 2 ^ 16) (hg : g < 2 ^ 16)
     (h : b % p = (a + 1 + g) % p) : a < b := by
-  have := the_step_does_not_wrap a b g ha hb hg h
+  have := the_step_does_not_overflow a b g ha hb hg h
   omega
 
 /-- Four live slots that each rise over the last are four different spends;
@@ -84,7 +84,7 @@ theorem rising_positions_are_different_spends (a b c d : Nat) (h1 : a < b) (h2 :
   omega
 
 /-- A repeated spend needs a gap of `p - 1`, which the 16-bit range refuses. -/
-theorem a_repeat_needs_a_wrapped_gap (a : Nat) :
+theorem a_repeat_needs_an_overflowed_gap (a : Nat) :
     (a + 1 + (p - 1)) % p = a % p := by
   have : a + 1 + (p - 1) = a + p := by unfold p; omega
   rw [this, Nat.add_mod_right]

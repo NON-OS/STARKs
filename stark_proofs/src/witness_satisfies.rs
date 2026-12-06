@@ -50,7 +50,7 @@ pub(crate) fn satisfies(air: &(impl Air + Sync), witness: &[Fp]) -> bool {
 /// `num_transition + column`: what a gate prints when a witness does not
 /// satisfy, so the region and the constraint are named rather than guessed.
 /// Rows check in parallel chunks, as `satisfies` does: the serial walk was
-/// three hours on the wrap at every query.
+/// three hours on the recursion layer at every query.
 #[cfg(test)]
 pub(crate) fn violations(air: &(impl Air + Sync), witness: &[Fp], limit: usize) -> Vec<(usize, usize)> {
     let w = air.trace_width();

@@ -36,8 +36,8 @@ theorem inv2_below_p : inv2 < p := by decide
 
 theorem sub_plain : sub 6 4 = 2 := by decide
 
-/-- Below zero it wraps to the top of the field instead of truncating. -/
-theorem sub_wraps : sub 4 6 = p - 2 := by decide
+/-- Below zero it reduces to the top of the field instead of truncating. -/
+theorem sub_reduces : sub 4 6 = p - 2 := by decide
 
 theorem sub_zero_zero : sub 0 0 = 0 := by decide
 

@@ -38,10 +38,10 @@ pub enum OuterRegion<A: AirExt + GenericTransition + 'static> {
     Compose(Arc<ComposeCheckGen<A>>),
     Strip(Arc<ComposeStrip>),
     /// The composition over the outer as a straight-line program: the
-    /// wrap's form, three columns wide.
+    /// recursion layer's form, three columns wide.
     Eval(Arc<LineEval>),
     /// The powers of one squeezed challenge, standing in for a coefficient
-    /// per term: the wrap's transcript squeezes once per vector.
+    /// per term: the recursion layer's transcript squeezes once per vector.
     Powers(Arc<AlphaPowers>),
     /// Only on the plain path: a sidecar inner carries its schedule as a baked
     /// root and never builds this region.

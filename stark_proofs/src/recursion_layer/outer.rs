@@ -1,6 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
-//! The settlement outer as the wrap's inner: assembled by name, proved under
+//! The settlement outer as the recursion layer's inner: assembled by name, proved under
 //! Poseidon, packed. Proving it is most of an hour on a large server and the proof
 //! is the same every time, so a directory can hold it: named, the proof is
 //! read back and verified against the circuit as it now is; absent, empty,
@@ -14,15 +14,15 @@ use crate::proof_wire::{deserialize_p_rounds, serialize_p_rounds};
 use crate::recursion_assembly::anchors::Anchors;
 use crate::recursion_assembly::inner::{pack_air, shield_join_split, Inner, EXTRA, GRIND, NQ};
 use crate::recursion_assembly::point::Point;
-use crate::shield_params::rehearsal::under_wrap;
+use crate::shield_params::rehearsal::under_recursion;
 use crate::recursion_assembly::{assemble_over_gen, AssemblyGen, Tamper};
 use std::path::Path;
 
-/// The wrap's inner, by type.
+/// The recursion layer's inner, by type.
 pub type OuterInner = Inner<WiredMultiGen<OuterRegion<WiredMultiGen>>>;
 
 /// The settlement outer over the shield inner, regions held by name, with the
-/// anchors collapsed: the shape a wrap is priced against. `cap` is how many
+/// anchors collapsed: the shape a recursion layer is priced against. `cap` is how many
 /// of the inner's queries it attests; `usize::MAX` is every one.
 pub fn typed_outer(h: &Poseidon, cap: usize) -> AssemblyGen<WiredMultiGen> {
     assemble_over_gen(
@@ -35,7 +35,7 @@ pub fn typed_outer(h: &Poseidon, cap: usize) -> AssemblyGen<WiredMultiGen> {
     )
 }
 
-/// The point the outer is proved at under Poseidon, as the wrap's inner.
+/// The point the outer is proved at under Poseidon, as the recursion layer's inner.
 #[derive(Clone, Copy, Debug)]
 pub struct OuterPoint {
     pub nq: usize,
@@ -46,13 +46,13 @@ pub struct OuterPoint {
 impl OuterPoint {
     /// The deployment point: what the chain verifies the outer at today.
     pub const DEPLOYMENT: OuterPoint = OuterPoint { nq: NQ, grind: GRIND, extra: EXTRA };
-    /// The outer under the one-transaction wrap: sixteen queries at rate
+    /// The outer under the one-transaction recursion layer: sixteen queries at rate
     /// 1/64 with the 32-bit grind, 128 conjectured and 80 provable, so the
-    /// wrap carries half the per-query rows it carried at thirty-two.
-    pub const UNDER_WRAP: OuterPoint = OuterPoint {
-        nq: under_wrap::N_QUERIES,
-        grind: under_wrap::GRIND_BITS,
-        extra: under_wrap::EXTRA_BLOWUP_BITS,
+    /// recursion layer carries half the per-query rows it carried at thirty-two.
+    pub const UNDER_RECURSION: OuterPoint = OuterPoint {
+        nq: under_recursion::N_QUERIES,
+        grind: under_recursion::GRIND_BITS,
+        extra: under_recursion::EXTRA_BLOWUP_BITS,
     };
 }
 

@@ -2,7 +2,7 @@
 
 //! A field element that remembers how it was made.
 //!
-//! The wrap has to evaluate the outer's constraints at z inside a circuit,
+//! The recursion layer has to evaluate the outer's constraints at z inside a circuit,
 //! and the outer's constraints are Rust: twelve bodies, each one generic
 //! function over any field, under a compose gadget that is one more. Laid
 //! out the way the compose gadget lays them out, one row of slots, they
@@ -16,7 +16,7 @@
 //! body evaluated at z. Every addition, multiplication, constant and
 //! inversion the bodies perform on it lands on the tape as one operation
 //! with the value it produced, so the same code that proves the outer emits
-//! the program the wrap enforces, and nothing is transcribed by hand. A
+//! the program the recursion layer enforces, and nothing is transcribed by hand. A
 //! comparison reads values and records nothing: the bodies are polynomials
 //! and never branch on one.
 

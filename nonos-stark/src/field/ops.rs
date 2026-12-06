@@ -32,7 +32,7 @@ impl core::ops::Sub for Fp {
     #[inline]
     fn sub(self, other: Fp) -> Fp {
         let (diff, borrow) = self.0.overflowing_sub(other.0);
-        // On borrow the wrapped value is a - b + 2^64; the field result a - b + P
+        // On borrow the overflowed value is a - b + 2^64; the field result a - b + P
         // is that minus (2^64 - P) = minus EPSILON.
         let r = if borrow { diff.wrapping_sub(EPSILON) } else { diff };
         Fp(r)

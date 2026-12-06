@@ -16,7 +16,7 @@ use crate::crypto::stark::fri::root_of_unity;
 use crate::shield::join::JoinSplit;
 use alloc::vec::Vec;
 
-/// A proved join-split before it is wrapped: the AIR carrying the drawn
+/// A proved join-split before it is packed as an inner: the AIR carrying the drawn
 /// challenges, the proof, the statement it binds, and the baked periodic root.
 pub struct Proved {
     pub air: WiredMultiGen,
@@ -55,7 +55,7 @@ pub fn prove_raw(
     }
 }
 
-/// Prove `js` and wrap it as an inner.
+/// Prove `js` and pack it as an inner.
 pub fn prove(
     h: &Poseidon,
     js: JoinSplit,
@@ -87,7 +87,7 @@ pub fn pack(h: &Poseidon, p: Proved, extra_bits: u32, grind_bits: u32) -> Inner<
 
 /// The inner any two round Poseidon proof becomes, for the AIR that made it.
 ///
-/// `pack` is this over the deployed join-split. The wrap needs the same
+/// `pack` is this over the deployed join-split. The recursion layer needs the same
 /// packing over the settlement outer, which is a different AIR proved the
 /// same way, so the packing is written once over the bound both satisfy
 /// rather than once per circuit.

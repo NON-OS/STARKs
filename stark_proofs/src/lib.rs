@@ -27,7 +27,7 @@ pub mod shield_params;
 pub mod tree_cache;
 mod witness_satisfies;
 #[cfg(feature = "std")]
-pub mod wrap;
+pub mod recursion_layer;
 pub mod zk_rank;
 
 pub use deployed::{shield_deployed_wired, witness_satisfies_public};
@@ -113,13 +113,13 @@ mod wired_chained_tests;
 #[cfg(test)]
 mod wired_rounds_tests;
 #[cfg(test)]
-mod wrap_eval_tests;
+mod recursion_layer_eval_tests;
 #[cfg(test)]
-mod wrap_gen_tests;
+mod recursion_layer_gen_tests;
 #[cfg(test)]
-mod wrap_prove_tests;
+mod recursion_layer_prove_tests;
 #[cfg(test)]
-mod wrap_rec_tests;
+mod recursion_layer_rec_tests;
 
 #[cfg(kani)]
 mod kani_proofs;

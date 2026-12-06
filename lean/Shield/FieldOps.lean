@@ -6,9 +6,9 @@ import Std.Tactic.BVDecide
 The Goldilocks ring operations of `nonos-stark/src/field/ops.rs`, transcribed
 operation for operation on 64 bit words, and proved for every input.
 
-Each function below is the Rust body with its wrapping arithmetic and its
+Each function below is the Rust body with its overflowing arithmetic and its
 carry and borrow flags written out: `overflowing_add` carries exactly when the
-wrapped sum is below an addend, `overflowing_sub` borrows exactly when the
+overflowed sum is below an addend, `overflowing_sub` borrows exactly when the
 subtrahend is larger. A change to `ops.rs` that is not made here too leaves
 these proofs about code that no longer runs; the two are reviewed together.
 

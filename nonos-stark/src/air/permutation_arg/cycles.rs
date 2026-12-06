@@ -2,7 +2,7 @@
 
 //! Bindings as cycles. A binding class is a set of cells forced equal, and it is enforced by
 //! rotating the class into one cycle of a permutation: each cell's successor is the next in its
-//! class, wrapping to the first. A cell no class holds is its own successor, which is what keeps
+//! class, returning to the first. A cell no class holds is its own successor, which is what keeps
 //! disjoint classes from disturbing one another. This module builds the permutation from the
 //! classes; `disjoint` proves the property that makes the single shared permutation safe.
 

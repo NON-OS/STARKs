@@ -100,7 +100,7 @@ impl PoseidonTranscript {
     }
 
     /// A vector of `n` batching coefficients from one squeeze: alpha, then
-    /// alpha^0 through alpha^(n-1). A coefficient per term cost the wrap one
+    /// alpha^0 through alpha^(n-1). A coefficient per term cost the recursion layer one
     /// permutation per lane, thousands for the outer; powers of one
     /// challenge cost one permutation and a four column region. The batched
     /// polynomial is nonzero of degree below `n` in alpha, so a random alpha

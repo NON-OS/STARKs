@@ -12,7 +12,7 @@ pub const N_LIMBS: usize = 4;
 
 /// A 64 bit value as four 16 bit limbs, little endian. Every limb must be range
 /// checked in circuit: a decomposition whose limbs are unbounded reassembles to
-/// anything, which is the wraparound the gadget exists to close.
+/// anything, which is the overflow the gadget exists to close.
 pub fn split(v: u64) -> [u64; N_LIMBS] {
     let mut l = [0u64; N_LIMBS];
     for (i, x) in l.iter_mut().enumerate() {

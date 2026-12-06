@@ -70,6 +70,6 @@ fn a_transfer_that_balances_only_modulo_p_is_refused() {
     );
     assert!(
         !witness_satisfies_public(&js.wired, &js.witness),
-        "a transfer created {K} wei by wrapping the field"
+        "a transfer created {K} wei by overflowing the field"
     );
 }

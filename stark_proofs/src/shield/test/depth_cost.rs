@@ -1,7 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! What the pool's tree depth costs the circuit, and what it does not.
 //!
-//! The wrap's size is a step function in the outer's DEEP term count, and that
+//! The recursion layer's size is a step function in the outer's DEEP term count, and that
 //! count is `2 * trace_width + outer_n_periodic + 1`. Both halves are functions
 //! of the inner's shape: the outer's widest region is the composition, and the
 //! composition carries the inner's frame, the claims at its periodic columns,

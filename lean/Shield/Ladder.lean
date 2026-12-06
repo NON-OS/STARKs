@@ -85,7 +85,7 @@ theorem the_receipt_is_under_budget : underBudget receiptExecution := by decide
 theorem the_receipt_budget_margin : executionBudget - receiptExecution = 7203420 := by decide
 
 /-- the ABI words around the proof raise intrinsic gas by 8364 over the bare proof -/
-theorem the_abi_wrapping :
+theorem the_abi_encoding :
     receiptIntrinsic - (cap - executionBudget) = 8364 ∧
     executionBudget - receiptExecution - 8364 = cap - receiptTotal := by decide
 

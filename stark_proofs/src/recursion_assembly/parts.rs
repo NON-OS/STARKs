@@ -202,7 +202,7 @@ pub(super) fn parts_over_form<A: AirExt + GenericTransition + 'static>(
     }
     /*
      * Held by name from here on. The engine gets a boxed view of each when the
-     * parts are combined, so a wrap that recomputes region `i` over the tower
+     * parts are combined, so a recursion layer that recomputes region `i` over the tower
      * and the prover that proves region `i` are looking at one value.
      */
     let (cregs, ctrs, ss, cm) = compose_form::compose_regions(inner, form);

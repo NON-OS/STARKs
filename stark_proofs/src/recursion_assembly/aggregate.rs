@@ -121,7 +121,7 @@ impl Wiring {
 /// number of inners and only the row count does.
 /// Laying and binding, keeping the regions by name. Every existing caller goes
 /// through `gen::combine_wired`, which is this with the names dropped, and
-/// sees exactly what it saw; a wrap over this outer takes the named form
+/// sees exactly what it saw; a recursion layer over this outer takes the named form
 /// because it has to recompute each region over the tower, and a box cannot
 /// be asked for that.
 pub(super) fn combine_wired_gen<A: AirExt + GenericTransition + 'static>(
@@ -154,7 +154,7 @@ pub(super) fn combine_wired_gen<A: AirExt + GenericTransition + 'static>(
         publics.extend_from_slice(&p.publics);
     }
     // The boxes the engine stacks are views of the named regions, not copies,
-    // so what the wrap recomputes and what the prover proves is one value.
+    // so what the recursion layer recomputes and what the prover proves is one value.
     let regions: Vec<Box<dyn AirExt>> = gens.iter().map(|g| g.boxed()).collect();
     let (off, span) = offsets(&regions);
 

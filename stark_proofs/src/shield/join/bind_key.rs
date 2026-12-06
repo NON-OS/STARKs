@@ -15,7 +15,7 @@ use alloc::vec::Vec;
 ///
 /// The last class here is the one that holds the absorbed words' zero lanes
 /// together, so a single boundary pinning one of them pins all of them. It
-/// replaces eight boundaries a region, and boundaries are what the wrap is
+/// replaces eight boundaries a region, and boundaries are what the recursion layer is
 /// priced in: `key::domain_zero_cells` and `shield::test::inner_cost`.
 pub fn key_classes(l: &Layout) -> Vec<Class> {
     let mut c = Vec::new();

@@ -56,7 +56,7 @@ fn main() {
             Point::Batch { inners } => format!("batch-{inners}-structure.json"),
             Point::Spend { .. } => "spend-structure.json".into(),
             Point::Settlement => "real-structure.json".into(),
-            Point::Wrap => "wrap-structure.json".into(),
+            Point::RecursionLayer => "recursion-structure.json".into(),
         });
 
     let h = inner::hasher();

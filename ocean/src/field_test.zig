@@ -36,7 +36,7 @@ test "mul_agrees_with_u128_modulo_on_edges_and_random_inputs" {
     }
 }
 
-test "add_and_sub_invert_each_other_across_the_wrap" {
+test "add_and_sub_invert_each_other_across_the_modulus" {
     const a = field.P - 1;
     const s = field.add(a, 5);
     try expectEqual(4, s);

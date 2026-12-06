@@ -64,7 +64,7 @@ impl ActivityCount {
         /*
          * Where the next slot is live, its position is the last one's plus one
          * plus a gap the range region holds below 2^16. Positions are below
-         * 2^16 too, recomposed from sixteen bits, so the sum cannot wrap the
+         * 2^16 too, recomposed from sixteen bits, so the sum cannot overflow the
          * field and the positions strictly increase. Where the next slot is
          * dead its gap is zero, so no gap cell is left to the prover.
          */

@@ -1,5 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! The settlement outer as a generic inner: the precondition a wrap rests on
+//! The settlement outer as a generic inner: the precondition a recursion layer rests on
 //! that was not in the list.
 //!
 //! A recursion verifies its inner by recomputing that inner's transition over
@@ -9,17 +9,17 @@
 //! beside the boxes, and these two gates say what that buys and what it costs.
 //!
 //! The first is the seam. The boxed engine and the named list are two views
-//! of one allocation, and the prover walks one while a wrap would walk the
+//! of one allocation, and the prover walks one while a recursion layer would walk the
 //! other, so a region wired into the list at the wrong index would let the
-//! prover prove one circuit and the wrap verify another with nothing failing.
+//! prover prove one circuit and the recursion layer verify another with nothing failing.
 //! Evaluating both views on a real window of the real witness and requiring
 //! them equal is the only check that spans that seam.
 //!
 //! The second is the number every plan is being made against: the width of a
-//! wrap's compose region, read off the outer's own shape through the compose
+//! recursion layer's compose region, read off the outer's own shape through the compose
 //! gadget's own slot layout rather than a model of it. It is held to reproduce
 //! the emitted 590 on the outer's own inner first, so a wrong slot arithmetic
-//! cannot produce a plausible wrap figure.
+//! cannot produce a plausible recursion-layer figure.
 
 use crate::crypto::stark::air::{
     periodic_root_poseidon, stark_prove_poseidon_pre_rounds, Air, AirExt, GenericTransition,
@@ -43,11 +43,11 @@ fn shared_kinds(bodies: &[(&str, &str)]) -> usize {
     bodies.iter().position(|b| b.0 == "deep").expect("a per-query block")
 }
 
-/// With the anchors collapsed: the shape a wrap is priced against, which is
+/// With the anchors collapsed: the shape a recursion layer is priced against, which is
 /// not yet the shape a verifier is deployed against. `anchors::DEPLOYED` says
 /// which, and flips after the first settled spend.
 pub(crate) fn typed_outer(cap: usize) -> AssemblyGen<WiredMultiGen> {
-    crate::wrap::typed_outer(&hasher(), cap)
+    crate::recursion_layer::typed_outer(&hasher(), cap)
 }
 
 fn lift(v: &[Fp]) -> Vec<Fp2> {
@@ -101,10 +101,10 @@ fn the_typed_outer_recomputes_what_the_boxed_outer_proves() {
 }
 
 /// The slot layout reproduces the emitted compose width on the outer's own
-/// inner, and then says what a wrap's would be.
+/// inner, and then says what a recursion layer's would be.
 #[test]
 #[ignore]
-fn the_wraps_compose_width_is_read_off_the_real_outer() {
+fn the_recursion_layers_compose_width_is_read_off_the_real_outer() {
     let inner = crate::shield_deployed_wired();
     let over_inner = compose_width(&inner, 2);
     assert_eq!(
@@ -115,7 +115,7 @@ fn the_wraps_compose_width_is_read_off_the_real_outer() {
     let asm = typed_outer(usize::MAX);
     let over_outer = compose_width(&asm.gen, 2);
     std::println!(
-        "wrap compose region over the outer: {over_outer} base columns \
+        "recursion layer compose region over the outer: {over_outer} base columns \
          (outer width {}, periodic {}, transitions {}, boundaries {}, log rows {})",
         Air::trace_width(&asm.gen),
         asm.gen.periodic_columns().len(),
@@ -123,20 +123,20 @@ fn the_wraps_compose_width_is_read_off_the_real_outer() {
         asm.gen.boundary().len(),
         Air::log_trace_len(&asm.gen)
     );
-    assert!(over_outer > over_inner, "a wrap cannot be narrower than the outer it verifies");
+    assert!(over_outer > over_inner, "a recursion layer cannot be narrower than the outer it verifies");
 }
 
-/// The wrap exists as a circuit: the typed outer is proved under Poseidon,
+/// The recursion layer exists as a circuit: the typed outer is proved under Poseidon,
 /// packed as an inner the way a join-split is, and a recursion is assembled
 /// over it. Its shape is printed off the assembled object, which is the first
-/// wrap figure that is neither a model nor a slot count but the circuit.
+/// recursion-layer figure that is neither a model nor a slot count but the circuit.
 ///
-/// At a cap of two on both layers, so the outer is small and the wrap's rows
-/// are few; every region kind of the wrap is present and its width is the
+/// At a cap of two on both layers, so the outer is small and the recursion layer's rows
+/// are few; every region kind of the recursion layer is present and its width is the
 /// width, since width is per kind and not per query.
 #[test]
 #[ignore]
-fn the_wrap_assembles_over_the_typed_outer() {
+fn the_recursion_layer_assembles_over_the_typed_outer() {
     let h: Poseidon = hasher();
     let mut asm = typed_outer(CAP);
     let publics = asm.publics.clone();
@@ -154,7 +154,7 @@ fn the_wrap_assembles_over_the_typed_outer() {
     drop(witness);
     let inner = pack_air(&h, air, rounds, publics, root, EXTRA, GRIND);
 
-    let wrap = crate::recursion_assembly::assemble_over_gen(
+    let layer = crate::recursion_assembly::assemble_over_gen(
         &h,
         inner,
         Tamper::None,
@@ -162,37 +162,37 @@ fn the_wrap_assembles_over_the_typed_outer() {
         Point::emit_wiring(),
         Anchors::Collapsed,
     );
-    let w = Air::trace_width(&wrap.gen);
-    let p = wrap.gen.periodic_columns().len();
+    let w = Air::trace_width(&layer.gen);
+    let p = layer.gen.periodic_columns().len();
     std::println!(
-        "the wrap, assembled: width {w}, region_width {}, transitions {}, boundaries {}, \
+        "the recursion layer, assembled: width {w}, region_width {}, transitions {}, boundaries {}, \
          periodic {p}, log rows {}, n_deep_terms {}",
-        Permuted::region_width(&wrap.gen),
-        Air::num_transition(&wrap.gen),
-        wrap.gen.boundary().len(),
-        Air::log_trace_len(&wrap.gen),
+        Permuted::region_width(&layer.gen),
+        Air::num_transition(&layer.gen),
+        layer.gen.boundary().len(),
+        Air::log_trace_len(&layer.gen),
         2 * w + p + 1
     );
 
     /*
-     * Where the rows are, by kind. The wrap's row count is what decides its
+     * Where the rows are, by kind. The recursion layer's row count is what decides its
      * rate, and the rate is what decides one transaction: at 2^20 rows the
      * domain at rate 1/4096 is 2^36 against a ceiling of 2^27. Four shared
      * kinds come first, then one block of eight per outer query, in the order
      * `kind_bodies` names them.
      */
-    let shapes = wrap.gen.wired().region_shapes();
-    let shared = shared_kinds(&wrap.kind_bodies);
-    let per_q = wrap.kind_bodies.len() - shared;
-    let mut rows_by_kind = alloc::vec![0usize; wrap.kind_bodies.len()];
-    let mut width_by_kind = alloc::vec![0usize; wrap.kind_bodies.len()];
+    let shapes = layer.gen.wired().region_shapes();
+    let shared = shared_kinds(&layer.kind_bodies);
+    let per_q = layer.kind_bodies.len() - shared;
+    let mut rows_by_kind = alloc::vec![0usize; layer.kind_bodies.len()];
+    let mut width_by_kind = alloc::vec![0usize; layer.kind_bodies.len()];
     for (i, &(width, rows)) in shapes.iter().enumerate() {
         let k = if i < shared { i } else { shared + (i - shared) % per_q };
         rows_by_kind[k] += rows;
         width_by_kind[k] = width;
     }
     let total: usize = rows_by_kind.iter().sum();
-    for (k, (body, role)) in wrap.kind_bodies.iter().enumerate() {
+    for (k, (body, role)) in layer.kind_bodies.iter().enumerate() {
         std::println!(
             "  rows {:>9}  {:5.1}%  width {:>5}  {body}/{role}",
             rows_by_kind[k],
@@ -200,12 +200,12 @@ fn the_wrap_assembles_over_the_typed_outer() {
             width_by_kind[k]
         );
     }
-    std::println!("  rows {total:>9} total over {} regions, padded to 2^{}", shapes.len(), Air::log_trace_len(&wrap.gen));
-    assert!(w > 0 && Air::num_transition(&wrap.gen) > 0);
+    std::println!("  rows {total:>9} total over {} regions, padded to 2^{}", shapes.len(), Air::log_trace_len(&layer.gen));
+    assert!(w > 0 && Air::num_transition(&layer.gen) > 0);
 }
 
 /// The same assembly one layer down and in seconds: the settlement outer over
-/// the shield inner in the program form. The code path is the wrap's; what
+/// the shield inner in the program form. The code path is the recursion layer's; what
 /// differs is the inner. A failure here names the region and the lane.
 #[test]
 fn the_outer_assembles_as_a_program_over_the_shield_inner() {
@@ -268,7 +268,7 @@ fn the_outer_is_one_circuit_over_two_inner_proofs() {
 }
 
 /// What the settlement outer costs in each compose form, side by side. The
-/// wrap went from 7,101 columns to 24 by recording its composition as a
+/// recursion layer went from 7,101 columns to 24 by recording its composition as a
 /// program; the same question one layer down decides the settlement proof's
 /// size and its proving time, because a fused trace pays its widest region
 /// at every row and the evaluation domain follows the row count.

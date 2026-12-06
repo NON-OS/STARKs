@@ -6,18 +6,25 @@
 Fails, listing each offence, if a tracked Rust file has no `//!` module
 header, a crate (a directory with a Cargo.toml) or a verifier directory has
 no README.md, a Vyper contract has no NatSpec `@title` and `@notice`, or a
-tracked document or source file holds an em dash. Files over 200 lines are
+tracked document or source file holds an em dash, or the word "wrap"
+outside Rust's own `unwrap` and `wrapping_*`, the README's statement that
+nothing is wrapped, and the record of the rejected wrap (docs/26): the
+proofs are transparent STARKs end to end. Files over 200 lines are
 reported, not failed: format 7's crates, which are being retired, still
 hold many, and generated contracts are as long as their generators make
 them."""
 
 import argparse
 import os
+import re
 import subprocess
 import sys
 
 DIRS = ["evm", "evm/vyper", "evm/src", "evm/tests", "ci", "spec", "lean", "ref"]
 EM = chr(0x2014)  # the em dash
+WRAP = re.compile(r"wrap", re.I)
+STD = re.compile(r"unwrap|wrapping_(add|mul|sub)", re.I)
+WRAP_OK = {"docs/26-rejected-wrapping.md"}
 TEXT = (".rs", ".py", ".vy", ".sol", ".lean", ".md", ".zig", ".mjs", ".toml", ".yml")
 
 
@@ -41,8 +48,15 @@ def offences(root):
             for tag in ("@title", "@notice"):
                 if tag not in text:
                     bad.append(f"{f}: no NatSpec {tag}")
-        if f.endswith(TEXT) and EM in open(path, errors="replace").read():
-            bad.append(f"{f}: an em dash")
+        if f.endswith(TEXT):
+            text = open(path, errors="replace").read()
+            if EM in text:
+                bad.append(f"{f}: an em dash")
+            if f not in WRAP_OK and f != "ci/docs_standard.py":
+                for n, ln in enumerate(text.split("\n"), 1):
+                    rest = STD.sub("", ln)
+                    if WRAP.search(rest) and not (f == "README.md" and "No wrap" in ln):
+                        bad.append(f"{f}:{n}: the word wrap")
     crates = sorted({os.path.dirname(f) for f in files if f.endswith("Cargo.toml") and os.path.dirname(f)})
     for d in crates + DIRS:
         if not os.path.isfile(os.path.join(root, d, "README.md")):

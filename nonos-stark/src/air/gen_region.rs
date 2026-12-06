@@ -7,7 +7,7 @@
 //! offers its transition over one concrete field, and the verifier one layer
 //! up needs it over the tower. `WiredMultiGen` closes that by holding a typed
 //! list beside the boxes. This is the bound that list satisfies, so the same
-//! wrapper serves the shield's regions and the settlement outer's, and a
+//! front end serves the shield's regions and the settlement outer's, and a
 //! recursion over a recursion is the same construction as a recursion over a
 //! payment.
 

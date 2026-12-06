@@ -13,8 +13,8 @@
 //! reads. Collapsed: one pin per distinct value and one wiring class over
 //! every cell that shares it, five pins where there were 512. A class forces
 //! equality and the pin forces the value, so together they say what the 512
-//! said over the same cells; each inner boundary costs a wrap ten DEEP terms
-//! and two slots of width, and the wrap's compose region read off the real
+//! said over the same cells; each inner boundary costs a recursion layer ten DEEP terms
+//! and two slots of width, and the recursion layer's compose region read off the real
 //! outer falls from 9,372 base columns to 7,344. The cells sit in columns the
 //! chains already wire, so the classes add no sigma column.
 //!

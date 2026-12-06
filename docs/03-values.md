@@ -22,7 +22,7 @@ the inputs. $\square$
 
 This is `Shield.LimbBalance.modular_balance_alone_creates_value` in
 `lean/Shield/LimbBalance.lean:64`, closed by `decide`. The Rust test
-`value_wrap_test.rs` (`a_transfer_that_balances_only_modulo_p_is_refused`) builds a transfer of
+`value_overflow_test.rs` (`a_transfer_that_balances_only_modulo_p_is_refused`) builds a transfer of
 this shape and checks that the wired circuit refuses it.
 
 Carrying a value as two limbs of at most 32 bits each, bounding every limb, and balancing the

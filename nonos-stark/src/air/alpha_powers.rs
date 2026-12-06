@@ -2,7 +2,7 @@
 
 //! The powers of one challenge, as a region.
 //!
-//! A transcript that squeezes a coefficient per term costs the wrap one
+//! A transcript that squeezes a coefficient per term costs the recursion layer one
 //! permutation per squeeze, and the outer has thousands of terms. Drawing
 //! one challenge and taking its powers costs one squeeze and this region:
 //! row i holds alpha^i beside alpha, the next row holds the product, and

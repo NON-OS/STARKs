@@ -1,19 +1,19 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! The settlement outer proved under Poseidon commitments.
 //!
-//! This is the wrap's first precondition and it gates the other three. The
-//! wrap is a final recursion layer that verifies the settlement outer in
+//! This is the recursion layer's first precondition and it gates the other three. The
+//! recursion layer is the final one that verifies the settlement outer in
 //! circuit and lands one transaction on chain. A recursion verifies its inner
 //! by walking that inner's Merkle paths as constraints, so the inner has to be
 //! committed under a hash a circuit can run. The settlement outer is committed
 //! under keccak, because that is what Solidity can check cheaply, and keccak in
 //! circuit is not expensive, it is unbuildable at this size.
 //!
-//! So a wrap over the outer as it ships does not exist and cannot be costed.
-//! Every wrap figure either lane has quoted was measured over trees the wrap
+//! So a recursion layer over the outer as it ships does not exist and cannot be costed.
+//! Every recursion-layer figure either lane has quoted was measured over trees the recursion layer
 //! cannot verify.
 //!
-//! What this establishes is narrower than the wrap and is the thing the wrap
+//! What this establishes is narrower than the recursion layer and is the thing the recursion layer
 //! rests on: the outer satisfies the Poseidon prover's contract, proves under
 //! it in two commitment rounds, and verifies back. The AIR is the same AIR; the
 //! only thing that moves is which hash commits it.
@@ -30,7 +30,7 @@ use crate::recursion_assembly::{assemble_real_capped_wired, Tamper};
 use alloc::vec::Vec;
 
 /// Queries and grind for the gate itself. Not a soundness point: this proves
-/// the commitment path exists, and the point the wrap runs at is PARAMS.md 7.
+/// the commitment path exists, and the point the recursion layer runs at is PARAMS.md 7.
 const NQ: usize = 8;
 const GRIND: u32 = 4;
 const EXTRA: u32 = 1;
@@ -45,7 +45,7 @@ const CAP: usize = 2;
 /// At the shipping wiring, stated rather than inherited. The first version of
 /// this took `assemble_real_capped`, whose default is packed, and proved a 922
 /// column circuit at degree 14 while the deployment is 704 at 10. It would have
-/// been a correct proof that the wrap's first gate is passable for a circuit
+/// been a correct proof that the recursion layer's first gate is passable for a circuit
 /// nobody ships, which is the same mistake as the boundary list and the wiring
 /// digest, in a test I wrote after finding both.
 ///
@@ -65,7 +65,7 @@ fn the_settlement_outer_commits_under_poseidon() {
 /// `CAP` builds the identical per-query machinery over two queries, so it
 /// establishes that the commitment path is passable and nothing about what a
 /// full-size outer costs under Poseidon. That distinction is the whole of
-/// THREAT.md 7a: a wrap cannot be built or costed over trees it cannot verify,
+/// THREAT.md 7a: a recursion layer cannot be built or costed over trees it cannot verify,
 /// and a cap of two is not those trees.
 ///
 /// Hours and a large working set, so it runs on a large server before a release rather
@@ -107,7 +107,7 @@ fn commits_under_poseidon(cap: usize) {
 
     /*
      * From the bytes and against an AIR rebuilt from the statement, which is
-     * what a wrap would hold: it has the proof and the circuit, and neither the
+     * what a recursion layer would hold: it has the proof and the circuit, and neither the
      * prover's memory nor the challenges it left in force.
      */
     let encoded = serialize_p_rounds(&rounds);
@@ -130,7 +130,7 @@ fn commits_under_poseidon(cap: usize) {
 /// The periodic root under Poseidon is not the root under keccak, and the two
 /// are not interchangeable in either direction.
 ///
-/// A wrap holds the Poseidon one as a baked constant. A chain verifier holds
+/// A recursion layer holds the Poseidon one as a baked constant. A chain verifier holds
 /// the keccak one. They commit the same columns, which is exactly why a mix-up
 /// reads as a configuration detail rather than as a proof about a different
 /// commitment, and why both are emitted side by side rather than one being

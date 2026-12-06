@@ -9,8 +9,8 @@
 //!
 //! Without this the deployed circuit cannot be proved in two rounds, and the
 //! copy constraint inside it is argued at a point the prover chose. Generic
-//! over the region list for the same reason the wrapper is: the settlement
-//! outer proves in two rounds too, and a wrap over it verifies both.
+//! over the region list for the same reason the front end is: the settlement
+//! outer proves in two rounds too, and a recursion layer over it verifies both.
 
 use super::gen_region::GenRegion;
 use super::rounds::Permuted;

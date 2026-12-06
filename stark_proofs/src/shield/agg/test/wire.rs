@@ -79,7 +79,7 @@ fn dropping_a_retired_note_moves_the_root() {
     assert_ne!(both.1.nullifier_root, one.1.nullifier_root);
 }
 
-/// More keys than the tree holds is refused rather than wrapped.
+/// More keys than the tree holds is refused rather than reduced.
 #[test]
 fn a_batch_past_the_trees_capacity_has_none() {
     let (h, set) = (h(), Set::genesis(4));

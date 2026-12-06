@@ -113,6 +113,6 @@ network.
 The refusal tests for this document, each of which breaks one binding and checks that the wired
 circuit refuses: `test/mints.rs`, `test/burns.rs`, `test/cross_asset.rs`,
 `test/double_spend.rs`, `test/foreign_key.rs`, `test/not_owner.rs`, `test/owns.rs`,
-`test/note_edge.rs`, `test/nullifier_domain.rs`, `test/one_note.rs` and `value_wrap_test.rs`.
+`test/note_edge.rs`, `test/nullifier_domain.rs`, `test/one_note.rs` and `value_overflow_test.rs`.
 
 Continued in [03-keys-notes-nullifiers-4.md](03-keys-notes-nullifiers-4.md).

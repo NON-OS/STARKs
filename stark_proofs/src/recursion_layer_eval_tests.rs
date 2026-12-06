@@ -3,12 +3,12 @@
 //! The recorded programs, laid out as the line region, satisfy that region's
 //! constraints row by row, and the one that matters has every output at
 //! zero on the real witness: the compose gadget over the outer, which is the
-//! wrap's composition region in three columns.
+//! recursion layer's composition region in three columns.
 
 use crate::crypto::stark::air::{Air, GenericTransition, LineEval, Poseidon};
 use crate::crypto::stark::field::{Fp, Fp2};
-use crate::wrap::Rec;
-use crate::wrap_gen_tests::typed_outer;
+use crate::recursion_layer::Rec;
+use crate::recursion_layer_gen_tests::typed_outer;
 
 fn stream(seed: u64) -> impl FnMut() -> Fp2 {
     let mut x = seed;
@@ -109,7 +109,7 @@ fn one_altered_result_is_caught_in_its_own_row() {
 /// The compose gadget over the real outer, recorded the way the prover
 /// evaluates it, over the base field, on its own witness row. Every one of
 /// its constraint values is zero, so every output pins to zero, and the
-/// three column region over the program is satisfied: this is the wrap's
+/// three column region over the program is satisfied: this is the recursion layer's
 /// composition region.
 #[test]
 #[ignore = "release tier: proves the cap-two outer under Poseidon"]

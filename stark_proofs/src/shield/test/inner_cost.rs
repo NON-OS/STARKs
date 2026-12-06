@@ -1,7 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! What the inner's shape costs the wrap, asserted so a change has to say so.
+//! What the inner's shape costs the recursion layer, asserted so a change has to say so.
 //!
-//! The wrap's size is a step function in the outer's DEEP term count,
+//! The recursion layer's size is a step function in the outer's DEEP term count,
 //!
 //!     n_deep_terms = 2 * outer_trace_width + outer_n_periodic + 1
 //!
@@ -53,7 +53,7 @@ use crate::shield::key::Break;
 /// the outer's own per-query regions hash the inner's row, so a wider inner
 /// costs the outer, but the outer in program form hashes 41 values where it
 /// hashed 662, and the pricing constants below are the strip form's. They
-/// are the cost of an inner column against a wrap built over a strip-form
+/// are the cost of an inner column against a recursion layer built over a strip-form
 /// outer, and that outer is being retired. Re-measure them against the
 /// program form before anyone spends them.
 ///
@@ -83,8 +83,8 @@ const PER_PERIODIC: usize = 6;
 const PER_TRANSITION: usize = 6;
 const PER_BOUNDARY: usize = 10;
 
-/// The boundary the wrap halves at. A term count at or below this is one fewer
-/// FRI layer over the wrap's own codeword.
+/// The boundary the recursion layer halves at. A term count at or below this is one fewer
+/// FRI layer over the recursion layer's own codeword.
 const STEP: usize = 2047;
 
 /// The deployed emit's count, so a drift is reported as a distance from the
@@ -98,7 +98,7 @@ const STEP: usize = 2047;
 /// taken from the emitter.
 const EMITTED: usize = 2375;
 
-/// The inner is the shape the wrap is priced against, and a change to it prices
+/// The inner is the shape the recursion layer is priced against, and a change to it prices
 /// itself here.
 ///
 /// Not a ban. A constraint the circuit needs is worth its terms and the live
@@ -106,12 +106,12 @@ const EMITTED: usize = 2375;
 /// without anyone seeing the number, which is how two hundred and twenty terms
 /// arrived in one morning.
 ///
-/// The wrap is priced for the stacked circuit. Under `fri8` the periodic overlay
+/// The recursion layer is priced for the stacked circuit. Under `fri8` the periodic overlay
 /// puts every kind's slots on shared columns, 59 where the stack has 97, so
 /// this pin belongs to the stacked builds only.
 #[cfg(not(feature = "fri8"))]
 #[test]
-fn the_inner_shape_is_the_one_the_wrap_is_priced_against() {
+fn the_inner_shape_is_the_one_the_recursion_layer_is_priced_against() {
     let js = balanced_at(DEPLOYED, Break::None);
     let (w, p) = (js.wired.trace_width(), js.wired.periodic_columns().len());
     let (ntr, nb) = (js.wired.num_transition(), js.wired.boundary().len());
@@ -125,7 +125,7 @@ fn the_inner_shape_is_the_one_the_wrap_is_priced_against() {
         (w, p, ntr, nb),
         (TRACE_WIDTH, PERIODIC, TRANSITIONS, BOUNDARIES),
         "the inner moved: width {w} periodic {p} transitions {ntr} boundaries {nb}, \
-         which is {moved} deep terms against the emitted {EMITTED}, and the wrap \
+         which is {moved} deep terms against the emitted {EMITTED}, and the recursion layer \
          halves at {STEP}. If the change is worth it, say so and move these \
          constants with the emit that measured it."
     );
@@ -143,7 +143,7 @@ fn the_inner_shape_is_the_one_the_wrap_is_priced_against() {
 /// what it now asserts is that the distance is on the right side, not what
 /// it is.
 #[test]
-fn the_distance_to_the_wrap_boundary_is_stated() {
+fn the_distance_to_the_recursion_layer_boundary_is_stated() {
     let strip = EMITTED;
     let program = 202;
     assert!(

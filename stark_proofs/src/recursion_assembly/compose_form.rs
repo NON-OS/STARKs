@@ -3,20 +3,20 @@
 //! The composition region in either of its forms: the wide row of slots with
 //! its accumulator strip that the settlement outer ships, or the compose
 //! gadget recorded as a straight-line program and enforced three columns
-//! wide, which is the wrap's.
+//! wide, which is the recursion layer's.
 
 use super::inner::Inner;
 use super::{compose_step, strip};
 use crate::crypto::stark::air::{Air, AirExt, GenericTransition, LineEval, OuterRegion};
 use crate::crypto::stark::field::Fp;
-use crate::wrap::Rec;
+use crate::recursion_layer::Rec;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
 /// How the composition over the inner is laid out. `Strip` is the wide row
 /// of slots with its accumulator strip, the settlement outer's form; `Program`
 /// is the compose gadget recorded as a straight-line program and enforced
-/// three columns wide, the wrap's form.
+/// three columns wide, the recursion layer's form.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum ComposeForm {
     Strip,

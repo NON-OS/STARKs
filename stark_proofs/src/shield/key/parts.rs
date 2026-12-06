@@ -80,7 +80,7 @@ pub struct NullifierParts {
  *
  * What holds them is a boundary per distinct value plus one wiring class over
  * the lanes that share zero, rather than a boundary per lane. Same cells, same
- * values, fewer boundaries, and the boundary count is what the wrap is priced
+ * values, fewer boundaries, and the boundary count is what the recursion layer is priced
  * in.
  *
  * `shield::test::nullifier_domain`.
@@ -96,7 +96,7 @@ fn domain_boundary() -> Vec<(usize, usize, Fp)> {
      * class forces equality and the pin forces the value, and together they say
      * what ten boundaries said over the same cells.
      *
-     * Each inner boundary costs the outer ten DEEP terms, and the wrap's region
+     * Each inner boundary costs the outer ten DEEP terms, and the recursion layer's region
      * halves at 2047 against an emitted 2523: `shield::test::inner_cost`. This
      * is the cheapest part of that gap and it gives up no soundness surface,
      * because the cells are the same cells held to the same values through one

@@ -48,9 +48,9 @@ pub enum Point {
     /// verifier bakes that root. So a pool can only settle a batch size whose
     /// structure was emitted and whose verifier was deployed.
     Batch { inners: usize },
-    /// The wrap: the settlement outer, proved under Poseidon, verified
+    /// The recursion layer: the settlement outer, proved under Poseidon, verified
     /// inside a second circuit in the program form, every query.
-    Wrap,
+    RecursionLayer,
 }
 
 impl Point {
@@ -76,8 +76,8 @@ impl Point {
          * caller chooses; everything else is fixed by what is on chain.
          */
         let spend = args.iter().any(|a| a == "spend");
-        if args.iter().any(|a| a == "wrap") {
-            return Point::Wrap;
+        if args.iter().any(|a| a == "recursion") {
+            return Point::RecursionLayer;
         }
         let recipient = args
             .iter()
@@ -107,7 +107,7 @@ impl Point {
     pub fn is_flag(arg: &str) -> bool {
         arg == "transfer"
             || arg == "spend"
-            || arg == "wrap"
+            || arg == "recursion"
             || arg.starts_with("queries=")
             || arg.starts_with("batch=")
             || arg.starts_with("recipient=")
@@ -120,14 +120,14 @@ impl Point {
             Point::Transfer { .. } => "transfer",
             Point::Batch { .. } => "batch",
             Point::Spend { .. } => "spend",
-            Point::Wrap => "wrap",
+            Point::RecursionLayer => "recursion",
         }
     }
 
     /// How many inner statements ride this outer.
     pub fn inners(self) -> usize {
         match self {
-            Point::Settlement | Point::Transfer { .. } | Point::Spend { .. } | Point::Wrap => 1,
+            Point::Settlement | Point::Transfer { .. } | Point::Spend { .. } | Point::RecursionLayer => 1,
             Point::Batch { inners } => inners,
         }
     }
@@ -135,7 +135,7 @@ impl Point {
     /// The inner's query count, which the outer's shape depends on.
     pub fn inner_queries(self) -> usize {
         match self {
-            Point::Settlement | Point::Batch { .. } | Point::Spend { .. } | Point::Wrap => inner::NQ,
+            Point::Settlement | Point::Batch { .. } | Point::Spend { .. } | Point::RecursionLayer => inner::NQ,
             Point::Transfer { queries } => queries,
         }
     }
@@ -143,7 +143,7 @@ impl Point {
     /// The blowup the inner was proved at, which the outer authenticates.
     pub fn inner_extra(self) -> u32 {
         match self {
-            Point::Settlement | Point::Batch { .. } | Point::Spend { .. } | Point::Wrap => inner::extra(),
+            Point::Settlement | Point::Batch { .. } | Point::Spend { .. } | Point::RecursionLayer => inner::extra(),
             Point::Transfer { .. } => transfer::EXTRA_BLOWUP_BITS,
         }
     }
@@ -298,18 +298,18 @@ impl Point {
                 let inner_live = inner::shield_join_split_of(&h, js, Some(&seed));
                 Ok(assemble_over_wired(&h, inner_live, Tamper::None, usize::MAX, wiring))
             }
-            Point::Wrap => {
+            Point::RecursionLayer => {
                 /*
-                 * The outer proved under Poseidon is the wrap's inner, read
-                 * from `NONOS_WRAP_CACHE` when that directory holds it and
-                 * proved into it otherwise; the wrap is assembled over it in
+                 * The outer proved under Poseidon is the recursion layer's inner, read
+                 * from `NONOS_RECURSION_CACHE` when that directory holds it and
+                 * proved into it otherwise; the recursion layer is assembled over it in
                  * the program form, every query, and handed over as the same
                  * `Assembly` every emitter reads.
                  */
                 let h = inner::hasher();
-                let cache = std::env::var("NONOS_WRAP_CACHE").ok().map(std::path::PathBuf::from);
-                let packed = crate::wrap::packed_outer(&h, usize::MAX, cache.as_deref());
-                let wrap = super::gen::assemble_over_gen_form(
+                let cache = std::env::var("NONOS_RECURSION_CACHE").ok().map(std::path::PathBuf::from);
+                let packed = crate::recursion_layer::packed_outer(&h, usize::MAX, cache.as_deref());
+                let layer = super::gen::assemble_over_gen_form(
                     &h,
                     packed,
                     Tamper::None,
@@ -319,13 +319,13 @@ impl Point {
                     super::ComposeForm::Program,
                 );
                 Ok(Assembly {
-                    wired: wrap.gen.into_wired(),
-                    witness: wrap.witness,
-                    lay: wrap.lay,
-                    publics: wrap.publics,
-                    n_groups: wrap.n_groups,
-                    region_offsets: wrap.region_offsets,
-                    kind_bodies: wrap.kind_bodies,
+                    wired: layer.gen.into_wired(),
+                    witness: layer.witness,
+                    lay: layer.lay,
+                    publics: layer.publics,
+                    n_groups: layer.n_groups,
+                    region_offsets: layer.region_offsets,
+                    kind_bodies: layer.kind_bodies,
                 })
             }
             Point::Batch { inners } => {

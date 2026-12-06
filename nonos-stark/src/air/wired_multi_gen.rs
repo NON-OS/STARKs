@@ -9,7 +9,7 @@
 //!
 //! Generic over the region list, with the shield's as the default, because
 //! the settlement outer needs the identical construction one layer up: its
-//! regions held by name so a wrap can recompute them. One wrapper rather than
+//! regions held by name so a recursion layer can recompute them. One front end rather than
 //! two keeps the recursion over a recursion the same code as the recursion
 //! over a payment.
 

@@ -38,7 +38,7 @@ use stark_proofs::recursion_assembly::anchors::Anchors;
 use stark_proofs::recursion_assembly::inner::{hasher, shield_join_split};
 use stark_proofs::recursion_assembly::point::Point;
 use stark_proofs::recursion_assembly::{assemble_over_gen_form, ComposeForm, Tamper};
-use stark_proofs::wrap::{Op, Rec};
+use stark_proofs::recursion_layer::{Op, Rec};
 use std::fmt::Write as _;
 
 /// The numbers in `text` after `"key":` up to the matching bracket, flat.
