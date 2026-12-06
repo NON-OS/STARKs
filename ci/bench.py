@@ -7,7 +7,8 @@ and 8 GB address-space limits; proof sizes; clean and incremental build times.
     python3 ci/bench.py --root . [--write README.md] [--quick]
 
 Prints the table as Markdown. With --write, replaces the text between the
-README's bench markers. --quick skips the 1-thread and limit rows (a smoke run).
+README's bench markers. --only NAME runs the provers whose name contains NAME
+and skips the builds. --quick skips the 1-thread and limit rows (a smoke run).
 A memory limit is RLIMIT_AS on the prover process, which counts reserved as
 well as resident pages, so it is stricter than the same physical memory.
 """
@@ -69,13 +70,15 @@ def builds(root):
     return clean, time.time() - t
 
 
-def table(root, quick):
+def table(root, quick, only=None):
     rows = [(4, None), (2, None)] if quick else \
         [(1, None), (2, None), (4, None), (4, 8), (4, 4), (4, 2)]
     out = os.path.join(root, "target", "bench-proof.json")
     lines = ["| statement | threads | memory limit | prover time | peak RSS | proof size |",
              "|---|---:|---:|---:|---:|---:|"]
     for name, (b, args) in PROVERS.items():
+        if only and only not in name:
+            continue
         exe = build(root, *b)
         for threads, gb in rows:
             r = run(exe, args, root, threads, gb, out)
@@ -85,7 +88,7 @@ def table(root, quick):
                              f"{r['rss']} MB | {r['bytes'] / 1000:.1f} kB |")
             else:
                 lines.append(f"| {name} | {threads} | {lim} | fails | | |")
-    if not quick:
+    if not quick and not only:
         clean, incr = builds(root)
         lines += ["", "| build (4 jobs) | time |", "|---|---:|",
                   f"| clean workspace, release | {clean:.0f} s |",
@@ -98,8 +101,9 @@ def main():
     ap.add_argument("--root", default=".")
     ap.add_argument("--write")
     ap.add_argument("--quick", action="store_true")
+    ap.add_argument("--only", help="run only the provers whose name contains this")
     a = ap.parse_args()
-    t = table(os.path.abspath(a.root), a.quick)
+    t = table(os.path.abspath(a.root), a.quick, a.only)
     print(t)
     if a.write:
         s = open(a.write).read()
