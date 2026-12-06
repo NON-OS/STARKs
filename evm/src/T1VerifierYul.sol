@@ -75,25 +75,25 @@ contract T1VerifierYul {
                 c1 := mod(add(add(mul(a0, b1), mul(a1, b0)), shl(1, mul(a2, b2))), q)
                 c2 := mod(add(add(mul(a0, b2), mul(a1, b1)), mul(a2, b0)), q)
             }
-            let big := 0x6000
+            let big := 0x3600
             let isz := add(10212, proof.length)
             mstore(add(big, 10180), proof.length)
             calldatacopy(add(big, 10212), proof.offset, proof.length)
             // The transcript, the multiproofs, DEEP and FRI on the one buffer.
             mstore(big, shl(224, 0x79f25774)) mstore(add(big, 4), 10176)
             calldatacopy(add(big, 36), words, 2112)
-            part(mload(at), big, isz, 0x1000, 6976)
+            part(mload(at), big, isz, 0x280, 6976)
             mstore(big, shl(224, 0xfcc10f84)) mstore(add(big, 4), 10176)
-            mcopy(add(big, 36), 0x2800, 832)
-            part(mload(add(at, 32)), big, isz, 0x4000, 3456)
+            mcopy(add(big, 36), 0x1a80, 832)
+            part(mload(add(at, 32)), big, isz, 0x1dc0, 3456)
             mstore(big, shl(224, 0x39b4d4ca)) mstore(add(big, 4), 10176)
-            mcopy(add(big, 36), 0x4000, 3456) mcopy(add(big, 3492), 0x2800, 832)
-            mcopy(add(big, 4324), 0x1060, 96) mcopy(add(big, 4420), 0x10c0, 5760)
-            part(mload(add(at, 64)), big, isz, 0x5200, 2496)
+            mcopy(add(big, 36), 0x1dc0, 3456) mcopy(add(big, 3492), 0x1a80, 832)
+            mcopy(add(big, 4324), 0x2e0, 96) mcopy(add(big, 4420), 0x340, 5760)
+            part(mload(add(at, 64)), big, isz, 0x2b40, 2496)
             mstore(big, shl(224, 0x81369921)) mstore(add(big, 4), 10176)
-            mcopy(add(big, 4324), 0x5200, 2496) mcopy(add(big, 6820), 0x2740, 192)
-            part(mload(add(at, 96)), big, isz, 0x5c00, 32)
-            if iszero(eq(mload(0x5c00), 1)) { revert(0, 0) }
+            mcopy(add(big, 4324), 0x2b40, 2496) mcopy(add(big, 6820), 0x19c0, 192)
+            part(mload(add(at, 96)), big, isz, 0x3500, 32)
+            if iszero(eq(mload(0x3500), 1)) { revert(0, 0) }
             // The claims at z and gz, which t1 DEEP checked canonical.
             for { let i := 0 } lt(i, 153) { i := add(i, 1) } {
                 mstore(add(0x6000, shl(5, i)), shr(192, calldataload(add(proof.offset, add(55, shl(3, i))))))
@@ -101,31 +101,31 @@ contract T1VerifierYul {
             }
             // The composition at z.
             let s := 0xc000
-            mstore(s, shl(224, 0x842f2251)) mcopy(add(s, 4), 0x1060, 96)
+            mstore(s, shl(224, 0x842f2251)) mcopy(add(s, 4), 0x2e0, 96)
             part(mload(add(at, 128)), s, 100, 0x8800, 1344)
             mstore(s, shl(224, 0xbed610ed)) mcopy(add(s, 4), 0x6000, 4896) mcopy(add(s, 4900), 0x7400, 4896)
             mcopy(add(s, 9796), 0x8800, 1344)
             part(mload(add(at, 160)), s, 11140, 0x8e00, 768)
             part(mload(add(at, 192)), s, 11140, 0x9100, 768)
             mstore(s, shl(224, 0x7e01ba88)) mcopy(add(s, 4), 0x8e00, 1536) mcopy(add(s, 1540), 0x8800, 1344)
-            mcopy(add(s, 2884), 0x6000, 4896) mcopy(add(s, 7780), 0x7400, 4896) mcopy(add(s, 12676), 0x1000, 96)
+            mcopy(add(s, 2884), 0x6000, 4896) mcopy(add(s, 7780), 0x7400, 4896) mcopy(add(s, 12676), 0x280, 96)
             part(mload(add(at, 224)), s, 12772, 0x9400, 192)
             mstore(s, shl(224, 0x90e7397a)) mcopy(add(s, 4), 0x6000, 4896) mcopy(add(s, 4900), 0x7400, 4896)
-            calldatacopy(add(s, 9796), words, 2112) mcopy(add(s, 11908), 0x1000, 96)
+            calldatacopy(add(s, 9796), words, 2112) mcopy(add(s, 11908), 0x280, 96)
             mcopy(add(s, 12004), 0x9460, 96) calldatacopy(add(s, 12100), calldatasize(), 4032)
             for { let k := 0 } lt(k, 5) { k := add(k, 1) } {
                 part(mload(add(at, shl(5, add(8, k)))), s, 16132, 0x9500, 4128)
                 mcopy(add(s, 12100), 0x9500, 4032) mcopy(add(s, 12004), 0xa4c0, 96)
             }
-            mstore(s, shl(224, 0xe9957b1f)) mcopy(add(s, 4), 0x1060, 96)
+            mstore(s, shl(224, 0xe9957b1f)) mcopy(add(s, 4), 0x2e0, 96)
             part(mload(add(at, 416)), s, 100, 0xa600, 2112)
             part(mload(add(at, 448)), s, 100, 0xae40, 2112)
-            mstore(s, shl(224, 0xc5a41525)) mcopy(add(s, 4), 0x1060, 96) mcopy(add(s, 100), 0x6000, 4896)
+            mstore(s, shl(224, 0xc5a41525)) mcopy(add(s, 4), 0x2e0, 96) mcopy(add(s, 100), 0x6000, 4896)
             mcopy(add(s, 4996), 0x9400, 96) mcopy(add(s, 5092), 0x9500, 4032) mcopy(add(s, 9124), 0xa4c0, 96)
             mcopy(add(s, 9220), 0xa600, 4224)
             part(mload(add(at, 480)), s, 13444, 0xb700, 96)
             // H(z) = sum_j C_j(z) (z^4069)^j, by Horner from the last chunk.
-            let z0 := mload(0x1060) let z1 := mload(0x1080) let z2 := mload(0x10a0)
+            let z0 := mload(0x2e0) let z1 := mload(0x300) let z2 := mload(0x320)
             let w0 := 1 let w1 := 0 let w2 := 0
             for { let b := 12 } b { b := sub(b, 1) } {
                 w0, w1, w2 := mul3(w0, w1, w2, w0, w1, w2)

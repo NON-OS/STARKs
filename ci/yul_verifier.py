@@ -1,15 +1,16 @@
 # NONOS Operating System (AGPL-3.0-or-later)
 """The Solidity of ci/gen_yul_verifier.py ($-substituted).
 
-Memory, at fixed addresses: the transcript's draws at 0x1000 (alpha,
-z at 0x1060, gammas at 0x10c0, then the betas and the positions), the
-leaf offsets at 0x4000, the DEEP values at 0x5200, tz at 0x6000, tgz at
-0x7400, the periodic columns at 0x8800, the lanes at 0x8e00, acc and alpha^49
-at 0x9400, the row sets' sums and power at 0x9500, the inverses at 0xa600,
-H(z) at 0xb700; a call buffer at 0xc000. The proof's buffer, its bytes
-after the largest static head (DEEP's), serves the first four parts only,
-before anything at or above 0x6000 is written, so it starts at 0x6000:
-memory's quadratic cost is paid on its end, not on 0x10000 plus it."""
+Memory, at fixed addresses: Solidity's array of part addresses at 0x80;
+the first four parts' outputs packed after it, the transcript's draws at
+$r0 (alpha, z at $rz, gammas at $rg, then the betas and the positions), the
+leaf offsets at $r1, the DEEP values at $r2 and FRI's verdict at $r3; then
+the proof's buffer at $big, its bytes after the largest static head
+(DEEP's). The buffer serves those four parts only, before anything above it
+is written, and memory's quadratic cost is paid on its end. After them: tz
+at 0x6000, tgz at 0x7400, the periodic columns at 0x8800, the lanes at
+0x8e00, acc and alpha^49 at 0x9400, the row sets' sums and power at 0x9500,
+the inverses at 0xa600, H(z) at 0xb700, and a call buffer at 0xc000."""
 
 from string import Template
 
@@ -45,25 +46,25 @@ $load
                 c1 := mod(add(add(mul(a0, b1), mul(a1, b0)), shl(1, mul(a2, b2))), q)
                 c2 := mod(add(add(mul(a0, b2), mul(a1, b1)), mul(a2, b0)), q)
             }
-            let big := 0x6000
+            let big := $big
             let isz := add($data, proof.length)
             mstore(add(big, $len), proof.length)
             calldatacopy(add(big, $data), proof.offset, proof.length)
             // The transcript, the multiproofs, DEEP and FRI on the one buffer.
             mstore(big, shl(224, $s_replay)) mstore(add(big, 4), $ptr)
             calldatacopy(add(big, 36), words, 2112)
-            part(mload(at), big, isz, 0x1000, $nout)
+            part(mload(at), big, isz, $r0, $nout)
             mstore(big, shl(224, $s_check)) mstore(add(big, 4), $ptr)
             mcopy(add(big, 36), $posm, $qb)
-            part(mload(add(at, 32)), big, isz, 0x4000, $offb)
+            part(mload(add(at, 32)), big, isz, $r1, $offb)
             mstore(big, shl(224, $s_deep)) mstore(add(big, 4), $ptr)
-            mcopy(add(big, 36), 0x4000, $offb) mcopy(add(big, $hpos), $posm, $qb)
-            mcopy(add(big, $hz), 0x1060, 96) mcopy(add(big, $hgam), 0x10c0, $gamb)
-            part(mload(add(at, 64)), big, isz, 0x5200, $esb)
+            mcopy(add(big, 36), $r1, $offb) mcopy(add(big, $hpos), $posm, $qb)
+            mcopy(add(big, $hz), $rz, 96) mcopy(add(big, $hgam), $rg, $gamb)
+            part(mload(add(at, 64)), big, isz, $r2, $esb)
             mstore(big, shl(224, $s_fri)) mstore(add(big, 4), $ptr)
-            mcopy(add(big, $hz), 0x5200, $esb) mcopy(add(big, $hbet), $betm, $betb)
-            part(mload(add(at, 96)), big, isz, 0x5c00, 32)
-            if iszero(eq(mload(0x5c00), 1)) { revert(0, 0) }
+            mcopy(add(big, $hz), $r2, $esb) mcopy(add(big, $hbet), $betm, $betb)
+            part(mload(add(at, 96)), big, isz, $r3, 32)
+            if iszero(eq(mload($r3), 1)) { revert(0, 0) }
             // The claims at z and gz, which t1 DEEP checked canonical.
             for { let i := 0 } lt(i, 153) { i := add(i, 1) } {
                 mstore(add(0x6000, shl(5, i)), shr(192, calldataload(add(proof.offset, add(55, shl(3, i))))))
@@ -71,31 +72,31 @@ $load
             }
             // The composition at z.
             let s := 0xc000
-            mstore(s, shl(224, $s_periodic)) mcopy(add(s, 4), 0x1060, 96)
+            mstore(s, shl(224, $s_periodic)) mcopy(add(s, 4), $rz, 96)
             part(mload(add(at, 128)), s, 100, 0x8800, 1344)
             mstore(s, shl(224, $s_lane)) mcopy(add(s, 4), 0x6000, 4896) mcopy(add(s, 4900), 0x7400, 4896)
             mcopy(add(s, 9796), 0x8800, 1344)
             part(mload(add(at, 160)), s, 11140, 0x8e00, 768)
             part(mload(add(at, 192)), s, 11140, 0x9100, 768)
             mstore(s, shl(224, $s_transitions)) mcopy(add(s, 4), 0x8e00, 1536) mcopy(add(s, 1540), 0x8800, 1344)
-            mcopy(add(s, 2884), 0x6000, 4896) mcopy(add(s, 7780), 0x7400, 4896) mcopy(add(s, 12676), 0x1000, 96)
+            mcopy(add(s, 2884), 0x6000, 4896) mcopy(add(s, 7780), 0x7400, 4896) mcopy(add(s, 12676), $r0, 96)
             part(mload(add(at, 224)), s, 12772, 0x9400, 192)
             mstore(s, shl(224, $s_part)) mcopy(add(s, 4), 0x6000, 4896) mcopy(add(s, 4900), 0x7400, 4896)
-            calldatacopy(add(s, 9796), words, 2112) mcopy(add(s, 11908), 0x1000, 96)
+            calldatacopy(add(s, 9796), words, 2112) mcopy(add(s, 11908), $r0, 96)
             mcopy(add(s, 12004), 0x9460, 96) calldatacopy(add(s, 12100), calldatasize(), 4032)
             for { let k := 0 } lt(k, 5) { k := add(k, 1) } {
                 part(mload(add(at, shl(5, add(8, k)))), s, 16132, 0x9500, 4128)
                 mcopy(add(s, 12100), 0x9500, 4032) mcopy(add(s, 12004), 0xa4c0, 96)
             }
-            mstore(s, shl(224, $s_inverses)) mcopy(add(s, 4), 0x1060, 96)
+            mstore(s, shl(224, $s_inverses)) mcopy(add(s, 4), $rz, 96)
             part(mload(add(at, 416)), s, 100, 0xa600, 2112)
             part(mload(add(at, 448)), s, 100, 0xae40, 2112)
-            mstore(s, shl(224, $s_rest)) mcopy(add(s, 4), 0x1060, 96) mcopy(add(s, 100), 0x6000, 4896)
+            mstore(s, shl(224, $s_rest)) mcopy(add(s, 4), $rz, 96) mcopy(add(s, 100), 0x6000, 4896)
             mcopy(add(s, 4996), 0x9400, 96) mcopy(add(s, 5092), 0x9500, 4032) mcopy(add(s, 9124), 0xa4c0, 96)
             mcopy(add(s, 9220), 0xa600, 4224)
             part(mload(add(at, 480)), s, 13444, 0xb700, 96)
             // H(z) = sum_j C_j(z) (z^4069)^j, by Horner from the last chunk.
-            let z0 := mload(0x1060) let z1 := mload(0x1080) let z2 := mload(0x10a0)
+            let z0 := mload($rz) let z1 := mload($rz1) let z2 := mload($rz2)
             let w0 := 1 let w1 := 0 let w2 := 0
             for { let b := 12 } b { b := sub(b, 1) } {
                 w0, w1, w2 := mul3(w0, w1, w2, w0, w1, w2)

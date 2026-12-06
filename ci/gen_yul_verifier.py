@@ -45,8 +45,18 @@ def text():
     hpos = 36 + 32 * OFFS
     hz = hpos + 32 * Q
     ptr = hz + 96 + 96 * GAMMAS - 4
-    lay = dict(ptr=ptr, len=ptr + 4, data=ptr + 36, nout=32 * (6 + 3 * GAMMAS + 3 * FOLDS + Q),
-               posm=hex(0x1000 + 32 * (6 + 3 * GAMMAS + 3 * FOLDS)), betm=hex(0x1000 + 32 * (6 + 3 * GAMMAS)), qb=32 * Q, offb=32 * OFFS, hpos=hpos, hz=hz,
+    # The first four parts' outputs, packed past the array of part addresses
+    # (0x80, N words), and the proof's buffer after them.
+    nout = 32 * (6 + 3 * GAMMAS + 3 * FOLDS + Q)
+    r0 = 0x80 + 32 * N
+    r1 = r0 + nout
+    r2 = r1 + 32 * OFFS
+    r3 = r2 + 96 * Q
+    big = -(-(r3 + 32) // 256) * 256
+    assert big >= r3 + 32, "the buffer starts past the outputs it is built from"
+    lay = dict(ptr=ptr, len=ptr + 4, data=ptr + 36, nout=nout, r0=hex(r0), rz=hex(r0 + 96), rz1=hex(r0 + 128),
+               rz2=hex(r0 + 160), rg=hex(r0 + 192), r1=hex(r1), r2=hex(r2), r3=hex(r3), big=hex(big),
+               posm=hex(r0 + 32 * (6 + 3 * GAMMAS + 3 * FOLDS)), betm=hex(r0 + 32 * (6 + 3 * GAMMAS)), qb=32 * Q, offb=32 * OFFS, hpos=hpos, hz=hz,
                hgam=hz + 96, gamb=96 * GAMMAS, esb=96 * Q, hbet=hz + 96 * Q, betb=96 * FOLDS)
     return BODY.substitute(imm=imm, init=init, load=load, n=N, **lay, **{f"s_{k}": v for k, v in sel.items()})
 
