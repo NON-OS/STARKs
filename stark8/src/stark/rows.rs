@@ -73,8 +73,12 @@ pub fn commit<H: crate::hash::Hash>(
     let (n, b) = (d.n(), 1usize << d.log_blowup);
     // Each coset's leaves on its own, in parallel (`crate::par`).
     let cosets = crate::par::map(b, |j| {
-        let rows: Vec<Vec<Fp>> = (0..n)
-            .map(|k| salted(&salts.salt(tree, j + b * k), lde.row(j, k)))
+        let idx: Vec<usize> = (0..n).map(|k| j + b * k).collect();
+        let rows: Vec<Vec<Fp>> = salts
+            .salts(tree, &idx)
+            .iter()
+            .enumerate()
+            .map(|(k, s)| salted(s, lde.row(j, k)))
             .collect();
         H::leaves(&rows.iter().map(|r| r.as_slice()).collect::<Vec<_>>())
     });

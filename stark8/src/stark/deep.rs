@@ -128,6 +128,7 @@ pub fn over_l(c: &Claims, trace: &Lde, comp: &Lde, d: &Domains) -> Vec<Fp3> {
     let (n, bl) = (d.n(), 1usize << d.log_blowup);
     let w_l = Fp::root_of_unity(d.log_l());
     let prep = Prepared::new(c, trace.width);
+    let g = d.g();
     // Each coset on its own, in parallel (`crate::par`).
     let cosets = crate::par::map(bl, |j| {
         let sigma = SHIFT * w_l.pow(j as u64);
@@ -135,7 +136,7 @@ pub fn over_l(c: &Claims, trace: &Lde, comp: &Lde, d: &Domains) -> Vec<Fp3> {
         let mut x = sigma;
         for _ in 0..n {
             xs.push(x);
-            x = x * d.g();
+            x = x * g;
         }
         let iz = batch_inv3(
             &xs.iter()

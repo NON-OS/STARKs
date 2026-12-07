@@ -68,6 +68,8 @@ pub fn quotient<A: Air>(
     let nc = air.constraints();
     let (sets, rc) = (air.row_sets(), air.row_constraints());
     let nb = nc + rc.len();
+    let g = d.g();
+    let set_roots: Vec<Vec<Fp>> = sets.iter().map(|s| super::rowsets::roots(s, g)).collect();
     // Each coset on its own, in parallel (`crate::par`).
     let cosets = crate::par::map(e, |j| {
         let sigma = SHIFT * w_e.pow(j as u64);
@@ -89,23 +91,24 @@ pub fn quotient<A: Air>(
         let mut x = sigma;
         for _ in 0..n {
             xs.push(x);
-            x = x * d.g();
+            x = x * g;
         }
         let binv: Vec<Vec<Fp>> = rows
             .iter()
             .map(|&r| batch_inv(&xs.iter().map(|&x| x - r).collect::<Vec<_>>()))
             .collect();
-        let sinv: Vec<Vec<Fp>> = sets
+        let sinv: Vec<Vec<Fp>> = set_roots
             .iter()
-            .map(|s| {
+            .map(|r| {
                 batch_inv(
                     &xs.iter()
-                        .map(|&x| super::rowsets::vanishing(s, d.g(), x))
+                        .map(|&x| super::rowsets::vanishing_at(r, x))
                         .collect::<Vec<_>>(),
                 )
             })
             .collect();
         let (mut cur, mut nxt) = (vec![Fp::ZERO; trace.len()], vec![Fp::ZERO; trace.len()]);
+        let mut per_set = vec![Fp3::ZERO; sets.len()];
         let mut hj = Vec::with_capacity(n);
         for k in 0..n {
             cur.copy_from_slice(&ev[k * w..(k + 1) * w]);
@@ -116,14 +119,21 @@ pub fn quotient<A: Air>(
             }
             air.eval(&cur, &nxt, &pv, &mut out);
             let t = d.transition_parts(xs[k]).1 * zinv;
-            let mut acc = Fp3::ZERO;
+            // Σ α_c (v_c t) = t Σ α_c v_c, and the row rules by set:
+            // Σ_r α_r v_r / Z_{S_r} = Σ_S (Σ_{r in S} α_r v_r) / Z_S.
+            let mut tsum = Fp3::ZERO;
             for (c, &v) in out.iter().enumerate() {
-                acc = acc + alpha[c].scale(v * t);
+                tsum = tsum + alpha[c].scale(v);
             }
+            let mut acc = tsum.scale(t);
             if !rc.is_empty() {
                 air.eval_rows(&cur, &nxt, &pv, &mut rout);
+                per_set.iter_mut().for_each(|x| *x = Fp3::ZERO);
                 for (r, (&v, &set)) in rout.iter().zip(&rc).enumerate() {
-                    acc = acc + alpha[nc + r].scale(v * sinv[set][k]);
+                    per_set[set] = per_set[set] + alpha[nc + r].scale(v);
+                }
+                for (set, sum) in per_set.iter().enumerate() {
+                    acc = acc + sum.scale(sinv[set][k]);
                 }
             }
             for (bi, b) in bounds.iter().enumerate() {

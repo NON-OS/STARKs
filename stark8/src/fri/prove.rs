@@ -59,8 +59,12 @@ pub fn prove_with<H: Hash>(
         let id = FRI + l as u8;
         // Leaves in runs of 4096, the runs in parallel (`crate::par`).
         let leaves = crate::par::map(m.div_ceil(4096), |r| {
-            let rows: Vec<Vec<Fp>> = (r * 4096..((r + 1) * 4096).min(m))
-                .map(|i| salted(&salts.salt(id, i), &leaf_row(&gather(&layer, i))))
+            let idx: Vec<usize> = (r * 4096..((r + 1) * 4096).min(m)).collect();
+            let rows: Vec<Vec<Fp>> = salts
+                .salts(id, &idx)
+                .iter()
+                .zip(&idx)
+                .map(|(s, &i)| salted(s, &leaf_row(&gather(&layer, i))))
                 .collect();
             H::leaves(&rows.iter().map(|r| r.as_slice()).collect::<Vec<_>>())
         })
