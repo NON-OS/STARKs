@@ -29,24 +29,24 @@
 #   13 T1Inverses2
 #   14 T1Rest
 PART_HASH: constant(bytes32[15]) = [
-    0x89e79b36cd74848e4056c5d9bb9a6edd626a7d60f3c55daac7621ff7c3abd070,
+    0x37e7413ad3443f414d5ed3a73690fe8fedc975199a015064100f4a86b2dcdcb6,
     0x6852dbae1f620e86f92ee2b7490b315a51cb7f9699e53cbdca3886c9b6c1ea7f,
-    0x89e79b36cd74848e4056c5d9bb9a6edd626a7d60f3c55daac7621ff7c3abd070,
+    0x37e7413ad3443f414d5ed3a73690fe8fedc975199a015064100f4a86b2dcdcb6,
     0xb5c2f61347336460fa62c1325f54d1800e863bf067ffb3dcf5cbcea881b73e08,
     0x95f48d9125c64bbc230e415e9848532246c5d8417a42a7ff9eb8537a3a977c5e,
     0x8ecd48dce0d372f4e18c2147f1f60094cd5ddd270555b392ca0b327f26cebeb3,
     0x1acaa8497f129614f11ffee37f9593dca7d15289980e08ddbdbd2336336bfcd7,
     0x1df09f8b634da9c9520065d931140845aa9825ef1e8c4f79ad57246b12e920eb,
-    0x442ed6955fef91214dd03274ec5afcce82df38265e1db62353d2ebc85f2c0fef,
-    0x6865f34d73927aaa57c2892e52996a9da9107d7618b090d0c05f05063e339be9,
-    0x4d1f77f6131ea22f7cf72f31e9deb785368399b1ec7d2a68828fd83d04a550ab,
-    0x67d0d3a8c47968ba8430f15badb3c9047bf55ed5de60547fe40aa5a604d6a05a,
-    0x6c74c6c73fd77db67fbf97d2a3df89496151d1edde0c0a23906acef940c13481,
-    0xdb3b319376ebdf39694f129565f2bbaccd8449a46c44eba274d3b593c2c692c5,
-    0x35fe59cc383ed9f2696a4d56a6c0bafb3e8ea5c1741d24f35e5648e42064e30c,
+    0x56fac6cca6f129f5f35a6c384e7407509a228195e70cc293879b2e08d625120a,
+    0x9b1d4fd0ebbe877e663489a97d14765bec403d42234bdce58d8f837d88345273,
+    0x03381536723ade6b2ef7c57a9dd6f63582a373ab511720f92a88429ba67cf579,
+    0xce6fd650296a7f8bb858a83cd4c2237ecfc218c6afb143eaddd0cb3f56efc221,
+    0x70bb2afe28ef639d63719994313be63178b8496ab27a82ab0a6bf934a0adc4e4,
+    0x52054eb843133388487811dd91e79ab3e70a24fdba8bf20400cb8f3105687f6b,
+    0xe3cb5be846d7410222d5775521d50119bddc3aa2646fdb297c2e36a302dce523,
 ]
 # The verifier's runtime code hash with its 15 part addresses zeroed.
-VERIFIER_HASH: constant(bytes32) = 0xa9aad03f7f51020aac56bf1492fb35c27b7bea43ba4ed5031c0cdcb8dc0fb7f3
+VERIFIER_HASH: constant(bytes32) = 0xbd57b97f826da6d61827e8aa6631d1e823451c61222eeed79be826f54b9745e0
 SIZE: constant(uint256) = 6217
 
 VERIFIER: public(immutable(address))
@@ -79,6 +79,6 @@ def __init__(verifier: address, parts: address[15]):
 
 @external
 @view
-def verify(proof: Bytes[70000], words: uint256[66]) -> bool:
-    out: Bytes[32] = raw_call(VERIFIER, abi_encode(proof, words, method_id=method_id("verify(bytes,uint256[66])")), max_outsize=32, is_static_call=True)
+def verify(proof: Bytes[70000], words: uint256[80]) -> bool:
+    out: Bytes[32] = raw_call(VERIFIER, abi_encode(proof, words, method_id=method_id("verify(bytes,uint256[80])")), max_outsize=32, is_static_call=True)
     return len(out) == 32 and convert(out, bytes32) == convert(1, bytes32)

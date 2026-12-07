@@ -42,7 +42,7 @@ contract T1VerifierYul {
         P14 = parts[14];
     }
 
-    function verify(bytes calldata proof, uint256[66] calldata words) external view returns (bool) {
+    function verify(bytes calldata proof, uint256[80] calldata words) external view returns (bool) {
         address[15] memory at;
         at[0] = P0;
         at[1] = P1;
@@ -77,8 +77,8 @@ contract T1VerifierYul {
             mstore(add(big, 10020), proof.length)
             calldatacopy(add(big, 10052), proof.offset, proof.length)
             // The transcript, the multiproofs, DEEP and FRI on the one buffer.
-            mstore(big, shl(224, 0x79f25774)) mstore(add(big, 4), 10016)
-            calldatacopy(add(big, 36), words, 2112)
+            mstore(big, shl(224, 0x88eee061)) mstore(add(big, 4), 10016)
+            calldatacopy(add(big, 36), words, 2560)
             part(mload(at), big, isz, 0x260, 6944)
             mstore(big, shl(224, 0x53268e73)) mstore(add(big, 4), 10016)
             mcopy(add(big, 36), 0x1a60, 800)
@@ -259,20 +259,20 @@ contract T1VerifierYul {
             mstore(s, shl(224, 0x7e01ba88)) mcopy(add(s, 4), 0x8e00, 1536) mcopy(add(s, 1540), 0x8800, 1344)
             mcopy(add(s, 2884), 0x6000, 4896) mcopy(add(s, 7780), 0x7400, 4896) mcopy(add(s, 12676), 0x260, 96)
             part(mload(add(at, 224)), s, 12772, 0x9400, 192)
-            mstore(s, shl(224, 0x90e7397a)) mcopy(add(s, 4), 0x6000, 4896) mcopy(add(s, 4900), 0x7400, 4896)
-            calldatacopy(add(s, 9796), words, 2112) mcopy(add(s, 11908), 0x260, 96)
-            mcopy(add(s, 12004), 0x9460, 96) calldatacopy(add(s, 12100), calldatasize(), 4032)
+            mstore(s, shl(224, 0xdbb38009)) mcopy(add(s, 4), 0x6000, 4896) mcopy(add(s, 4900), 0x7400, 4896)
+            calldatacopy(add(s, 9796), words, 2560) mcopy(add(s, 12356), 0x260, 96)
+            mcopy(add(s, 12452), 0x9460, 96) calldatacopy(add(s, 12548), calldatasize(), 4224)
             for { let k := 0 } lt(k, 4) { k := add(k, 1) } {
-                part(mload(add(at, shl(5, add(8, k)))), s, 16132, 0x9500, 4128)
-                mcopy(add(s, 12100), 0x9500, 4032) mcopy(add(s, 12004), 0xa4c0, 96)
+                part(mload(add(at, shl(5, add(8, k)))), s, 16772, 0x9500, 4320)
+                mcopy(add(s, 12548), 0x9500, 4224) mcopy(add(s, 12452), 0xa580, 96)
             }
             mstore(s, shl(224, 0xe9957b1f)) mcopy(add(s, 4), 0x2c0, 96)
-            part(mload(add(at, 384)), s, 100, 0xa600, 2112)
-            part(mload(add(at, 416)), s, 100, 0xae40, 2112)
-            mstore(s, shl(224, 0xc5a41525)) mcopy(add(s, 4), 0x2c0, 96) mcopy(add(s, 100), 0x6000, 4896)
-            mcopy(add(s, 4996), 0x9400, 96) mcopy(add(s, 5092), 0x9500, 4032) mcopy(add(s, 9124), 0xa4c0, 96)
-            mcopy(add(s, 9220), 0xa600, 4224)
-            part(mload(add(at, 448)), s, 13444, 0xb700, 96)
+            part(mload(add(at, 384)), s, 100, 0xa600, 2208)
+            part(mload(add(at, 416)), s, 100, 0xaea0, 2208)
+            mstore(s, shl(224, 0xf4805e12)) mcopy(add(s, 4), 0x2c0, 96) mcopy(add(s, 100), 0x6000, 4896)
+            mcopy(add(s, 4996), 0x9400, 96) mcopy(add(s, 5092), 0x9500, 4224) mcopy(add(s, 9316), 0xa580, 96)
+            mcopy(add(s, 9412), 0xa600, 4416)
+            part(mload(add(at, 448)), s, 13828, 0xb760, 96)
             // H(z) = sum_j C_j(z) (z^stride)^j, by Horner from the last chunk.
             let z0 := mload(0x2c0) let z1 := mload(0x2e0) let z2 := mload(0x300)
             let w0 := z0 let w1 := z1 let w2 := z2
@@ -311,7 +311,7 @@ contract T1VerifierYul {
             c0 := addmod(c0, shr(192, calldataload(add(proof.offset, 2527))), 0xFFFFFFFF00000001) c1 := addmod(c1, shr(192, calldataload(add(proof.offset, 2535))), 0xFFFFFFFF00000001) c2 := addmod(c2, shr(192, calldataload(add(proof.offset, 2543))), 0xFFFFFFFF00000001)
             c0, c1, c2 := mul3(c0, c1, c2, w0, w1, w2)
             c0 := addmod(c0, shr(192, calldataload(add(proof.offset, 2503))), 0xFFFFFFFF00000001) c1 := addmod(c1, shr(192, calldataload(add(proof.offset, 2511))), 0xFFFFFFFF00000001) c2 := addmod(c2, shr(192, calldataload(add(proof.offset, 2519))), 0xFFFFFFFF00000001)
-            if iszero(and(and(eq(c0, mload(0xb700)), eq(c1, mload(0xb720))), eq(c2, mload(0xb740)))) { revert(0, 0) }
+            if iszero(and(and(eq(c0, mload(0xb760)), eq(c1, mload(0xb780))), eq(c2, mload(0xb7a0)))) { revert(0, 0) }
         }
         return true;
     }

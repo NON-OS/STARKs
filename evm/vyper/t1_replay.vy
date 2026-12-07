@@ -5,8 +5,8 @@
 @title The T1 transfer verifier's transcript
 @notice Replays a compact proof's Keccak transcript (stark8/src/transcript.rs)
         from its head, as ref/transcript.py describes it, the grinds checked.
-        Refuses words at or above p and amounts at or above 2^61, as
-        TransferAir::new does.
+        Refuses words at or above p, amounts at or above 2^61 and asset
+        limbs past their widths, as TransferAir::new does.
 """
 
 import f3
@@ -59,24 +59,26 @@ def pow2k(x: uint256[3], k: uint256) -> uint256[3]:
 
 @internal
 @pure
-def statement(words: uint256[66]) -> Bytes[544]:
-    for i: uint256 in range(66):
+def statement(words: uint256[C.WORDS]) -> Bytes[659]:
+    for i: uint256 in range(C.WORDS):
         assert words[i] < P, "words"
-    for i: uint256 in range(44, 48):
+    for i: uint256 in range(C.FEE_AT, C.FEE_AT + 4):
         assert words[i] < LIMIT, "amount"
-    c: uint256[17] = empty(uint256[17])
-    for i: uint256 in range(66):
+    # The asset's limbs: an address has one encoding.
+    assert words[C.ASSET_AT] < 1 << 56 and words[C.ASSET_AT + 1] < 1 << 56 and words[C.ASSET_AT + 2] < 1 << 48, "asset"
+    c: uint256[20] = empty(uint256[20])
+    for i: uint256 in range(C.WORDS):
         c[i // 4] |= words[i] << (192 - 64 * (i % 4))
-    b: bytes32[17] = empty(bytes32[17])
-    for i: uint256 in range(17):
+    b: bytes32[20] = empty(bytes32[20])
+    for i: uint256 in range(20):
         b[i] = convert(c[i], bytes32)
-    return concat(b"NONOS-TRANSFER-8", b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7], b[8], b[9],
-                  b[10], b[11], b[12], b[13], b[14], b[15], slice(b[16], 0, 16))
+    return concat(b"NONOS-TRANSFER-8-V4", b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7], b[8], b[9],
+                  b[10], b[11], b[12], b[13], b[14], b[15], b[16], b[17], b[18], b[19])
 
 
 @external
 @view
-def replay(proof: Bytes[C.AT_OPENINGS], words: uint256[66]) -> (uint256[3], uint256[3], uint256[3 * C.GAMMAS], uint256[3 * C.FOLDS], uint256[C.QUERIES]):
+def replay(proof: Bytes[C.AT_OPENINGS], words: uint256[C.WORDS]) -> (uint256[3], uint256[3], uint256[3 * C.GAMMAS], uint256[3 * C.FOLDS], uint256[C.QUERIES]):
     """alpha, z, the gammas, the betas and layer 0's query positions, from
     the proof's head: everything before the openings."""
     assert len(proof) == C.AT_OPENINGS and slice(proof, 0, 5) == b"NOX8\x02", "header"

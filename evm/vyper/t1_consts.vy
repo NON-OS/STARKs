@@ -10,7 +10,7 @@
 
 PREFIX: constant(bytes32) = 0x570d89f5cdf407c4104836ca08fe3bd4196531b7373be3140b7d5e94fa548b5b
 PERIODIC_DIGEST: constant(bytes32) = 0xa79c920ecced3373c6505326ad64388ac6849ebb20717de96778ea72348760f2
-ROWSETS_DIGEST: constant(bytes32) = 0x3bf9775768b05c8b7cf9b7b0f38c9b6ffc049b8e43a01906022296d414161975
+ROWSETS_DIGEST: constant(bytes32) = 0xf3ea33581220f1afb9a8e8886ae48f7cd4b85a06039ce01898131a8fc9f8e589
 SHIFT_INV: constant(uint256) = 2635249152773512046
 DIG: constant(uint256) = 25
 WIDTH: constant(uint256) = 51
@@ -20,10 +20,17 @@ LOG_L: constant(uint256) = 18
 FOLDS: constant(uint256) = 2
 LAST: constant(uint256) = 64
 LOG_ARITY: constant(uint256) = 1
+WORDS: constant(uint256) = 80
+SETS: constant(uint256) = 44
+RULES: constant(uint256) = 242
+FEE_AT: constant(uint256) = 44
+ASSET_AT: constant(uint256) = 48
 QUERY_GRIND: constant(uint256) = 26
 COMMIT_GRIND: constant(uint256) = 20
 DEEP_GRIND: constant(uint256) = 20
 GAMMAS: constant(uint256) = 60
+INV1: constant(uint256) = 69
+INV2: constant(uint256) = 69
 STRIDE: constant(uint256) = 4070
 AT_ROOTS: constant(uint256) = 5
 AT_TRACE_Z: constant(uint256) = 55
