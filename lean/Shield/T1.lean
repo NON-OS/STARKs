@@ -112,4 +112,37 @@ theorem chained_in_eight_it_would_not :
 theorem delta_deep_round : (2 * 129 ^ 7 * 2 ^ 39 * sHi) * 2 ^ 124 < S * 3 * p ^ 3 * 2 ^ 20 := by
   decide
 
+/-! **The set itself.** The parameters the bound above is written for, named
+so that the prover and every verifier can be held to them:
+`t1lab/tests/lean_set.rs` reads these definitions and requires them to equal
+`stark8::stark::T1` and the shape of the T1 transfer (`air8::shield`). Lean is
+the source of the set and of its proven bits; the verifiers carry it. -/
+
+def logBlowup : Nat := 7
+def queries : Nat := 23
+def finalLog : Nat := 6
+def logRows : Nat := 11
+def maxDegree : Nat := 8
+def logDomain : Nat := 18
+def folds : Nat := 2
+def transitions : Nat := 49
+def rowRules : Nat := 251
+def boundaries : Nat := 1
+
+/-- Each constant of the summed error comes from the set: the domain is the
+rows at the rate; `1024 √2` is `2^((7 - 1) / 2 + 7)` with the `√2` the odd rate
+leaves; `2^241 √2` is `(1024 √2)^23`; the line term `2^39 √2` is
+`N^2 ρ^(-3/2) / 2^7`; out of domain is degree `8 · 2^11`; composition counts
+every rule; and the folds carry `7 ε` each. -/
+theorem the_constants_are_the_set :
+    logDomain = logRows + logBlowup ∧
+      logBlowup % 2 = 1 ∧ queries % 2 = 1 ∧
+      2 ^ ((logBlowup - 1) / 2 + 7) = 1024 ∧
+      10 * queries + queries / 2 = 241 ∧
+      2 * logDomain + (3 * logBlowup - 1) / 2 - 7 = 39 ∧
+      maxDegree * 2 ^ logRows = 2 ^ 14 ∧
+      transitions + rowRules + boundaries = 301 ∧
+      7 * folds = 14 := by
+  decide
+
 end Shield.T1

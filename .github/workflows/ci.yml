@@ -268,6 +268,9 @@ jobs:
         with:
           node-version: "22"
       - run: pip install -r evm/requirements.txt
+      # Lean is the source of the set: T1 and the transfer shape must equal
+      # what lean/Shield/T1.lean sums its proven bits for.
+      - run: cargo test --release -p t1lab --test lean_set
       - run: cargo build --release -p t1lab --bin t1_verify_dir
       - run: cargo build --profile wallet -p nox_verify_wasm --target wasm32-unknown-unknown
       # The pinned T1 proof and 72 forgeries through the Rust verifier, the
