@@ -150,7 +150,11 @@ impl Program {
         p
     }
 
-    fn intern(&mut self, e: &E, seen: &mut alloc::collections::BTreeMap<(u8, u64, u64), u32>) -> u32 {
+    fn intern(
+        &mut self,
+        e: &E,
+        seen: &mut alloc::collections::BTreeMap<(u8, u64, u64), u32>,
+    ) -> u32 {
         let (key, op) = match e {
             E::C(v) => ((0, *v, 0), Op::C(*v)),
             E::Cur(i) => ((1, *i as u64, 0), Op::Cur(*i as u32)),
