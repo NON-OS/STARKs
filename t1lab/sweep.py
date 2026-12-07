@@ -1,5 +1,5 @@
 # NONOS Operating System (AGPL-3.0-or-later)
-"""The proof-bytes sweep (docs/29): for each rate 2^-3 to 2^-6, query grind
+"""The proof-bytes sweep (docs/03, section 3.5): for each rate 2^-3 to 2^-6, query grind
 20, 24, 26, 28 and 32, final degree 2^3 and 2^6, and digest width 25 and 32
 bytes, the fewest queries that give 100 summed bits (t1_plan), and the
 transfer proved at that set (t1_row, compact wire, four threads).
@@ -8,7 +8,7 @@ transfer proved at that set (t1_row, compact wire, four threads).
 
 Per point: proof bytes, the EIP-7623 floor of the verify call, the Yul
 verifier's execution gas E as modelled from the T1 verifier's measured
-per-unit costs (docs/28), the call's total, the prover's expected time on
+per-unit costs (docs/06), the call's total, the prover's expected time on
 four threads and its peak memory. A proof's bytes do not depend on its
 grinds, so each point is proved with grinds of 0 and its grinding time
 added at the measured Keccak rate; the bits are the planner's at the real
@@ -19,12 +19,12 @@ import os
 import subprocess
 import sys
 
-RATE = 4 * 2.64e6          # Keccak calls a second on four threads (docs/25)
+RATE = 4 * 2.64e6          # Keccak calls a second on four threads (docs/07)
 LOG_T = 12                 # the transfer's trace, 2^12 rows
 HEAD_ZEROS = 1909          # zero bytes of the call around the proof and its padding (spec/t1)
 HEAD_BYTES = 2180          # selector, offset, the 66 words, the length
 
-# The T1 verifier's measured costs (docs/28, at 26 queries, 2 folds, 64
+# The T1 verifier's measured costs (docs/06, at 26 queries, 2 folds, 64
 # coefficients, 1,253 Merkle Keccak calls, 58,410 proof bytes).
 FIXED = 29_401 + 324_799 + 36_006 + 50_193   # transcript, composition, claims, calls
 PER_HASH = 409_230 / 1_253                    # a multiproof's work a Keccak call
