@@ -239,6 +239,20 @@ jobs:
           cargo +nightly fuzz run decode8c -- -max_total_time=60
           cargo +nightly fuzz run mutate8 -- -max_total_time=60
 
+  redteam:
+    name: the red team against the pinned T1 proof
+    needs: hygiene
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo build --release -p t1lab --features parallel --bin redteam
+      # Every bit of spec/t1/proof.bin flipped alone, then each forgery
+      # family; the job fails on any forgery the verifier accepts. Every
+      # push to main runs it, so every pin change does.
+      - run: target/release/redteam bitflip spec/t1/proof.bin spec/t1/words.json
+      - run: target/release/redteam families
+
   evm:
     name: on-chain verifier on a local EVM
     needs: hygiene
