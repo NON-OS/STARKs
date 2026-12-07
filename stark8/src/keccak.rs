@@ -418,6 +418,53 @@ impl Keccak {
     }
 }
 
+/// Keccak-256 of each message, eight equal-length messages a permutation
+/// (`permute_many`); a last group short of eight, or of unequal lengths,
+/// one at a time.
+pub fn keccak256_many(msgs: &[&[u8]]) -> alloc::vec::Vec<[u8; 32]> {
+    let mut out = alloc::vec::Vec::with_capacity(msgs.len());
+    for group in msgs.chunks(WAYS) {
+        let len = group[0].len();
+        if group.len() < WAYS || group.iter().any(|m| m.len() != len) {
+            out.extend(group.iter().map(|m| keccak256(m)));
+            continue;
+        }
+        let mut s = [[0u64; WAYS]; 25];
+        let mut off = 0;
+        // Whole blocks, then the last partial block with its padding.
+        while len - off >= RATE {
+            for (j, m) in group.iter().enumerate() {
+                for i in 0..RATE / 8 {
+                    let w = &m[off + 8 * i..off + 8 * i + 8];
+                    s[i][j] ^= u64::from_le_bytes([w[0], w[1], w[2], w[3], w[4], w[5], w[6], w[7]]);
+                }
+            }
+            permute_many(&mut s);
+            off += RATE;
+        }
+        let rest = len - off;
+        for (j, m) in group.iter().enumerate() {
+            let mut block = [0u8; RATE];
+            block[..rest].copy_from_slice(&m[off..]);
+            block[rest] ^= 0x01;
+            block[RATE - 1] ^= 0x80;
+            for i in 0..RATE / 8 {
+                let w = &block[8 * i..8 * i + 8];
+                s[i][j] ^= u64::from_le_bytes([w[0], w[1], w[2], w[3], w[4], w[5], w[6], w[7]]);
+            }
+        }
+        permute_many(&mut s);
+        for j in 0..WAYS {
+            let mut d = [0u8; 32];
+            for i in 0..4 {
+                d[8 * i..8 * i + 8].copy_from_slice(&s[i][j].to_le_bytes());
+            }
+            out.push(d);
+        }
+    }
+    out
+}
+
 /// Keccak-256 of `data`.
 pub fn keccak256(data: &[u8]) -> [u8; 32] {
     let mut k = Keccak::default();

@@ -47,7 +47,7 @@ pub fn commit(c: &[Fp3], p: &Params, i: usize, salts: &Salts) -> Word {
         .collect();
     Word {
         fibers,
-        tree: Tree::new_with(digests, 1, Keccak25::node),
+        tree: Tree::new_with(digests, 1, Keccak25::nodes),
     }
 }
 

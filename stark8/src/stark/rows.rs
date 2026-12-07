@@ -73,9 +73,10 @@ pub fn commit<H: crate::hash::Hash>(
     let (n, b) = (d.n(), 1usize << d.log_blowup);
     // Each coset's leaves on its own, in parallel (`crate::par`).
     let cosets = crate::par::map(b, |j| {
-        (0..n)
-            .map(|k| H::leaf(&salted(&salts.salt(tree, j + b * k), lde.row(j, k))))
-            .collect::<Vec<_>>()
+        let rows: Vec<Vec<Fp>> = (0..n)
+            .map(|k| salted(&salts.salt(tree, j + b * k), lde.row(j, k)))
+            .collect();
+        H::leaves(&rows.iter().map(|r| r.as_slice()).collect::<Vec<_>>())
     });
     let mut leaves = vec![[0u8; 32]; n * b];
     for (j, c) in cosets.into_iter().enumerate() {
@@ -83,7 +84,7 @@ pub fn commit<H: crate::hash::Hash>(
             leaves[j + b * k] = leaf;
         }
     }
-    Tree::new_with(leaves, log_arity, H::node)
+    Tree::new_with(leaves, log_arity, H::nodes)
 }
 
 /// One opened row: the values and the path, at a query's position in L.
