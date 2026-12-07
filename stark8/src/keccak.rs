@@ -479,6 +479,54 @@ pub fn keccak256_many(msgs: &[&[u8]]) -> alloc::vec::Vec<[u8; 32]> {
     out
 }
 
+/// Keccak-256 of `count` messages of `words` 8-byte words each, word w of
+/// message m given as the lane it is absorbed as (`lane(m, w)`, its bytes
+/// little-endian), eight messages a permutation; a last group short of eight
+/// one at a time. No message is laid out in memory.
+pub fn keccak256_lanes_many(
+    count: usize,
+    words: usize,
+    lane: impl Fn(usize, usize) -> u64,
+) -> alloc::vec::Vec<[u8; 32]> {
+    const R: usize = RATE / 8;
+    let mut out = alloc::vec::Vec::with_capacity(count);
+    let full = count / WAYS * WAYS;
+    for base in (0..full).step_by(WAYS) {
+        let mut s = [[0u64; WAYS]; 25];
+        let mut w = 0;
+        while words - w >= R {
+            for (i, row) in s.iter_mut().take(R).enumerate() {
+                for (j, x) in row.iter_mut().enumerate() {
+                    *x ^= lane(base + j, w + i);
+                }
+            }
+            permute_many(&mut s);
+            w += R;
+        }
+        let rest = words - w;
+        for (i, row) in s.iter_mut().take(rest).enumerate() {
+            for (j, x) in row.iter_mut().enumerate() {
+                *x ^= lane(base + j, w + i);
+            }
+        }
+        s[rest] = core::array::from_fn(|j| s[rest][j] ^ 0x01);
+        s[R - 1] = core::array::from_fn(|j| s[R - 1][j] ^ (0x80u64 << 56));
+        permute_many(&mut s);
+        for j in 0..WAYS {
+            let mut d = [0u8; 32];
+            for i in 0..4 {
+                d[8 * i..8 * i + 8].copy_from_slice(&s[i][j].to_le_bytes());
+            }
+            out.push(d);
+        }
+    }
+    for m in full..count {
+        let bytes: alloc::vec::Vec<u8> = (0..words).flat_map(|w| lane(m, w).to_le_bytes()).collect();
+        out.push(keccak256(&bytes));
+    }
+    out
+}
+
 /// Keccak-256 of `data`.
 pub fn keccak256(data: &[u8]) -> [u8; 32] {
     let mut k = Keccak::default();
