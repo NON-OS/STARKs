@@ -6,4 +6,4 @@ Soundness: 100.69 summed bits (Johnson radius, BCIKS20), every grind one nonce a
 
 | bytes | keccak256 |
 |---|---|
-| 61282 | `878a37616c211eeaf6e51bad0de6283e6899342c6f0b55f679d193c8947bfe71` |
+| 60032 | `130698d78dda28c6ade4c361bc4c97b96d947f9915ea6db3e148adbac782152f` |

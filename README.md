@@ -40,10 +40,10 @@ One named assumption, on DEEP's extra challenge, is the first item to audit
 
 | | |
 |---|---:|
-| verify one transfer on chain, Yul (E 1,624,835) | 2,637,303 gas |
-| the same in Vyper (E 3,209,699) | 4,222,167 gas |
-| the calldata floor of any verifier of this proof | 2,499,670 gas |
-| proof | 61,282 bytes |
+| verify one transfer on chain, Yul (E 1,601,071) | 2,593,095 gas |
+| the same in Vyper (E 3,164,321) | 4,156,345 gas |
+| the calldata floor of any verifier of this proof | 2,448,560 gas |
+| proof | 60,032 bytes |
 | prover over 100 statements, median and 99th percentile: one thread; four | 5.24 s, 6.99 s; 1.58 s, 1.96 s |
 
 `python3 evm/measure_t1.py target/release/emit_t1_transfer` and `target/release/t1_grind_times

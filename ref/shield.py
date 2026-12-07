@@ -41,14 +41,16 @@ def pk(nk_):
 
 
 def tag(pk_, r):
-    """A note's owner tag: four lanes, r fresh for each note."""
-    return sponge(T, list(pk_) + list(r))
+    """A note's owner tag, compress(pk, [r0, r1, r2, T]): four lanes, r three
+    lanes fresh for each note."""
+    return compress(list(pk_), list(r) + [T])
 
 
 def cm(t, v, asset):
-    """asset: the address's three limbs (56, 56, 48 bits, low first), zero
-    for ETH."""
-    return sponge(CM, list(t) + [v] + list(asset))
+    """compress(t, [v, a0, a1, a2 + CM 2^48]); asset: the address's three
+    limbs (56, 56, 48 bits, low first), zero for ETH."""
+    a0, a1, a2 = asset
+    return compress(list(t), [v, a0, a1, a2 + (CM << 48)])
 
 
 def nf(nk_, cm_, pos):

@@ -24,7 +24,7 @@ The transfer verified on chain (`spec/t1`): 2^12 rows at rate 2^-6, a 2^18 domai
 
 | round | bits |
 |---|---:|
-| composition, 292 constraints | 183.8 |
+| composition, 295 constraints | 183.8 |
 | out of domain, degree 8 · 2^12 | 177.0 |
 | DEEP, two lines after 20 bits | 125.5 |
 | each of 2 folds after 20 bits | 123.7 |

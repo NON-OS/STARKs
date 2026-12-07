@@ -57,15 +57,20 @@ def limbs(words, transfer):
     return [c(words[ASSET + i] if transfer else 0) for i in range(3)]
 
 
+def cm_input(t, v, words, transfer):
+    """compress(t || v, a0, a1, a2 + CM 2^48): the top limb under the tag."""
+    a0, a1, a2 = limbs(words, transfer)
+    return t + [v, a0, a1, add(a2, c(TAG["cm"] << ASSET_BITS[2]))]
+
+
 def spend(r, lane, words):
     start(r, lane, NK_BLOCK, c(TAG["nk"]), 4, [wit(lane, i) for i in range(4)])
     output_is(r, lane, NK_BLOCK, reg4(NK))
     start(r, lane, PK_BLOCK, c(TAG["pk"]), 4, [out(lane, i) for i in range(4)])
-    start(r, lane, T_BLOCK, c(TAG["t"]), 8, [out(lane, i) for i in range(4)])
-    absorb(r, lane, T_BLOCK + 1, [wit(lane, i) for i in range(4)])
-    start(r, lane, CM_BLOCK, c(TAG["cm"]), 8, [out(lane, i) for i in range(4)])
-    absorb(r, lane, CM_BLOCK + 1, [cur(V + lane)] + limbs(words, lane == 0))
-    output_is(r, lane, CM_BLOCK + 1, reg4(CMI[lane]))
+    put(r, lane, T_BLOCK, [out(lane, i) for i in range(4)] + [wit(lane, i) for i in range(3)]
+        + [c(TAG["t"])])
+    put(r, lane, CM_BLOCK, cm_input([out(lane, i) for i in range(4)], cur(V + lane), words, lane == 0))
+    output_is(r, lane, CM_BLOCK, reg4(CMI[lane]))
     for l in range(DEPTH):
         level(r, lane, PATH_BLOCK + l, [out(lane, i) for i in range(4)], lane)
         accumulate(r, PATH_BLOCK + l, lane, l == 0)
@@ -82,9 +87,8 @@ def spend(r, lane, words):
 
 
 def commit(r, lane, blk, j, words):
-    start(r, lane, blk, c(TAG["cm"]), 8, [wit(lane, i) for i in range(4)])
-    absorb(r, lane, blk + 1, [cur(V + 2 + j)] + limbs(words, j < 2))
-    output_is(r, lane, blk + 1, digest(words, CMW[j]))
+    put(r, lane, blk, cm_input([wit(lane, i) for i in range(4)], cur(V + 2 + j), words, j < 2))
+    output_is(r, lane, blk, digest(words, CMW[j]))
 
 
 def insert(r, words):
