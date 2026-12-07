@@ -6,6 +6,7 @@ constraints of any degree, round constants and selectors as periodic columns.
 | path | statement |
 |---|---|
 | `shield/` | the transfer: notes, keys, nullifiers, the pool tree, value balance; 66 public words |
+| `shield4/` | the v4 transfer (docs/30): queued public pays, owner tags of four lanes, the asset in three limbs; 80 public words |
 | `attest/` | the attestation of a measured image (kernel, capsule, bootloader slots); nine words |
 | `p2/` | the Poseidon2 permutation and Merkle paths as rows |
 | `poseidon.rs` | the attestation AIR's Poseidon |
