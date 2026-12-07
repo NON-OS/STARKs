@@ -1,7 +1,7 @@
 # NONOS Operating System (AGPL-3.0-or-later)
 """A sorting network in Vyper: Batcher's odd-even merge sort on 32 slots, as
 compare-exchanges on scalar locals, for the T1 verifier's query keys (the
-six spare slots hold the largest key, so they sort last).
+slots past the query count hold the largest key, so they sort last).
 
     python3 ci/gen_vyper_sort.py [--check]
 

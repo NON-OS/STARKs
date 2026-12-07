@@ -28,13 +28,13 @@ N18: constant(uint256) = 262144
 
 @external
 @view
-def rows(trace: Bytes[11032], comp: Bytes[6040], offs: uint256[108], gammas: uint256[180]) -> uint256[234]:
-    out: uint256[234] = empty(uint256[234])
-    for k: uint256 in range(26):
+def rows(trace: Bytes[10608], comp: Bytes[5808], offs: uint256[104], gammas: uint256[180]) -> uint256[225]:
+    out: uint256[225] = empty(uint256[225])
+    for k: uint256 in range(25):
         x0: uint256 = 0
         x1: uint256 = 0
         x2: uint256 = 0
-        o: uint256 = unsafe_sub(offs[k], offs[104])
+        o: uint256 = unsafe_sub(offs[k], offs[100])
         r: uint256 = unsafe_mul(9, k)
         # Bound: 51 products below 2^128 each: sums below 2^134.
         w0: uint256 = convert(extract32(trace, unsafe_add(o, 16)), uint256)
@@ -308,7 +308,7 @@ def rows(trace: Bytes[11032], comp: Bytes[6040], offs: uint256[108], gammas: uin
         y0: uint256 = x0
         y1: uint256 = x1
         y2: uint256 = x2
-        o = unsafe_sub(offs[unsafe_add(26, k)], offs[105])
+        o = unsafe_sub(offs[unsafe_add(25, k)], offs[101])
         h0: uint256 = convert(extract32(comp, unsafe_add(o, 16)), uint256)
         c0: uint256 = (h0 >> 192) & M
         assert c0 < P, "canonical"

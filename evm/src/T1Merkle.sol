@@ -6,10 +6,10 @@ pragma solidity 0.8.28;
 /// measurement beside evm/vyper/t1_merkle.vy: the same 4 trees, the same
 /// canonical walk (stark8/src/multiproof), the same output (each query's leaf
 /// offset per tree, then each tree's first leaf), read from calldata without a
-/// copy. The keys are sorted by a network of 147 compare-exchanges; each
+/// copy. The keys are sorted by a network of 140 compare-exchanges; each
 /// tree's walk is one queue of nodes by heap index.
 contract T1Merkle {
-    function check(bytes calldata proof, uint256[26] calldata pos) external pure returns (uint256[108] memory out) {
+    function check(bytes calldata proof, uint256[25] calldata pos) external pure returns (uint256[104] memory out) {
         assembly ("memory-safe") {
             // The scratch below assumes the output array at 0x80, where Solidity
             // allocates it; refuse to run otherwise.
@@ -17,14 +17,16 @@ contract T1Merkle {
             let base := proof.offset
             let plen := proof.length
             let at := 4313
-            let top := 0x1300
+            let top := 0x1260
             {
-                mstore(add(out, shl(5, 104)), at)
+                mstore(add(out, shl(5, 100)), at)
             // Keys (index << 5 | query), sorted ascending; a tree as deep as
             // the one before has its keys.
-                for { let k := 0 } lt(k, 26) { k := add(k, 1) } {
-                    mstore(add(0xe00, shl(5, k)), or(shl(5, and(calldataload(add(pos, shl(5, k))), 262143)), k))
+                for { let k := 0 } lt(k, 25) { k := add(k, 1) } {
+                    mstore(add(0xd80, shl(5, k)), or(shl(5, and(calldataload(add(pos, shl(5, k))), 262143)), k))
                 }
+                    { let a := mload(3456) let b := mload(3488) if gt(a, b) { mstore(3456, b) mstore(3488, a) } }
+                    { let a := mload(3520) let b := mload(3552) if gt(a, b) { mstore(3520, b) mstore(3552, a) } }
                     { let a := mload(3584) let b := mload(3616) if gt(a, b) { mstore(3584, b) mstore(3616, a) } }
                     { let a := mload(3648) let b := mload(3680) if gt(a, b) { mstore(3648, b) mstore(3680, a) } }
                     { let a := mload(3712) let b := mload(3744) if gt(a, b) { mstore(3712, b) mstore(3744, a) } }
@@ -35,9 +37,8 @@ contract T1Merkle {
                     { let a := mload(4032) let b := mload(4064) if gt(a, b) { mstore(4032, b) mstore(4064, a) } }
                     { let a := mload(4096) let b := mload(4128) if gt(a, b) { mstore(4096, b) mstore(4128, a) } }
                     { let a := mload(4160) let b := mload(4192) if gt(a, b) { mstore(4160, b) mstore(4192, a) } }
-                    { let a := mload(4224) let b := mload(4256) if gt(a, b) { mstore(4224, b) mstore(4256, a) } }
-                    { let a := mload(4288) let b := mload(4320) if gt(a, b) { mstore(4288, b) mstore(4320, a) } }
-                    { let a := mload(4352) let b := mload(4384) if gt(a, b) { mstore(4352, b) mstore(4384, a) } }
+                    { let a := mload(3456) let b := mload(3520) if gt(a, b) { mstore(3456, b) mstore(3520, a) } }
+                    { let a := mload(3488) let b := mload(3552) if gt(a, b) { mstore(3488, b) mstore(3552, a) } }
                     { let a := mload(3584) let b := mload(3648) if gt(a, b) { mstore(3584, b) mstore(3648, a) } }
                     { let a := mload(3616) let b := mload(3680) if gt(a, b) { mstore(3616, b) mstore(3680, a) } }
                     { let a := mload(3712) let b := mload(3776) if gt(a, b) { mstore(3712, b) mstore(3776, a) } }
@@ -48,14 +49,90 @@ contract T1Merkle {
                     { let a := mload(4000) let b := mload(4064) if gt(a, b) { mstore(4000, b) mstore(4064, a) } }
                     { let a := mload(4096) let b := mload(4160) if gt(a, b) { mstore(4096, b) mstore(4160, a) } }
                     { let a := mload(4128) let b := mload(4192) if gt(a, b) { mstore(4128, b) mstore(4192, a) } }
-                    { let a := mload(4224) let b := mload(4288) if gt(a, b) { mstore(4224, b) mstore(4288, a) } }
-                    { let a := mload(4256) let b := mload(4320) if gt(a, b) { mstore(4256, b) mstore(4320, a) } }
+                    { let a := mload(3488) let b := mload(3520) if gt(a, b) { mstore(3488, b) mstore(3520, a) } }
                     { let a := mload(3616) let b := mload(3648) if gt(a, b) { mstore(3616, b) mstore(3648, a) } }
                     { let a := mload(3744) let b := mload(3776) if gt(a, b) { mstore(3744, b) mstore(3776, a) } }
                     { let a := mload(3872) let b := mload(3904) if gt(a, b) { mstore(3872, b) mstore(3904, a) } }
                     { let a := mload(4000) let b := mload(4032) if gt(a, b) { mstore(4000, b) mstore(4032, a) } }
                     { let a := mload(4128) let b := mload(4160) if gt(a, b) { mstore(4128, b) mstore(4160, a) } }
-                    { let a := mload(4256) let b := mload(4288) if gt(a, b) { mstore(4256, b) mstore(4288, a) } }
+                    { let a := mload(3456) let b := mload(3584) if gt(a, b) { mstore(3456, b) mstore(3584, a) } }
+                    { let a := mload(3488) let b := mload(3616) if gt(a, b) { mstore(3488, b) mstore(3616, a) } }
+                    { let a := mload(3520) let b := mload(3648) if gt(a, b) { mstore(3520, b) mstore(3648, a) } }
+                    { let a := mload(3552) let b := mload(3680) if gt(a, b) { mstore(3552, b) mstore(3680, a) } }
+                    { let a := mload(3712) let b := mload(3840) if gt(a, b) { mstore(3712, b) mstore(3840, a) } }
+                    { let a := mload(3744) let b := mload(3872) if gt(a, b) { mstore(3744, b) mstore(3872, a) } }
+                    { let a := mload(3776) let b := mload(3904) if gt(a, b) { mstore(3776, b) mstore(3904, a) } }
+                    { let a := mload(3808) let b := mload(3936) if gt(a, b) { mstore(3808, b) mstore(3936, a) } }
+                    { let a := mload(3968) let b := mload(4096) if gt(a, b) { mstore(3968, b) mstore(4096, a) } }
+                    { let a := mload(4000) let b := mload(4128) if gt(a, b) { mstore(4000, b) mstore(4128, a) } }
+                    { let a := mload(4032) let b := mload(4160) if gt(a, b) { mstore(4032, b) mstore(4160, a) } }
+                    { let a := mload(4064) let b := mload(4192) if gt(a, b) { mstore(4064, b) mstore(4192, a) } }
+                    { let a := mload(3520) let b := mload(3584) if gt(a, b) { mstore(3520, b) mstore(3584, a) } }
+                    { let a := mload(3552) let b := mload(3616) if gt(a, b) { mstore(3552, b) mstore(3616, a) } }
+                    { let a := mload(3776) let b := mload(3840) if gt(a, b) { mstore(3776, b) mstore(3840, a) } }
+                    { let a := mload(3808) let b := mload(3872) if gt(a, b) { mstore(3808, b) mstore(3872, a) } }
+                    { let a := mload(4032) let b := mload(4096) if gt(a, b) { mstore(4032, b) mstore(4096, a) } }
+                    { let a := mload(4064) let b := mload(4128) if gt(a, b) { mstore(4064, b) mstore(4128, a) } }
+                    { let a := mload(3488) let b := mload(3520) if gt(a, b) { mstore(3488, b) mstore(3520, a) } }
+                    { let a := mload(3552) let b := mload(3584) if gt(a, b) { mstore(3552, b) mstore(3584, a) } }
+                    { let a := mload(3616) let b := mload(3648) if gt(a, b) { mstore(3616, b) mstore(3648, a) } }
+                    { let a := mload(3744) let b := mload(3776) if gt(a, b) { mstore(3744, b) mstore(3776, a) } }
+                    { let a := mload(3808) let b := mload(3840) if gt(a, b) { mstore(3808, b) mstore(3840, a) } }
+                    { let a := mload(3872) let b := mload(3904) if gt(a, b) { mstore(3872, b) mstore(3904, a) } }
+                    { let a := mload(4000) let b := mload(4032) if gt(a, b) { mstore(4000, b) mstore(4032, a) } }
+                    { let a := mload(4064) let b := mload(4096) if gt(a, b) { mstore(4064, b) mstore(4096, a) } }
+                    { let a := mload(4128) let b := mload(4160) if gt(a, b) { mstore(4128, b) mstore(4160, a) } }
+                    { let a := mload(3456) let b := mload(3712) if gt(a, b) { mstore(3456, b) mstore(3712, a) } }
+                    { let a := mload(3488) let b := mload(3744) if gt(a, b) { mstore(3488, b) mstore(3744, a) } }
+                    { let a := mload(3520) let b := mload(3776) if gt(a, b) { mstore(3520, b) mstore(3776, a) } }
+                    { let a := mload(3552) let b := mload(3808) if gt(a, b) { mstore(3552, b) mstore(3808, a) } }
+                    { let a := mload(3584) let b := mload(3840) if gt(a, b) { mstore(3584, b) mstore(3840, a) } }
+                    { let a := mload(3616) let b := mload(3872) if gt(a, b) { mstore(3616, b) mstore(3872, a) } }
+                    { let a := mload(3648) let b := mload(3904) if gt(a, b) { mstore(3648, b) mstore(3904, a) } }
+                    { let a := mload(3680) let b := mload(3936) if gt(a, b) { mstore(3680, b) mstore(3936, a) } }
+                    { let a := mload(3968) let b := mload(4224) if gt(a, b) { mstore(3968, b) mstore(4224, a) } }
+                    { let a := mload(3584) let b := mload(3712) if gt(a, b) { mstore(3584, b) mstore(3712, a) } }
+                    { let a := mload(3616) let b := mload(3744) if gt(a, b) { mstore(3616, b) mstore(3744, a) } }
+                    { let a := mload(3648) let b := mload(3776) if gt(a, b) { mstore(3648, b) mstore(3776, a) } }
+                    { let a := mload(3680) let b := mload(3808) if gt(a, b) { mstore(3680, b) mstore(3808, a) } }
+                    { let a := mload(4096) let b := mload(4224) if gt(a, b) { mstore(4096, b) mstore(4224, a) } }
+                    { let a := mload(3520) let b := mload(3584) if gt(a, b) { mstore(3520, b) mstore(3584, a) } }
+                    { let a := mload(3552) let b := mload(3616) if gt(a, b) { mstore(3552, b) mstore(3616, a) } }
+                    { let a := mload(3648) let b := mload(3712) if gt(a, b) { mstore(3648, b) mstore(3712, a) } }
+                    { let a := mload(3680) let b := mload(3744) if gt(a, b) { mstore(3680, b) mstore(3744, a) } }
+                    { let a := mload(3776) let b := mload(3840) if gt(a, b) { mstore(3776, b) mstore(3840, a) } }
+                    { let a := mload(3808) let b := mload(3872) if gt(a, b) { mstore(3808, b) mstore(3872, a) } }
+                    { let a := mload(4032) let b := mload(4096) if gt(a, b) { mstore(4032, b) mstore(4096, a) } }
+                    { let a := mload(4064) let b := mload(4128) if gt(a, b) { mstore(4064, b) mstore(4128, a) } }
+                    { let a := mload(4160) let b := mload(4224) if gt(a, b) { mstore(4160, b) mstore(4224, a) } }
+                    { let a := mload(3488) let b := mload(3520) if gt(a, b) { mstore(3488, b) mstore(3520, a) } }
+                    { let a := mload(3552) let b := mload(3584) if gt(a, b) { mstore(3552, b) mstore(3584, a) } }
+                    { let a := mload(3616) let b := mload(3648) if gt(a, b) { mstore(3616, b) mstore(3648, a) } }
+                    { let a := mload(3680) let b := mload(3712) if gt(a, b) { mstore(3680, b) mstore(3712, a) } }
+                    { let a := mload(3744) let b := mload(3776) if gt(a, b) { mstore(3744, b) mstore(3776, a) } }
+                    { let a := mload(3808) let b := mload(3840) if gt(a, b) { mstore(3808, b) mstore(3840, a) } }
+                    { let a := mload(3872) let b := mload(3904) if gt(a, b) { mstore(3872, b) mstore(3904, a) } }
+                    { let a := mload(4000) let b := mload(4032) if gt(a, b) { mstore(4000, b) mstore(4032, a) } }
+                    { let a := mload(4064) let b := mload(4096) if gt(a, b) { mstore(4064, b) mstore(4096, a) } }
+                    { let a := mload(4128) let b := mload(4160) if gt(a, b) { mstore(4128, b) mstore(4160, a) } }
+                    { let a := mload(4192) let b := mload(4224) if gt(a, b) { mstore(4192, b) mstore(4224, a) } }
+                    { let a := mload(3456) let b := mload(3968) if gt(a, b) { mstore(3456, b) mstore(3968, a) } }
+                    { let a := mload(3488) let b := mload(4000) if gt(a, b) { mstore(3488, b) mstore(4000, a) } }
+                    { let a := mload(3520) let b := mload(4032) if gt(a, b) { mstore(3520, b) mstore(4032, a) } }
+                    { let a := mload(3552) let b := mload(4064) if gt(a, b) { mstore(3552, b) mstore(4064, a) } }
+                    { let a := mload(3584) let b := mload(4096) if gt(a, b) { mstore(3584, b) mstore(4096, a) } }
+                    { let a := mload(3616) let b := mload(4128) if gt(a, b) { mstore(3616, b) mstore(4128, a) } }
+                    { let a := mload(3648) let b := mload(4160) if gt(a, b) { mstore(3648, b) mstore(4160, a) } }
+                    { let a := mload(3680) let b := mload(4192) if gt(a, b) { mstore(3680, b) mstore(4192, a) } }
+                    { let a := mload(3712) let b := mload(4224) if gt(a, b) { mstore(3712, b) mstore(4224, a) } }
+                    { let a := mload(3712) let b := mload(3968) if gt(a, b) { mstore(3712, b) mstore(3968, a) } }
+                    { let a := mload(3744) let b := mload(4000) if gt(a, b) { mstore(3744, b) mstore(4000, a) } }
+                    { let a := mload(3776) let b := mload(4032) if gt(a, b) { mstore(3776, b) mstore(4032, a) } }
+                    { let a := mload(3808) let b := mload(4064) if gt(a, b) { mstore(3808, b) mstore(4064, a) } }
+                    { let a := mload(3840) let b := mload(4096) if gt(a, b) { mstore(3840, b) mstore(4096, a) } }
+                    { let a := mload(3872) let b := mload(4128) if gt(a, b) { mstore(3872, b) mstore(4128, a) } }
+                    { let a := mload(3904) let b := mload(4160) if gt(a, b) { mstore(3904, b) mstore(4160, a) } }
+                    { let a := mload(3936) let b := mload(4192) if gt(a, b) { mstore(3936, b) mstore(4192, a) } }
                     { let a := mload(3584) let b := mload(3712) if gt(a, b) { mstore(3584, b) mstore(3712, a) } }
                     { let a := mload(3616) let b := mload(3744) if gt(a, b) { mstore(3616, b) mstore(3744, a) } }
                     { let a := mload(3648) let b := mload(3776) if gt(a, b) { mstore(3648, b) mstore(3776, a) } }
@@ -65,89 +142,8 @@ contract T1Merkle {
                     { let a := mload(3904) let b := mload(4032) if gt(a, b) { mstore(3904, b) mstore(4032, a) } }
                     { let a := mload(3936) let b := mload(4064) if gt(a, b) { mstore(3936, b) mstore(4064, a) } }
                     { let a := mload(4096) let b := mload(4224) if gt(a, b) { mstore(4096, b) mstore(4224, a) } }
-                    { let a := mload(4128) let b := mload(4256) if gt(a, b) { mstore(4128, b) mstore(4256, a) } }
-                    { let a := mload(4160) let b := mload(4288) if gt(a, b) { mstore(4160, b) mstore(4288, a) } }
-                    { let a := mload(4192) let b := mload(4320) if gt(a, b) { mstore(4192, b) mstore(4320, a) } }
-                    { let a := mload(3648) let b := mload(3712) if gt(a, b) { mstore(3648, b) mstore(3712, a) } }
-                    { let a := mload(3680) let b := mload(3744) if gt(a, b) { mstore(3680, b) mstore(3744, a) } }
-                    { let a := mload(3904) let b := mload(3968) if gt(a, b) { mstore(3904, b) mstore(3968, a) } }
-                    { let a := mload(3936) let b := mload(4000) if gt(a, b) { mstore(3936, b) mstore(4000, a) } }
-                    { let a := mload(4160) let b := mload(4224) if gt(a, b) { mstore(4160, b) mstore(4224, a) } }
-                    { let a := mload(4192) let b := mload(4256) if gt(a, b) { mstore(4192, b) mstore(4256, a) } }
-                    { let a := mload(3616) let b := mload(3648) if gt(a, b) { mstore(3616, b) mstore(3648, a) } }
-                    { let a := mload(3680) let b := mload(3712) if gt(a, b) { mstore(3680, b) mstore(3712, a) } }
-                    { let a := mload(3744) let b := mload(3776) if gt(a, b) { mstore(3744, b) mstore(3776, a) } }
-                    { let a := mload(3872) let b := mload(3904) if gt(a, b) { mstore(3872, b) mstore(3904, a) } }
-                    { let a := mload(3936) let b := mload(3968) if gt(a, b) { mstore(3936, b) mstore(3968, a) } }
-                    { let a := mload(4000) let b := mload(4032) if gt(a, b) { mstore(4000, b) mstore(4032, a) } }
-                    { let a := mload(4128) let b := mload(4160) if gt(a, b) { mstore(4128, b) mstore(4160, a) } }
-                    { let a := mload(4192) let b := mload(4224) if gt(a, b) { mstore(4192, b) mstore(4224, a) } }
-                    { let a := mload(4256) let b := mload(4288) if gt(a, b) { mstore(4256, b) mstore(4288, a) } }
-                    { let a := mload(3584) let b := mload(3840) if gt(a, b) { mstore(3584, b) mstore(3840, a) } }
-                    { let a := mload(3616) let b := mload(3872) if gt(a, b) { mstore(3616, b) mstore(3872, a) } }
-                    { let a := mload(3648) let b := mload(3904) if gt(a, b) { mstore(3648, b) mstore(3904, a) } }
-                    { let a := mload(3680) let b := mload(3936) if gt(a, b) { mstore(3680, b) mstore(3936, a) } }
-                    { let a := mload(3712) let b := mload(3968) if gt(a, b) { mstore(3712, b) mstore(3968, a) } }
-                    { let a := mload(3744) let b := mload(4000) if gt(a, b) { mstore(3744, b) mstore(4000, a) } }
-                    { let a := mload(3776) let b := mload(4032) if gt(a, b) { mstore(3776, b) mstore(4032, a) } }
-                    { let a := mload(3808) let b := mload(4064) if gt(a, b) { mstore(3808, b) mstore(4064, a) } }
-                    { let a := mload(4096) let b := mload(4352) if gt(a, b) { mstore(4096, b) mstore(4352, a) } }
-                    { let a := mload(4128) let b := mload(4384) if gt(a, b) { mstore(4128, b) mstore(4384, a) } }
-                    { let a := mload(3712) let b := mload(3840) if gt(a, b) { mstore(3712, b) mstore(3840, a) } }
-                    { let a := mload(3744) let b := mload(3872) if gt(a, b) { mstore(3744, b) mstore(3872, a) } }
-                    { let a := mload(3776) let b := mload(3904) if gt(a, b) { mstore(3776, b) mstore(3904, a) } }
-                    { let a := mload(3808) let b := mload(3936) if gt(a, b) { mstore(3808, b) mstore(3936, a) } }
-                    { let a := mload(4224) let b := mload(4352) if gt(a, b) { mstore(4224, b) mstore(4352, a) } }
-                    { let a := mload(4256) let b := mload(4384) if gt(a, b) { mstore(4256, b) mstore(4384, a) } }
-                    { let a := mload(3648) let b := mload(3712) if gt(a, b) { mstore(3648, b) mstore(3712, a) } }
-                    { let a := mload(3680) let b := mload(3744) if gt(a, b) { mstore(3680, b) mstore(3744, a) } }
-                    { let a := mload(3776) let b := mload(3840) if gt(a, b) { mstore(3776, b) mstore(3840, a) } }
-                    { let a := mload(3808) let b := mload(3872) if gt(a, b) { mstore(3808, b) mstore(3872, a) } }
-                    { let a := mload(3904) let b := mload(3968) if gt(a, b) { mstore(3904, b) mstore(3968, a) } }
-                    { let a := mload(3936) let b := mload(4000) if gt(a, b) { mstore(3936, b) mstore(4000, a) } }
-                    { let a := mload(4160) let b := mload(4224) if gt(a, b) { mstore(4160, b) mstore(4224, a) } }
-                    { let a := mload(4192) let b := mload(4256) if gt(a, b) { mstore(4192, b) mstore(4256, a) } }
-                    { let a := mload(4288) let b := mload(4352) if gt(a, b) { mstore(4288, b) mstore(4352, a) } }
-                    { let a := mload(4320) let b := mload(4384) if gt(a, b) { mstore(4320, b) mstore(4384, a) } }
-                    { let a := mload(3616) let b := mload(3648) if gt(a, b) { mstore(3616, b) mstore(3648, a) } }
-                    { let a := mload(3680) let b := mload(3712) if gt(a, b) { mstore(3680, b) mstore(3712, a) } }
-                    { let a := mload(3744) let b := mload(3776) if gt(a, b) { mstore(3744, b) mstore(3776, a) } }
-                    { let a := mload(3808) let b := mload(3840) if gt(a, b) { mstore(3808, b) mstore(3840, a) } }
-                    { let a := mload(3872) let b := mload(3904) if gt(a, b) { mstore(3872, b) mstore(3904, a) } }
-                    { let a := mload(3936) let b := mload(3968) if gt(a, b) { mstore(3936, b) mstore(3968, a) } }
-                    { let a := mload(4000) let b := mload(4032) if gt(a, b) { mstore(4000, b) mstore(4032, a) } }
-                    { let a := mload(4128) let b := mload(4160) if gt(a, b) { mstore(4128, b) mstore(4160, a) } }
-                    { let a := mload(4192) let b := mload(4224) if gt(a, b) { mstore(4192, b) mstore(4224, a) } }
-                    { let a := mload(4256) let b := mload(4288) if gt(a, b) { mstore(4256, b) mstore(4288, a) } }
-                    { let a := mload(4320) let b := mload(4352) if gt(a, b) { mstore(4320, b) mstore(4352, a) } }
-                    { let a := mload(3584) let b := mload(4096) if gt(a, b) { mstore(3584, b) mstore(4096, a) } }
-                    { let a := mload(3616) let b := mload(4128) if gt(a, b) { mstore(3616, b) mstore(4128, a) } }
-                    { let a := mload(3648) let b := mload(4160) if gt(a, b) { mstore(3648, b) mstore(4160, a) } }
-                    { let a := mload(3680) let b := mload(4192) if gt(a, b) { mstore(3680, b) mstore(4192, a) } }
-                    { let a := mload(3712) let b := mload(4224) if gt(a, b) { mstore(3712, b) mstore(4224, a) } }
-                    { let a := mload(3744) let b := mload(4256) if gt(a, b) { mstore(3744, b) mstore(4256, a) } }
-                    { let a := mload(3776) let b := mload(4288) if gt(a, b) { mstore(3776, b) mstore(4288, a) } }
-                    { let a := mload(3808) let b := mload(4320) if gt(a, b) { mstore(3808, b) mstore(4320, a) } }
-                    { let a := mload(3840) let b := mload(4352) if gt(a, b) { mstore(3840, b) mstore(4352, a) } }
-                    { let a := mload(3872) let b := mload(4384) if gt(a, b) { mstore(3872, b) mstore(4384, a) } }
-                    { let a := mload(3840) let b := mload(4096) if gt(a, b) { mstore(3840, b) mstore(4096, a) } }
-                    { let a := mload(3872) let b := mload(4128) if gt(a, b) { mstore(3872, b) mstore(4128, a) } }
-                    { let a := mload(3904) let b := mload(4160) if gt(a, b) { mstore(3904, b) mstore(4160, a) } }
-                    { let a := mload(3936) let b := mload(4192) if gt(a, b) { mstore(3936, b) mstore(4192, a) } }
-                    { let a := mload(3968) let b := mload(4224) if gt(a, b) { mstore(3968, b) mstore(4224, a) } }
-                    { let a := mload(4000) let b := mload(4256) if gt(a, b) { mstore(4000, b) mstore(4256, a) } }
-                    { let a := mload(4032) let b := mload(4288) if gt(a, b) { mstore(4032, b) mstore(4288, a) } }
-                    { let a := mload(4064) let b := mload(4320) if gt(a, b) { mstore(4064, b) mstore(4320, a) } }
-                    { let a := mload(3712) let b := mload(3840) if gt(a, b) { mstore(3712, b) mstore(3840, a) } }
-                    { let a := mload(3744) let b := mload(3872) if gt(a, b) { mstore(3744, b) mstore(3872, a) } }
-                    { let a := mload(3776) let b := mload(3904) if gt(a, b) { mstore(3776, b) mstore(3904, a) } }
-                    { let a := mload(3808) let b := mload(3936) if gt(a, b) { mstore(3808, b) mstore(3936, a) } }
-                    { let a := mload(3968) let b := mload(4096) if gt(a, b) { mstore(3968, b) mstore(4096, a) } }
-                    { let a := mload(4000) let b := mload(4128) if gt(a, b) { mstore(4000, b) mstore(4128, a) } }
-                    { let a := mload(4032) let b := mload(4160) if gt(a, b) { mstore(4032, b) mstore(4160, a) } }
-                    { let a := mload(4064) let b := mload(4192) if gt(a, b) { mstore(4064, b) mstore(4192, a) } }
-                    { let a := mload(4224) let b := mload(4352) if gt(a, b) { mstore(4224, b) mstore(4352, a) } }
-                    { let a := mload(4256) let b := mload(4384) if gt(a, b) { mstore(4256, b) mstore(4384, a) } }
+                    { let a := mload(3520) let b := mload(3584) if gt(a, b) { mstore(3520, b) mstore(3584, a) } }
+                    { let a := mload(3552) let b := mload(3616) if gt(a, b) { mstore(3552, b) mstore(3616, a) } }
                     { let a := mload(3648) let b := mload(3712) if gt(a, b) { mstore(3648, b) mstore(3712, a) } }
                     { let a := mload(3680) let b := mload(3744) if gt(a, b) { mstore(3680, b) mstore(3744, a) } }
                     { let a := mload(3776) let b := mload(3840) if gt(a, b) { mstore(3776, b) mstore(3840, a) } }
@@ -157,9 +153,8 @@ contract T1Merkle {
                     { let a := mload(4032) let b := mload(4096) if gt(a, b) { mstore(4032, b) mstore(4096, a) } }
                     { let a := mload(4064) let b := mload(4128) if gt(a, b) { mstore(4064, b) mstore(4128, a) } }
                     { let a := mload(4160) let b := mload(4224) if gt(a, b) { mstore(4160, b) mstore(4224, a) } }
-                    { let a := mload(4192) let b := mload(4256) if gt(a, b) { mstore(4192, b) mstore(4256, a) } }
-                    { let a := mload(4288) let b := mload(4352) if gt(a, b) { mstore(4288, b) mstore(4352, a) } }
-                    { let a := mload(4320) let b := mload(4384) if gt(a, b) { mstore(4320, b) mstore(4384, a) } }
+                    { let a := mload(3488) let b := mload(3520) if gt(a, b) { mstore(3488, b) mstore(3520, a) } }
+                    { let a := mload(3552) let b := mload(3584) if gt(a, b) { mstore(3552, b) mstore(3584, a) } }
                     { let a := mload(3616) let b := mload(3648) if gt(a, b) { mstore(3616, b) mstore(3648, a) } }
                     { let a := mload(3680) let b := mload(3712) if gt(a, b) { mstore(3680, b) mstore(3712, a) } }
                     { let a := mload(3744) let b := mload(3776) if gt(a, b) { mstore(3744, b) mstore(3776, a) } }
@@ -170,21 +165,19 @@ contract T1Merkle {
                     { let a := mload(4064) let b := mload(4096) if gt(a, b) { mstore(4064, b) mstore(4096, a) } }
                     { let a := mload(4128) let b := mload(4160) if gt(a, b) { mstore(4128, b) mstore(4160, a) } }
                     { let a := mload(4192) let b := mload(4224) if gt(a, b) { mstore(4192, b) mstore(4224, a) } }
-                    { let a := mload(4256) let b := mload(4288) if gt(a, b) { mstore(4256, b) mstore(4288, a) } }
-                    { let a := mload(4320) let b := mload(4352) if gt(a, b) { mstore(4320, b) mstore(4352, a) } }
-                // The queue at 0x1300, cleared of the last tree's nodes: each node two
+                // The queue at 0x1260, cleared of the last tree's nodes: each node two
                 // words, its digest's 25 bytes and then its heap index (2^d + i), a
                 // level ascending and then the level above, so a node's sibling, if
                 // queued, is next.
-                calldatacopy(0x1300, calldatasize(), sub(top, 0x1300))
-                let qw := 0x1300
+                calldatacopy(0x1260, calldatasize(), sub(top, 0x1260))
+                let qw := 0x1260
                 let prev := not(0)
-                for { let k := 0 } lt(k, 26) { k := add(k, 1) } {
-                    let key := mload(add(0xe00, shl(5, k)))
+                for { let k := 0 } lt(k, 25) { k := add(k, 1) } {
+                    let key := mload(add(0xd80, shl(5, k)))
                     let v := shr(5, key)
                     if iszero(eq(v, prev)) {
-                        calldatacopy(0x1140, add(base, at), 424)
-                        mstore(qw, and(keccak256(0x1140, 424), 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00000000000000))
+                        calldatacopy(0x10a0, add(base, at), 424)
+                        mstore(qw, and(keccak256(0x10a0, 424), 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00000000000000))
                         mstore(add(qw, 32), add(262144, v))
                         qw := add(qw, 64)
                         at := add(at, 424)
@@ -195,8 +188,8 @@ contract T1Merkle {
                 // Pop a node; its sibling is the next node or the wire's next digest;
                 // push the parent. The walk ends at heap index 1, the root. Reads past
                 // the proof are refused once, by the length check at the end.
-                let qr := 0x1300
-                let i := mload(0x1320)
+                let qr := 0x1260
+                let i := mload(0x1280)
                 let cp := add(base, at)
                 for {} gt(i, 1) {} {
                     let b := shl(5, and(i, 1))
@@ -221,32 +214,32 @@ contract T1Merkle {
                 if iszero(eq(mload(qr), and(calldataload(add(base, 5)), 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00000000000000))) { revert(0, 0) }
             }
             {
-                mstore(add(out, shl(5, 105)), at)
-                // The queue at 0x1300, cleared of the last tree's nodes: each node two
+                mstore(add(out, shl(5, 101)), at)
+                // The queue at 0x1260, cleared of the last tree's nodes: each node two
                 // words, its digest's 25 bytes and then its heap index (2^d + i), a
                 // level ascending and then the level above, so a node's sibling, if
                 // queued, is next.
-                calldatacopy(0x1300, calldatasize(), sub(top, 0x1300))
-                let qw := 0x1300
+                calldatacopy(0x1260, calldatasize(), sub(top, 0x1260))
+                let qw := 0x1260
                 let prev := not(0)
-                for { let k := 0 } lt(k, 26) { k := add(k, 1) } {
-                    let key := mload(add(0xe00, shl(5, k)))
+                for { let k := 0 } lt(k, 25) { k := add(k, 1) } {
+                    let key := mload(add(0xd80, shl(5, k)))
                     let v := shr(5, key)
                     if iszero(eq(v, prev)) {
-                        calldatacopy(0x1140, add(base, at), 232)
-                        mstore(qw, and(keccak256(0x1140, 232), 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00000000000000))
+                        calldatacopy(0x10a0, add(base, at), 232)
+                        mstore(qw, and(keccak256(0x10a0, 232), 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00000000000000))
                         mstore(add(qw, 32), add(262144, v))
                         qw := add(qw, 64)
                         at := add(at, 232)
                         prev := v
                     }
-                    mstore(add(out, shl(5, add(26, and(key, 31)))), sub(at, 232))
+                    mstore(add(out, shl(5, add(25, and(key, 31)))), sub(at, 232))
                 }
                 // Pop a node; its sibling is the next node or the wire's next digest;
                 // push the parent. The walk ends at heap index 1, the root. Reads past
                 // the proof are refused once, by the length check at the end.
-                let qr := 0x1300
-                let i := mload(0x1320)
+                let qr := 0x1260
+                let i := mload(0x1280)
                 let cp := add(base, at)
                 for {} gt(i, 1) {} {
                     let b := shl(5, and(i, 1))
@@ -271,12 +264,14 @@ contract T1Merkle {
                 if iszero(eq(mload(qr), and(calldataload(add(base, 30)), 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00000000000000))) { revert(0, 0) }
             }
             {
-                mstore(add(out, shl(5, 106)), at)
+                mstore(add(out, shl(5, 102)), at)
             // Keys (index << 5 | query), sorted ascending; a tree as deep as
             // the one before has its keys.
-                for { let k := 0 } lt(k, 26) { k := add(k, 1) } {
-                    mstore(add(0xe00, shl(5, k)), or(shl(5, and(calldataload(add(pos, shl(5, k))), 32767)), k))
+                for { let k := 0 } lt(k, 25) { k := add(k, 1) } {
+                    mstore(add(0xd80, shl(5, k)), or(shl(5, and(calldataload(add(pos, shl(5, k))), 32767)), k))
                 }
+                    { let a := mload(3456) let b := mload(3488) if gt(a, b) { mstore(3456, b) mstore(3488, a) } }
+                    { let a := mload(3520) let b := mload(3552) if gt(a, b) { mstore(3520, b) mstore(3552, a) } }
                     { let a := mload(3584) let b := mload(3616) if gt(a, b) { mstore(3584, b) mstore(3616, a) } }
                     { let a := mload(3648) let b := mload(3680) if gt(a, b) { mstore(3648, b) mstore(3680, a) } }
                     { let a := mload(3712) let b := mload(3744) if gt(a, b) { mstore(3712, b) mstore(3744, a) } }
@@ -287,9 +282,8 @@ contract T1Merkle {
                     { let a := mload(4032) let b := mload(4064) if gt(a, b) { mstore(4032, b) mstore(4064, a) } }
                     { let a := mload(4096) let b := mload(4128) if gt(a, b) { mstore(4096, b) mstore(4128, a) } }
                     { let a := mload(4160) let b := mload(4192) if gt(a, b) { mstore(4160, b) mstore(4192, a) } }
-                    { let a := mload(4224) let b := mload(4256) if gt(a, b) { mstore(4224, b) mstore(4256, a) } }
-                    { let a := mload(4288) let b := mload(4320) if gt(a, b) { mstore(4288, b) mstore(4320, a) } }
-                    { let a := mload(4352) let b := mload(4384) if gt(a, b) { mstore(4352, b) mstore(4384, a) } }
+                    { let a := mload(3456) let b := mload(3520) if gt(a, b) { mstore(3456, b) mstore(3520, a) } }
+                    { let a := mload(3488) let b := mload(3552) if gt(a, b) { mstore(3488, b) mstore(3552, a) } }
                     { let a := mload(3584) let b := mload(3648) if gt(a, b) { mstore(3584, b) mstore(3648, a) } }
                     { let a := mload(3616) let b := mload(3680) if gt(a, b) { mstore(3616, b) mstore(3680, a) } }
                     { let a := mload(3712) let b := mload(3776) if gt(a, b) { mstore(3712, b) mstore(3776, a) } }
@@ -300,14 +294,90 @@ contract T1Merkle {
                     { let a := mload(4000) let b := mload(4064) if gt(a, b) { mstore(4000, b) mstore(4064, a) } }
                     { let a := mload(4096) let b := mload(4160) if gt(a, b) { mstore(4096, b) mstore(4160, a) } }
                     { let a := mload(4128) let b := mload(4192) if gt(a, b) { mstore(4128, b) mstore(4192, a) } }
-                    { let a := mload(4224) let b := mload(4288) if gt(a, b) { mstore(4224, b) mstore(4288, a) } }
-                    { let a := mload(4256) let b := mload(4320) if gt(a, b) { mstore(4256, b) mstore(4320, a) } }
+                    { let a := mload(3488) let b := mload(3520) if gt(a, b) { mstore(3488, b) mstore(3520, a) } }
                     { let a := mload(3616) let b := mload(3648) if gt(a, b) { mstore(3616, b) mstore(3648, a) } }
                     { let a := mload(3744) let b := mload(3776) if gt(a, b) { mstore(3744, b) mstore(3776, a) } }
                     { let a := mload(3872) let b := mload(3904) if gt(a, b) { mstore(3872, b) mstore(3904, a) } }
                     { let a := mload(4000) let b := mload(4032) if gt(a, b) { mstore(4000, b) mstore(4032, a) } }
                     { let a := mload(4128) let b := mload(4160) if gt(a, b) { mstore(4128, b) mstore(4160, a) } }
-                    { let a := mload(4256) let b := mload(4288) if gt(a, b) { mstore(4256, b) mstore(4288, a) } }
+                    { let a := mload(3456) let b := mload(3584) if gt(a, b) { mstore(3456, b) mstore(3584, a) } }
+                    { let a := mload(3488) let b := mload(3616) if gt(a, b) { mstore(3488, b) mstore(3616, a) } }
+                    { let a := mload(3520) let b := mload(3648) if gt(a, b) { mstore(3520, b) mstore(3648, a) } }
+                    { let a := mload(3552) let b := mload(3680) if gt(a, b) { mstore(3552, b) mstore(3680, a) } }
+                    { let a := mload(3712) let b := mload(3840) if gt(a, b) { mstore(3712, b) mstore(3840, a) } }
+                    { let a := mload(3744) let b := mload(3872) if gt(a, b) { mstore(3744, b) mstore(3872, a) } }
+                    { let a := mload(3776) let b := mload(3904) if gt(a, b) { mstore(3776, b) mstore(3904, a) } }
+                    { let a := mload(3808) let b := mload(3936) if gt(a, b) { mstore(3808, b) mstore(3936, a) } }
+                    { let a := mload(3968) let b := mload(4096) if gt(a, b) { mstore(3968, b) mstore(4096, a) } }
+                    { let a := mload(4000) let b := mload(4128) if gt(a, b) { mstore(4000, b) mstore(4128, a) } }
+                    { let a := mload(4032) let b := mload(4160) if gt(a, b) { mstore(4032, b) mstore(4160, a) } }
+                    { let a := mload(4064) let b := mload(4192) if gt(a, b) { mstore(4064, b) mstore(4192, a) } }
+                    { let a := mload(3520) let b := mload(3584) if gt(a, b) { mstore(3520, b) mstore(3584, a) } }
+                    { let a := mload(3552) let b := mload(3616) if gt(a, b) { mstore(3552, b) mstore(3616, a) } }
+                    { let a := mload(3776) let b := mload(3840) if gt(a, b) { mstore(3776, b) mstore(3840, a) } }
+                    { let a := mload(3808) let b := mload(3872) if gt(a, b) { mstore(3808, b) mstore(3872, a) } }
+                    { let a := mload(4032) let b := mload(4096) if gt(a, b) { mstore(4032, b) mstore(4096, a) } }
+                    { let a := mload(4064) let b := mload(4128) if gt(a, b) { mstore(4064, b) mstore(4128, a) } }
+                    { let a := mload(3488) let b := mload(3520) if gt(a, b) { mstore(3488, b) mstore(3520, a) } }
+                    { let a := mload(3552) let b := mload(3584) if gt(a, b) { mstore(3552, b) mstore(3584, a) } }
+                    { let a := mload(3616) let b := mload(3648) if gt(a, b) { mstore(3616, b) mstore(3648, a) } }
+                    { let a := mload(3744) let b := mload(3776) if gt(a, b) { mstore(3744, b) mstore(3776, a) } }
+                    { let a := mload(3808) let b := mload(3840) if gt(a, b) { mstore(3808, b) mstore(3840, a) } }
+                    { let a := mload(3872) let b := mload(3904) if gt(a, b) { mstore(3872, b) mstore(3904, a) } }
+                    { let a := mload(4000) let b := mload(4032) if gt(a, b) { mstore(4000, b) mstore(4032, a) } }
+                    { let a := mload(4064) let b := mload(4096) if gt(a, b) { mstore(4064, b) mstore(4096, a) } }
+                    { let a := mload(4128) let b := mload(4160) if gt(a, b) { mstore(4128, b) mstore(4160, a) } }
+                    { let a := mload(3456) let b := mload(3712) if gt(a, b) { mstore(3456, b) mstore(3712, a) } }
+                    { let a := mload(3488) let b := mload(3744) if gt(a, b) { mstore(3488, b) mstore(3744, a) } }
+                    { let a := mload(3520) let b := mload(3776) if gt(a, b) { mstore(3520, b) mstore(3776, a) } }
+                    { let a := mload(3552) let b := mload(3808) if gt(a, b) { mstore(3552, b) mstore(3808, a) } }
+                    { let a := mload(3584) let b := mload(3840) if gt(a, b) { mstore(3584, b) mstore(3840, a) } }
+                    { let a := mload(3616) let b := mload(3872) if gt(a, b) { mstore(3616, b) mstore(3872, a) } }
+                    { let a := mload(3648) let b := mload(3904) if gt(a, b) { mstore(3648, b) mstore(3904, a) } }
+                    { let a := mload(3680) let b := mload(3936) if gt(a, b) { mstore(3680, b) mstore(3936, a) } }
+                    { let a := mload(3968) let b := mload(4224) if gt(a, b) { mstore(3968, b) mstore(4224, a) } }
+                    { let a := mload(3584) let b := mload(3712) if gt(a, b) { mstore(3584, b) mstore(3712, a) } }
+                    { let a := mload(3616) let b := mload(3744) if gt(a, b) { mstore(3616, b) mstore(3744, a) } }
+                    { let a := mload(3648) let b := mload(3776) if gt(a, b) { mstore(3648, b) mstore(3776, a) } }
+                    { let a := mload(3680) let b := mload(3808) if gt(a, b) { mstore(3680, b) mstore(3808, a) } }
+                    { let a := mload(4096) let b := mload(4224) if gt(a, b) { mstore(4096, b) mstore(4224, a) } }
+                    { let a := mload(3520) let b := mload(3584) if gt(a, b) { mstore(3520, b) mstore(3584, a) } }
+                    { let a := mload(3552) let b := mload(3616) if gt(a, b) { mstore(3552, b) mstore(3616, a) } }
+                    { let a := mload(3648) let b := mload(3712) if gt(a, b) { mstore(3648, b) mstore(3712, a) } }
+                    { let a := mload(3680) let b := mload(3744) if gt(a, b) { mstore(3680, b) mstore(3744, a) } }
+                    { let a := mload(3776) let b := mload(3840) if gt(a, b) { mstore(3776, b) mstore(3840, a) } }
+                    { let a := mload(3808) let b := mload(3872) if gt(a, b) { mstore(3808, b) mstore(3872, a) } }
+                    { let a := mload(4032) let b := mload(4096) if gt(a, b) { mstore(4032, b) mstore(4096, a) } }
+                    { let a := mload(4064) let b := mload(4128) if gt(a, b) { mstore(4064, b) mstore(4128, a) } }
+                    { let a := mload(4160) let b := mload(4224) if gt(a, b) { mstore(4160, b) mstore(4224, a) } }
+                    { let a := mload(3488) let b := mload(3520) if gt(a, b) { mstore(3488, b) mstore(3520, a) } }
+                    { let a := mload(3552) let b := mload(3584) if gt(a, b) { mstore(3552, b) mstore(3584, a) } }
+                    { let a := mload(3616) let b := mload(3648) if gt(a, b) { mstore(3616, b) mstore(3648, a) } }
+                    { let a := mload(3680) let b := mload(3712) if gt(a, b) { mstore(3680, b) mstore(3712, a) } }
+                    { let a := mload(3744) let b := mload(3776) if gt(a, b) { mstore(3744, b) mstore(3776, a) } }
+                    { let a := mload(3808) let b := mload(3840) if gt(a, b) { mstore(3808, b) mstore(3840, a) } }
+                    { let a := mload(3872) let b := mload(3904) if gt(a, b) { mstore(3872, b) mstore(3904, a) } }
+                    { let a := mload(4000) let b := mload(4032) if gt(a, b) { mstore(4000, b) mstore(4032, a) } }
+                    { let a := mload(4064) let b := mload(4096) if gt(a, b) { mstore(4064, b) mstore(4096, a) } }
+                    { let a := mload(4128) let b := mload(4160) if gt(a, b) { mstore(4128, b) mstore(4160, a) } }
+                    { let a := mload(4192) let b := mload(4224) if gt(a, b) { mstore(4192, b) mstore(4224, a) } }
+                    { let a := mload(3456) let b := mload(3968) if gt(a, b) { mstore(3456, b) mstore(3968, a) } }
+                    { let a := mload(3488) let b := mload(4000) if gt(a, b) { mstore(3488, b) mstore(4000, a) } }
+                    { let a := mload(3520) let b := mload(4032) if gt(a, b) { mstore(3520, b) mstore(4032, a) } }
+                    { let a := mload(3552) let b := mload(4064) if gt(a, b) { mstore(3552, b) mstore(4064, a) } }
+                    { let a := mload(3584) let b := mload(4096) if gt(a, b) { mstore(3584, b) mstore(4096, a) } }
+                    { let a := mload(3616) let b := mload(4128) if gt(a, b) { mstore(3616, b) mstore(4128, a) } }
+                    { let a := mload(3648) let b := mload(4160) if gt(a, b) { mstore(3648, b) mstore(4160, a) } }
+                    { let a := mload(3680) let b := mload(4192) if gt(a, b) { mstore(3680, b) mstore(4192, a) } }
+                    { let a := mload(3712) let b := mload(4224) if gt(a, b) { mstore(3712, b) mstore(4224, a) } }
+                    { let a := mload(3712) let b := mload(3968) if gt(a, b) { mstore(3712, b) mstore(3968, a) } }
+                    { let a := mload(3744) let b := mload(4000) if gt(a, b) { mstore(3744, b) mstore(4000, a) } }
+                    { let a := mload(3776) let b := mload(4032) if gt(a, b) { mstore(3776, b) mstore(4032, a) } }
+                    { let a := mload(3808) let b := mload(4064) if gt(a, b) { mstore(3808, b) mstore(4064, a) } }
+                    { let a := mload(3840) let b := mload(4096) if gt(a, b) { mstore(3840, b) mstore(4096, a) } }
+                    { let a := mload(3872) let b := mload(4128) if gt(a, b) { mstore(3872, b) mstore(4128, a) } }
+                    { let a := mload(3904) let b := mload(4160) if gt(a, b) { mstore(3904, b) mstore(4160, a) } }
+                    { let a := mload(3936) let b := mload(4192) if gt(a, b) { mstore(3936, b) mstore(4192, a) } }
                     { let a := mload(3584) let b := mload(3712) if gt(a, b) { mstore(3584, b) mstore(3712, a) } }
                     { let a := mload(3616) let b := mload(3744) if gt(a, b) { mstore(3616, b) mstore(3744, a) } }
                     { let a := mload(3648) let b := mload(3776) if gt(a, b) { mstore(3648, b) mstore(3776, a) } }
@@ -317,89 +387,8 @@ contract T1Merkle {
                     { let a := mload(3904) let b := mload(4032) if gt(a, b) { mstore(3904, b) mstore(4032, a) } }
                     { let a := mload(3936) let b := mload(4064) if gt(a, b) { mstore(3936, b) mstore(4064, a) } }
                     { let a := mload(4096) let b := mload(4224) if gt(a, b) { mstore(4096, b) mstore(4224, a) } }
-                    { let a := mload(4128) let b := mload(4256) if gt(a, b) { mstore(4128, b) mstore(4256, a) } }
-                    { let a := mload(4160) let b := mload(4288) if gt(a, b) { mstore(4160, b) mstore(4288, a) } }
-                    { let a := mload(4192) let b := mload(4320) if gt(a, b) { mstore(4192, b) mstore(4320, a) } }
-                    { let a := mload(3648) let b := mload(3712) if gt(a, b) { mstore(3648, b) mstore(3712, a) } }
-                    { let a := mload(3680) let b := mload(3744) if gt(a, b) { mstore(3680, b) mstore(3744, a) } }
-                    { let a := mload(3904) let b := mload(3968) if gt(a, b) { mstore(3904, b) mstore(3968, a) } }
-                    { let a := mload(3936) let b := mload(4000) if gt(a, b) { mstore(3936, b) mstore(4000, a) } }
-                    { let a := mload(4160) let b := mload(4224) if gt(a, b) { mstore(4160, b) mstore(4224, a) } }
-                    { let a := mload(4192) let b := mload(4256) if gt(a, b) { mstore(4192, b) mstore(4256, a) } }
-                    { let a := mload(3616) let b := mload(3648) if gt(a, b) { mstore(3616, b) mstore(3648, a) } }
-                    { let a := mload(3680) let b := mload(3712) if gt(a, b) { mstore(3680, b) mstore(3712, a) } }
-                    { let a := mload(3744) let b := mload(3776) if gt(a, b) { mstore(3744, b) mstore(3776, a) } }
-                    { let a := mload(3872) let b := mload(3904) if gt(a, b) { mstore(3872, b) mstore(3904, a) } }
-                    { let a := mload(3936) let b := mload(3968) if gt(a, b) { mstore(3936, b) mstore(3968, a) } }
-                    { let a := mload(4000) let b := mload(4032) if gt(a, b) { mstore(4000, b) mstore(4032, a) } }
-                    { let a := mload(4128) let b := mload(4160) if gt(a, b) { mstore(4128, b) mstore(4160, a) } }
-                    { let a := mload(4192) let b := mload(4224) if gt(a, b) { mstore(4192, b) mstore(4224, a) } }
-                    { let a := mload(4256) let b := mload(4288) if gt(a, b) { mstore(4256, b) mstore(4288, a) } }
-                    { let a := mload(3584) let b := mload(3840) if gt(a, b) { mstore(3584, b) mstore(3840, a) } }
-                    { let a := mload(3616) let b := mload(3872) if gt(a, b) { mstore(3616, b) mstore(3872, a) } }
-                    { let a := mload(3648) let b := mload(3904) if gt(a, b) { mstore(3648, b) mstore(3904, a) } }
-                    { let a := mload(3680) let b := mload(3936) if gt(a, b) { mstore(3680, b) mstore(3936, a) } }
-                    { let a := mload(3712) let b := mload(3968) if gt(a, b) { mstore(3712, b) mstore(3968, a) } }
-                    { let a := mload(3744) let b := mload(4000) if gt(a, b) { mstore(3744, b) mstore(4000, a) } }
-                    { let a := mload(3776) let b := mload(4032) if gt(a, b) { mstore(3776, b) mstore(4032, a) } }
-                    { let a := mload(3808) let b := mload(4064) if gt(a, b) { mstore(3808, b) mstore(4064, a) } }
-                    { let a := mload(4096) let b := mload(4352) if gt(a, b) { mstore(4096, b) mstore(4352, a) } }
-                    { let a := mload(4128) let b := mload(4384) if gt(a, b) { mstore(4128, b) mstore(4384, a) } }
-                    { let a := mload(3712) let b := mload(3840) if gt(a, b) { mstore(3712, b) mstore(3840, a) } }
-                    { let a := mload(3744) let b := mload(3872) if gt(a, b) { mstore(3744, b) mstore(3872, a) } }
-                    { let a := mload(3776) let b := mload(3904) if gt(a, b) { mstore(3776, b) mstore(3904, a) } }
-                    { let a := mload(3808) let b := mload(3936) if gt(a, b) { mstore(3808, b) mstore(3936, a) } }
-                    { let a := mload(4224) let b := mload(4352) if gt(a, b) { mstore(4224, b) mstore(4352, a) } }
-                    { let a := mload(4256) let b := mload(4384) if gt(a, b) { mstore(4256, b) mstore(4384, a) } }
-                    { let a := mload(3648) let b := mload(3712) if gt(a, b) { mstore(3648, b) mstore(3712, a) } }
-                    { let a := mload(3680) let b := mload(3744) if gt(a, b) { mstore(3680, b) mstore(3744, a) } }
-                    { let a := mload(3776) let b := mload(3840) if gt(a, b) { mstore(3776, b) mstore(3840, a) } }
-                    { let a := mload(3808) let b := mload(3872) if gt(a, b) { mstore(3808, b) mstore(3872, a) } }
-                    { let a := mload(3904) let b := mload(3968) if gt(a, b) { mstore(3904, b) mstore(3968, a) } }
-                    { let a := mload(3936) let b := mload(4000) if gt(a, b) { mstore(3936, b) mstore(4000, a) } }
-                    { let a := mload(4160) let b := mload(4224) if gt(a, b) { mstore(4160, b) mstore(4224, a) } }
-                    { let a := mload(4192) let b := mload(4256) if gt(a, b) { mstore(4192, b) mstore(4256, a) } }
-                    { let a := mload(4288) let b := mload(4352) if gt(a, b) { mstore(4288, b) mstore(4352, a) } }
-                    { let a := mload(4320) let b := mload(4384) if gt(a, b) { mstore(4320, b) mstore(4384, a) } }
-                    { let a := mload(3616) let b := mload(3648) if gt(a, b) { mstore(3616, b) mstore(3648, a) } }
-                    { let a := mload(3680) let b := mload(3712) if gt(a, b) { mstore(3680, b) mstore(3712, a) } }
-                    { let a := mload(3744) let b := mload(3776) if gt(a, b) { mstore(3744, b) mstore(3776, a) } }
-                    { let a := mload(3808) let b := mload(3840) if gt(a, b) { mstore(3808, b) mstore(3840, a) } }
-                    { let a := mload(3872) let b := mload(3904) if gt(a, b) { mstore(3872, b) mstore(3904, a) } }
-                    { let a := mload(3936) let b := mload(3968) if gt(a, b) { mstore(3936, b) mstore(3968, a) } }
-                    { let a := mload(4000) let b := mload(4032) if gt(a, b) { mstore(4000, b) mstore(4032, a) } }
-                    { let a := mload(4128) let b := mload(4160) if gt(a, b) { mstore(4128, b) mstore(4160, a) } }
-                    { let a := mload(4192) let b := mload(4224) if gt(a, b) { mstore(4192, b) mstore(4224, a) } }
-                    { let a := mload(4256) let b := mload(4288) if gt(a, b) { mstore(4256, b) mstore(4288, a) } }
-                    { let a := mload(4320) let b := mload(4352) if gt(a, b) { mstore(4320, b) mstore(4352, a) } }
-                    { let a := mload(3584) let b := mload(4096) if gt(a, b) { mstore(3584, b) mstore(4096, a) } }
-                    { let a := mload(3616) let b := mload(4128) if gt(a, b) { mstore(3616, b) mstore(4128, a) } }
-                    { let a := mload(3648) let b := mload(4160) if gt(a, b) { mstore(3648, b) mstore(4160, a) } }
-                    { let a := mload(3680) let b := mload(4192) if gt(a, b) { mstore(3680, b) mstore(4192, a) } }
-                    { let a := mload(3712) let b := mload(4224) if gt(a, b) { mstore(3712, b) mstore(4224, a) } }
-                    { let a := mload(3744) let b := mload(4256) if gt(a, b) { mstore(3744, b) mstore(4256, a) } }
-                    { let a := mload(3776) let b := mload(4288) if gt(a, b) { mstore(3776, b) mstore(4288, a) } }
-                    { let a := mload(3808) let b := mload(4320) if gt(a, b) { mstore(3808, b) mstore(4320, a) } }
-                    { let a := mload(3840) let b := mload(4352) if gt(a, b) { mstore(3840, b) mstore(4352, a) } }
-                    { let a := mload(3872) let b := mload(4384) if gt(a, b) { mstore(3872, b) mstore(4384, a) } }
-                    { let a := mload(3840) let b := mload(4096) if gt(a, b) { mstore(3840, b) mstore(4096, a) } }
-                    { let a := mload(3872) let b := mload(4128) if gt(a, b) { mstore(3872, b) mstore(4128, a) } }
-                    { let a := mload(3904) let b := mload(4160) if gt(a, b) { mstore(3904, b) mstore(4160, a) } }
-                    { let a := mload(3936) let b := mload(4192) if gt(a, b) { mstore(3936, b) mstore(4192, a) } }
-                    { let a := mload(3968) let b := mload(4224) if gt(a, b) { mstore(3968, b) mstore(4224, a) } }
-                    { let a := mload(4000) let b := mload(4256) if gt(a, b) { mstore(4000, b) mstore(4256, a) } }
-                    { let a := mload(4032) let b := mload(4288) if gt(a, b) { mstore(4032, b) mstore(4288, a) } }
-                    { let a := mload(4064) let b := mload(4320) if gt(a, b) { mstore(4064, b) mstore(4320, a) } }
-                    { let a := mload(3712) let b := mload(3840) if gt(a, b) { mstore(3712, b) mstore(3840, a) } }
-                    { let a := mload(3744) let b := mload(3872) if gt(a, b) { mstore(3744, b) mstore(3872, a) } }
-                    { let a := mload(3776) let b := mload(3904) if gt(a, b) { mstore(3776, b) mstore(3904, a) } }
-                    { let a := mload(3808) let b := mload(3936) if gt(a, b) { mstore(3808, b) mstore(3936, a) } }
-                    { let a := mload(3968) let b := mload(4096) if gt(a, b) { mstore(3968, b) mstore(4096, a) } }
-                    { let a := mload(4000) let b := mload(4128) if gt(a, b) { mstore(4000, b) mstore(4128, a) } }
-                    { let a := mload(4032) let b := mload(4160) if gt(a, b) { mstore(4032, b) mstore(4160, a) } }
-                    { let a := mload(4064) let b := mload(4192) if gt(a, b) { mstore(4064, b) mstore(4192, a) } }
-                    { let a := mload(4224) let b := mload(4352) if gt(a, b) { mstore(4224, b) mstore(4352, a) } }
-                    { let a := mload(4256) let b := mload(4384) if gt(a, b) { mstore(4256, b) mstore(4384, a) } }
+                    { let a := mload(3520) let b := mload(3584) if gt(a, b) { mstore(3520, b) mstore(3584, a) } }
+                    { let a := mload(3552) let b := mload(3616) if gt(a, b) { mstore(3552, b) mstore(3616, a) } }
                     { let a := mload(3648) let b := mload(3712) if gt(a, b) { mstore(3648, b) mstore(3712, a) } }
                     { let a := mload(3680) let b := mload(3744) if gt(a, b) { mstore(3680, b) mstore(3744, a) } }
                     { let a := mload(3776) let b := mload(3840) if gt(a, b) { mstore(3776, b) mstore(3840, a) } }
@@ -409,9 +398,8 @@ contract T1Merkle {
                     { let a := mload(4032) let b := mload(4096) if gt(a, b) { mstore(4032, b) mstore(4096, a) } }
                     { let a := mload(4064) let b := mload(4128) if gt(a, b) { mstore(4064, b) mstore(4128, a) } }
                     { let a := mload(4160) let b := mload(4224) if gt(a, b) { mstore(4160, b) mstore(4224, a) } }
-                    { let a := mload(4192) let b := mload(4256) if gt(a, b) { mstore(4192, b) mstore(4256, a) } }
-                    { let a := mload(4288) let b := mload(4352) if gt(a, b) { mstore(4288, b) mstore(4352, a) } }
-                    { let a := mload(4320) let b := mload(4384) if gt(a, b) { mstore(4320, b) mstore(4384, a) } }
+                    { let a := mload(3488) let b := mload(3520) if gt(a, b) { mstore(3488, b) mstore(3520, a) } }
+                    { let a := mload(3552) let b := mload(3584) if gt(a, b) { mstore(3552, b) mstore(3584, a) } }
                     { let a := mload(3616) let b := mload(3648) if gt(a, b) { mstore(3616, b) mstore(3648, a) } }
                     { let a := mload(3680) let b := mload(3712) if gt(a, b) { mstore(3680, b) mstore(3712, a) } }
                     { let a := mload(3744) let b := mload(3776) if gt(a, b) { mstore(3744, b) mstore(3776, a) } }
@@ -422,33 +410,31 @@ contract T1Merkle {
                     { let a := mload(4064) let b := mload(4096) if gt(a, b) { mstore(4064, b) mstore(4096, a) } }
                     { let a := mload(4128) let b := mload(4160) if gt(a, b) { mstore(4128, b) mstore(4160, a) } }
                     { let a := mload(4192) let b := mload(4224) if gt(a, b) { mstore(4192, b) mstore(4224, a) } }
-                    { let a := mload(4256) let b := mload(4288) if gt(a, b) { mstore(4256, b) mstore(4288, a) } }
-                    { let a := mload(4320) let b := mload(4352) if gt(a, b) { mstore(4320, b) mstore(4352, a) } }
-                // The queue at 0x1300, cleared of the last tree's nodes: each node two
+                // The queue at 0x1260, cleared of the last tree's nodes: each node two
                 // words, its digest's 25 bytes and then its heap index (2^d + i), a
                 // level ascending and then the level above, so a node's sibling, if
                 // queued, is next.
-                calldatacopy(0x1300, calldatasize(), sub(top, 0x1300))
-                let qw := 0x1300
+                calldatacopy(0x1260, calldatasize(), sub(top, 0x1260))
+                let qw := 0x1260
                 let prev := not(0)
-                for { let k := 0 } lt(k, 26) { k := add(k, 1) } {
-                    let key := mload(add(0xe00, shl(5, k)))
+                for { let k := 0 } lt(k, 25) { k := add(k, 1) } {
+                    let key := mload(add(0xd80, shl(5, k)))
                     let v := shr(5, key)
                     if iszero(eq(v, prev)) {
-                        calldatacopy(0x1140, add(base, at), 208)
-                        mstore(qw, and(keccak256(0x1140, 208), 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00000000000000))
+                        calldatacopy(0x10a0, add(base, at), 208)
+                        mstore(qw, and(keccak256(0x10a0, 208), 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00000000000000))
                         mstore(add(qw, 32), add(32768, v))
                         qw := add(qw, 64)
                         at := add(at, 208)
                         prev := v
                     }
-                    mstore(add(out, shl(5, add(52, and(key, 31)))), sub(at, 208))
+                    mstore(add(out, shl(5, add(50, and(key, 31)))), sub(at, 208))
                 }
                 // Pop a node; its sibling is the next node or the wire's next digest;
                 // push the parent. The walk ends at heap index 1, the root. Reads past
                 // the proof are refused once, by the length check at the end.
-                let qr := 0x1300
-                let i := mload(0x1320)
+                let qr := 0x1260
+                let i := mload(0x1280)
                 let cp := add(base, at)
                 for {} gt(i, 1) {} {
                     let b := shl(5, and(i, 1))
@@ -473,12 +459,14 @@ contract T1Merkle {
                 if iszero(eq(mload(qr), and(calldataload(add(base, 2703)), 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00000000000000))) { revert(0, 0) }
             }
             {
-                mstore(add(out, shl(5, 107)), at)
+                mstore(add(out, shl(5, 103)), at)
             // Keys (index << 5 | query), sorted ascending; a tree as deep as
             // the one before has its keys.
-                for { let k := 0 } lt(k, 26) { k := add(k, 1) } {
-                    mstore(add(0xe00, shl(5, k)), or(shl(5, and(calldataload(add(pos, shl(5, k))), 4095)), k))
+                for { let k := 0 } lt(k, 25) { k := add(k, 1) } {
+                    mstore(add(0xd80, shl(5, k)), or(shl(5, and(calldataload(add(pos, shl(5, k))), 4095)), k))
                 }
+                    { let a := mload(3456) let b := mload(3488) if gt(a, b) { mstore(3456, b) mstore(3488, a) } }
+                    { let a := mload(3520) let b := mload(3552) if gt(a, b) { mstore(3520, b) mstore(3552, a) } }
                     { let a := mload(3584) let b := mload(3616) if gt(a, b) { mstore(3584, b) mstore(3616, a) } }
                     { let a := mload(3648) let b := mload(3680) if gt(a, b) { mstore(3648, b) mstore(3680, a) } }
                     { let a := mload(3712) let b := mload(3744) if gt(a, b) { mstore(3712, b) mstore(3744, a) } }
@@ -489,9 +477,8 @@ contract T1Merkle {
                     { let a := mload(4032) let b := mload(4064) if gt(a, b) { mstore(4032, b) mstore(4064, a) } }
                     { let a := mload(4096) let b := mload(4128) if gt(a, b) { mstore(4096, b) mstore(4128, a) } }
                     { let a := mload(4160) let b := mload(4192) if gt(a, b) { mstore(4160, b) mstore(4192, a) } }
-                    { let a := mload(4224) let b := mload(4256) if gt(a, b) { mstore(4224, b) mstore(4256, a) } }
-                    { let a := mload(4288) let b := mload(4320) if gt(a, b) { mstore(4288, b) mstore(4320, a) } }
-                    { let a := mload(4352) let b := mload(4384) if gt(a, b) { mstore(4352, b) mstore(4384, a) } }
+                    { let a := mload(3456) let b := mload(3520) if gt(a, b) { mstore(3456, b) mstore(3520, a) } }
+                    { let a := mload(3488) let b := mload(3552) if gt(a, b) { mstore(3488, b) mstore(3552, a) } }
                     { let a := mload(3584) let b := mload(3648) if gt(a, b) { mstore(3584, b) mstore(3648, a) } }
                     { let a := mload(3616) let b := mload(3680) if gt(a, b) { mstore(3616, b) mstore(3680, a) } }
                     { let a := mload(3712) let b := mload(3776) if gt(a, b) { mstore(3712, b) mstore(3776, a) } }
@@ -502,14 +489,90 @@ contract T1Merkle {
                     { let a := mload(4000) let b := mload(4064) if gt(a, b) { mstore(4000, b) mstore(4064, a) } }
                     { let a := mload(4096) let b := mload(4160) if gt(a, b) { mstore(4096, b) mstore(4160, a) } }
                     { let a := mload(4128) let b := mload(4192) if gt(a, b) { mstore(4128, b) mstore(4192, a) } }
-                    { let a := mload(4224) let b := mload(4288) if gt(a, b) { mstore(4224, b) mstore(4288, a) } }
-                    { let a := mload(4256) let b := mload(4320) if gt(a, b) { mstore(4256, b) mstore(4320, a) } }
+                    { let a := mload(3488) let b := mload(3520) if gt(a, b) { mstore(3488, b) mstore(3520, a) } }
                     { let a := mload(3616) let b := mload(3648) if gt(a, b) { mstore(3616, b) mstore(3648, a) } }
                     { let a := mload(3744) let b := mload(3776) if gt(a, b) { mstore(3744, b) mstore(3776, a) } }
                     { let a := mload(3872) let b := mload(3904) if gt(a, b) { mstore(3872, b) mstore(3904, a) } }
                     { let a := mload(4000) let b := mload(4032) if gt(a, b) { mstore(4000, b) mstore(4032, a) } }
                     { let a := mload(4128) let b := mload(4160) if gt(a, b) { mstore(4128, b) mstore(4160, a) } }
-                    { let a := mload(4256) let b := mload(4288) if gt(a, b) { mstore(4256, b) mstore(4288, a) } }
+                    { let a := mload(3456) let b := mload(3584) if gt(a, b) { mstore(3456, b) mstore(3584, a) } }
+                    { let a := mload(3488) let b := mload(3616) if gt(a, b) { mstore(3488, b) mstore(3616, a) } }
+                    { let a := mload(3520) let b := mload(3648) if gt(a, b) { mstore(3520, b) mstore(3648, a) } }
+                    { let a := mload(3552) let b := mload(3680) if gt(a, b) { mstore(3552, b) mstore(3680, a) } }
+                    { let a := mload(3712) let b := mload(3840) if gt(a, b) { mstore(3712, b) mstore(3840, a) } }
+                    { let a := mload(3744) let b := mload(3872) if gt(a, b) { mstore(3744, b) mstore(3872, a) } }
+                    { let a := mload(3776) let b := mload(3904) if gt(a, b) { mstore(3776, b) mstore(3904, a) } }
+                    { let a := mload(3808) let b := mload(3936) if gt(a, b) { mstore(3808, b) mstore(3936, a) } }
+                    { let a := mload(3968) let b := mload(4096) if gt(a, b) { mstore(3968, b) mstore(4096, a) } }
+                    { let a := mload(4000) let b := mload(4128) if gt(a, b) { mstore(4000, b) mstore(4128, a) } }
+                    { let a := mload(4032) let b := mload(4160) if gt(a, b) { mstore(4032, b) mstore(4160, a) } }
+                    { let a := mload(4064) let b := mload(4192) if gt(a, b) { mstore(4064, b) mstore(4192, a) } }
+                    { let a := mload(3520) let b := mload(3584) if gt(a, b) { mstore(3520, b) mstore(3584, a) } }
+                    { let a := mload(3552) let b := mload(3616) if gt(a, b) { mstore(3552, b) mstore(3616, a) } }
+                    { let a := mload(3776) let b := mload(3840) if gt(a, b) { mstore(3776, b) mstore(3840, a) } }
+                    { let a := mload(3808) let b := mload(3872) if gt(a, b) { mstore(3808, b) mstore(3872, a) } }
+                    { let a := mload(4032) let b := mload(4096) if gt(a, b) { mstore(4032, b) mstore(4096, a) } }
+                    { let a := mload(4064) let b := mload(4128) if gt(a, b) { mstore(4064, b) mstore(4128, a) } }
+                    { let a := mload(3488) let b := mload(3520) if gt(a, b) { mstore(3488, b) mstore(3520, a) } }
+                    { let a := mload(3552) let b := mload(3584) if gt(a, b) { mstore(3552, b) mstore(3584, a) } }
+                    { let a := mload(3616) let b := mload(3648) if gt(a, b) { mstore(3616, b) mstore(3648, a) } }
+                    { let a := mload(3744) let b := mload(3776) if gt(a, b) { mstore(3744, b) mstore(3776, a) } }
+                    { let a := mload(3808) let b := mload(3840) if gt(a, b) { mstore(3808, b) mstore(3840, a) } }
+                    { let a := mload(3872) let b := mload(3904) if gt(a, b) { mstore(3872, b) mstore(3904, a) } }
+                    { let a := mload(4000) let b := mload(4032) if gt(a, b) { mstore(4000, b) mstore(4032, a) } }
+                    { let a := mload(4064) let b := mload(4096) if gt(a, b) { mstore(4064, b) mstore(4096, a) } }
+                    { let a := mload(4128) let b := mload(4160) if gt(a, b) { mstore(4128, b) mstore(4160, a) } }
+                    { let a := mload(3456) let b := mload(3712) if gt(a, b) { mstore(3456, b) mstore(3712, a) } }
+                    { let a := mload(3488) let b := mload(3744) if gt(a, b) { mstore(3488, b) mstore(3744, a) } }
+                    { let a := mload(3520) let b := mload(3776) if gt(a, b) { mstore(3520, b) mstore(3776, a) } }
+                    { let a := mload(3552) let b := mload(3808) if gt(a, b) { mstore(3552, b) mstore(3808, a) } }
+                    { let a := mload(3584) let b := mload(3840) if gt(a, b) { mstore(3584, b) mstore(3840, a) } }
+                    { let a := mload(3616) let b := mload(3872) if gt(a, b) { mstore(3616, b) mstore(3872, a) } }
+                    { let a := mload(3648) let b := mload(3904) if gt(a, b) { mstore(3648, b) mstore(3904, a) } }
+                    { let a := mload(3680) let b := mload(3936) if gt(a, b) { mstore(3680, b) mstore(3936, a) } }
+                    { let a := mload(3968) let b := mload(4224) if gt(a, b) { mstore(3968, b) mstore(4224, a) } }
+                    { let a := mload(3584) let b := mload(3712) if gt(a, b) { mstore(3584, b) mstore(3712, a) } }
+                    { let a := mload(3616) let b := mload(3744) if gt(a, b) { mstore(3616, b) mstore(3744, a) } }
+                    { let a := mload(3648) let b := mload(3776) if gt(a, b) { mstore(3648, b) mstore(3776, a) } }
+                    { let a := mload(3680) let b := mload(3808) if gt(a, b) { mstore(3680, b) mstore(3808, a) } }
+                    { let a := mload(4096) let b := mload(4224) if gt(a, b) { mstore(4096, b) mstore(4224, a) } }
+                    { let a := mload(3520) let b := mload(3584) if gt(a, b) { mstore(3520, b) mstore(3584, a) } }
+                    { let a := mload(3552) let b := mload(3616) if gt(a, b) { mstore(3552, b) mstore(3616, a) } }
+                    { let a := mload(3648) let b := mload(3712) if gt(a, b) { mstore(3648, b) mstore(3712, a) } }
+                    { let a := mload(3680) let b := mload(3744) if gt(a, b) { mstore(3680, b) mstore(3744, a) } }
+                    { let a := mload(3776) let b := mload(3840) if gt(a, b) { mstore(3776, b) mstore(3840, a) } }
+                    { let a := mload(3808) let b := mload(3872) if gt(a, b) { mstore(3808, b) mstore(3872, a) } }
+                    { let a := mload(4032) let b := mload(4096) if gt(a, b) { mstore(4032, b) mstore(4096, a) } }
+                    { let a := mload(4064) let b := mload(4128) if gt(a, b) { mstore(4064, b) mstore(4128, a) } }
+                    { let a := mload(4160) let b := mload(4224) if gt(a, b) { mstore(4160, b) mstore(4224, a) } }
+                    { let a := mload(3488) let b := mload(3520) if gt(a, b) { mstore(3488, b) mstore(3520, a) } }
+                    { let a := mload(3552) let b := mload(3584) if gt(a, b) { mstore(3552, b) mstore(3584, a) } }
+                    { let a := mload(3616) let b := mload(3648) if gt(a, b) { mstore(3616, b) mstore(3648, a) } }
+                    { let a := mload(3680) let b := mload(3712) if gt(a, b) { mstore(3680, b) mstore(3712, a) } }
+                    { let a := mload(3744) let b := mload(3776) if gt(a, b) { mstore(3744, b) mstore(3776, a) } }
+                    { let a := mload(3808) let b := mload(3840) if gt(a, b) { mstore(3808, b) mstore(3840, a) } }
+                    { let a := mload(3872) let b := mload(3904) if gt(a, b) { mstore(3872, b) mstore(3904, a) } }
+                    { let a := mload(4000) let b := mload(4032) if gt(a, b) { mstore(4000, b) mstore(4032, a) } }
+                    { let a := mload(4064) let b := mload(4096) if gt(a, b) { mstore(4064, b) mstore(4096, a) } }
+                    { let a := mload(4128) let b := mload(4160) if gt(a, b) { mstore(4128, b) mstore(4160, a) } }
+                    { let a := mload(4192) let b := mload(4224) if gt(a, b) { mstore(4192, b) mstore(4224, a) } }
+                    { let a := mload(3456) let b := mload(3968) if gt(a, b) { mstore(3456, b) mstore(3968, a) } }
+                    { let a := mload(3488) let b := mload(4000) if gt(a, b) { mstore(3488, b) mstore(4000, a) } }
+                    { let a := mload(3520) let b := mload(4032) if gt(a, b) { mstore(3520, b) mstore(4032, a) } }
+                    { let a := mload(3552) let b := mload(4064) if gt(a, b) { mstore(3552, b) mstore(4064, a) } }
+                    { let a := mload(3584) let b := mload(4096) if gt(a, b) { mstore(3584, b) mstore(4096, a) } }
+                    { let a := mload(3616) let b := mload(4128) if gt(a, b) { mstore(3616, b) mstore(4128, a) } }
+                    { let a := mload(3648) let b := mload(4160) if gt(a, b) { mstore(3648, b) mstore(4160, a) } }
+                    { let a := mload(3680) let b := mload(4192) if gt(a, b) { mstore(3680, b) mstore(4192, a) } }
+                    { let a := mload(3712) let b := mload(4224) if gt(a, b) { mstore(3712, b) mstore(4224, a) } }
+                    { let a := mload(3712) let b := mload(3968) if gt(a, b) { mstore(3712, b) mstore(3968, a) } }
+                    { let a := mload(3744) let b := mload(4000) if gt(a, b) { mstore(3744, b) mstore(4000, a) } }
+                    { let a := mload(3776) let b := mload(4032) if gt(a, b) { mstore(3776, b) mstore(4032, a) } }
+                    { let a := mload(3808) let b := mload(4064) if gt(a, b) { mstore(3808, b) mstore(4064, a) } }
+                    { let a := mload(3840) let b := mload(4096) if gt(a, b) { mstore(3840, b) mstore(4096, a) } }
+                    { let a := mload(3872) let b := mload(4128) if gt(a, b) { mstore(3872, b) mstore(4128, a) } }
+                    { let a := mload(3904) let b := mload(4160) if gt(a, b) { mstore(3904, b) mstore(4160, a) } }
+                    { let a := mload(3936) let b := mload(4192) if gt(a, b) { mstore(3936, b) mstore(4192, a) } }
                     { let a := mload(3584) let b := mload(3712) if gt(a, b) { mstore(3584, b) mstore(3712, a) } }
                     { let a := mload(3616) let b := mload(3744) if gt(a, b) { mstore(3616, b) mstore(3744, a) } }
                     { let a := mload(3648) let b := mload(3776) if gt(a, b) { mstore(3648, b) mstore(3776, a) } }
@@ -519,89 +582,8 @@ contract T1Merkle {
                     { let a := mload(3904) let b := mload(4032) if gt(a, b) { mstore(3904, b) mstore(4032, a) } }
                     { let a := mload(3936) let b := mload(4064) if gt(a, b) { mstore(3936, b) mstore(4064, a) } }
                     { let a := mload(4096) let b := mload(4224) if gt(a, b) { mstore(4096, b) mstore(4224, a) } }
-                    { let a := mload(4128) let b := mload(4256) if gt(a, b) { mstore(4128, b) mstore(4256, a) } }
-                    { let a := mload(4160) let b := mload(4288) if gt(a, b) { mstore(4160, b) mstore(4288, a) } }
-                    { let a := mload(4192) let b := mload(4320) if gt(a, b) { mstore(4192, b) mstore(4320, a) } }
-                    { let a := mload(3648) let b := mload(3712) if gt(a, b) { mstore(3648, b) mstore(3712, a) } }
-                    { let a := mload(3680) let b := mload(3744) if gt(a, b) { mstore(3680, b) mstore(3744, a) } }
-                    { let a := mload(3904) let b := mload(3968) if gt(a, b) { mstore(3904, b) mstore(3968, a) } }
-                    { let a := mload(3936) let b := mload(4000) if gt(a, b) { mstore(3936, b) mstore(4000, a) } }
-                    { let a := mload(4160) let b := mload(4224) if gt(a, b) { mstore(4160, b) mstore(4224, a) } }
-                    { let a := mload(4192) let b := mload(4256) if gt(a, b) { mstore(4192, b) mstore(4256, a) } }
-                    { let a := mload(3616) let b := mload(3648) if gt(a, b) { mstore(3616, b) mstore(3648, a) } }
-                    { let a := mload(3680) let b := mload(3712) if gt(a, b) { mstore(3680, b) mstore(3712, a) } }
-                    { let a := mload(3744) let b := mload(3776) if gt(a, b) { mstore(3744, b) mstore(3776, a) } }
-                    { let a := mload(3872) let b := mload(3904) if gt(a, b) { mstore(3872, b) mstore(3904, a) } }
-                    { let a := mload(3936) let b := mload(3968) if gt(a, b) { mstore(3936, b) mstore(3968, a) } }
-                    { let a := mload(4000) let b := mload(4032) if gt(a, b) { mstore(4000, b) mstore(4032, a) } }
-                    { let a := mload(4128) let b := mload(4160) if gt(a, b) { mstore(4128, b) mstore(4160, a) } }
-                    { let a := mload(4192) let b := mload(4224) if gt(a, b) { mstore(4192, b) mstore(4224, a) } }
-                    { let a := mload(4256) let b := mload(4288) if gt(a, b) { mstore(4256, b) mstore(4288, a) } }
-                    { let a := mload(3584) let b := mload(3840) if gt(a, b) { mstore(3584, b) mstore(3840, a) } }
-                    { let a := mload(3616) let b := mload(3872) if gt(a, b) { mstore(3616, b) mstore(3872, a) } }
-                    { let a := mload(3648) let b := mload(3904) if gt(a, b) { mstore(3648, b) mstore(3904, a) } }
-                    { let a := mload(3680) let b := mload(3936) if gt(a, b) { mstore(3680, b) mstore(3936, a) } }
-                    { let a := mload(3712) let b := mload(3968) if gt(a, b) { mstore(3712, b) mstore(3968, a) } }
-                    { let a := mload(3744) let b := mload(4000) if gt(a, b) { mstore(3744, b) mstore(4000, a) } }
-                    { let a := mload(3776) let b := mload(4032) if gt(a, b) { mstore(3776, b) mstore(4032, a) } }
-                    { let a := mload(3808) let b := mload(4064) if gt(a, b) { mstore(3808, b) mstore(4064, a) } }
-                    { let a := mload(4096) let b := mload(4352) if gt(a, b) { mstore(4096, b) mstore(4352, a) } }
-                    { let a := mload(4128) let b := mload(4384) if gt(a, b) { mstore(4128, b) mstore(4384, a) } }
-                    { let a := mload(3712) let b := mload(3840) if gt(a, b) { mstore(3712, b) mstore(3840, a) } }
-                    { let a := mload(3744) let b := mload(3872) if gt(a, b) { mstore(3744, b) mstore(3872, a) } }
-                    { let a := mload(3776) let b := mload(3904) if gt(a, b) { mstore(3776, b) mstore(3904, a) } }
-                    { let a := mload(3808) let b := mload(3936) if gt(a, b) { mstore(3808, b) mstore(3936, a) } }
-                    { let a := mload(4224) let b := mload(4352) if gt(a, b) { mstore(4224, b) mstore(4352, a) } }
-                    { let a := mload(4256) let b := mload(4384) if gt(a, b) { mstore(4256, b) mstore(4384, a) } }
-                    { let a := mload(3648) let b := mload(3712) if gt(a, b) { mstore(3648, b) mstore(3712, a) } }
-                    { let a := mload(3680) let b := mload(3744) if gt(a, b) { mstore(3680, b) mstore(3744, a) } }
-                    { let a := mload(3776) let b := mload(3840) if gt(a, b) { mstore(3776, b) mstore(3840, a) } }
-                    { let a := mload(3808) let b := mload(3872) if gt(a, b) { mstore(3808, b) mstore(3872, a) } }
-                    { let a := mload(3904) let b := mload(3968) if gt(a, b) { mstore(3904, b) mstore(3968, a) } }
-                    { let a := mload(3936) let b := mload(4000) if gt(a, b) { mstore(3936, b) mstore(4000, a) } }
-                    { let a := mload(4160) let b := mload(4224) if gt(a, b) { mstore(4160, b) mstore(4224, a) } }
-                    { let a := mload(4192) let b := mload(4256) if gt(a, b) { mstore(4192, b) mstore(4256, a) } }
-                    { let a := mload(4288) let b := mload(4352) if gt(a, b) { mstore(4288, b) mstore(4352, a) } }
-                    { let a := mload(4320) let b := mload(4384) if gt(a, b) { mstore(4320, b) mstore(4384, a) } }
-                    { let a := mload(3616) let b := mload(3648) if gt(a, b) { mstore(3616, b) mstore(3648, a) } }
-                    { let a := mload(3680) let b := mload(3712) if gt(a, b) { mstore(3680, b) mstore(3712, a) } }
-                    { let a := mload(3744) let b := mload(3776) if gt(a, b) { mstore(3744, b) mstore(3776, a) } }
-                    { let a := mload(3808) let b := mload(3840) if gt(a, b) { mstore(3808, b) mstore(3840, a) } }
-                    { let a := mload(3872) let b := mload(3904) if gt(a, b) { mstore(3872, b) mstore(3904, a) } }
-                    { let a := mload(3936) let b := mload(3968) if gt(a, b) { mstore(3936, b) mstore(3968, a) } }
-                    { let a := mload(4000) let b := mload(4032) if gt(a, b) { mstore(4000, b) mstore(4032, a) } }
-                    { let a := mload(4128) let b := mload(4160) if gt(a, b) { mstore(4128, b) mstore(4160, a) } }
-                    { let a := mload(4192) let b := mload(4224) if gt(a, b) { mstore(4192, b) mstore(4224, a) } }
-                    { let a := mload(4256) let b := mload(4288) if gt(a, b) { mstore(4256, b) mstore(4288, a) } }
-                    { let a := mload(4320) let b := mload(4352) if gt(a, b) { mstore(4320, b) mstore(4352, a) } }
-                    { let a := mload(3584) let b := mload(4096) if gt(a, b) { mstore(3584, b) mstore(4096, a) } }
-                    { let a := mload(3616) let b := mload(4128) if gt(a, b) { mstore(3616, b) mstore(4128, a) } }
-                    { let a := mload(3648) let b := mload(4160) if gt(a, b) { mstore(3648, b) mstore(4160, a) } }
-                    { let a := mload(3680) let b := mload(4192) if gt(a, b) { mstore(3680, b) mstore(4192, a) } }
-                    { let a := mload(3712) let b := mload(4224) if gt(a, b) { mstore(3712, b) mstore(4224, a) } }
-                    { let a := mload(3744) let b := mload(4256) if gt(a, b) { mstore(3744, b) mstore(4256, a) } }
-                    { let a := mload(3776) let b := mload(4288) if gt(a, b) { mstore(3776, b) mstore(4288, a) } }
-                    { let a := mload(3808) let b := mload(4320) if gt(a, b) { mstore(3808, b) mstore(4320, a) } }
-                    { let a := mload(3840) let b := mload(4352) if gt(a, b) { mstore(3840, b) mstore(4352, a) } }
-                    { let a := mload(3872) let b := mload(4384) if gt(a, b) { mstore(3872, b) mstore(4384, a) } }
-                    { let a := mload(3840) let b := mload(4096) if gt(a, b) { mstore(3840, b) mstore(4096, a) } }
-                    { let a := mload(3872) let b := mload(4128) if gt(a, b) { mstore(3872, b) mstore(4128, a) } }
-                    { let a := mload(3904) let b := mload(4160) if gt(a, b) { mstore(3904, b) mstore(4160, a) } }
-                    { let a := mload(3936) let b := mload(4192) if gt(a, b) { mstore(3936, b) mstore(4192, a) } }
-                    { let a := mload(3968) let b := mload(4224) if gt(a, b) { mstore(3968, b) mstore(4224, a) } }
-                    { let a := mload(4000) let b := mload(4256) if gt(a, b) { mstore(4000, b) mstore(4256, a) } }
-                    { let a := mload(4032) let b := mload(4288) if gt(a, b) { mstore(4032, b) mstore(4288, a) } }
-                    { let a := mload(4064) let b := mload(4320) if gt(a, b) { mstore(4064, b) mstore(4320, a) } }
-                    { let a := mload(3712) let b := mload(3840) if gt(a, b) { mstore(3712, b) mstore(3840, a) } }
-                    { let a := mload(3744) let b := mload(3872) if gt(a, b) { mstore(3744, b) mstore(3872, a) } }
-                    { let a := mload(3776) let b := mload(3904) if gt(a, b) { mstore(3776, b) mstore(3904, a) } }
-                    { let a := mload(3808) let b := mload(3936) if gt(a, b) { mstore(3808, b) mstore(3936, a) } }
-                    { let a := mload(3968) let b := mload(4096) if gt(a, b) { mstore(3968, b) mstore(4096, a) } }
-                    { let a := mload(4000) let b := mload(4128) if gt(a, b) { mstore(4000, b) mstore(4128, a) } }
-                    { let a := mload(4032) let b := mload(4160) if gt(a, b) { mstore(4032, b) mstore(4160, a) } }
-                    { let a := mload(4064) let b := mload(4192) if gt(a, b) { mstore(4064, b) mstore(4192, a) } }
-                    { let a := mload(4224) let b := mload(4352) if gt(a, b) { mstore(4224, b) mstore(4352, a) } }
-                    { let a := mload(4256) let b := mload(4384) if gt(a, b) { mstore(4256, b) mstore(4384, a) } }
+                    { let a := mload(3520) let b := mload(3584) if gt(a, b) { mstore(3520, b) mstore(3584, a) } }
+                    { let a := mload(3552) let b := mload(3616) if gt(a, b) { mstore(3552, b) mstore(3616, a) } }
                     { let a := mload(3648) let b := mload(3712) if gt(a, b) { mstore(3648, b) mstore(3712, a) } }
                     { let a := mload(3680) let b := mload(3744) if gt(a, b) { mstore(3680, b) mstore(3744, a) } }
                     { let a := mload(3776) let b := mload(3840) if gt(a, b) { mstore(3776, b) mstore(3840, a) } }
@@ -611,9 +593,8 @@ contract T1Merkle {
                     { let a := mload(4032) let b := mload(4096) if gt(a, b) { mstore(4032, b) mstore(4096, a) } }
                     { let a := mload(4064) let b := mload(4128) if gt(a, b) { mstore(4064, b) mstore(4128, a) } }
                     { let a := mload(4160) let b := mload(4224) if gt(a, b) { mstore(4160, b) mstore(4224, a) } }
-                    { let a := mload(4192) let b := mload(4256) if gt(a, b) { mstore(4192, b) mstore(4256, a) } }
-                    { let a := mload(4288) let b := mload(4352) if gt(a, b) { mstore(4288, b) mstore(4352, a) } }
-                    { let a := mload(4320) let b := mload(4384) if gt(a, b) { mstore(4320, b) mstore(4384, a) } }
+                    { let a := mload(3488) let b := mload(3520) if gt(a, b) { mstore(3488, b) mstore(3520, a) } }
+                    { let a := mload(3552) let b := mload(3584) if gt(a, b) { mstore(3552, b) mstore(3584, a) } }
                     { let a := mload(3616) let b := mload(3648) if gt(a, b) { mstore(3616, b) mstore(3648, a) } }
                     { let a := mload(3680) let b := mload(3712) if gt(a, b) { mstore(3680, b) mstore(3712, a) } }
                     { let a := mload(3744) let b := mload(3776) if gt(a, b) { mstore(3744, b) mstore(3776, a) } }
@@ -624,33 +605,31 @@ contract T1Merkle {
                     { let a := mload(4064) let b := mload(4096) if gt(a, b) { mstore(4064, b) mstore(4096, a) } }
                     { let a := mload(4128) let b := mload(4160) if gt(a, b) { mstore(4128, b) mstore(4160, a) } }
                     { let a := mload(4192) let b := mload(4224) if gt(a, b) { mstore(4192, b) mstore(4224, a) } }
-                    { let a := mload(4256) let b := mload(4288) if gt(a, b) { mstore(4256, b) mstore(4288, a) } }
-                    { let a := mload(4320) let b := mload(4352) if gt(a, b) { mstore(4320, b) mstore(4352, a) } }
-                // The queue at 0x1300, cleared of the last tree's nodes: each node two
+                // The queue at 0x1260, cleared of the last tree's nodes: each node two
                 // words, its digest's 25 bytes and then its heap index (2^d + i), a
                 // level ascending and then the level above, so a node's sibling, if
                 // queued, is next.
-                calldatacopy(0x1300, calldatasize(), sub(top, 0x1300))
-                let qw := 0x1300
+                calldatacopy(0x1260, calldatasize(), sub(top, 0x1260))
+                let qw := 0x1260
                 let prev := not(0)
-                for { let k := 0 } lt(k, 26) { k := add(k, 1) } {
-                    let key := mload(add(0xe00, shl(5, k)))
+                for { let k := 0 } lt(k, 25) { k := add(k, 1) } {
+                    let key := mload(add(0xd80, shl(5, k)))
                     let v := shr(5, key)
                     if iszero(eq(v, prev)) {
-                        calldatacopy(0x1140, add(base, at), 208)
-                        mstore(qw, and(keccak256(0x1140, 208), 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00000000000000))
+                        calldatacopy(0x10a0, add(base, at), 208)
+                        mstore(qw, and(keccak256(0x10a0, 208), 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00000000000000))
                         mstore(add(qw, 32), add(4096, v))
                         qw := add(qw, 64)
                         at := add(at, 208)
                         prev := v
                     }
-                    mstore(add(out, shl(5, add(78, and(key, 31)))), sub(at, 208))
+                    mstore(add(out, shl(5, add(75, and(key, 31)))), sub(at, 208))
                 }
                 // Pop a node; its sibling is the next node or the wire's next digest;
                 // push the parent. The walk ends at heap index 1, the root. Reads past
                 // the proof are refused once, by the length check at the end.
-                let qr := 0x1300
-                let i := mload(0x1320)
+                let qr := 0x1260
+                let i := mload(0x1280)
                 let cp := add(base, at)
                 for {} gt(i, 1) {} {
                     let b := shl(5, and(i, 1))
@@ -677,7 +656,7 @@ contract T1Merkle {
             if iszero(eq(at, plen)) { revert(0, 0) }
             // The static array's ABI encoding is its words: return them as they
             // stand, not through a copy.
-            return(out, 3456)
+            return(out, 3328)
         }
     }
 }

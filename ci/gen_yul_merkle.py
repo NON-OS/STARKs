@@ -3,7 +3,7 @@
 evm/vyper/t1_merkle.vy, its counts from spec/t1 (ci/t1shape.py).
 
 The query keys are sorted by Batcher's odd-even merge sort on 32 slots
-(ci/gen_vyper_sort.py), pruned for 26 keys: the six spare slots would hold
+(ci/gen_vyper_sort.py), pruned for the shape's query count: the spare slots would hold
 the largest key, so a comparator whose upper slot holds it never swaps and is
 dropped, and one whose lower slot holds it always swaps and becomes a
 renaming of the two slots. What is left sorts exactly as the full network

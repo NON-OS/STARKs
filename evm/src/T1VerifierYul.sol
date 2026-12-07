@@ -72,25 +72,25 @@ contract T1VerifierYul {
                 c1 := mod(add(add(mul(a0, b1), mul(a1, b0)), shl(1, mul(a2, b2))), q)
                 c2 := mod(add(add(mul(a0, b2), mul(a1, b1)), mul(a2, b0)), q)
             }
-            let big := 0x3500
-            let isz := add(10212, proof.length)
-            mstore(add(big, 10180), proof.length)
-            calldatacopy(add(big, 10212), proof.offset, proof.length)
+            let big := 0x3400
+            let isz := add(10052, proof.length)
+            mstore(add(big, 10020), proof.length)
+            calldatacopy(add(big, 10052), proof.offset, proof.length)
             // The transcript, the multiproofs, DEEP and FRI on the one buffer.
-            mstore(big, shl(224, 0x79f25774)) mstore(add(big, 4), 10176)
+            mstore(big, shl(224, 0x79f25774)) mstore(add(big, 4), 10016)
             calldatacopy(add(big, 36), words, 2112)
-            part(mload(at), big, isz, 0x260, 6976)
-            mstore(big, shl(224, 0xfcc10f84)) mstore(add(big, 4), 10176)
-            mcopy(add(big, 36), 0x1a60, 832)
-            part(mload(add(at, 32)), big, isz, 0x1da0, 3456)
-            mstore(big, shl(224, 0x39b4d4ca)) mstore(add(big, 4), 10176)
-            mcopy(add(big, 36), 0x1da0, 3456) mcopy(add(big, 3492), 0x1a60, 832)
-            mcopy(add(big, 4324), 0x2c0, 96) mcopy(add(big, 4420), 0x320, 5760)
-            part(mload(add(at, 64)), big, isz, 0x2b20, 2496)
-            mstore(big, shl(224, 0x81369921)) mstore(add(big, 4), 10176)
-            mcopy(add(big, 4324), 0x2b20, 2496) mcopy(add(big, 6820), 0x19a0, 192)
-            part(mload(add(at, 96)), big, isz, 0x34e0, 32)
-            if iszero(eq(mload(0x34e0), 1)) { revert(0, 0) }
+            part(mload(at), big, isz, 0x260, 6944)
+            mstore(big, shl(224, 0x53268e73)) mstore(add(big, 4), 10016)
+            mcopy(add(big, 36), 0x1a60, 800)
+            part(mload(add(at, 32)), big, isz, 0x1d80, 3328)
+            mstore(big, shl(224, 0xe0e2c85d)) mstore(add(big, 4), 10016)
+            mcopy(add(big, 36), 0x1d80, 3328) mcopy(add(big, 3364), 0x1a60, 800)
+            mcopy(add(big, 4164), 0x2c0, 96) mcopy(add(big, 4260), 0x320, 5760)
+            part(mload(add(at, 64)), big, isz, 0x2a80, 2400)
+            mstore(big, shl(224, 0x7b8b5b80)) mstore(add(big, 4), 10016)
+            mcopy(add(big, 4164), 0x2a80, 2400) mcopy(add(big, 6564), 0x19a0, 192)
+            part(mload(add(at, 96)), big, isz, 0x33e0, 32)
+            if iszero(eq(mload(0x33e0), 1)) { revert(0, 0) }
             // The claims at z and gz, which t1 DEEP checked canonical.
             {
                 let po := proof.offset
@@ -293,8 +293,8 @@ contract T1VerifierYul {
             w0, w1, w2 := mul3(w0, w1, w2, w0, w1, w2)
             w0, w1, w2 := mul3(w0, w1, w2, z0, z1, z2)
             w0, w1, w2 := mul3(w0, w1, w2, w0, w1, w2)
-            w0, w1, w2 := mul3(w0, w1, w2, w0, w1, w2)
             w0, w1, w2 := mul3(w0, w1, w2, z0, z1, z2)
+            w0, w1, w2 := mul3(w0, w1, w2, w0, w1, w2)
             let c0 := 0 let c1 := 0 let c2 := 0
             c0 := addmod(c0, shr(192, calldataload(add(proof.offset, 2671))), 0xFFFFFFFF00000001) c1 := addmod(c1, shr(192, calldataload(add(proof.offset, 2679))), 0xFFFFFFFF00000001) c2 := addmod(c2, shr(192, calldataload(add(proof.offset, 2687))), 0xFFFFFFFF00000001)
             c0, c1, c2 := mul3(c0, c1, c2, w0, w1, w2)
