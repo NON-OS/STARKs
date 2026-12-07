@@ -92,3 +92,11 @@ pub fn transfer() -> (air8::shield::air::TransferAir, Vec<Vec<Fp>>) {
     let air = air8::shield::air::TransferAir::new(&w.words()).expect("words");
     (air, air8::shield::trace::trace(&w))
 }
+
+/// The v4 transfer AIR and its trace (`air8::shield4::fixture`): two
+/// notes, three outputs, two queued leaves, the insert at subtree 2.
+pub fn transfer4() -> (air8::shield4::air::TransferAir, Vec<Vec<Fp>>) {
+    let w = air8::shield4::fixture::example();
+    let air = air8::shield4::air::TransferAir::new(&w.words()).expect("words in range");
+    (air, air8::shield4::trace::trace(&w))
+}

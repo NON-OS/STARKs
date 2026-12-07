@@ -2,7 +2,7 @@
 //! One lever setting, measured: prove, encode, decode, verify, and report.
 //!
 //!     t1_row <log_blowup> <queries> <query_grind> <commit_grind> <deep_grind>
-//!            <final_log> <hash: k32|k25> <wire: v1|compact> [attest|transfer]
+//!            <final_log> <hash: k32|k25> <wire: v1|compact> [attest|transfer|transfer4]
 //!
 //! Prints one line of `key=value` pairs: proof bytes, zero bytes, prover and
 //! verifier seconds, and the summed bits (Johnson radius, BCIKS20) and the
@@ -13,7 +13,7 @@ use stark8::hash::{Hash, Keccak, Keccak25};
 use stark8::stark::{prove_with, verify_with, Params};
 use stark8::wire::{decode_compact, encode, encode_compact};
 use std::time::Instant;
-use t1lab::fixture::{attestation, transfer};
+use t1lab::fixture::{attestation, transfer, transfer4};
 
 fn run<H: Hash, A: Air>(
     air: &A,
@@ -45,7 +45,7 @@ fn main() {
         a.len() == 8 || a.len() == 9,
         "see the header for the arguments"
     );
-    let is_transfer = a.get(8).is_some_and(|c| c == "transfer");
+    let circuit = a.get(8).map_or("attest", |c| c.as_str());
     let n = |i: usize| a[i].parse::<u32>().expect("a number");
     let p = Params {
         log_blowup: n(0),
@@ -57,8 +57,12 @@ fn main() {
         log_arity: 1,
     };
     let compact = a[7] == "compact";
-    let (bytes, ps, vs, calc) = if is_transfer {
+    let (bytes, ps, vs, calc) = if circuit == "transfer" {
         let (air, t) = transfer();
+        let r = measure(&air, &t, &p, compact, a[6].as_str());
+        (r.0, r.1, r.2, t1lab::calc_of(&air, &p))
+    } else if circuit == "transfer4" {
+        let (air, t) = transfer4();
         let r = measure(&air, &t, &p, compact, a[6].as_str());
         (r.0, r.1, r.2, t1lab::calc_of(&air, &p))
     } else {
