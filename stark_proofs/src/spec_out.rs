@@ -3,9 +3,8 @@
 //!
 //! These write JSON the contracts check themselves against, and the contracts
 //! live in another repo, so the destination is the caller's to name rather than
-//! this crate's to assume. It used to be one person's home directory written
-//! into the source, which meant the generators failed anywhere else, including
-//! on every runner.
+//! this crate's to assume: a path written into the source would fail on
+//! every other machine, every runner included.
 //!
 //! Unset means skip the write. The generators assert on what they produced
 //! either way, so skipping loses the file, not the check.

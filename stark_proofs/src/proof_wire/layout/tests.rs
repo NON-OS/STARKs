@@ -230,7 +230,7 @@ fn both_identities_are_pinned_for_the_shipped_point() {
 /// Radix two at this degree bound gives thirteen FRI layers. A fixed table of
 /// twelve layer names did not survive that, and the mutation test above found
 /// it by flipping the fold radix. The geometry has to be nameable at every
-/// radix the parameter set admits, not just the one we ship.
+/// radix the parameter set admits, not just the one pinned.
 #[test]
 fn a_radix_two_layout_is_still_nameable() {
     let mut p = shipped();

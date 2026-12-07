@@ -5,11 +5,10 @@
 //! each challenge the other regions consume exists as a bindable squeeze
 //! cell and each absorbed value as a bindable inject cell.
 //!
-//! It ends at the seed. It used to go on to absorb the first FRI root and
-//! draw every consistency index itself, before any proof of work, so a
-//! prover could re-roll those positions for the price of one re-blinded
-//! commitment. The consistency queries now open at FRI's positions, drawn in
-//! FRI's transcript after its nonce under this seed.
+//! It ends at the seed. The consistency queries open at FRI's positions,
+//! drawn in FRI's transcript after its nonce under this seed: positions drawn
+//! here, before any proof of work, could be re-rolled for the price of one
+//! re-blinded commitment.
 
 use super::inner::{Inner, LOG_ROUNDS};
 use super::sponge::{OpCell, Recorder};

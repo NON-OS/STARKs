@@ -1,8 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! What Ethereum charges, before any of our code runs.
+//! What Ethereum charges, before any verifier code runs.
 //!
 //! Three rules decide whether a settlement fits in one transaction, and none
-//! of them is ours: the per-transaction gas cap, the calldata token pricing,
+//! of them is the verifier's: the per-transaction gas cap, the calldata token pricing,
 //! and memory expansion. They are written here once so the parameter search
 //! and the cost model read the same arithmetic, and so a change to any of
 //! them lands in one place when the chain changes it.

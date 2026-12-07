@@ -28,7 +28,7 @@ use crate::crypto::stark::hash::keccak256;
 use alloc::vec::Vec;
 
 /// Four bytes that are not a field element, a length, or a digest, so a file
-/// that is not one of ours fails on its first word rather than its fourth
+/// in another format fails on its first word rather than its fourth
 /// section.
 pub const MAGIC: [u8; 4] = *b"NOXP";
 

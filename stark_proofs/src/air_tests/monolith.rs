@@ -4,7 +4,7 @@
 //! - the whole fri verification is one stark
 //! - the monolith rejects an uncommitted fold
 //! - the monolith rejects a split challenge set
-//! - the fan out wiring is robust under fuzzing
+//! - the fan out wiring holds under fuzzing
 //! - both fold inputs are bound to committed openings
 //! - a fold with an uncommitted second input is rejected
 //! - every layer input is a committed opening

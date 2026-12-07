@@ -238,10 +238,9 @@ fn the_outer_assembles_as_a_program_over_the_shield_inner() {
     assert!(bad.is_empty(), "the program form over the shield inner does not satisfy: {bad:?}");
 }
 
-/// One outer circuit for every inner proof. The fold's final value used to be
-/// pinned as a boundary, so the outer's AIR carried one inner proof's number
-/// and a verifier generated from it accepted no other proof: a verifier per
-/// proof. Two proofs of the deployed inner, different blinds and different
+/// One outer circuit for every inner proof: the fold's final value is not a
+/// boundary, since a boundary would carry one inner proof's number and a
+/// verifier generated from it would accept no other proof. Two proofs of the deployed inner, different blinds and different
 /// final polynomials, assemble into outers with the same boundaries, the
 /// same periodic columns and the same width.
 #[test]

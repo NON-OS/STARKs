@@ -49,7 +49,7 @@ impl PoseidonPreimage {
     }
 }
 
-/// One real Poseidon round applied to a state row, used to build the trace so
+/// One real Poseidon round applied to a state row. The trace is built with it, so
 /// the trace and the AIR transition are the same round function by
 /// construction.
 fn round(state: &[Fp; WIDTH], r: usize) -> [Fp; WIDTH] {

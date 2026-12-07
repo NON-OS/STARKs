@@ -7,13 +7,13 @@
 //! commitments at the same depth under the same hash, and if the zero
 //! subtree table, the hash parameters or the limb packing differ anywhere,
 //! both sides still produce a perfectly well formed root and they are not
-//! the same root. A membership proof built against ours would then walk to
+//! the same root. A membership proof built against the circuit's would then walk to
 //! a value the pool has never held, and the statement would be unprovable
 //! rather than wrong, which is the expensive failure.
 //!
 //! The commitments below were read from the chain's own `NoteCommitted`
 //! logs, not copied from the handoff note, so this also confirms the two
-//! notes we were given are the leaves the pool actually stored.
+//! notes handed over are the leaves the pool stored.
 
 use super::depth::DEPLOYED;
 use super::fixture::hasher;

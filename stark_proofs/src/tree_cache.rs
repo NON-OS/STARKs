@@ -42,8 +42,8 @@ pub fn entry(dir: &Path, root_hex: &str) -> PathBuf {
     dir.join(format!("{root_hex}.tree"))
 }
 
-/// Load a tree written by `store`. `None` if the file is absent, is not one
-/// of ours, or does not describe a tree of a valid shape.
+/// Load a tree written by `store`. `None` if the file is absent, was not
+/// written by `store`, or does not describe a tree of a valid shape.
 pub fn load(path: &Path) -> Option<MerkleTree> {
     let mut r = BufReader::with_capacity(1 << 20, File::open(path).ok()?);
     let mut magic = [0u8; 8];

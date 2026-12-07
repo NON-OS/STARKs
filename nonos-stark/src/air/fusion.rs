@@ -144,8 +144,8 @@ impl Stack {
         self.rows
     }
 
-    /// One row past the close, rounded up. This used to round `log_span` and then
-    /// double it, which cost the recursion 2^19 rows to hold 139522.
+    /// One row past the close, rounded up to a power of two: 139522 rows take
+    /// 2^18, where rounding `log_span` and doubling it would take 2^19.
     pub fn log_trace_len(&self) -> u32 {
         (self.closes_at() + 1).next_power_of_two().trailing_zeros()
     }

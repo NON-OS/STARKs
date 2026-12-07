@@ -38,8 +38,8 @@ enum Leaf {
     Dummy(u64),
 }
 
-/// The week: other spends, five of ours at leaves 1, 3, 4, 6 and 7, a dummy of
-/// ours at 8.
+/// The week: other spends, five of the key's notes at leaves 1, 3, 4, 6 and 7,
+/// a dummy of the key's at 8.
 const WEEK_LEAVES: [Leaf; 10] = [
     Leaf::Other(0),
     Leaf::Mine(0),
@@ -55,7 +55,7 @@ const WEEK_LEAVES: [Leaf; 10] = [
 
 struct Week {
     tree: PoolTree,
-    /// Leaf index of each of our live notes, by note.
+    /// Leaf index of each of the key's live notes, by note.
     mine: Vec<(u64, usize)>,
     dummy: (u64, usize),
 }
@@ -96,7 +96,7 @@ impl Week {
         }
     }
 
-    /// A witness over our live notes `which` (indices into `mine`), in that order.
+    /// A witness over the key's live notes `which` (indices into `mine`), in that order.
     fn witness(&self, which: &[usize]) -> Witness {
         let mut slots: [Option<Slot>; SLOTS] = Default::default();
         for (j, &m) in which.iter().enumerate() {
