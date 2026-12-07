@@ -51,3 +51,10 @@ path = "fuzz_targets/mutate8.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "mutate_t1"
+path = "fuzz_targets/mutate_t1.rs"
+test = false
+doc = false
+bench = false
