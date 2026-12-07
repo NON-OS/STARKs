@@ -13,7 +13,8 @@ sys.path.insert(0, os.path.join(ROOT, "..", "ref"))
 from field import P, add3, mul3, root_of_unity, sub3  # noqa: E402
 from transfer_air import ev, periodic  # noqa: E402
 from transfer_inst import instantiate  # noqa: E402
-from transfer_rules import asset_id  # noqa: E402
+from transfer_rules import token  # noqa: E402
+from t1shape import ASSET_AT, WORDS  # noqa: E402
 
 
 def constants():
@@ -29,7 +30,7 @@ def constants():
 
 def run(k, cur, nxt, words):
     ops = [(w >> (16 * i)) & 0xFFFF for w in k["PROG"] for i in range(16)]
-    stack, out, i = [], [], asset_id(words, True)
+    stack, out, i = [], [], token(words)
     for op in ops:
         code, x = op >> 12, op & 0xFFF
         if code == 0: stack.append(cur[x])
@@ -46,9 +47,9 @@ def run(k, cur, nxt, words):
 
 def test_the_program_is_the_rules():
     k, rng = constants(), random.Random(5)
-    for asset in ([7, 8, 9, 10, 11], [0] * 5):
-        words = [rng.randrange(1 << 61) for _ in range(66)]
-        words[48:53] = asset
+    for asset in ([7, 8, 9], [0] * 3):
+        words = [rng.randrange(1 << 61) for _ in range(WORDS)]
+        words[ASSET_AT:ASSET_AT + 3] = asset
         exprs, sets, which = instantiate(words)
         cur = [tuple(rng.randrange(P) for _ in range(3)) for _ in range(51)]
         nxt = [tuple(rng.randrange(P) for _ in range(3)) for _ in range(51)]

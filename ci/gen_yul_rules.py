@@ -11,17 +11,19 @@ import itertools
 import os
 
 from gen_vyper_rules import rules, value
+from t1shape import ASSET_AT, SETS as NSETS, WORDS
 from vygen import ROOT, emit
 from yulexpr import P, YulCode
 
-# Calldata: tz (153), tgz (153), words (66), alpha (3), pw0 (3), sets0 (126).
-ARRAYS = {"tz": 4, "tgz": 4 + 32 * 153, "words": 4 + 32 * 306, "alpha": 4 + 32 * 372,
-          "pw0": 4 + 32 * 375}
-SETS0 = 4 + 32 * 378
-# The sets' sums and the power at 0x80, returned; the aid flag after them;
+# Calldata: tz (153), tgz (153), words, alpha (3), pw0 (3), sets0 (3 a set).
+S3 = 3 * NSETS
+ARRAYS = {"tz": 4, "tgz": 4 + 32 * 153, "words": 4 + 32 * 306, "alpha": 4 + 32 * (306 + WORDS),
+          "pw0": 4 + 32 * (309 + WORDS)}
+SETS0 = 4 + 32 * (312 + WORDS)
+# The sets' sums and the power at 0x80, returned; the token flag after them;
 # the slots past it.
 SETS = 0x80
-AID, SLOTS = SETS + 4128, SETS + 4160
+AID, SLOTS = SETS + 32 * (S3 + 3), SETS + 32 * (S3 + 4)
 PARTS = 4
 
 
@@ -42,10 +44,10 @@ def part(k_, rs, consts, first):
         k.lines += [f"mstore({SETS + 32 * (3 * s + c)}, addmod(mload({SETS + 32 * (3 * s + c)}), {u[c]}, {P}))"
                     for c in range(3)]
         pw = k.mul(pw, pows[len(run)])
-    k.lines += [f"mstore({SETS + 4032 + 32 * c}, {pw[c]})" for c in range(3)]
+    k.lines += [f"mstore({SETS + 32 * S3 + 32 * c}, {pw[c]})" for c in range(3)]
     words = ARRAYS["words"]
-    aid = "".join(f"or(calldataload({words + 32 * i}), " for i in range(48, 52))
-    aid += f"calldataload({words + 32 * 52})" + ")" * 4
+    aid = "".join(f"or(calldataload({words + 32 * i}), " for i in range(ASSET_AT, ASSET_AT + 2))
+    aid += f"calldataload({words + 32 * (ASSET_AT + 2)})" + ")" * 2
     body = "\n".join(" " * 12 + ln for ln in k.lines)
     return k.compact(f'''// SPDX-License-Identifier: AGPL-3.0-or-later
 // NONOS Operating System
@@ -57,13 +59,13 @@ pragma solidity 0.8.28;
 /// the set's sum. Every temporary in memory at a constant address; inputs
 /// below p, which the caller checks.
 contract T1Rules{k_ + 1} {{
-    function part(uint256[153] calldata, uint256[153] calldata, uint256[66] calldata, uint256[3] calldata,
-                  uint256[3] calldata, uint256[126] calldata) external pure returns (uint256[126] memory, uint256[3] memory) {{
+    function part(uint256[153] calldata, uint256[153] calldata, uint256[{WORDS}] calldata, uint256[3] calldata,
+                  uint256[3] calldata, uint256[{S3}] calldata) external pure returns (uint256[{S3}] memory, uint256[3] memory) {{
         assembly {{
             mstore({AID}, iszero(iszero({aid})))
-            calldatacopy({SETS}, {SETS0}, 4032)
+            calldatacopy({SETS}, {SETS0}, {32 * S3})
 {body}
-            return({SETS}, 4128)
+            return({SETS}, {32 * (S3 + 3)})
         }}
     }}
 }}

@@ -9,7 +9,8 @@
 //! Writes `proof.bin`, `words.json`, `kat.txt` (every challenge drawn),
 //! `shape.txt` (every count the encoding depends on) and a manifest.
 
-use air8::shield::{air::TransferAir, fixture::example, trace::trace};
+use air8::shield::{air::TransferAir, fixture::example, layout::public, trace::trace};
+use stark8::air::Air;
 use stark8::hash::Keccak25;
 use stark8::keccak::keccak256;
 use stark8::stark::{prove_with, replay::checkpoints, verify_with, Params};
@@ -42,7 +43,8 @@ fn main() {
     // generators and the reference read the set from here alone.
     let shape = format!(
         "width {}\nchunks {}\nqueries {}\nlog_l {}\nfolds {}\nlast {}\nlog_arity {}\n\
-         log_blowup {}\nquery_grind {}\ncommit_grind {}\ndeep_grind {}\nfinal_log {}\n",
+         log_blowup {}\nquery_grind {}\ncommit_grind {}\ndeep_grind {}\nfinal_log {}\n\
+         words {}\nsets {}\nrules {}\nfee_at {}\nasset_at {}\n",
         s.width,
         s.chunks,
         s.queries,
@@ -54,7 +56,12 @@ fn main() {
         T1.query_grind,
         T1.commit_grind,
         T1.deep_grind,
-        T1.final_log
+        T1.final_log,
+        words.len(),
+        air.row_sets().len(),
+        air.row_constraints().len(),
+        public::FEE,
+        public::ASSET
     );
     let ws: Vec<String> = words.iter().map(u64::to_string).collect();
     let kat = checkpoints::<Keccak25, _>(&air, &proof, &T1).expect("a shape");
@@ -63,13 +70,14 @@ fn main() {
         .map(|b| format!("{b:02x}"))
         .collect();
     let manifest = format!(
-        "# Transfer at the T1 set, pinned proof\n\nThe example transfer (`air8::shield::fixture`) proved at rate 2^-{}, {} queries, grinds {} (query), {} (commit) and {} (DEEP), final degree 2^{}, binary trees, from the entropy `t1 transfer`; 25-byte Keccak digests (`stark8::hash::Keccak25`), compact wire (version 2). `words.json` holds its 66 public words, `kat.txt` every challenge its transcript draws, `shape.txt` the set and the counts its encoding depends on. Written by `t1lab`'s `emit_t1_transfer`.\n\nSoundness: 100.72 summed bits (Johnson radius, BCIKS20), every grind one nonce and credited in full, proved in Lean with no axioms: `Shield.T1.t1_summed_bits` (`lean/Shield/T1.lean`), between 2^-100.8 and 2^-100.7.\n\n| bytes | keccak256 |\n|---|---|\n| {} | `{hex}` |\n",
+        "# Transfer at the T1 set, pinned proof\n\nThe example transfer (`air8::shield::fixture`) proved at rate 2^-{}, {} queries, grinds {} (query), {} (commit) and {} (DEEP), final degree 2^{}, binary trees, from the entropy `t1 transfer`; 25-byte Keccak digests (`stark8::hash::Keccak25`), compact wire (version 2). `words.json` holds its {} public words, `kat.txt` every challenge its transcript draws, `shape.txt` the set and the counts its encoding depends on. Written by `t1lab`'s `emit_t1_transfer`.\n\nSoundness: 100.72 summed bits (Johnson radius, BCIKS20), every grind one nonce and credited in full, proved in Lean with no axioms: `Shield.T1.t1_summed_bits` (`lean/Shield/T1.lean`), between 2^-100.8 and 2^-100.7.\n\n| bytes | keccak256 |\n|---|---|\n| {} | `{hex}` |\n",
         T1.log_blowup,
         T1.queries,
         T1.query_grind,
         T1.commit_grind,
         T1.deep_grind,
         T1.final_log,
+        words.len(),
         bytes.len()
     );
     let write = |name: &str, data: &[u8]| {

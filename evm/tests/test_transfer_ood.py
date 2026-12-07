@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.join(ROOT, "..", "ref"))
 from field import P, add3, base, inv3, mul3, pow3, root_of_unity, sub3  # noqa: E402
 from stark import periodic_at  # noqa: E402
 from transfer_air import TransferAir  # noqa: E402
-from t1shape import Q  # noqa: E402
+from t1shape import ASSET_AT, Q, SETS, WORDS  # noqa: E402
 
 N, ZK = 4096, 2 * Q + 2  # the zero-knowledge rows at the shape's query count
 
@@ -49,9 +49,9 @@ def test_the_composition_at_z_is_the_references():
     b = boa.load(os.path.join(ROOT, "vyper", "divisors.vy"))
     parts = [boa.load(os.path.join(ROOT, "vyper", f"rules_part{k}.vy")) for k in range(1, 5)]
     rng = random.Random(9)
-    for asset in ([7, 8, 9, 10, 11], [0] * 5):
-        words = [rng.randrange(1 << 61) for _ in range(66)]
-        words[48:53] = asset
+    for asset in ([7, 8, 9], [0] * 3):
+        words = [rng.randrange(1 << 61) for _ in range(WORDS)]
+        words[ASSET_AT:ASSET_AT + 3] = asset
         air = TransferAir(words)
         r3 = lambda: tuple(rng.randrange(P) for _ in range(3))
         z, alpha = r3(), r3()
@@ -65,7 +65,7 @@ def test_the_composition_at_z_is_the_references():
             ga += c._computation.get_gas_used()
         acc, pw = a.transitions(lanes[0], lanes[1], list(per), flat(tz), flat(tgz), list(alpha))
         ga += a._computation.get_gas_used()
-        sets, gr = [0] * 126, 0
+        sets, gr = [0] * (3 * SETS), 0
         for c in parts:
             sets, pw = c.part(flat(tz), flat(tgz), words, list(alpha), pw, sets)
             gr += c._computation.get_gas_used()

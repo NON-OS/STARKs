@@ -3,7 +3,7 @@
 # NONOS Operating System
 """
 @title The T1 transfer verifier
-@notice Verifies a compact transfer proof at the T1 set (spec/t1) for its 66
+@notice Verifies a compact transfer proof at the T1 set (spec/t1) for its
         public words, as stark8/src/stark/verify.rs does: the transcript, the
         five trees' multiproofs, DEEP and FRI per query, and the composition
         identity at z, H(z) = sum_j C_j(z) z^(stride j). The parts are
@@ -33,7 +33,7 @@ LAST_R: constant(uint256) = 24 * C.LAST + 8
 
 
 interface Replay:
-    def replay(proof: Bytes[HEAD], words: uint256[66]) -> (uint256[3], uint256[3], uint256[3 * C.GAMMAS], uint256[3 * C.FOLDS], uint256[C.QUERIES]): view
+    def replay(proof: Bytes[HEAD], words: uint256[C.WORDS]) -> (uint256[3], uint256[3], uint256[3 * C.GAMMAS], uint256[3 * C.FOLDS], uint256[C.QUERIES]): view
 interface Merkle:
     def check(proof: Bytes[70000], pos: uint256[C.QUERIES]) -> uint256[OFFS]: view
 interface Rows:
@@ -51,11 +51,11 @@ interface Lane:
 interface Transitions:
     def transitions(lane0: uint256[24], lane1: uint256[24], per: uint256[42], tz: uint256[153], tgz: uint256[153], alpha: uint256[3]) -> (uint256[3], uint256[3]): view
 interface Part:
-    def part(tz: uint256[153], tgz: uint256[153], words: uint256[66], alpha: uint256[3], pw0: uint256[3], sets0: uint256[126]) -> (uint256[126], uint256[3]): view
+    def part(tz: uint256[153], tgz: uint256[153], words: uint256[C.WORDS], alpha: uint256[3], pw0: uint256[3], sets0: uint256[3 * C.SETS]) -> (uint256[3 * C.SETS], uint256[3]): view
 interface Inverses:
-    def inverses(z: uint256[3]) -> uint256[66]: view
+    def inverses(z: uint256[3]) -> uint256[C.INV1]: view
 interface Rest:
-    def rest(z: uint256[3], tz: uint256[153], acc: uint256[3], sets: uint256[126], pw: uint256[3], inv1: uint256[66], inv2: uint256[66]) -> uint256[3]: view
+    def rest(z: uint256[3], tz: uint256[153], acc: uint256[3], sets: uint256[3 * C.SETS], pw: uint256[3], inv1: uint256[C.INV1], inv2: uint256[C.INV2]) -> uint256[3]: view
 
 
 # replay, merkle, rows, deep, fri, last, periodic, two lanes, transitions,
@@ -70,7 +70,7 @@ def __init__(parts: address[17]):
 
 @external
 @view
-def verify(proof: Bytes[70000], words: uint256[66]) -> bool:
+def verify(proof: Bytes[70000], words: uint256[C.WORDS]) -> bool:
     alpha: uint256[3] = empty(uint256[3])
     z: uint256[3] = empty(uint256[3])
     gammas: uint256[3 * C.GAMMAS] = empty(uint256[3 * C.GAMMAS])
@@ -98,7 +98,7 @@ def verify(proof: Bytes[70000], words: uint256[66]) -> bool:
     acc: uint256[3] = empty(uint256[3])
     pw: uint256[3] = empty(uint256[3])
     acc, pw = staticcall Transitions(PARTS[9]).transitions(staticcall Lane(PARTS[7]).lane(tz, tgz, per), staticcall Lane(PARTS[8]).lane(tz, tgz, per), per, tz, tgz, alpha)
-    sets: uint256[126] = empty(uint256[126])
+    sets: uint256[3 * C.SETS] = empty(uint256[3 * C.SETS])
     for k: uint256 in range(4):
         sets, pw = staticcall Part(PARTS[10 + k]).part(tz, tgz, words, alpha, pw, sets)
     hz: uint256[3] = staticcall Rest(PARTS[16]).rest(z, tz, acc, sets, pw, staticcall Inverses(PARTS[14]).inverses(z), staticcall Inverses(PARTS[15]).inverses(z))

@@ -34,7 +34,8 @@ def shape():
 
 
 def text():
-    air, s = TransferAir([0] * 66), shape()
+    s = shape()
+    air = TransferAir([0] * s["words"])
     t = Transcript(b"NONOS-STARK8")
     t.absorb(b"".join(SET[k].to_bytes(4, "big") for k in KEYS))
     t.absorb(b"".join(be64(v) for v in (air.width, air.log_rows, air.max_degree, air.constraints)))
@@ -68,6 +69,10 @@ def text():
     lines += [f"{key.upper()}: constant(uint256) = {v}" for key, v in s.items()]
     lines += [f"{key}_GRIND: constant(uint256) = {SET[key.lower() + '_grind']}" for key in ("QUERY", "COMMIT", "DEEP")]
     lines += [f"GAMMAS: constant(uint256) = {w + k + 1}"]
+    # The composition's divisors (z^n - 1, z - 1, then each row set's) are
+    # inverted in two halves, three coordinates each.
+    half = (s["sets"] + 2) // 2
+    lines += [f"INV1: constant(uint256) = {3 * half}", f"INV2: constant(uint256) = {3 * (s['sets'] + 2 - half)}"]
     # A composition chunk's stride, n - (Q + 1) (stark8::stark::domain).
     lines += [f"STRIDE: constant(uint256) = {4096 - (SET['queries'] + 1)}"]
     lines += [f"AT_{name}: constant(uint256) = {v}" for name, v in offs.items()]

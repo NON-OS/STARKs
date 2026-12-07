@@ -14,6 +14,7 @@ import itertools
 import os
 
 from vyexpr import Code
+from t1shape import ASSET_AT, SETS, WORDS
 from vygen import ROOT, emit, scalar, source, table
 
 PARTS = 4
@@ -34,13 +35,13 @@ P: constant(uint256) = 18446744069414584321
 
 @external
 @view
-def part(tz: uint256[153], tgz: uint256[153], words: uint256[66], alpha: uint256[3], pw0: uint256[3], sets0: uint256[126]) -> (uint256[126], uint256[3]):
-    sets: uint256[126] = sets0
+def part(tz: uint256[153], tgz: uint256[153], words: uint256[{words}], alpha: uint256[3], pw0: uint256[3], sets0: uint256[{s3}]) -> (uint256[{s3}], uint256[3]):
+    sets: uint256[{s3}] = sets0
     p0: uint256 = pw0[0]
     p1: uint256 = pw0[1]
     p2: uint256 = pw0[2]
     aid: uint256 = 0
-    for i: uint256 in range(48, 53):
+    for i: uint256 in range({a0}, {a1}):
         if words[i] != 0:
             aid = 1
     u0: uint256 = 0
@@ -100,7 +101,8 @@ def part(k_, rs, consts, first):
         k.lines.append(f"    u0, u1, u2 = f3.mul3(p0, p1, p2, {', '.join(h)})")
         k.lines += [f"    sets[{3 * s + c}] = unsafe_add(sets[{3 * s + c}], u{c}) % P" for c in range(3)]
         k.lines.append(f"    p0, p1, p2 = f3.mul3(p0, p1, p2, {', '.join(pows[len(run)])})")
-    head = HEAD.format(k=k_ + 1, n=PARTS, a=first, b=first + len(rs) - 1)
+    head = HEAD.format(k=k_ + 1, n=PARTS, a=first, b=first + len(rs) - 1, words=WORDS, s3=3 * SETS,
+                       a0=ASSET_AT, a1=ASSET_AT + 3)
     return head + "\n".join(k.lines) + "\n    return sets, [p0, p1, p2]\n"
 
 

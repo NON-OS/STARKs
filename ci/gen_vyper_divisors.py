@@ -12,7 +12,7 @@ if any differs."""
 
 import os
 
-from t1shape import Q
+from t1shape import Q, SETS
 from vyd import HEAD, INV_HEAD
 from vygen import MASK, P, ROOT, batch_inverse, emit, source, table
 
@@ -87,7 +87,7 @@ def text():
     out.append("    u0, u1, u2 = f3.mul3(pw[0], pw[1], pw[2], tz[150], tz[151], tz[152])")
     out.append("    u0, u1, u2 = f3.mul3(u0, u1, u2, inv1[3], inv1[4], inv1[5])")
     out.append("    return [unsafe_add(h0, u0) % P, unsafe_add(h1, u1) % P, unsafe_add(h2, u2) % P]")
-    rest = HEAD.format(g=G, g0=pow(G, first, P), e=EXEMPT, h=3 * half) + "\n".join(out) + "\n"
+    rest = HEAD.format(g=G, g0=pow(G, first, P), e=EXEMPT, h=3 * half, h2=3 * (count - half), s3=3 * SETS, count=count) + "\n".join(out) + "\n"
     return invs + [rest]
 
 

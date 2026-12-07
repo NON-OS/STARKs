@@ -7,7 +7,7 @@ import os
 import boa
 import pytest
 from evm import ROOT, RULES, deploy, gas
-from t1shape import AT_LAST, HEAD, regions
+from t1shape import ASSET_AT, AT_LAST, HEAD, SETS, WORDS, regions
 
 SPEC = os.path.join(ROOT, "..", "spec", "t1")
 
@@ -18,14 +18,14 @@ def test_the_rules_agree_and_cost():
     rng = random.Random(3)
     yul = [deploy(f"src/T1Rules{k}.sol", f"T1Rules{k}", via_ir=False, optimize=False)[0] for k in range(1, RULES + 1)]
     vy = [boa.load(os.path.join(ROOT, "vyper", f"rules_part{k}.vy")) for k in range(1, 5)]
-    for asset in ([7, 8, 9, 10, 11], [0] * 5):
-        words = [rng.randrange(1 << 61) for _ in range(66)]
-        words[48:53] = asset
+    for asset in ([7, 8, 9], [0] * 3):
+        words = [rng.randrange(1 << 61) for _ in range(WORDS)]
+        words[ASSET_AT:ASSET_AT + 3] = asset
         tz, tgz = [rng.randrange(P) for _ in range(153)], [rng.randrange(P) for _ in range(153)]
         alpha, pw = [rng.randrange(P) for _ in range(3)], [rng.randrange(P) for _ in range(3)]
         out, g = [], []
         for parts in (yul, vy):
-            sets, p, total = [0] * 126, pw, 0
+            sets, p, total = [0] * (3 * SETS), pw, 0
             for c in parts:
                 sets, p = c.part(tz, tgz, words, alpha, p, sets)
                 sets, p = list(sets), list(p)
@@ -61,7 +61,7 @@ def test_the_periodic_columns_and_divisors_agree_and_cost():
     vp = boa.load(os.path.join(ROOT, "vyper", "periodic_at.vy"))
     yd = [deploy(f"src/{n}.sol", n, via_ir=False, optimize=False)[0] for n in ("T1Inverses1", "T1Inverses2", "T1Rest")]
     vd = [boa.load(os.path.join(ROOT, "vyper", f"{n}.vy")) for n in ("divisors_inv1", "divisors_inv2", "divisors")]
-    z, tz, acc, sets, pw = ([rng.randrange(P) for _ in range(n)] for n in (3, 153, 3, 126, 3))
+    z, tz, acc, sets, pw = ([rng.randrange(P) for _ in range(n)] for n in (3, 153, 3, 3 * SETS, 3))
     assert list(yp.periodic(z)) == list(vp.periodic(z))
     print(f"\nperiodic: Yul {gas(yp)} gas, Vyper {gas(vp)} gas, Vyper / Yul {gas(vp) / gas(yp):.2f}")
     out, g = [], []

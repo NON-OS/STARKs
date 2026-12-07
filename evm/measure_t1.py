@@ -20,7 +20,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tes
 import boa  # noqa: E402
 from eth_abi import encode  # noqa: E402
 from evm import RULES, deploy, gas  # noqa: E402
-from t1shape import FOLDS, HEAD, LAST, Q, TREES, regions  # noqa: E402
+from t1shape import FOLDS, HEAD, LAST, Q, SETS, TREES, WORDS, regions  # noqa: E402
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SPEC = os.path.join(ROOT, "..", "spec", "t1")
@@ -87,7 +87,7 @@ def main():
         comp += gas(c)
     acc, pw = (c := v("transitions")).transitions(lanes[0], lanes[1], per, tz, tgz, alpha)
     comp += gas(c)
-    sets = [0] * 126
+    sets = [0] * (3 * SETS)
     for k in range(1, 5):
         sets, pw = (c := v(f"rules_part{k}")).part(tz, tgz, words, alpha, pw, sets)
         comp += gas(c)
@@ -105,7 +105,7 @@ def main():
     ycomp += gas(y["T1Lane0"]) + gas(y["T1Lane1"])
     acc, pw = y["T1Transitions"].transitions(ls[0], ls[1], per, tz, tgz, alpha)
     ycomp += gas(y["T1Transitions"])
-    sets = [0] * 126
+    sets = [0] * (3 * SETS)
     for k in range(1, RULES + 1):
         sets, pw = y[f"T1Rules{k}"].part(tz, tgz, words, alpha, pw, sets)
         ycomp += gas(y[f"T1Rules{k}"])
@@ -116,7 +116,7 @@ def main():
     ver = boa.load(os.path.join(ROOT, "vyper", "t1_verifier.vy"), [v(n).address for n in PARTS])
     assert ver.verify(proof, words)
     e = gas(ver)
-    data = bytes(4) + encode(["bytes", "uint256[66]"], [proof, words])
+    data = bytes(4) + encode(["bytes", f"uint256[{WORDS}]"], [proof, words])
     zero = data.count(0)
     total = 21000 + max(4 * zero + 16 * (len(data) - zero) + e, 10 * zero + 40 * (len(data) - zero))
     print("| part | Vyper gas | Yul gas | Vyper / Yul |\n|---|---:|---:|---:|")

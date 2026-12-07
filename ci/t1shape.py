@@ -10,6 +10,12 @@ from vygen import ROOT
 
 _S = {k: int(v) for k, v in (ln.split() for ln in open(os.path.join(ROOT, "spec", "t1", "shape.txt")))}
 W, K, Q, LOG_L, FOLDS, LAST = (_S[k] for k in ("width", "chunks", "queries", "log_l", "folds", "last"))
+# The statement: its public words, the AIR's row sets and row rules.
+WORDS, SETS, RULES = _S["words"], _S["sets"], _S["rules"]
+# The four amounts below 2^61 (fee, tip, the public amounts in and out) and
+# the transfer asset's three limbs, below 2^56, 2^56 and 2^48.
+FEE_AT, ASSET_AT = _S["fee_at"], _S["asset_at"]
+ASSET_BITS = (56, 56, 48)
 DIG = 25
 TREES = 2 + FOLDS
 # The head: magic and version, then each part in order.

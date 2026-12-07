@@ -57,7 +57,7 @@ G: constant(uint256) = {g}
 
 @external
 @view
-def rest(z: uint256[3], tz: uint256[153], acc: uint256[3], sets: uint256[126], pw: uint256[3], inv1: uint256[{h}], inv2: uint256[{h}]) -> uint256[3]:
+def rest(z: uint256[3], tz: uint256[153], acc: uint256[3], sets: uint256[{s3}], pw: uint256[3], inv1: uint256[{h}], inv2: uint256[{h2}]) -> uint256[3]:
     # Z_exempt(z) over the last {e} rows, the points g^i by a running product.
     h0: uint256 = acc[0]
     h1: uint256 = acc[1]
@@ -67,7 +67,7 @@ def rest(z: uint256[3], tz: uint256[153], acc: uint256[3], sets: uint256[126], p
         h0, h1, h2 = f3.mul3(h0, h1, h2, unsafe_sub(unsafe_add(z[0], P), gi) % P, z[1], z[2])
         gi = unsafe_mul(gi, G) % P
     h0, h1, h2 = f3.mul3(h0, h1, h2, inv1[0], inv1[1], inv1[2])
-    # Bound: at most 44 values below p summed: below 2^70.
+    # Bound: at most {count} values below p summed: below 2^70.
     u0: uint256 = 0
     u1: uint256 = 0
     u2: uint256 = 0

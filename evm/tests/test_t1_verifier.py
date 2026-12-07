@@ -8,6 +8,7 @@ import json
 import os
 
 import boa
+from t1shape import WORDS
 import pytest
 from eth_abi import encode
 
@@ -33,7 +34,7 @@ def test_the_pinned_proof_is_accepted(verifier):
     proof, words = pinned()
     assert verifier.verify(proof, words)
     e = verifier._computation.get_gas_used()
-    data = bytes.fromhex("00000000") + encode(["bytes", "uint256[66]"], [proof, words])
+    data = bytes.fromhex("00000000") + encode(["bytes", f"uint256[{WORDS}]"], [proof, words])
     z = data.count(0)
     n = len(data) - z
     total = 21000 + max(4 * z + 16 * n + e, 10 * z + 40 * n)

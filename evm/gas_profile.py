@@ -21,6 +21,7 @@ from eth.vm import mnemonics, opcode_values  # noqa: E402
 from eth_abi import encode  # noqa: E402
 from eth_utils import keccak  # noqa: E402
 from evm import YUL_PARTS as YUL, deploy_args, gas, yul_parts  # noqa: E402
+from t1shape import WORDS  # noqa: E402
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SPEC = os.path.join(ROOT, "..", "spec", "t1")
@@ -60,7 +61,7 @@ def part_of(names, computation):
     return next((n for n in found if SELECTORS.get(n) == sel), found[-1])
 
 
-SELECTORS = {"T1Replay": keccak(b"replay(bytes,uint256[66])")[:4]}
+SELECTORS = {"T1Replay": keccak(f"replay(bytes,uint256[{WORDS}])".encode())[:4]}
 
 
 def instrument(names):
@@ -117,7 +118,7 @@ def main():
         whole.update(g)
         print(f"| {part} | " + " | ".join(f"{g[c]:,}" for c in classes) + f" | {sum(g.values()):,} |")
     print("| **all** | " + " | ".join(f"**{whole[c]:,}**" for c in classes) + f" | **{sum(whole.values()):,}** |")
-    data = bytes(4) + encode(["bytes", "uint256[66]"], [proof, words])
+    data = bytes(4) + encode(["bytes", f"uint256[{WORDS}]"], [proof, words])
     z = data.count(0)
     n = len(data) - z
     print(f"\nE {e:,}, of which the profile attributes {sum(whole.values()):,}")

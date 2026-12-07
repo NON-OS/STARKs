@@ -30,7 +30,7 @@ $imm
 $init
     }
 
-    function verify(bytes calldata proof, uint256[66] calldata words) external view returns (bool) {
+    function verify(bytes calldata proof, uint256[$nwords] calldata words) external view returns (bool) {
         address[$n] memory at;
 $load
         assembly ("memory-safe") {
@@ -52,7 +52,7 @@ $load
             calldatacopy(add(big, $data), proof.offset, proof.length)
             // The transcript, the multiproofs, DEEP and FRI on the one buffer.
             mstore(big, shl(224, $s_replay)) mstore(add(big, 4), $ptr)
-            calldatacopy(add(big, 36), words, 2112)
+            calldatacopy(add(big, 36), words, $wb)
             part(mload(at), big, isz, $r0, $nout)
             mstore(big, shl(224, $s_check)) mstore(add(big, 4), $ptr)
             mcopy(add(big, 36), $posm, $qb)
@@ -82,23 +82,23 @@ $claims
             mcopy(add(s, 2884), 0x6000, 4896) mcopy(add(s, 7780), 0x7400, 4896) mcopy(add(s, 12676), $r0, 96)
             part(mload(add(at, 224)), s, 12772, 0x9400, 192)
             mstore(s, shl(224, $s_part)) mcopy(add(s, 4), 0x6000, 4896) mcopy(add(s, 4900), 0x7400, 4896)
-            calldatacopy(add(s, 9796), words, 2112) mcopy(add(s, 11908), $r0, 96)
-            mcopy(add(s, 12004), 0x9460, 96) calldatacopy(add(s, 12100), calldatasize(), 4032)
+            calldatacopy(add(s, 9796), words, $wb) mcopy(add(s, $pa), $r0, 96)
+            mcopy(add(s, $pp), 0x9460, 96) calldatacopy(add(s, $ps), calldatasize(), $sb)
             for { let k := 0 } lt(k, $rules) { k := add(k, 1) } {
-                part(mload(add(at, shl(5, add(8, k)))), s, 16132, 0x9500, 4128)
-                mcopy(add(s, 12100), 0x9500, 4032) mcopy(add(s, 12004), 0xa4c0, 96)
+                part(mload(add(at, shl(5, add(8, k)))), s, $pisz, 0x9500, $pout)
+                mcopy(add(s, $ps), 0x9500, $sb) mcopy(add(s, $pp), $ppw, 96)
             }
             mstore(s, shl(224, $s_inverses)) mcopy(add(s, 4), $rz, 96)
-            part(mload(add(at, $ainv1)), s, 100, 0xa600, 2112)
-            part(mload(add(at, $ainv2)), s, 100, 0xae40, 2112)
+            part(mload(add(at, $ainv1)), s, 100, $inv1, $i1b)
+            part(mload(add(at, $ainv2)), s, 100, $inv2, $i2b)
             mstore(s, shl(224, $s_rest)) mcopy(add(s, 4), $rz, 96) mcopy(add(s, 100), 0x6000, 4896)
-            mcopy(add(s, 4996), 0x9400, 96) mcopy(add(s, 5092), 0x9500, 4032) mcopy(add(s, 9124), 0xa4c0, 96)
-            mcopy(add(s, 9220), 0xa600, 4224)
-            part(mload(add(at, $arest)), s, 13444, 0xb700, 96)
+            mcopy(add(s, 4996), 0x9400, 96) mcopy(add(s, 5092), 0x9500, $sb) mcopy(add(s, $rpw), $ppw, 96)
+            mcopy(add(s, $rinv), $inv1, $ib)
+            part(mload(add(at, $arest)), s, $risz, $rout, 96)
             // H(z) = sum_j C_j(z) (z^stride)^j, by Horner from the last chunk.
             let z0 := mload($rz) let z1 := mload($rz1) let z2 := mload($rz2)
 $hzcode
-            if iszero(and(and(eq(c0, mload(0xb700)), eq(c1, mload(0xb720))), eq(c2, mload(0xb740)))) { revert(0, 0) }
+            if iszero(and(and(eq(c0, mload($rout)), eq(c1, mload($rout1))), eq(c2, mload($rout2)))) { revert(0, 0) }
         }
         return true;
     }

@@ -13,7 +13,7 @@ import os
 import sys
 
 from vygen import ROOT, emit
-from t1shape import FOLDS, GAMMAS, OFFS, Q
+from t1shape import FOLDS, GAMMAS, OFFS, Q, SETS, WORDS
 from gen_vyper_divisors import N as N_ROWS
 from gen_yul_rules import PARTS as RULES
 from yul_verifier import BODY
@@ -22,17 +22,20 @@ sys.path.insert(0, os.path.join(ROOT, "ref"))
 from keccak import keccak256  # noqa: E402
 
 OUT = os.path.join(ROOT, "evm", "src", "T1VerifierYul.sol")
+# The composition's divisors, inverted in two halves of three coordinates.
+INV1 = 3 * ((SETS + 2) // 2)
+INV2 = 3 * (SETS + 2) - INV1
 SIGS = {
-    "replay": "replay(bytes,uint256[66])",
+    "replay": f"replay(bytes,uint256[{WORDS}])",
     "check": f"check(bytes,uint256[{Q}])",
     "deep": f"deep(bytes,uint256[{OFFS}],uint256[{Q}],uint256[3],uint256[{3 * GAMMAS}])",
     "fri": f"fri(bytes,uint256[{OFFS}],uint256[{Q}],uint256[{3 * Q}],uint256[{3 * FOLDS}])",
     "periodic": "periodic(uint256[3])",
     "lane": "lane(uint256[153],uint256[153],uint256[42])",
     "transitions": "transitions(uint256[24],uint256[24],uint256[42],uint256[153],uint256[153],uint256[3])",
-    "part": "part(uint256[153],uint256[153],uint256[66],uint256[3],uint256[3],uint256[126])",
+    "part": f"part(uint256[153],uint256[153],uint256[{WORDS}],uint256[3],uint256[3],uint256[{3 * SETS}])",
     "inverses": "inverses(uint256[3])",
-    "rest": "rest(uint256[3],uint256[153],uint256[3],uint256[126],uint256[3],uint256[66],uint256[66])",
+    "rest": f"rest(uint256[3],uint256[153],uint256[3],uint256[{3 * SETS}],uint256[3],uint256[{INV1}],uint256[{INV2}])",
 }
 # The parts: transcript, multiproofs, DEEP, FRI, periodic, two lanes,
 # transitions, the row rules' parts, two inverses and the rest.
@@ -83,7 +86,17 @@ def text():
                   f"c2 := addmod(c2, shr(192, calldataload(add(proof.offset, {at_ + 16}))), 0xFFFFFFFF00000001)")
     lay.update(hzcode="\n".join(hz))
     lay.update(rules=RULES, ainv1=32 * (8 + RULES), ainv2=32 * (9 + RULES), arest=32 * (10 + RULES))
-    return BODY.substitute(claims=claims, imm=imm, init=init, load=load, n=N, **lay, **{f"s_{k}": v for k, v in sel.items()})
+    # The composition's buffers. A rules part's call: tz, tgz, the words,
+    # alpha, the power, the sets' sums; it returns the sums and the power to
+    # 0x9500. The two inverse halves after them, then the rest's output.
+    wb, sb = 32 * WORDS, 96 * SETS
+    lay.update(wb=wb, sb=sb, pa=9796 + wb, pp=9892 + wb, ps=9988 + wb, pisz=9988 + wb + sb,
+               pout=sb + 96, ppw=hex(0x9500 + sb), inv1=hex(0xa600), i1b=32 * INV1,
+               inv2=hex(0xa600 + 32 * INV1), i2b=32 * INV2, ib=32 * (INV1 + INV2),
+               rpw=5092 + sb, rinv=5188 + sb, risz=5188 + sb + 32 * (INV1 + INV2), rout=hex(0xa600 + 32 * (INV1 + INV2) + 32),
+               rout1=hex(0xa600 + 32 * (INV1 + INV2) + 64), rout2=hex(0xa600 + 32 * (INV1 + INV2) + 96))
+    assert 0x9500 + sb + 96 <= 0xa600 and 0xa600 + 32 * (INV1 + INV2) + 128 <= 0xc000
+    return BODY.substitute(claims=claims, imm=imm, init=init, load=load, n=N, nwords=WORDS, **lay, **{f"s_{k}": v for k, v in sel.items()})
 
 
 if __name__ == "__main__":

@@ -22,6 +22,7 @@ import sys
 import solcx
 from eth_utils import keccak
 
+from t1shape import WORDS
 from vygen import ROOT, emit
 
 sys.path.insert(0, os.path.join(ROOT, "evm", "tests"))
@@ -112,8 +113,8 @@ def __init__(verifier: address, parts: address[{n}]):
 
 @external
 @view
-def verify(proof: Bytes[70000], words: uint256[66]) -> bool:
-    out: Bytes[32] = raw_call(VERIFIER, abi_encode(proof, words, method_id=method_id("verify(bytes,uint256[66])")), max_outsize=32, is_static_call=True)
+def verify(proof: Bytes[70000], words: uint256[{WORDS}]) -> bool:
+    out: Bytes[32] = raw_call(VERIFIER, abi_encode(proof, words, method_id=method_id("verify(bytes,uint256[{WORDS}])")), max_outsize=32, is_static_call=True)
     return len(out) == 32 and convert(out, bytes32) == convert(1, bytes32)
 '''
 

@@ -12,6 +12,7 @@ import os
 
 from gen_vyper_divisors import EXEMPT, G, N
 from gen_yul_transitions import contract
+from t1shape import SETS
 from vygen import MASK, ROOT, emit, source, table
 from yulexpr import P, YulCode
 
@@ -78,9 +79,10 @@ def inverses(h, lo, hi, divs):
 
 
 def rest(half, count):
-    # Calldata: z (3), tz (153), acc (3), sets (126), pw (3), inv1, inv2 (66 each).
-    k = YulCode({"z": 4, "tz": 100, "acc": 4996, "sets": 5092, "pw": 9124, "inv1": 9220,
-                 "inv2": 9220 + 32 * 3 * half})
+    # Calldata: z (3), tz (153), acc (3), sets (3 a set), pw (3), inv1, inv2.
+    pw = 5092 + 32 * 3 * SETS
+    k = YulCode({"z": 4, "tz": 100, "acc": 4996, "sets": 5092, "pw": pw, "inv1": pw + 96,
+                 "inv2": pw + 96 + 32 * 3 * half})
     z = ["z[0]", "z[1]", "z[2]"]
     inv = lambda i: [f"inv1[{3 * i + c}]" if i < half else f"inv2[{3 * (i - half) + c}]" for c in range(3)]  # noqa: E731
     h = ["acc[0]", "acc[1]", "acc[2]"]
@@ -92,7 +94,7 @@ def rest(half, count):
     b = k.mul(k.mul(["pw[0]", "pw[1]", "pw[2]"], ["tz[150]", "tz[151]", "tz[152]"]), inv(1))
     vals = [k.y(e) for e in k.add(h, b)]
     return contract("T1Rest", "H(z) from the transitions' batch, the row sets' sums and the inverses",
-                    "rest(uint256[3] calldata, uint256[153] calldata, uint256[3] calldata, uint256[126] calldata, "
+                    f"rest(uint256[3] calldata, uint256[153] calldata, uint256[3] calldata, uint256[{3 * SETS}] calldata, "
                     f"uint256[3] calldata, uint256[{3 * half}] calldata, uint256[{3 * (count - half)}] calldata)",
                     "uint256[3] memory", k, vals)
 
