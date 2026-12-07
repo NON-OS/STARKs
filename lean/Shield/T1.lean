@@ -19,17 +19,17 @@ each of T1's grinds is credited in full.
 and DEEP grinds, final degree 2^6.
 
 **The rounds** (Johnson radius, BCIKS20, `stark_params::rounds`), over
-`K = F_p^3`, `p = 2^64 - 2^32 + 1`, a 2^19 domain at rate `ρ = 2^-7`, the
+`K = F_p^3`, `p = 2^64 - 2^32 + 1`, a 2^18 domain at rate `ρ = 2^-7`, the
 proximity parameter `m = 64`, so `√ρ (1 + 1/(2m)) = 129 / (1024 √2)`:
 
 * query: `(129 / (1024 √2))^n / 2^gq`, one draw of `n` positions (T1: 23), so at
   `n = 23` the term is `129^23 / (2^241 √2 2^gq)`;
-* a line: `ε = (m + 1/2)^7 N^2 / (3 ρ^(3/2) |K|) = 129^7 2^41 √2 / (3 p^3)`;
+* a line: `ε = (m + 1/2)^7 N^2 / (3 ρ^(3/2) |K|) = 129^7 2^39 √2 / (3 p^3)`;
 * DEEP, two lines after its grind (z, and gz by `δ γ`, docs/03, section 3.4): `2 ε / 2^gd`;
 * each of the 2 radix-8 folds, a degree-7 curve: `7 ε / 2^gc`;
-* composition, 295 constraints (49 transitions, 245 row rules, one
-  boundary; `air8::shield`): `295 / p^3`; out of domain, degree
-  `8 * 2^12`: `2^15 / p^3`.
+* composition, 301 constraints (49 transitions, 251 row rules, one
+  boundary; `air8::shield`): `301 / p^3`; out of domain, degree
+  `8 * 2^11`: `2^14 / p^3`.
 
 `√2` enters through the rate. It is bracketed by rationals, `sLo / S < √2 < sHi / S`, which the
 kernel checks by squaring; the summed error is bounded above with `sLo` in the query term and
@@ -70,14 +70,14 @@ theorem sqrt_two_bracket : sLo ^ 2 < 2 * S ^ 2 ∧ 2 * S ^ 2 < sHi ^ 2 := by dec
 /-- The summed error at 23 queries and credits `q`, `c`, `d`, with `a / S` standing for `√2` in
 the query term and `b / S` in the lines, as `num a b q c d / den a q c d`: the query term
 `129^23 S / (2^(241 + q) a)`, the two folds and DEEP
-`(14 · 2^d + 2 · 2^c) 129^7 2^41 b / (S 3 p^3 2^(c + d))`, composition and out of domain
-`3 (295 + 2^15) / (3 p^3)`. -/
+`(14 · 2^d + 2 · 2^c) 129^7 2^39 b / (S 3 p^3 2^(c + d))`, composition and out of domain
+`3 (301 + 2^14) / (3 p^3)`. -/
 def den (a q c d : Nat) : Nat := 2 ^ (241 + q) * a * (S * 3 * p ^ 3 * 2 ^ (c + d))
 
 def num (a b q c d : Nat) : Nat :=
   129 ^ 23 * S * (S * 3 * p ^ 3 * 2 ^ (c + d))
-    + (14 * 2 ^ d + 2 * 2 ^ c) * 129 ^ 7 * 2 ^ 41 * b * (2 ^ (241 + q) * a)
-    + 3 * (295 + 2 ^ 15) * S * 2 ^ (c + d) * (2 ^ (241 + q) * a)
+    + (14 * 2 ^ d + 2 * 2 ^ c) * 129 ^ 7 * 2 ^ 39 * b * (2 ^ (241 + q) * a)
+    + 3 * (301 + 2 ^ 14) * S * 2 ^ (c + d) * (2 ^ (241 + q) * a)
 
 /-- The summed error from above (`√2` low in the query term, high in the lines) and from below. -/
 def numUp : Nat := num sLo sHi query.credit commit.credit deep.credit
@@ -108,8 +108,8 @@ theorem chained_in_eight_it_would_not :
       den sHi 17 commit.credit deep.credit < num sHi sLo 17 commit.credit deep.credit * 2 ^ 100 := by
   decide
 
-/-- DEEP round alone, two lines after 20 bits: above 122 bits (docs/03, section 3.4). -/
-theorem delta_deep_round : (2 * 129 ^ 7 * 2 ^ 41 * sHi) * 2 ^ 122 < S * 3 * p ^ 3 * 2 ^ 20 := by
+/-- DEEP round alone, two lines after 20 bits: above 124 bits (docs/03, section 3.4). -/
+theorem delta_deep_round : (2 * 129 ^ 7 * 2 ^ 39 * sHi) * 2 ^ 124 < S * 3 * p ^ 3 * 2 ^ 20 := by
   decide
 
 end Shield.T1
