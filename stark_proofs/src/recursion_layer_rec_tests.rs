@@ -65,3 +65,49 @@ fn the_recorded_program_replays_the_outers_transitions_at_z() {
     );
     assert!(tape.ops.iter().any(|o| matches!(o, Op::Mul(..))), "a program with no multiplication is not this circuit");
 }
+
+/// One recording's program from its own inputs: x^2 + x y, its value and
+/// the value its replay gives.
+fn record_one(x: Fp, y: Fp) -> (Fp, Fp) {
+    Rec::<Fp>::start();
+    let (a, b) = (Rec::input(0, x), Rec::input(1, y));
+    let mut out = a * a + a * b;
+    for _ in 0..200 {
+        out = out * a + b;
+        std::thread::yield_now();
+    }
+    let tape = Rec::<Fp>::take();
+    (tape.vals[out.id() as usize], tape.replay(&[x, y])[out.id() as usize])
+}
+
+#[test]
+fn recordings_on_several_threads_each_get_their_own_tape() {
+    let want = |x: Fp, y: Fp| {
+        let mut out = x * x + x * y;
+        for _ in 0..200 {
+            out = out * x + y;
+        }
+        out
+    };
+    let threads: Vec<_> = (1..=8u64)
+        .map(|k| std::thread::spawn(move || (k, record_one(Fp::from_u64(k), Fp::from_u64(3 * k + 1)))))
+        .collect();
+    for t in threads {
+        let (k, (value, replayed)) = t.join().expect("a recording thread failed");
+        let w = want(Fp::from_u64(k), Fp::from_u64(3 * k + 1));
+        assert_eq!(value, w, "recording {k} read another recording's tape");
+        assert_eq!(replayed, w, "recording {k}'s program is not its own");
+    }
+}
+
+#[test]
+fn a_thread_that_dies_recording_frees_the_tape() {
+    let dead = std::thread::spawn(|| {
+        Rec::<Fp>::start();
+        let _ = Rec::input(0, Fp::from_u64(5));
+        panic!("a recording that never takes its tape");
+    });
+    assert!(dead.join().is_err());
+    let (value, replayed) = record_one(Fp::from_u64(2), Fp::from_u64(7));
+    assert_eq!(value, replayed);
+}

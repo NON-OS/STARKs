@@ -24,7 +24,8 @@ use crate::crypto::stark::air::{LineOp, Program};
 use crate::crypto::stark::field::{Felt, Fp, Fp2};
 use core::marker::PhantomData;
 use std::collections::BTreeMap;
-use std::sync::Mutex;
+use std::sync::{Condvar, Mutex};
+use std::thread::ThreadId;
 
 /// One operation of the program, over handles into the same tape.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -46,10 +47,77 @@ pub trait Recorded: Felt + Send + 'static {
     fn key(self) -> (u64, u64);
     fn widen(self) -> Fp2;
     fn tape() -> &'static Mutex<Option<Tape<Self>>>;
+    fn session() -> &'static Session;
 }
 
 static TAPE_FP: Mutex<Option<Tape<Fp>>> = Mutex::new(None);
 static TAPE_FP2: Mutex<Option<Tape<Fp2>>> = Mutex::new(None);
+static SESSION_FP: Session = Session::new();
+static SESSION_FP2: Session = Session::new();
+
+/// Who is recording on a tape, from `start` to `take`. The tape is one for
+/// the process, so a second recording begun while another is open would
+/// reset it under the first and leave the first's handles pointing past
+/// its end. `start` waits until no other thread holds the session; a thread
+/// that starts again takes its own session back, and a thread that ends
+/// holding one, a panicked recording among them, gives it up as it exits.
+pub struct Session {
+    owner: Mutex<Option<ThreadId>>,
+    free: Condvar,
+}
+
+impl Session {
+    const fn new() -> Session {
+        Session { owner: Mutex::new(None), free: Condvar::new() }
+    }
+
+    fn open(&'static self) {
+        let me = std::thread::current().id();
+        let mut owner = self.owner.lock().unwrap_or_else(|e| e.into_inner());
+        while owner.is_some_and(|o| o != me) {
+            owner = self.free.wait(owner).unwrap_or_else(|e| e.into_inner());
+        }
+        *owner = Some(me);
+        drop(owner);
+        HELD.with(|h| {
+            let mut held = h.0.borrow_mut();
+            if !held.iter().any(|s| core::ptr::eq(*s, self)) {
+                held.push(self);
+            }
+        });
+    }
+
+    fn close(&self) {
+        let me = std::thread::current().id();
+        let mut owner = self.owner.lock().unwrap_or_else(|e| e.into_inner());
+        if *owner == Some(me) {
+            *owner = None;
+            self.free.notify_all();
+        }
+        drop(owner);
+        let _ = HELD.try_with(|h| h.0.borrow_mut().retain(|s| !core::ptr::eq(*s, self)));
+    }
+}
+
+/// The sessions this thread holds, closed when it exits.
+struct Held(core::cell::RefCell<Vec<&'static Session>>);
+
+impl Drop for Held {
+    fn drop(&mut self) {
+        let me = std::thread::current().id();
+        for s in self.0.borrow_mut().drain(..) {
+            let mut owner = s.owner.lock().unwrap_or_else(|e| e.into_inner());
+            if *owner == Some(me) {
+                *owner = None;
+                s.free.notify_all();
+            }
+        }
+    }
+}
+
+std::thread_local! {
+    static HELD: Held = const { Held(core::cell::RefCell::new(Vec::new())) };
+}
 
 impl Recorded for Fp {
     fn key(self) -> (u64, u64) {
@@ -60,6 +128,9 @@ impl Recorded for Fp {
     }
     fn tape() -> &'static Mutex<Option<Tape<Fp>>> {
         &TAPE_FP
+    }
+    fn session() -> &'static Session {
+        &SESSION_FP
     }
 }
 
@@ -72,6 +143,9 @@ impl Recorded for Fp2 {
     }
     fn tape() -> &'static Mutex<Option<Tape<Fp2>>> {
         &TAPE_FP2
+    }
+    fn session() -> &'static Session {
+        &SESSION_FP2
     }
 }
 
@@ -206,14 +280,18 @@ impl<V: Recorded> Rec<V> {
         Rec { id, _v: PhantomData }
     }
 
-    /// Start a fresh tape.
+    /// Start a fresh tape, once no other thread is recording on it.
     pub fn start() {
+        V::session().open();
         with::<V, _>(|t| *t = Tape::seeded());
     }
 
-    /// The tape so far, leaving a fresh one behind.
+    /// The tape so far, leaving a fresh one behind, and the session to the
+    /// next recording.
     pub fn take() -> Tape<V> {
-        with::<V, _>(|t| core::mem::replace(t, Tape::seeded()))
+        let tape = with::<V, _>(|t| core::mem::replace(t, Tape::seeded()));
+        V::session().close();
+        tape
     }
 
     /// Input `k` of the program, with the value it has on this run.
