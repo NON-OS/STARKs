@@ -13,4 +13,4 @@ pub mod attest;
 pub mod p2;
 pub mod poseidon;
 pub mod shield;
-pub mod shield4;
+pub mod shield_v3;

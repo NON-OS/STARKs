@@ -2,7 +2,7 @@
 //! One lever setting, measured: prove, encode, decode, verify, and report.
 //!
 //!     t1_row <log_blowup> <queries> <query_grind> <commit_grind> <deep_grind>
-//!            <final_log> <hash: k32|k25> <wire: v1|compact> [attest|transfer|transfer4]
+//!            <final_log> <hash: k32|k25> <wire: v1|compact> [attest|transfer]
 //!
 //! Prints one line of `key=value` pairs: proof bytes, zero bytes, prover and
 //! verifier seconds, and the summed bits (Johnson radius, BCIKS20) and the
@@ -13,7 +13,7 @@ use stark8::hash::{Hash, Keccak, Keccak25};
 use stark8::stark::{prove_with, verify_with, Params};
 use stark8::wire::{decode_compact, encode, encode_compact};
 use std::time::Instant;
-use t1lab::fixture::{attestation, transfer, transfer4};
+use t1lab::fixture::{attestation, transfer};
 
 fn run<H: Hash, A: Air>(
     air: &A,
@@ -59,10 +59,6 @@ fn main() {
     let compact = a[7] == "compact";
     let (bytes, ps, vs, calc) = if circuit == "transfer" {
         let (air, t) = transfer();
-        let r = measure(&air, &t, &p, compact, a[6].as_str());
-        (r.0, r.1, r.2, t1lab::calc_of(&air, &p))
-    } else if circuit == "transfer4" {
-        let (air, t) = transfer4();
         let r = measure(&air, &t, &p, compact, a[6].as_str());
         (r.0, r.1, r.2, t1lab::calc_of(&air, &p))
     } else {

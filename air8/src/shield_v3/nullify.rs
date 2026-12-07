@@ -4,12 +4,12 @@
 //! commitments, the inserted subtree and the insert's two walks, the values'
 //! range checks and their conservation.
 
-use super::expr::{Rules, E};
 use super::hash::CM;
 use super::layout::*;
 use super::program::{
     absorb, accumulate, asset_id, digest, input, k, level, nf_tag, output_is, start, Win,
 };
+use crate::shield::expr::{Rules, E};
 use stark8::Fp;
 
 /// Input `lane`'s nullifier: H_NF(nk, cm, pos), or for a dummy

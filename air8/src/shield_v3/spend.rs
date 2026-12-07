@@ -3,10 +3,10 @@
 //! Spending one input: nk, pk, the note's commitment, the 32-level path to
 //! R_mem (skipped for a dummy), the position, and the nullifier.
 
-use super::expr::{Rules, E};
 use super::hash::{CM, NK as TAG_NK, PK as TAG_PK};
 use super::layout::*;
 use super::program::{absorb, accumulate, asset_id, digest, k, level, output_is, reg4, start, Win};
+use crate::shield::expr::{Rules, E};
 
 /// Spending input `lane`: nk, pk, cm, the path to R_mem, nf.
 pub fn spend(r: &mut Rules, lane: usize, words: &[u64]) {

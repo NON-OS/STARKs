@@ -6,18 +6,13 @@
 //! rest is row rules (`program`, `nullify`): what each block takes in and
 //! what its output must be.
 
-use super::expr::E;
 use super::layout::*;
-use crate::p2::{self, LOAD};
+use crate::shield::air::{boundaries, periodic, transitions, TRANSITIONS};
+use crate::shield::expr::E;
 use alloc::vec::Vec;
 use stark8::air::{Air, Boundary};
 use stark8::field::Field;
 use stark8::Fp;
-
-/// The periodic columns after p2's: the last row of a 64-row segment, and
-/// its first three rows (whose bits are zero, so a value is below 2^61).
-const LAST: usize = p2::PERIODIC;
-const HEAD: usize = p2::PERIODIC + 1;
 
 pub struct TransferAir {
     pub words: Vec<u64>,
@@ -104,53 +99,4 @@ impl Air for TransferAir {
         s.extend(self.words.iter().flat_map(|w| w.to_be_bytes()));
         s
     }
-}
-
-/// The transitions on every row, shared with v4: each lane's Poseidon2
-/// step, the registers held, the accumulators held off load rows, every bit
-/// boolean, a dummy's value zero, the range check's doubling.
-pub const TRANSITIONS: usize = 16 + REGISTERS.len() + 4 + 5 + 2 + 3;
-
-pub fn transitions<F: Field>(cur: &[F], next: &[F], per: &[F], out: &mut [F]) {
-    for (l, &at) in LANE.iter().enumerate() {
-        p2::constraints(&cur[at..], &next[at..], per, &mut out[8 * l..8 * l + 8]);
-    }
-    let mut o = 16;
-    for &c in &REGISTERS {
-        out[o] = next[c] - cur[c];
-        o += 1;
-    }
-    let held = F::ONE - per[LOAD];
-    for c in [ACC[0], WT[0], ACC[1], WT[1]] {
-        out[o] = held * (next[c] - cur[c]);
-        o += 1;
-    }
-    for c in [BIT[0], BIT[1], DUMMY[0], DUMMY[1], RBIT] {
-        out[o] = cur[c] * (cur[c] - F::ONE);
-        o += 1;
-    }
-    out[o] = cur[DUMMY[0]] * cur[V];
-    out[o + 1] = cur[DUMMY[1]] * cur[V + 1];
-    let (last, two) = (per[LAST], cur[RACC] + cur[RACC]);
-    out[o + 2] = (F::ONE - last) * (next[RACC] - two - next[RBIT]);
-    out[o + 3] = last * (next[RACC] - next[RBIT]);
-    out[o + 4] = per[HEAD] * cur[RBIT];
-}
-
-/// p2's periodic columns, then the range check's two.
-pub fn periodic() -> Vec<Vec<Fp>> {
-    let mut cols = p2::periodic();
-    let one = |b: bool| if b { Fp::ONE } else { Fp::ZERO };
-    cols.push((0..64).map(|r| one(r == 63)).collect());
-    cols.push((0..64).map(|r| one(r < 3)).collect());
-    cols
-}
-
-/// The range check's accumulator starts at zero.
-pub fn boundaries() -> Vec<Boundary> {
-    alloc::vec![Boundary {
-        column: RACC,
-        row: 0,
-        value: Fp::ZERO
-    }]
 }

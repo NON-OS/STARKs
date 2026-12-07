@@ -4,7 +4,6 @@
 //! AIR that proves one transfer.
 
 pub mod air;
-pub mod expr;
 mod fill;
 pub mod fixture;
 pub mod hash;
@@ -13,11 +12,10 @@ pub mod nullify;
 pub mod program;
 pub mod spend;
 pub mod trace;
-pub mod tree;
 pub mod witness;
 
+use crate::shield::expr::{self, Rules};
 use alloc::vec::Vec;
-use expr::Rules;
 
 /// The rules with the transfer asset's id given rather than derived from
 /// the words: a code generator passes stand-ins for both, to tell each

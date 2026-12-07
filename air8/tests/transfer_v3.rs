@@ -1,12 +1,13 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! The transfer AIR end to end: an honest transfer (two notes of a sparse
+//! The v3 transfer AIR (`shield_v3`, kept as a fixture for the pool's v3
+//! tests) end to end: an honest transfer (two notes of a sparse
 //! tree, three outputs, the insert) proves and verifies; a dummy input
 //! proves; a changed public word is refused.
 
-use air8::shield::air::TransferAir;
+use air8::shield_v3::air::TransferAir;
 
-use air8::shield::trace::trace;
-use air8::shield::witness::sparse;
+use air8::shield_v3::trace::trace;
+use air8::shield_v3::witness::sparse;
 use stark8::stark::{prove, verify, Params};
 use stark8::Fp;
 
@@ -41,7 +42,7 @@ fn an_honest_transfer_proves_and_verifies() {
 /// ciphertext's hash) leave it provable, and the transcript binds them.
 #[test]
 fn every_constrained_word_is_enforced() {
-    use air8::shield::layout::public::*;
+    use air8::shield_v3::layout::public::*;
     use stark8::stark::ProveError;
     let w = witness();
     let t = trace(&w);
@@ -89,7 +90,7 @@ fn unbalanced_values_do_not_prove() {
 
 #[test]
 fn values_are_below_2_61() {
-    use air8::shield::layout::{public, VALUE_LIMIT};
+    use air8::shield_v3::layout::{public, VALUE_LIMIT};
     let mut w = witness();
     // An output of 2^61, balanced, does not prove.
     (w.inputs[0].v, w.outputs[0].v, w.outputs[1].v) = (VALUE_LIMIT + 100, VALUE_LIMIT, 100);

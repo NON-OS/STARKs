@@ -1,11 +1,6 @@
-# air8/src/shield
+# air8/src/shield_v3
 
-The transfer statement as a format 8 AIR (`TransferAir`): the spender's notes and keys, nullifiers,
-membership in the pool tree, output commitments and the value balance, over 66 public words.
-
-| file | role |
-|---|---|
-| `air.rs`, `expr.rs`, `program.rs`, `layout.rs` | the constraints, their expression form and the column layout |
-| `trace.rs`, `fill.rs`, `witness.rs` | the witness and the trace it fills |
-| `hash.rs`, `tree.rs`, `nullify.rs`, `spend.rs` | the Poseidon hash, the pool tree, nullifiers, the spend |
-| `fixture.rs` | the example transfer the pinned proofs use |
+The previous transfer statement (66 public words), kept only as a fixture for the pool's v3
+tests until the pool retires its v3 code. Nothing in the verifiers, the pins or `nox_verify`
+uses it. It shares the columns, transitions, expressions, rule helpers and base hashes of
+`shield`.

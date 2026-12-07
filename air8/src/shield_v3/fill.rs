@@ -6,8 +6,8 @@
 
 use super::hash::{id_of, Digest, CM};
 use super::layout::*;
-use super::trace::{head, hi, level, lo, st, State, T};
 use super::witness::Witness;
+use crate::shield::trace::{head, hi, level, lo, st, State, T};
 use alloc::vec::Vec;
 use stark8::Fp;
 

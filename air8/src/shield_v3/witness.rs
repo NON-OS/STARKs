@@ -4,7 +4,7 @@
 
 use super::hash::{cm, id_of, nf, nf_dummy, nk, node, pk, Asset, Digest};
 use super::layout::{public, DEPTH, INSERT_DEPTH};
-pub use super::tree::{sparse, walk};
+pub use crate::shield::tree::{sparse, walk};
 use alloc::vec::Vec;
 use stark8::Fp;
 

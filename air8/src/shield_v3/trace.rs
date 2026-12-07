@@ -4,71 +4,13 @@
 //! formed as its rule says, its witness lanes and bit set on the load row
 //! before it, the registers on every row, the range check's segments.
 
-use super::hash::{id_of, Digest, CM, NF, NF_DUMMY, NK as TAG_NK, PK as TAG_PK};
+use super::hash::{id_of, CM, NF, NF_DUMMY, NK as TAG_NK, PK as TAG_PK};
 use super::layout::*;
 use super::witness::Witness;
-use crate::p2;
+use crate::shield::trace::{head, hi, level, lo, st, T};
 use alloc::vec;
 use alloc::vec::Vec;
 use stark8::Fp;
-
-pub(crate) type State = [Fp; 8];
-
-pub(crate) struct T(pub(crate) Vec<Vec<Fp>>);
-
-impl T {
-    pub(crate) fn set(&mut self, col: usize, row: usize, v: Fp) {
-        self.0[col][row] = v;
-    }
-    /// Run block c on `lane` from `input`; its output.
-    pub(crate) fn block(&mut self, lane: usize, c: usize, input: State) -> State {
-        let mut s = input;
-        for r in 0..BLOCK {
-            for (i, &x) in s.iter().enumerate() {
-                self.set(LANE[lane] + i, input_row(c) + r, x);
-            }
-            if r < p2::OUT {
-                s = p2::step(&s, r);
-            }
-        }
-        s
-    }
-    /// The witness lanes (and bit) a block's rule reads, on its load row.
-    pub(crate) fn wit(&mut self, lane: usize, c: usize, w: &[Fp], bit: Option<bool>) {
-        let row = if c == 0 { 0 } else { input_row(c) - 1 };
-        w.iter()
-            .enumerate()
-            .for_each(|(i, &x)| self.set(W[lane] + i, row, x));
-        if let Some(b) = bit {
-            self.set(BIT[lane], row, Fp::new(b as u64));
-        }
-    }
-}
-
-pub(crate) fn st(lo: [Fp; 4], hi: [Fp; 4]) -> State {
-    [lo[0], lo[1], lo[2], lo[3], hi[0], hi[1], hi[2], hi[3]]
-}
-
-pub(crate) fn head(tag: u64, len: u64) -> [Fp; 4] {
-    [Fp::ZERO, Fp::ZERO, Fp::new(tag), Fp::new(len)]
-}
-
-pub(crate) fn lo(s: &State) -> Digest {
-    [s[0], s[1], s[2], s[3]]
-}
-
-pub(crate) fn hi(s: &State) -> [Fp; 4] {
-    [s[4], s[5], s[6], s[7]]
-}
-
-/// A level's input: (node ‖ sibling), swapped when the bit is set.
-pub(crate) fn level(node: Digest, sib: Digest, bit: bool) -> State {
-    if bit {
-        st(sib, node)
-    } else {
-        st(node, sib)
-    }
-}
 
 /// The trace for `w`; the registers, accumulators and range columns too.
 pub fn trace(w: &Witness) -> Vec<Vec<Fp>> {

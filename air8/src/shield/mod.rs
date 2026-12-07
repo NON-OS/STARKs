@@ -6,14 +6,17 @@
 //! words; the columns, the expressions and the rule helpers are v3's.
 
 pub mod air;
+pub mod expr;
 mod fill;
 pub mod fixture;
 pub mod hash;
 pub mod insert;
 pub mod layout;
 pub mod nullify;
+pub mod program;
 pub mod spend;
 pub mod trace;
+pub mod tree;
 pub mod values;
 pub mod witness;
 

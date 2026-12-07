@@ -1,6 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
-//! The transfer AIR's columns, its block schedule and the public words.
+//! The v3 transfer's block schedule and public words; its columns are
+//! `shield::layout`'s.
 //!
 //! Two Poseidon2 lanes run side by side, A and B, one permutation each per
 //! 32-row block. Each spends one input (nk, pk, cm, a 32-level path, nf);
@@ -8,60 +9,10 @@
 //! inserted subtree and walk the insert together, A from the empty slot to
 //! R_old and B from the subtree root to R′, on the same siblings and bits.
 
-/// Rows: 2^12, 128 blocks, of which `BLOCKS` are used.
-pub const LOG_ROWS: u32 = 12;
-pub const BLOCK: usize = 32;
-
-/// Lane A's and lane B's state, eight columns each.
-pub const LANE: [usize; 2] = [0, 8];
-/// Each lane's witness lanes (a sibling or a chunk), read on a load row.
-pub const W: [usize; 2] = [16, 20];
-/// Each lane's direction bit, read on a load row.
-pub const BIT: [usize; 2] = [24, 25];
-/// Each lane's position accumulator and the power of two it adds next.
-pub const ACC: [usize; 2] = [26, 28];
-pub const WT: [usize; 2] = [27, 29];
-
-/// Registers: columns equal on every row.
-pub const NK: usize = 30;
-/// Each input's commitment.
-pub const CMI: [usize; 2] = [34, 38];
-/// Values: input 0, input 1, outputs 0, 1 and 2.
-pub const V: usize = 42;
-pub const VALUES: usize = 5;
-/// Each input's dummy flag.
-pub const DUMMY: [usize; 2] = [47, 48];
-/// The range check: a bit and its accumulator, one 64-row segment a value,
-/// the first three bits zero so every value is below 2^61.
-pub const RBIT: usize = 49;
-pub const RACC: usize = 50;
-pub const COLUMNS: usize = 51;
-/// Every value, fee, tip and public amount is below this, so six of them
-/// sum below p and conservation in the field is conservation in the
-/// integers.
-pub const VALUE_LIMIT: u64 = 1 << 61;
-
-pub const REGISTERS: [usize; 19] = [
-    NK,
-    NK + 1,
-    NK + 2,
-    NK + 3,
-    CMI[0],
-    CMI[0] + 1,
-    CMI[0] + 2,
-    CMI[0] + 3,
-    CMI[1],
-    CMI[1] + 1,
-    CMI[1] + 2,
-    CMI[1] + 3,
-    V,
-    V + 1,
-    V + 2,
-    V + 3,
-    V + 4,
-    DUMMY[0],
-    DUMMY[1],
-];
+pub use crate::shield::layout::{
+    input_row, output_row, ACC, BIT, BLOCK, CMI, COLUMNS, DUMMY, LANE, LOG_ROWS, NK, RACC, RBIT,
+    REGISTERS, V, VALUES, VALUE_LIMIT, W, WT,
+};
 
 /// The schedule, by block. Both lanes spend their input over `SPEND`
 /// blocks: nk, pk, the three cm absorptions, 32 levels, nf's three.
@@ -97,13 +48,4 @@ pub mod public {
     pub const AMOUNT_OUT: usize = 47;
     pub const ASSET: usize = 48;
     pub const WORDS: usize = 66;
-}
-
-/// The input row of block c, and the row its output is on.
-pub fn input_row(c: usize) -> usize {
-    BLOCK * c
-}
-
-pub fn output_row(c: usize) -> usize {
-    BLOCK * c + BLOCK - 1
 }

@@ -4,12 +4,12 @@
 //! dummy input proves and must be worth nothing; a transfer may spend a
 //! queue leaf it inserts, against R′, but never one of its own outputs.
 
-use air8::shield4::air::TransferAir;
-use air8::shield4::fixture::{d, example, place};
-use air8::shield4::hash::{pk, tag, Digest};
-use air8::shield4::layout::public::*;
-use air8::shield4::trace::trace;
-use air8::shield4::witness::Witness;
+use air8::shield::air::TransferAir;
+use air8::shield::fixture::{d, example, place};
+use air8::shield::hash::{pk, tag, Digest};
+use air8::shield::layout::public::*;
+use air8::shield::trace::trace;
+use air8::shield::witness::Witness;
 use stark8::stark::{prove, verify, Params, ProveError};
 
 const P: Params = Params {
@@ -113,7 +113,7 @@ fn spend_inserted(slot: u64, v: u64) -> Witness {
         // the whole value and the other none, so the transfer balances.
         let j = slot as usize - 4;
         w.outputs[1 - j].v = 0;
-        w.outputs[j] = air8::shield4::witness::Output { t: mine, v };
+        w.outputs[j] = air8::shield::witness::Output { t: mine, v };
     }
     let before = [(5u64, example().cm_in(0)), (9, w.cm_in(1))];
     let base = 8 * w.n;
