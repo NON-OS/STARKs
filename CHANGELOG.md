@@ -4,6 +4,10 @@ Format 8 and its verifiers. Git holds the detail.
 
 ## 2026-12-07
 
+- T1 moves to rate 2^-7 with 23 queries, every grind 20 bits: 100.24 summed bits, proved in Lean
+  with a rational bracket on the square root of 2 (`Shield.T1.t1_summed_bits`). `spec/t1` re-pinned
+  (55,594 bytes, `ac974f6b…7d91`); the Yul call is 2,400,899 gas. The verifier generators size their
+  twiddle tables and fold offsets from the domain in `spec/t1/shape.txt`.
 - The owner tag and the commitment are one truncated permutation each: t = compress(pk, [r0, r1,
   r2, 6]) with a three-lane blinding, cm = compress(t, [v, a0, a1, a2 + 2^48]); lane 7 keeps their
   inputs apart, and the asset's top limb is refused at 2^48 or above. 75 blocks, 245 row rules in

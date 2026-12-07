@@ -3,8 +3,8 @@
 query's last fold equal to the last layer at the query's point, as sums
 over the point's powers unrolled at constant indices."""
 
-from vyq import FOLDS, LAST, LAST_BYTES, LOG_L, Q
-from vyq_fri import w18
+from vyq import FOLDS, LAST, LAST_BYTES, LOG_L, Q, TBL
+from vyq_fri import wpow
 
 READ = f"""    lc: uint256[{3 * LAST}] = empty(uint256[{3 * LAST}])
     for j: uint256 in range({LAST}):
@@ -29,14 +29,14 @@ BODY = f'''
 @external
 @view
 def last(last: Bytes[{LAST_BYTES}], pos: uint256[{Q}], fs: uint256[{3 * Q}]) -> bool:
-    tbl: uint256[192] = TBL
+    tbl: uint256[{len(TBL)}] = TBL
     # Bound: every value below p, so no unchecked sum or product of two
     # overflows.
 {READ}
     for k: uint256 in range({Q}):
         # The last layer, its {LAST} coefficients at s w^i.
         ey: uint256 = (pos[k] & {(1 << (LOG_L - 3 * FOLDS)) - 1}) << {3 * FOLDS}
-        y: uint256 = {w18("S3", "ey")}
+        y: uint256 = {wpow("S3", "ey")}
 {HORNER}
         assert h0 == fs[unsafe_mul(3, k)] and h1 == fs[unsafe_add(unsafe_mul(3, k), 1)] and h2 == fs[unsafe_add(unsafe_mul(3, k), 2)], "last"
     return True

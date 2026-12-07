@@ -3,7 +3,7 @@
 
 Memory, at fixed addresses packed past the output array Solidity allocates
 at 0x80 (which the part checks) and never kept after return, in order: the
-w18 tables, A and B, each query's row sums, the norms, their adjugates, the
+twiddle tables, A and B, each query's row sums, the norms, their adjugates, the
 prefix products, the modexp call and y's parts (gen_yul_deep.py: TBL0 to
 YH)."""
 

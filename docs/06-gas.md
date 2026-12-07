@@ -8,29 +8,30 @@ deployed. `python3 evm/measure_t1.py target/release/emit_t1_transfer` regenerate
 
 | part | Vyper | Yul | Vyper / Yul |
 |---|---:|---:|---:|
-| transcript | 115,937 | 30,181 | 3.84 |
-| multiproofs, 4 trees | 904,147 | 420,680 | 2.15 |
-| DEEP: row sums and values | 650,859 | 324,642 | 2.00 |
-| FRI, 54 folds and the last layer (64 coefficients) | 714,431 | 407,294 | 1.75 |
-| composition at z | 607,273 | 330,960 | 1.83 |
-| calls between parts, the proof's copy | 171,674 | 87,314 | |
-| **E, execution** | **3,164,321** | **1,601,071** | **1.98** |
-| **the transaction, EIP-7623** | **4,156,345** | **2,593,095** | |
+| transcript | 114,891 | 29,821 | 3.85 |
+| multiproofs, 4 trees | 874,103 | 402,056 | 2.17 |
+| DEEP: row sums and values | 574,191 | 284,324 | 2.02 |
+| FRI, 46 folds and the last layer (64 coefficients) | 615,950 | 350,074 | 1.76 |
+| composition at z | 603,329 | 328,760 | 1.84 |
+| calls between parts, the copy of the proof | 168,545 | 84,304 | |
+| **E, execution** | **2,951,009** | **1,479,339** | **1.99** |
+| **the transaction, EIP-7623** | **3,872,569** | **2,400,899** | |
 
-Behind `t1_entry.vy` the Yul call's E is 1,630,618, 29,547 more: the entry's copy of the call.
+Behind `t1_entry.vy` the E of the Yul call is 1,508,061, 28,722 more: the copy of the call by the
+entry.
 
 Since EIP-7623 a transaction pays `21,000 + max(4z + 16n + E, 10z + 40n)` for z zero and n nonzero
-bytes of calldata. The call carries the 60,032-byte proof and 80 words: 62,660 bytes, 2,628 zero.
+bytes of calldata. The call carries the 55,594-byte proof and 80 words: 58,244 bytes, 2,612 zero.
 
 | | gas |
 |---|---:|
-| the floor, 21,000 + 10z + 40n | 2,448,560 |
-| the standard price without execution, 21,000 + 4z + 16n | 992,024 |
-| E at which the floor binds, 6z + 24n | 1,456,536 |
-| E of the Yul verifier | 1,601,071 |
+| the floor, 21,000 + 10z + 40n | 2,272,400 |
+| the standard price without execution, 21,000 + 4z + 16n | 921,560 |
+| E at which the floor binds, 6z + 24n | 1,350,840 |
+| E of the Yul verifier | 1,479,339 |
 
-No verifier of this proof can cost less than the floor. The Yul verifier is 144,535 gas above it;
-below the floor only the proof's bytes count, at 40 gas a nonzero byte.
+No verifier of this proof can cost less than the floor. The Yul verifier is 128,499 gas above it;
+below the floor only the bytes of the proof count, at 40 gas a nonzero byte.
 
 ## 6.2 Where it goes
 
@@ -40,20 +41,20 @@ field inversions.
 
 | part | Keccak | field | calldata | memory | stack, ALU, control | calls, MODEXP | total |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| verifier frame, 15 calls | 0 | 1,692 | 25,620 | 11,631 | 11,797 | 36,500 | 87,240 |
-| transcript | 5,556 | 25 | 2,272 | 1,453 | 20,949 | 0 | 30,255 |
-| multiproofs | 58,422 | 0 | 14,339 | 34,958 | 312,961 | 0 | 420,680 |
-| DEEP | 0 | 53,823 | 27,551 | 9,806 | 233,026 | 436 | 324,642 |
-| FRI | 0 | 64,584 | 5,614 | 42,196 | 294,900 | 0 | 407,294 |
-| composition at z, 11 parts | 0 | 77,862 | 26,889 | 62,994 | 161,907 | 1,308 | 330,960 |
-| **all** | **63,978** | **197,986** | **102,285** | **163,038** | **1,035,540** | **38,244** | **1,601,071** |
+| verifier frame, 15 calls | 0 | 1,692 | 23,045 | 11,218 | 11,797 | 36,500 | 84,252 |
+| transcript | 5,388 | 25 | 2,244 | 1,445 | 20,771 | 0 | 29,873 |
+| multiproofs | 56,154 | 0 | 13,520 | 33,153 | 299,229 | 0 | 402,056 |
+| DEEP | 0 | 46,607 | 23,767 | 9,050 | 204,464 | 436 | 284,324 |
+| FRI | 0 | 55,016 | 4,870 | 36,913 | 253,275 | 0 | 350,074 |
+| composition at z, 11 parts | 0 | 77,318 | 26,817 | 62,418 | 160,899 | 1,308 | 328,760 |
+| **all** | **61,542** | **180,658** | **94,263** | **154,197** | **950,435** | **38,244** | **1,479,339** |
 
 "Field" is `MULMOD`, `ADDMOD`, `MUL` and `MOD`; "calldata" `CALLDATALOAD` and `CALLDATACOPY`;
 "memory" `MLOAD`, `MSTORE`, `MCOPY` and return data; "calls" `STATICCALL`, cold at 2,600 for
 each part contract and warm at 100 for the second call to `T1Deep` and for MODEXP.
 
-The work itself is the hashing (63,978), the field arithmetic (197,986), the calls (36,900) and
-MODEXP (1,344): 300,208 gas, 19% of E. The rest is the stack, memory and calldata traffic
+The work itself is the hashing (61,542), the field arithmetic (180,658), the calls (36,900) and
+MODEXP (1,344): 280,444 gas, 19% of E. The rest is the stack, memory and calldata traffic
 straight-line Yul needs around each field operation and each hash.
 
 ## 6.3 How the code is shaped for it

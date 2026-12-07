@@ -4,10 +4,10 @@ the query equal to the fold before, folded; the last fold returned for
 t1_last.vy (vyq_last.py) to check against the last layer."""
 
 import vyq_fold
-from vyq import FIRST, FOLDS, LOG_L, OFFS, Q, REGION
+from vyq import FIRST, FOLDS, LOG_L, OFFS, Q, REGION, TBL
 
-def w18(s, e):
-    """s times w18^e, e below 2^18, from TBL's three base-64 digits."""
+def wpow(s, e):
+    """s times w^e, e below 2^LOG_L, from the three base-64 digits of TBL."""
     t = [f"tbl[{e} & 63]", f"tbl[unsafe_add(64, ({e} >> 6) & 63)]", f"tbl[unsafe_add(128, {e} >> 12)]"]
     x = s
     for d in t:
@@ -20,7 +20,7 @@ FRI_HEAD = f'''
 @external
 @view
 def fri(layers: Bytes[{FOLDS * REGION[2]}], offs: uint256[{OFFS}], pos: uint256[{Q}], es: uint256[{3 * Q}], betas: uint256[{3 * FOLDS}]) -> uint256[{3 * Q}]:
-    tbl: uint256[192] = TBL
+    tbl: uint256[{len(TBL)}] = TBL
     sinv: uint256[{FOLDS}] = SINV
     # Bound, here and below: every index and offset is below 2^24, every
     # value below p, so no unchecked sum or product of two overflows.
@@ -37,15 +37,15 @@ def fri(layers: Bytes[{FOLDS * REGION[2]}], offs: uint256[{OFFS}], pos: uint256[
         f1: uint256 = 0
         f2: uint256 = 0
         for l: uint256 in range({FOLDS}):
-            # Layer l's region starts at {REGION[2]} l in layers.
+            # The region of layer l starts at {REGION[2]} l in layers.
             o: uint256 = unsafe_add(unsafe_sub(offs[unsafe_add(unsafe_mul({Q}, unsafe_add(2, l)), k)], offs[unsafe_add({FIRST + 2}, l)]), unsafe_mul({REGION[2]}, l))
             sh: uint256 = unsafe_sub({LOG_L - 3}, unsafe_mul(3, l))
             t: uint256 = convert(extract32(layers, unsafe_add(unsafe_add(o, 16), unsafe_mul(24, (p >> sh) & 7))), uint256)
             assert t >> 192 == e0 and (t >> 128) & M == e1 and (t >> 64) & M == e2, "fold"
-            # beta over the leaf's point s_l w18^(i 8^l), by its inverse.
+            # beta over the point of the leaf, s_l w^(i 8^l), by its inverse.
             msk: uint256 = unsafe_sub(ONE << sh, ONE)
-            ex: uint256 = unsafe_sub(N18, (p & msk) << unsafe_mul(3, l)) & unsafe_sub(N18, ONE)
-            xi: uint256 = {w18("sinv[l]", "ex")}
+            ex: uint256 = unsafe_sub(NL, (p & msk) << unsafe_mul(3, l)) & unsafe_sub(NL, ONE)
+            xi: uint256 = {wpow("sinv[l]", "ex")}
             r0 = unsafe_mul(betas[unsafe_mul(3, l)], xi) % P
             r1 = unsafe_mul(betas[unsafe_add(unsafe_mul(3, l), 1)], xi) % P
             r2 = unsafe_mul(betas[unsafe_add(unsafe_mul(3, l), 2)], xi) % P

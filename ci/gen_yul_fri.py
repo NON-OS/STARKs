@@ -133,9 +133,9 @@ def text():
     pad8 = " " * 16
     layers = []
     for l in range(FOLDS):
-        sh = 15 - 3 * l
+        sh = LOG_L - 3 - 3 * l
         low = f"and(p, {(1 << sh) - 1})"
-        ex = f"and(sub(262144, {low if l == 0 else f'shl({3 * l}, {low})'}), 262143)"
+        ex = f"and(sub({1 << LOG_L}, {low if l == 0 else f'shl({3 * l}, {low})'}), {(1 << LOG_L) - 1})"
         layers += [pad8 + "{",
                    f"{pad8}    let o := add(base, calldataload(add({offs + 32 * Q * (2 + l)}, shl(5, k))))",
                    f"{pad8}    {{ let t := calldataload(add(o, add(16, mul(24, and(shr({sh}, p), 7))))) "

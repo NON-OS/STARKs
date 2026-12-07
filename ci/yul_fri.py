@@ -27,8 +27,8 @@ contract T1Fri {
             // pointer; reading them there keeps the stack within reach.
             let base := add(36, calldataload(4))
             // At fixed addresses past Solidity's own memory, never kept after
-            // return: w18^(d 64^t) for three base-64 digits t at $tbl0, the
-            // fold's slots at $buf, the last layer's $nlast coefficients at $lastp.
+            // return: w^(d 64^t) for three base-64 digits t at $tbl0, the
+            // slots of the fold at $buf, the $nlast coefficients of the last layer at $lastp.
 $tbl
             let bad := 0
             {

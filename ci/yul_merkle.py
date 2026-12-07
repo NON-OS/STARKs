@@ -10,7 +10,7 @@ from string import Template
 # offset constants ($-substituted); KEYS, its sorted keys, when its depth
 # differs from the tree before it.
 TREE = Template('''                mstore(add(out, shl(5, $ft)), at)
-$keysblock                // The queue at $queue, cleared of the last tree's nodes: each node two
+$keysblock                // The queue at $queue, cleared of the nodes of the last tree: each node two
                 // words, its digest's 25 bytes and then its heap index (2^d + i), a
                 // level ascending and then the level above, so a node's sibling, if
                 // queued, is next.

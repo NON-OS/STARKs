@@ -11,8 +11,10 @@ sys.path.insert(0, os.path.join(ROOT, "ref"))
 from field import GENERATOR as SHIFT, inv, root_of_unity  # noqa: E402
 
 from t1shape import FIRST, FOLDS, GAMMAS, HEAD, K, LAST, LAST_BYTES, LOG_L, OFFS, Q, REGION, W  # noqa: E402,F401
-W18 = root_of_unity(LOG_L)
-TBL = [pow(W18, d << (6 * t), P) for t in range(3) for d in range(64)]
+WL = root_of_unity(LOG_L)
+# w^e for e < 2^LOG_L from three base-64 digits, the top one LOG_L - 12 bits wide.
+assert 12 < LOG_L <= 18 + 6
+TBL = [pow(WL, d << (6 * t), P) for t in range(3) for d in range(64 if t < 2 else 1 << (LOG_L - 12))]
 SINV = [inv(pow(SHIFT, 8 ** l, P)) for l in range(FOLDS)]
 # The last layer's coset shift, SHIFT^(8^FOLDS).
 S3 = pow(SHIFT, 8 ** FOLDS, P)
@@ -46,11 +48,12 @@ M: constant(uint256) = {2**64 - 1}
 SHIFT: constant(uint256) = {SHIFT}
 G12: constant(uint256) = {root_of_unity(12)}
 S3: constant(uint256) = {S3}
-# w18^(d 64^t), t = 0, 1, 2 and d < 64: w18^e from e's three base-64 digits.
-TBL: constant(uint256[192]) = {TBL}
+# w^(d 64^t), w of order 2^{LOG_L}, d < 64 for t = 0, 1 and d < 2^{LOG_L - 12} for t = 2:
+# w^e from the three base-64 digits of e.
+TBL: constant(uint256[{len(TBL)}]) = {TBL}
 SINV: constant(uint256[{FOLDS}]) = {SINV}
 ONE: constant(uint256) = 1
-N18: constant(uint256) = 262144
+NL: constant(uint256) = {1 << LOG_L}
 
 
 '''

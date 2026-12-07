@@ -1,9 +1,9 @@
 # Transfer at the T1 set, pinned proof
 
-The example transfer (`air8::shield::fixture`) proved at rate 2^-6, 27 queries, grinds 20 (query), 20 (commit) and 20 (DEEP), final degree 2^6, binary trees, from the entropy `t1 transfer`; 25-byte Keccak digests (`stark8::hash::Keccak25`), compact wire (version 2). `words.json` holds its 80 public words, `kat.txt` every challenge its transcript draws, `shape.txt` the set and the counts its encoding depends on. Written by `t1lab`'s `emit_t1_transfer`.
+The example transfer (`air8::shield::fixture`) proved at rate 2^-7, 23 queries, grinds 20 (query), 20 (commit) and 20 (DEEP), final degree 2^6, binary trees, from the entropy `t1 transfer`; 25-byte Keccak digests (`stark8::hash::Keccak25`), compact wire (version 2). `words.json` holds its 80 public words, `kat.txt` every challenge its transcript draws, `shape.txt` the set and the counts its encoding depends on. Written by `emit_t1_transfer` of `t1lab`.
 
-Soundness: 100.69 summed bits (Johnson radius, BCIKS20), every grind one nonce and credited in full, proved in Lean with no axioms: `Shield.T1.t1_summed_bits` (`lean/Shield/T1.lean`), between 2^-100.7 and 2^-100.6.
+Soundness: 100.24 summed bits (Johnson radius, BCIKS20), every grind one nonce and credited in full, proved in Lean with no axioms: `Shield.T1.t1_summed_bits` (`lean/Shield/T1.lean`), between 2^-100.3 and 2^-100.2.
 
 | bytes | keccak256 |
 |---|---|
-| 60032 | `130698d78dda28c6ade4c361bc4c97b96d947f9915ea6db3e148adbac782152f` |
+| 55594 | `ac974f6b294e81266d255a0b4876b6a7f21c982c1533213834b83e4fbd157d91` |

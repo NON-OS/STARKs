@@ -30,7 +30,7 @@ one nonce and credited at its bits ([docs/03](docs/03-soundness.md)).
 
 | set | rate | queries | summed bits | decided by |
 |---|---|---:|---:|---|
-| T1, the transfer on chain | 2^-6 | 27 | **100.69** | `Shield.T1.t1_summed_bits` (`lean/Shield/T1.lean`), no axioms |
+| T1, the transfer on chain | 2^-7 | 23 | **100.24** | `Shield.T1.t1_summed_bits` (`lean/Shield/T1.lean`), no axioms |
 | format 8, every AIR within its caps | 2^-3 | 54 | **100.39** | `stark_params/tests/format8.rs`; FORMAL `format8_sum_100` |
 
 One named assumption, on DEEP's extra challenge, is the first item to audit
@@ -40,10 +40,10 @@ One named assumption, on DEEP's extra challenge, is the first item to audit
 
 | | |
 |---|---:|
-| verify one transfer on chain, Yul (E 1,601,071) | 2,593,095 gas |
-| the same in Vyper (E 3,164,321) | 4,156,345 gas |
-| the calldata floor of any verifier of this proof | 2,448,560 gas |
-| proof | 60,032 bytes |
+| verify one transfer on chain, Yul (E 1,479,339) | 2,400,899 gas |
+| the same in Vyper (E 2,951,009) | 3,872,569 gas |
+| the calldata floor of any verifier of this proof | 2,272,400 gas |
+| proof | 55,594 bytes |
 | prover over 100 statements, median and 99th percentile: one thread; four | 1.83 s, 2.62 s; 0.71 s, 0.99 s |
 
 `python3 evm/measure_t1.py target/release/emit_t1_transfer` and `target/release/t1_grind_times

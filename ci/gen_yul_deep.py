@@ -23,7 +23,7 @@ OFFS, POS = 36, 36 + 32 * t1shape.OFFS
 Z = POS + 32 * t1shape.Q
 GAM = Z + 96
 PX = "0xFFFFFFFF00000001"
-# Scratch packed past the output array (0x80, 3 Q words): the w18 tables, A
+# Scratch packed past the output array (0x80, 3 Q words): the twiddle tables, A
 # and B, the rows (288 bytes a query), the norms and prefix products (one
 # word each a point a query), the adjugates (three), the modexp call, y's
 # parts (six words each point).
