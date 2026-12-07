@@ -28,7 +28,7 @@ PARTS = 4
 
 
 def shared(k, ops, consts, memo):
-    """A rule's value as `value` computes it, every subexpression keyed by its
+    """The value of a rule as `value` computes it, every subexpression keyed by its
     ops and computed once in the part: rules that share a subexpression, as
     the selects of a path level do, read its temporary. The field operations
     are the same; only repeats are dropped."""
