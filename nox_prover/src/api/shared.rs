@@ -1,12 +1,12 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
 //! The format 6 shared-path encoding: a verified proof re-encoded with its
-//! query streams shared, and verified in that form (docs/14-shared-paths.md).
+//! query streams shared, and verified in that form (stark_proofs/docs/14-shared-paths.md).
 
 use super::*;
 
 /// A launch proof re-encoded as format 6, its paths shared
-/// (docs/14-shared-paths.md). The proof is verified first, which is what
+/// (stark_proofs/docs/14-shared-paths.md). The proof is verified first, which is what
 /// yields the positions the streams are ordered by; a proof that does not
 /// verify is not re-encoded.
 pub fn to_shared(proof: &[u8], publics: &[u64], cache: &[u8]) -> Result<Vec<u8>, Error> {

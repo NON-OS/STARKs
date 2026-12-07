@@ -68,7 +68,7 @@ cargo run --release -p nox_prover --features "parallel not_before" --bin nox_ben
   spec/wallet-vectors-not-before/transfer-eth/seed.json proof.json
 ```
 
-The request and seed formats are in [nox_prover/REQUEST.md](../nox_prover/REQUEST.md). Apps link the
+The request and seed formats are in [nox_prover/REQUEST.md](../../nox_prover/REQUEST.md). Apps link the
 same code through the C interface in `nox_prover/include/nox_prover.h`: `nox_prove_ex` reports
 progress phase by phase and can be cancelled, and `nox_activity_prove` proves a weekly activity
 claim. The vectors under `spec/wallet-vectors-*` are what a wallet build must reproduce byte for

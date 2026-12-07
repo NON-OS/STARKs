@@ -1,5 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! The two empirical zero-knowledge checks of docs/12-zero-knowledge.md, Section 4,
+//! The two empirical zero-knowledge checks of stark_proofs/docs/12-zero-knowledge.md, Section 4,
 //! at the launch circuit.
 //!
 //!     zk_check <report.json> [pairs=1000] [threads=<n>]

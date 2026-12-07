@@ -8,7 +8,7 @@ This page states format 7 round by round. Summed over every round, as `stark_par
 its points are at 76.66 to 78.29 bits (Johnson radius, BCIKS20, the chained query grind credited at γ - 3), and the F_p² folds cap the capacity
 heuristic at 126 bits;
 the 132 to 181 in Section 1 are query capacities. Format 8, at 100.39 summed bits, is
-[20-format8.md](20-format8.md).
+[docs/01](../../docs/01-protocol.md).
 
 ## 1. The points
 

@@ -151,7 +151,7 @@ fn statement_at(
 }
 
 /// Decide the zero-knowledge rank condition (R) for a proof before it is
-/// sent (docs/12-zero-knowledge.md Section 4.4): `Ok` when it holds, which makes
+/// sent (stark_proofs/docs/12-zero-knowledge.md Section 4.4): `Ok` when it holds, which makes
 /// the proof exactly simulatable beyond FRI layer zero. A wallet runs this on
 /// every proof until the condition is a theorem.
 pub fn zk_fri_rank_check(proof: &[u8], publics: &[u64]) -> Result<(), Error> {

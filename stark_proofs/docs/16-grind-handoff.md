@@ -16,10 +16,10 @@ the query count and the query grind; everything before the grind is identical.
 | A' | `0x02` | 18 | 31 | 8 x 28 | 78.0 | the prover, if its GPU is fast enough |
 | B | `0x03` | 17 | 33 | 8 x 30 | 77.2 | a helper, optionally |
 
-Every other round is the same in all three (docs/12 Section 1), so the declared minimum of each
+Every other round is the same in all three (12-soundness.md Section 1), so the declared minimum of each
 shape is the smaller of its query phase and 80.1, the weakest round; summed over every round each
 shape is near 77 bits (`stark_params`). The grind is credited at its last chunk's bits: a
-prover that wants a fresh draw keeps the first seven nonces (NKA-2026-016, docs/12 Section 3.5).
+prover that wants a fresh draw keeps the first seven nonces (NKA-2026-016, 12-soundness.md Section 3.5).
 
 ## Choosing late, and binding the choice
 
@@ -63,7 +63,7 @@ proof: it absorbs A's id in place of B's and continues from the same final layer
 ## What the helper learns
 
 The helper sees one 32-byte hash of the transcript. It is a function of commitments the final
-proof publishes anyway, and it reveals nothing about the witness (docs/12-zero-knowledge.md 4.5).
+proof publishes anyway, and it reveals nothing about the witness (12-zero-knowledge.md 4.5).
 It cannot link the request to a sender beyond what the network hop already shows. It cannot steer
 the proof to a worse zero-knowledge case: a steered draw into the collision class is refused by
 the prover's rank check like any other, and the prover proves again.

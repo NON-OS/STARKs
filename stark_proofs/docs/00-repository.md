@@ -14,7 +14,7 @@ What each directory holds.
 | `ocean/` | the reference client in Zig: keys, notes, the tree mirror, sealed notes, the 36 and 37 word intents, the activity tag and key commitment; pinned to the same vectors |
 | `lean/` | the machine-checked core |
 | `spec/` | each statement's program, pinned proofs and manifest, and the wallet vectors |
-| `docs/` | the field, Poseidon, keys and notes, trees, soundness, zero knowledge, the transcript, verification |
+| `stark_proofs/docs/` | format 7's reference: the field, Poseidon, keys and notes, trees, soundness, zero knowledge, the transcript, verification |
 | `stark8/` | the format 8 engine: Goldilocks with cubic-extension challenges, a split and masked composition, FRI at radix 8, the wire encoding; `no_std`, no dependencies |
 | `air8/` | the format 8 circuits: the attestation statement, the same words as format 7's |
 | `stark_params/` | the soundness calculator: every round's bits, their sum (Johnson radius, BCIKS20) and the capacity heuristic, held to `spec/format8/params.txt` |
@@ -22,7 +22,7 @@ What each directory holds.
 | `ref/` | a second format 8 verifier in Python, standard library only, run differentially against the gate in CI |
 | `evm/` | a format 8 verifier in Solidity and Yul, the instrument the on-chain gas is measured with |
 
-Read next: [docs/03-keys-notes-nullifiers.md](03-keys-notes-nullifiers.md) for keys, notes
-and nullifiers, [docs/12-soundness.md](12-soundness.md) for the soundness argument,
-[docs/verify.md](verify.md) for verifying a proof, [PARAMS.md](../PARAMS.md) for every constant,
-and [THREAT.md](../THREAT.md) for what is defended.
+Read next: [03-keys-notes-nullifiers.md](03-keys-notes-nullifiers.md) for keys, notes
+and nullifiers, [12-soundness.md](12-soundness.md) for the soundness argument,
+[verify.md](verify.md) for verifying a proof, [PARAMS.md](PARAMS.md) for every constant,
+and [THREAT.md](THREAT.md) for what is defended.

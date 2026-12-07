@@ -1,5 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! Condition (R) of docs/12-zero-knowledge.md Section 4.4, decided for one launch
+//! Condition (R) of stark_proofs/docs/12-zero-knowledge.md Section 4.4, decided for one launch
 //! proof fast enough to run on a phone before the proof is sent.
 //!
 //! (R) asks that the mask columns, over the kernel of their own openings,

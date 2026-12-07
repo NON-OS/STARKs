@@ -131,7 +131,7 @@ fn main() {
      * secrets in the clear, at words 2 through 9. That is the point of it and it
      * is also a standing hazard: anyone holding this file derives these two
      * notes' nullifier keys and can link their spend completely. The vector
-     * says so in its own first field rather than only in THREAT.md 1d, because
+     * says so in its own first field rather than only in stark_proofs/docs/THREAT.md 1d, because
      * the reader who needs the warning is the one who found the file without
      * the document.
      */

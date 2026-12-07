@@ -2,7 +2,7 @@
 
 /-!
 Point A's error terms, exactly. `Params` counts whole bits; here
-every bound in docs/12 Sections 2.1 and 4.4 is a rational compared as
+every bound in stark_proofs/docs/12 Sections 2.1 and 4.4 is a rational compared as
 integers, so the decimals the documents quote are checked, not rounded.
 
 The point: 19 queries at rate 2^-6 over a domain of 2^23, a 28 bit query
@@ -71,7 +71,7 @@ theorem one_line_bare_61_9 : cNum ^ 10 * 2 ^ 619 < cDen ^ 10 := by decide
 theorem provable_clears_eighty :
     epsQNum * 2 ^ 80 < epsQDen ∧ cNum * 2 ^ 80 < cDen * 2 ^ commitGrind := by decide
 
-/-! ### Zero knowledge: the rank condition (R), docs/12-zero-knowledge.md 4.4
+/-! ### Zero knowledge: the rank condition (R), stark_proofs/docs/12-zero-knowledge.md 4.4
 
 The minor that decides (R) has degree at most 2(B - 1) + 664 e in the
 challenges, e = (B - 1) + 86 + 12. Over F_p^2, Schwartz-Zippel bounds its

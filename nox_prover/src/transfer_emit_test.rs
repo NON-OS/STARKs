@@ -1,5 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! The transfer pinned proofs (docs/17): the pinned transfer in the three accepted
+//! The transfer pinned proofs (stark_proofs/docs/17): the pinned transfer in the three accepted
 //! query shapes, and a withdrawal whose fee is within the pool's cap, each
 //! proved on the format 7 transcript, verified from its format 7 bytes, and given a
 //! rank certificate. Written to `spec/transfer/` with a manifest.
@@ -109,7 +109,7 @@ fn transfer_emit() {
     } else {
         String::from("# Transfer pinned proofs\n\n")
     };
-    let mut m = title + &String::from("The format 7 transcript (docs/17), format 7, 32-byte digests, radix 8, periodic overlay, the checkpoint rule. Each proof was verified from its format 7 bytes, refused under another shape's parameters, and given a rank certificate.\n\n| proof | shape | queries | grind | bytes | keccak256 | parameter id | DEEP nonce | rank | prove s |\n|---|---|---|---|---|---|---|---|---|---|\n");
+    let mut m = title + &String::from("The format 7 transcript (stark_proofs/docs/17), format 7, 32-byte digests, radix 8, periodic overlay, the checkpoint rule. Each proof was verified from its format 7 bytes, refused under another shape's parameters, and given a rank certificate.\n\n| proof | shape | queries | grind | bytes | keccak256 | parameter id | DEEP nonce | rank | prove s |\n|---|---|---|---|---|---|---|---|---|---|\n");
     for e in &out {
         m.push_str(&format!(
             "| {}-shape{} | {} | {} | {} | {} | `{}` | `{}` | {} | {} | {:.1} |\n",

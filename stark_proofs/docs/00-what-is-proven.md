@@ -71,4 +71,4 @@ sequenceDiagram
     T-->>P: query positions, shared by FRI and the consistency check
 ```
 
-The full order of every absorb, draw and grind is in [docs/17-transcript.md](17-transcript.md).
+The full order of every absorb, draw and grind is in [17-transcript.md](17-transcript.md).

@@ -1,5 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! The aggregation tree's carried state, per docs/16.
+//! The aggregation tree's carried state, per stark_proofs/docs/16.
 //!
 //! Transfer proofs fan out; the state transition composes in order. A node
 //! verifies its children and attests the move they make together, so the root is

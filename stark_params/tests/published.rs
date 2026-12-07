@@ -1,5 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! The calculator reproduces every figure docs/12-soundness.md publishes for
+//! The calculator reproduces every figure stark_proofs/docs/12-soundness.md publishes for
 //! the deployed points, to the tenth of a bit it prints them at.
 
 use stark_params::points::{meets_targets, A, ATTEST, A_PRIME, B, NAMED};

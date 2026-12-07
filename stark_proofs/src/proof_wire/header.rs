@@ -50,7 +50,7 @@ pub const FORMAT_VERSION: u16 = 5;
 /// parameter identity: only the encoding moves, which is what this number is.
 pub const FORMAT_SHARED: u16 = 6;
 
-/// 7: format 6 on the format 7 transcript (docs/17): FOLD = 8 values a FRI layer,
+/// 7: format 6 on the format 7 transcript (stark_proofs/docs/17): FOLD = 8 values a FRI layer,
 /// the DEEP nonce right after the periodic claims at z, three fold nonces,
 /// eight query nonces, 32-byte digests. The `fri8` build writes and reads only
 /// this for shared-path artifacts.
@@ -65,7 +65,7 @@ pub const FORMAT_SHARED_BUILD: u16 = FORMAT_7;
 /// The transcript version a format 7 identity records.
 pub const TRANSCRIPT_PROTOCOL: u32 = 2;
 
-/// The draw rule a format 7 identity records: 1, exact streams (docs/15).
+/// The draw rule a format 7 identity records: 1, exact streams (stark_proofs/docs/15).
 pub const DRAW_RULE_EXACT: u32 = 1;
 
 /// What the decoded statement means. Moves when the relation moves, which is
@@ -228,7 +228,7 @@ impl ParamSet {
             buf.extend_from_slice(&self.commit_grind_bits.to_le_bytes());
         }
         /*
-         * Four fields no v1 identity has (docs/17): the transcript
+         * Four fields no v1 identity has (stark_proofs/docs/17): the transcript
          * version, the DEEP grind, the draw rule and the shape id. So no v1
          * identity equals a format 7 one, and no format 7 shape's equals another's. Only
          * on the launch transcript (the split query grind), the one that runs
@@ -397,7 +397,7 @@ mod identity_covers_what_it_claims {
         let pre = p.preimage();
         assert_eq!(&pre[..PARAMS_DOMAIN.len()], PARAMS_DOMAIN);
         // Format 7 appends four u32 fields: transcript version, DEEP grind, draw
-        // rule and shape id (docs/17).
+        // rule and shape id (stark_proofs/docs/17).
         let shape_fields = if cfg!(feature = "fri8") && p.grind_chunks > 1 {
             4 * 4
         } else {

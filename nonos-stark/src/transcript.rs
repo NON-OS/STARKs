@@ -51,7 +51,7 @@ impl Transcript {
     /// absorb per element, exactly as the loops it replaces. On the format 7 transcript it is one
     /// Keccak over the whole vector, each element as eight little-endian
     /// bytes; every vector's length is fixed by the parameters, so the length
-    /// is not absorbed (docs/17).
+    /// is not absorbed (stark_proofs/docs/17).
     pub fn absorb_fp_vec(&mut self, values: &[Fp]) {
         #[cfg(feature = "fri8")]
         {
@@ -87,12 +87,12 @@ impl Transcript {
     }
 
     /// Absorb the query shape's id under its own tag, before the query grind
-    /// (docs/16, docs/17 step 13), so one grind counts for one shape only.
+    /// (stark_proofs/docs/16, stark_proofs/docs/17 step 13), so one grind counts for one shape only.
     pub fn absorb_shape(&mut self, shape: u8) {
         self.mix(0x0A, &[shape]);
     }
 
-    /// An exact stream of `n` base-field values under `tag` (docs/15): squeeze
+    /// An exact stream of `n` base-field values under `tag` (stark_proofs/docs/15): squeeze
     /// `state = keccak256(tag || state)`, read the four little-endian lanes
     /// in order, accept a lane below p and skip one at or above it, squeeze
     /// again when the lanes run out. Lanes left at the end are dropped.
@@ -150,7 +150,7 @@ impl Transcript {
     /// `2^-64`, while `Fp2` (~`2^128`) reaches `2^-128`. The bound is proved in
     /// `Nonos.Stark.Soundness.the_soundness_error_is_below_the_degree`.
     pub fn challenge_fp2(&mut self) -> Fp2 {
-        // One exact stream under 0x06, c0 then c1 (docs/17); 0x07 unused.
+        // One exact stream under 0x06, c0 then c1 (stark_proofs/docs/17); 0x07 unused.
         #[cfg(feature = "fri8")]
         {
             self.stream_fp2(0x06, 1)[0]
@@ -290,7 +290,7 @@ impl Transcript {
     }
 }
 
-/// The lanes of a squeezed state a stream accepts (docs/15): the four
+/// The lanes of a squeezed state a stream accepts (stark_proofs/docs/15): the four
 /// little-endian u64 lanes in order, each kept only when below p.
 fn accepted_lanes(s: &[u8; 32]) -> Vec<Fp> {
     (0..4)

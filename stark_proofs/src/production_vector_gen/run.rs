@@ -28,7 +28,7 @@ fn spec_dir() -> Option<String> {
 #[ignore]
 fn gen_production_structure() {
     // The recursion outer's reference vectors are v1 artifacts: the `fri8` build ships no
-    // outer, and docs/17 defines only the launch transcript. Refuse rather than
+    // outer, and stark_proofs/docs/17 defines only the launch transcript. Refuse rather than
     // emit vectors from a transcript no document describes.
     if cfg!(feature = "fri8") {
         panic!("the production recursive vectors are not generated under `fri8`");
@@ -85,7 +85,7 @@ fn gen_production_structure() {
 #[ignore]
 fn gen_production_recursive_vector() {
     // The recursion outer's reference vectors are v1 artifacts: the `fri8` build ships no
-    // outer, and docs/17 defines only the launch transcript. Refuse rather than
+    // outer, and stark_proofs/docs/17 defines only the launch transcript. Refuse rather than
     // emit vectors from a transcript no document describes.
     if cfg!(feature = "fri8") {
         panic!("the production recursive vectors are not generated under `fri8`");

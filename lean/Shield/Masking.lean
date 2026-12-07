@@ -3,7 +3,7 @@
 import Shield.Launch
 
 /-!
-The masking count of docs/12-zero-knowledge.md, Sections 4.2 and 4.4, at the
+The masking count of stark_proofs/docs/12-zero-knowledge.md, Sections 4.2 and 4.4, at the
 launch shape and at every point the `fri8` build proposes, as statements about the formulas
 the prover runs. It is the count, not the masking proof: that the count
 matches what a proof opens is taken from the formulas, and Lemmas 4.1 and 4.2
@@ -18,7 +18,7 @@ bound stays below 2^-100 at every query count up to the launch's.
 
 What is not proved here is Lemma 4.1's algebra, that evaluation at E points is
 onto polynomials of degree at least E - 1. That is interpolation over F_p, and
-this development is core Lean with no field library; docs/12 carries the proof
+this development is core Lean with no field library; stark_proofs/docs/12 carries the proof
 and `zk_check` measures its consequence on the committed polynomials.
 
 The general theorems hold for every query count, window and radix, so a
@@ -38,7 +38,7 @@ def margin : Nat := 8
 /-- `air::zk::blinding_degree(n_queries, window, radix)` -/
 def blindingDegree (q w r : Nat) : Nat := r * w * q + 2 * w + margin
 
-/-- Base-field functionals a proof fixes on one column (docs/12 4.2): each
+/-- Base-field functionals a proof fixes on one column (stark_proofs/docs/12 4.2): each
 query's FRI leaf has `r` points and each point `w - 1` successors, one
 evaluation each; the frame reads `w` points of F_p^2, two each. -/
 def revealed (q w r : Nat) : Nat := r * w * q + 2 * w
@@ -131,7 +131,7 @@ theorem mask_degree_covers (q : Nat) (h : q ≤ 91) : revealed q window radix < 
   unfold revealed radix window boundB
   omega
 
-/-! ### The rank condition's bound at every query count (docs/12 4.4)
+/-! ### The rank condition's bound at every query count (stark_proofs/docs/12 4.4)
 
 The mask's openings A are `r w q` rows and two frame values; FRI past layer
 zero reveals 3 layers of `r` values per query and the final layer's 512

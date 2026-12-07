@@ -40,12 +40,12 @@ region columns are committed. Each circuit has three guards:
 - tamper tests that change a public word, a lane, a path or a position and require the circuit itself to refuse;
 - a Lean model whose constants and wiring a test holds equal to the code.
 
-The figures are in [docs/12-soundness.md](docs/12-soundness.md): 77.8 bits on the query phase at
+The figures are in [12-soundness.md](12-soundness.md): 77.8 bits on the query phase at
 point A, its weakest round once the chained query grind is credited at its last piece
-(NKA-2026-016), and 77.01 bits summed over every round (`stark_params`). Format 8 ([docs/01](docs/01-protocol.md)) is at 100.39 summed bits at its caps and 100.69 at T1; its zero
+(NKA-2026-016), and 77.01 bits summed over every round (`stark_params`). Format 8 ([docs/01](../../docs/01-protocol.md)) is at 100.39 summed bits at its caps and 100.69 at T1; its zero
 knowledge covers Merkle paths by salting every leaf, its verifier is checked against a second one
 written from the specification (`ref/`), and its audit scope, with the test or theorem behind each
-figure, is [docs/03](docs/03-soundness.md) and [docs/08](docs/08-reproducibility.md).
+figure, is [docs/03](../../docs/03-soundness.md) and [docs/08](../../docs/08-reproducibility.md).
 
 **Against F.** The notes sealed to a payee use X-Wing (ML-KEM-768 combined with X25519) and
 ChaCha20-Poly1305, so a recorded note stays sealed while either ML-KEM or X25519 holds. That is
@@ -64,7 +64,7 @@ what "post-quantum" means in this repository: the privacy of sealed notes, nothi
   and the system does not pretend otherwise.
 - **Soundness beyond the stated bounds.** Fiat-Shamir is analysed in the random-oracle model with
   Keccak-256 and Poseidon. The provable figures rest on the published proximity-gap theorems cited
-  in docs/12.
+  in 12-soundness.md.
 - **Side channels on the proving device.** The prover holds the spending secret and the blindings in
   memory for the length of a proof.
 - **A privileged role (E).** There is none to trust. No verifier here can write storage, read its

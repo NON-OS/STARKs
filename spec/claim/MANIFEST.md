@@ -1,6 +1,6 @@
 # claim pinned proofs
 
-The 38-word statement: words 36 and 37 the two input notes' limb sums, the total `lo + hi * 2^32`. Withdrawals at the flat fee 50000000000000 wei. The format 7 transcript (docs/17), format 7, 32-byte digests, radix 8, periodic overlay, the checkpoint rule. Each proof was verified from its format 7 bytes, refused under another shape's parameters, and given a rank certificate.
+The 38-word statement: words 36 and 37 the two input notes' limb sums, the total `lo + hi * 2^32`. Withdrawals at the flat fee 50000000000000 wei. The format 7 transcript (stark_proofs/docs/17), format 7, 32-byte digests, radix 8, periodic overlay, the checkpoint rule. Each proof was verified from its format 7 bytes, refused under another shape's parameters, and given a rank certificate.
 
 | proof | shape | queries | grind | bytes | keccak256 | parameter id | DEEP nonce | rank | prove s |
 |---|---|---|---|---|---|---|---|---|---|

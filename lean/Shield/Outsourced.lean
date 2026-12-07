@@ -6,7 +6,7 @@ import Shield.T1
 /-!
 The `fri8` points that buy queries with outsourced grinding, checked the way
 `Shield.Launch` checks the launch point: every figure a rational compared as
-integers, so the decimals docs/12 Section 2.2 quotes are decided, not rounded.
+integers, so the decimals stark_proofs/docs/12 Section 2.2 quotes are decided, not rounded.
 
 Rate 2^-6, radix 4 over 2^23, commit grind 20, m = 3 and B = 2^17 are the
 launch point's and are not restated here. Only the query count and the query
@@ -65,7 +65,7 @@ theorem q15_at_most_80_7 : bitsAtMost 15 39 807 := by
 theorem q15_needs_39 : epsNum 15 * 2 ^ 80 < epsDen 15 39 ∧ epsDen 15 38 ≤ epsNum 15 * 2 ^ 80 := by
   decide
 
-/-- Shape A' (docs/16): 18 queries at 31 bits, more than 80.9, and 31 is the
+/-- Shape A' (stark_proofs/docs/16): 18 queries at 31 bits, more than 80.9, and 31 is the
 least grind that clears 80 at 18 queries: 30 falls just short, at 79.996. -/
 theorem q18_above_80_9 : bitsAbove 18 31 809 := by unfold bitsAbove; decide
 

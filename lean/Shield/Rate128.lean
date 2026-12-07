@@ -8,7 +8,7 @@ B = 2^17, so the domain doubles to 2^24, radix 4, F_p^2 challenges, m = 3.
 
 At this rate one query survives with probability at most 2^-3.5 * 7/6, which
 carries a √2, so every query bound is stated on ε²: ε ≤ 2^-(k/10) is
-(ε²)^5 * 2^k ≤ 1. The query grind is outsourced (docs/12 Section 2.2); the
+(ε²)^5 * 2^k ≤ 1. The query grind is outsourced (stark_proofs/docs/12 Section 2.2); the
 three grinds are the ones the contracts asked about.
 
 The commit phase is the one that moves against the rate: a doubled domain

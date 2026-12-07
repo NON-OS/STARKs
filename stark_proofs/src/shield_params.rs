@@ -4,7 +4,7 @@
 //!
 //! `inner` is the join-split a sender proves, verified inside the settlement
 //! outer. `settlement` is the outer the chain verifies, at format 5. Rate and
-//! bits: docs/12-soundness.md.
+//! bits: stark_proofs/docs/12-soundness.md.
 
 /// The inner join-split: 32 queries at rate 1/16 with a 16-bit grind, 144
 /// conjectured and 80 provable bits.
@@ -32,7 +32,7 @@ pub mod settlement {
 /// with a 28-bit grind before the query draw; on the deployed transcript a
 /// 19-bit grind before the DEEP draw and 21 bits before each folding challenge
 /// (`fri_ext`). Round by round that is 80.8 bits for the query draw and 80.1
-/// provable, docs/12-soundness.md Section 2.
+/// provable, stark_proofs/docs/12-soundness.md Section 2.
 pub mod direct {
     /// FRI queries drawn.
     pub const N_QUERIES: usize = 19;
@@ -80,7 +80,7 @@ pub const fn security_bits(n_queries: usize, grind_bits: u32, extra_blowup_bits:
 /// the conjectured bits, and the grind counts because every query is drawn
 /// after it. This is one term of the bound, not the bound: FRI's commit phase
 /// is the other, and at these domains it is smaller unless the commit rounds
-/// are ground. docs/12-soundness.md, Section 2.1, has both.
+/// are ground. stark_proofs/docs/12-soundness.md, Section 2.1, has both.
 pub const fn provable_bits(n_queries: usize, grind_bits: u32, extra_blowup_bits: u32) -> u32 {
     (n_queries as u32 * (1 + extra_blowup_bits)) / 2 + grind_bits
 }
@@ -100,7 +100,7 @@ mod tests {
     }
 
     /// Point A is 19 / 28 / 5. Its query phase alone is 85 by the halved
-    /// count; round by round it is 80.1, docs/12-soundness.md Section 2.
+    /// count; round by round it is 80.1, stark_proofs/docs/12-soundness.md Section 2.
     #[test]
     fn the_direct_point_is_the_launch_point() {
         let (q, g, b) = (direct::N_QUERIES, direct::GRIND_BITS, direct::EXTRA_BLOWUP_BITS);

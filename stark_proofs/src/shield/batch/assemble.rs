@@ -30,7 +30,7 @@ pub struct BatchProof {
 
 /// The mask columns that close every inner's row. Two base columns under
 /// independent `Fp2` DEEP coefficients cover every `Fp2` polynomial below the
-/// FRI bound, which is what makes FRI's openings uniform. docs/12-zero-knowledge.md.
+/// FRI bound, which is what makes FRI's openings uniform. stark_proofs/docs/12-zero-knowledge.md.
 pub const MASK_COLUMNS: usize = 2;
 
 /// Where an intent's publics region sits among its regions.
@@ -167,7 +167,7 @@ pub fn assemble_with_extra_classes(
     let mut wired = WiredMultiGen::new_kinds(regions, &kinds, groups)
         .with_mask(MASK_COLUMNS)
         .with_ext_challenges();
-    // Every kind's periodic slots on one set of columns (docs/17).
+    // Every kind's periodic slots on one set of columns (stark_proofs/docs/17).
     #[cfg(feature = "fri8")]
     wired.wired_mut().overlay_periodic();
     /*

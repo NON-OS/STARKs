@@ -32,7 +32,7 @@ pub const FRI_STOP_LOG: u32 = 8;
 ///
 /// `radix8` folds eight at a time, for the `fri8` build: three layers where radix 4 takes
 /// four, each a curve of degree 7 in its challenge, which the commit grind
-/// covers (docs/12 Section 1). A different build, proofs and parameter
+/// covers (stark_proofs/docs/12 Section 1). A different build, proofs and parameter
 /// identity, as `digest32` is.
 #[cfg(not(feature = "radix8"))]
 pub const FRI_FOLD_LOG: u32 = 2;

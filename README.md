@@ -78,7 +78,7 @@ reference verifier, `evm/` the on-chain verifiers, `lean/` the soundness theorem
 the calculator, `t1lab/` the T1 emitter and measurements, `spec/` the pins, `ci/` the generators
 and checks; each has a README. `nonos-stark/`, `stark_proofs/`, `nox_prover/` and `ocean/` are
 format 7, the proof system behind the Sepolia pools and the kernel's gates, being replaced by
-format 8.
+format 8; its reference is [stark_proofs/docs](stark_proofs/docs/00-what-is-proven.md).
 
 The changes are in [CHANGELOG.md](CHANGELOG.md). Report a vulnerability privately through this
 repository's **Security** tab. License: AGPL-3.0-or-later.

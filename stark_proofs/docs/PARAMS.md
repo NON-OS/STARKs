@@ -55,11 +55,11 @@ query draw keeps the first seven and re-searches only the last, so the grind is 
 (NKA-2026-016, `Shield.Outsourced.credited_query_phases`). The summed column adds every round's error; the capacity heuristic caps the query capacity at a
 fold's |F|/N over F_p², both by `stark_params`. The heuristic assumes the up-to-capacity proximity
 conjecture, which is disproved (ePrint 2025/2046, 2026/782): it is not a security level. Format 8
-(`spec/format8/params.txt`, [docs/01](docs/01-protocol.md)) is at 100.39 summed bits.
+(`spec/format8/params.txt`, [docs/01](../../docs/01-protocol.md)) is at 100.39 summed bits.
 
 Held in `nonos-stark/src/fri_ext/grind.rs` (`QUERY_SHAPES`, `ATTEST_SHAPE`, `DEEP_GRIND_BITS`,
 `COMMIT_GRIND_BITS`, `GRIND_CHUNKS`). Every point uses extra blowup 5, so rate 2^-6, and a radix-8
-FRI fold. The argument for each figure is [docs/12-soundness.md](docs/12-soundness.md).
+FRI fold. The argument for each figure is [12-soundness.md](12-soundness.md).
 
 ## 4. Statements
 

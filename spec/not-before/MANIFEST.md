@@ -1,6 +1,6 @@
 # not_before pinned proofs
 
-The 37-word statement, word 36 `not_before` = 1790000400 on the 600-second grid, withdrawal at the flat fee 50000000000000 wei. The format 7 transcript (docs/17), format 7, 32-byte digests, radix 8, periodic overlay, the checkpoint rule. Each proof was verified from its format 7 bytes, refused under another shape's parameters, and given a rank certificate.
+The 37-word statement, word 36 `not_before` = 1790000400 on the 600-second grid, withdrawal at the flat fee 50000000000000 wei. The format 7 transcript (stark_proofs/docs/17), format 7, 32-byte digests, radix 8, periodic overlay, the checkpoint rule. Each proof was verified from its format 7 bytes, refused under another shape's parameters, and given a rank certificate.
 
 | proof | shape | queries | grind | bytes | keccak256 | parameter id | DEEP nonce | rank | prove s |
 |---|---|---|---|---|---|---|---|---|---|

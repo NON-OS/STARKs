@@ -1,6 +1,6 @@
 # Transfer pinned proofs
 
-The format 7 transcript (docs/17), format 7, 32-byte digests, radix 8, periodic overlay, the checkpoint rule. Each proof was verified from its format 7 bytes, refused under another shape's parameters, and given a rank certificate.
+The format 7 transcript (stark_proofs/docs/17), format 7, 32-byte digests, radix 8, periodic overlay, the checkpoint rule. Each proof was verified from its format 7 bytes, refused under another shape's parameters, and given a rank certificate.
 
 | proof | shape | queries | grind | bytes | keccak256 | parameter id | DEEP nonce | rank | prove s |
 |---|---|---|---|---|---|---|---|---|---|
@@ -26,4 +26,4 @@ root and shape-1 parameter id reproduced exactly), encoded by `script/tools/gen_
 
 Periodic columns: 59 (overlay: 58, plus the checkpoint selector). DEEP terms: 148 (88 frame + 1 composition + 59 periodic), so the 0x09 stream is 296 accepted lanes, 74 squeezes unless a lane is refused. The round constants are not relocated in this tree, so they are not computed at z.
 
-Parameter-identity preimage: 97 bytes, the full v1 preimage (with commit grind 21 and 8 chunks) then four u32 LE: 2, 19, 1, shape id. Matches docs/17.
+Parameter-identity preimage: 97 bytes, the full v1 preimage (with commit grind 21 and 8 chunks) then four u32 LE: 2, 19, 1, shape id. Matches stark_proofs/docs/17.

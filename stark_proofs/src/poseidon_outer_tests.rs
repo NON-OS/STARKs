@@ -30,7 +30,7 @@ use crate::recursion_assembly::{assemble_real_capped_wired, Tamper};
 use alloc::vec::Vec;
 
 /// Queries and grind for the gate itself. Not a soundness point: this proves
-/// the commitment path exists, and the point the recursion layer runs at is PARAMS.md 7.
+/// the commitment path exists, and the point the recursion layer runs at is stark_proofs/docs/PARAMS.md 7.
 const NQ: usize = 8;
 const GRIND: u32 = 4;
 const EXTRA: u32 = 1;
@@ -65,7 +65,7 @@ fn the_settlement_outer_commits_under_poseidon() {
 /// `CAP` builds the identical per-query machinery over two queries, so it
 /// establishes that the commitment path is passable and nothing about what a
 /// full-size outer costs under Poseidon. That distinction is the whole of
-/// THREAT.md 7a: a recursion layer cannot be built or costed over trees it cannot verify,
+/// stark_proofs/docs/THREAT.md 7a: a recursion layer cannot be built or costed over trees it cannot verify,
 /// and a cap of two is not those trees.
 ///
 /// Hours and a large working set, so it runs on a large server before a release rather

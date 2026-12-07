@@ -11,7 +11,7 @@ fold, the query shape, radix 8, 32-byte digests and the periodic overlay.
 |---|---|
 | `0x01` | absorb a digest, 32 bytes |
 | `0x02` | absorb a vector of field elements |
-| `0x03` | base-field challenge, from an exact stream (docs/15) |
+| `0x03` | base-field challenge, from an exact stream (15-challenge-sampling.md) |
 | `0x04` | query index, masked to a power of two |
 | `0x05` | proof-of-work nonce |
 | `0x06` | F_p² challenge: one exact stream, c0 then c1 |
@@ -19,7 +19,7 @@ fold, the query shape, radix 8, 32-byte digests and the periodic overlay.
 | `0x09` | the DEEP coefficient stream |
 | `0x0A` | the query shape |
 
-A **stream** (docs/15) squeezes `state = keccak256(tag || state)`. It reads four little-endian lanes
+A **stream** (15-challenge-sampling.md) squeezes `state = keccak256(tag || state)`. It reads four little-endian lanes
 in order, accepts a lane below p and refuses one at or above it, and squeezes again when the lanes
 run out. Lanes left at the end are dropped. An F_p² challenge is one stream of two accepted lanes,
 c0 then c1.
@@ -34,7 +34,7 @@ vector has a length the parameters fix, so nothing about its length needs absorb
 2. Absorb the region (trace) root.
 3. Draw β, γ (F_p², stream `0x06` each); absorb the permutation root.
 4. Draw α (F_p², stream `0x06`); the composition coefficients are its powers, an algebraic batch
-   (docs/12 Section 2.4). Absorb the composition root.
+   (12-soundness.md Section 2.4). Absorb the composition root.
 5. Draw z (F_p², stream `0x06`).
 6. Absorb the out-of-domain frame (vector: two window rows of every column).
 7. Absorb the periodic claims at z (vector, one per periodic column).
@@ -42,7 +42,7 @@ vector has a length the parameters fix, so nothing about its length needs absorb
 9. **DEEP coefficients**: stream `0x09`, independent F_p² values, one per DEEP term (the frame, the
    composition, then the periodic claims). Then the **mask pair**: in each window row, column b's
    coefficient is set to X times column a's (X² = 7), and b's drawn value is dropped. The batch
-   stays an affine space, because the relation is linear, so its error is one line's (docs/12
+   stays an affine space, because the relation is linear, so its error is one line's (12-soundness.md
    Section 1).
 10. The FRI seed: squeeze `0x08`.
 11. FRI, on a `NONOS-STARK-FRI-EXT` transcript seeded by it. For each layer (radix 8):
@@ -50,7 +50,7 @@ vector has a length the parameters fix, so nothing about its length needs absorb
     - a 21-bit commit grind, nonce absorbed;
     - draw the fold challenge β_m (F_p², stream `0x06`).
 12. Absorb the final layer (vector of F_p² coefficients).
-13. **Shape**: absorb the shape id byte under `0x0A` (docs/16).
+13. **Shape**: absorb the shape id byte under `0x0A` (16-grind-handoff.md).
 14. The query grind: 8 chained nonces, each at `g - 3` bits for the shape's grind `g`.
 15. The query positions: `0x04`, one per query.
 
@@ -62,7 +62,7 @@ After the 40-byte header (`NOXP`, format `7`, protocol `1`, the parameter identi
 - the FRI layer roots, each with its commit nonce, and the final layer;
 - the 8 query nonces;
 - the queried rows' openings, each FRI query layer carrying `FOLD = 8` F_p² values;
-- one shared set of Merkle paths for every queried position (docs/14), with 32-byte digests.
+- one shared set of Merkle paths for every queried position (14-shared-paths.md), with 32-byte digests.
 
 The shape byte is not on the wire. The parameter identity already names the shape, since it hashes
 the query count and grind, and the verifier maps each accepted identity to its shape id.

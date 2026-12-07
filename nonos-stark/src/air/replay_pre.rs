@@ -106,7 +106,7 @@ pub fn draw_deep_coeffs(ts: &mut Transcript, n: usize, lanes: usize) -> Vec<Fp2>
 
 /// The DEEP round as the prover runs it. v1: the coefficients as
 /// `draw_deep_coeffs` draws them, and a zero nonce that never reaches the wire.
-/// On the format 7 transcript (docs/17 steps 8 and 9): a `DEEP_GRIND_BITS`
+/// On the format 7 transcript (stark_proofs/docs/17 steps 8 and 9): a `DEEP_GRIND_BITS`
 /// grind, its nonce absorbed, then `n` independent coefficients from the exact
 /// stream under 0x09. Independent coefficients make the batch an affine space,
 /// one line's error, which the grind lifts past 80 bits.
@@ -174,7 +174,7 @@ fn ext_generator() -> Fp2 {
  * gives column b the coefficient X times column a's, so the mask's part of
  * the DEEP polynomial is a_k (N(x) - N(z_k)) / (x - z_k): F_p^2-linear in N
  * end to end, which is what makes the zero-knowledge rank condition a rank
- * over F_p^2 (docs/12-zero-knowledge.md Section 4.4). The frame's length and every
+ * over F_p^2 (stark_proofs/docs/12-zero-knowledge.md Section 4.4). The frame's length and every
  * offset in the proof are unchanged.
  */
 

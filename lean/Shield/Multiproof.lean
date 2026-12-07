@@ -1,7 +1,7 @@
 -- NONOS Operating System (AGPL-3.0-or-later)
 
 /-!
-The shared-path walk of docs/14-shared-paths.md, on index sets.
+The shared-path walk of stark_proofs/docs/14-shared-paths.md, on index sets.
 
 A tree of depth d opened at a set K of leaves. At each level the walk knows
 the nodes above the opened leaves; for each known node whose sibling is not

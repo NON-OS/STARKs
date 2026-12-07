@@ -64,7 +64,7 @@ pub const ZK_MARGIN: usize = 8;
 /// values are uniform whatever the witness.
 ///
 /// FRI's later layers and its final layer read the DEEP polynomial at further
-/// points, which no blinding of this size covers. docs/12-zero-knowledge.md.
+/// points, which no blinding of this size covers. stark_proofs/docs/12-zero-knowledge.md.
 pub fn blinding_degree(n_queries: usize, window: usize, radix: usize) -> usize {
     radix * window * n_queries + 2 * window + ZK_MARGIN
 }

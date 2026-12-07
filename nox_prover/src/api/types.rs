@@ -57,7 +57,7 @@ pub enum Error {
     /// was returned; from `verify`, the proof is not accepted.
     NotVerified(String),
     /// The proof verified but the zero-knowledge rank condition was not
-    /// certified for it (docs/12-zero-knowledge.md, Section 4.4). Nothing was
+    /// certified for it (stark_proofs/docs/12-zero-knowledge.md, Section 4.4). Nothing was
     /// returned: prove again with fresh entropy. About one proof in 2,044.
     Rank(String),
     /// The caller cancelled between phases.

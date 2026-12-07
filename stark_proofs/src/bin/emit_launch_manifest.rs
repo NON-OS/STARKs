@@ -31,7 +31,7 @@ use stark_proofs::shield::note::Note;
 use stark_proofs::shield::test::fixture::{owned, plain, secret};
 use stark_proofs::shield_params::direct;
 
-/// The provable bits of the two FRI error terms, docs/12-soundness.md
+/// The provable bits of the two FRI error terms, stark_proofs/docs/12-soundness.md
 /// Section 2.1, in the Johnson regime with multiplicity `m` = 3 over F_p^2.
 /// Query phase: `q * -log2(sqrt(rho) * (1 + 1/(2m))) + grind`. Commit phase:
 /// `-log2((m + 1/2)^7 * N^2 / (3 * rho^(3/2) * |K|)) + commit grind`, for an
@@ -131,7 +131,7 @@ fn main() {
     let structure = format!(
         "{{\n  \"artifact\": \"launch-structure\",\n  \
          \"point\": {{\"queries\": {q}, \"grind_bits\": {grind}, \"grind_chunks\": {}, \"bits_per_chunk\": {}, \
-         \"commit_grind_bits\": {}, \"extra_blowup_bits\": {extra}, \"provable_bits\": {{\"query_phase\": {:.1}, \"commit_phase\": {:.1}, \"minimum\": {:.1}, \"regime\": \"Johnson, m = 3, docs/12-soundness.md 2.1\"}}}},\n  \
+         \"commit_grind_bits\": {}, \"extra_blowup_bits\": {extra}, \"provable_bits\": {{\"query_phase\": {:.1}, \"commit_phase\": {:.1}, \"minimum\": {:.1}, \"regime\": \"Johnson, m = 3, stark_proofs/docs/12-soundness.md 2.1\"}}}},\n  \
          \"periodic_root\": \"{}\",\n  \"params_id\": \"{}\",\n  \"layout_id\": \"{}\",\n  \
          \"shape\": {{\"trace_width\": {}, \"region_width\": {}, \"product_columns\": {}, \"mask_columns\": {}, \
          \"log_trace_len\": {}, \"window\": {}, \"constraint_degree\": {}, \"transitions\": {}, \"boundaries\": {}, \

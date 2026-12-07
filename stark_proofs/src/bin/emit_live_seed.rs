@@ -7,7 +7,7 @@
 //! languages can be diffed against the same spend. The consequence only shows
 //! up when a real pool is seeded: anyone holding the repository can derive
 //! those notes' nullifier keys, build a valid spend and settle it first. The
-//! notes are test value and belong to whoever reads the file. THREAT.md 1d.
+//! notes are test value and belong to whoever reads the file. stark_proofs/docs/THREAT.md 1d.
 //!
 //! So a pool that will hold anything gets its seed notes from here instead. The
 //! secrets come from the operating system, the private half goes to a path

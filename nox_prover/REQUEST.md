@@ -94,5 +94,5 @@ in 2,044): nothing is returned, and the caller proves again with fresh entropy.
 
 The JSON holds the spender's new note secrets. Store it as a secret.
 
-The prover runs the rank check itself (docs/12-zero-knowledge.md, Section 4.4). A relayer that
+The prover runs the rank check itself (stark_proofs/docs/12-zero-knowledge.md, Section 4.4). A relayer that
 wants its own evidence runs `zk_fri_rank_check(proof, publics)` on the bytes it was handed.

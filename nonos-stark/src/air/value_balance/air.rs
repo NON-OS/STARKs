@@ -10,7 +10,7 @@
 //! every room below 2^32 and the carry below 8. The room bounds the high limb by 2^32 - 2, so
 //! every value lies in [0, p - 1) and its field and integer values agree. The low sum lies in
 //! (-2^34, 2^33), so the closing constraints `S_lo = c 2^32` and `S_hi = -c` hold as integer
-//! equations and `S_lo + 2^32 S_hi = 0`. See docs/03-keys-notes-nullifiers.md.
+//! equations and `S_lo + 2^32 S_hi = 0`. See stark_proofs/docs/03-keys-notes-nullifiers.md.
 
 use super::super::super::field::{Felt, Fp};
 use super::leg::Leg;

@@ -2,7 +2,7 @@
 
 //! The inner's mask columns: free of every constraint and every binding, and
 //! filled by the hiding prover with a uniform polynomial of full FRI degree.
-//! docs/12-zero-knowledge.md states what that buys.
+//! stark_proofs/docs/12-zero-knowledge.md states what that buys.
 
 use super::depth::MINIMAL;
 use super::satisfies::satisfies;

@@ -1,6 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! The chained query grind as a known answer, for anyone who searches nonces
-//! on the prover's behalf (docs/12 Section 2.2): a GPU, a relayer, a port.
+//! on the prover's behalf (stark_proofs/docs/12 Section 2.2): a GPU, a relayer, a port.
 //!
 //! Eight searches of 12 bits from `Transcript::new(b"nox grind kat")`, each
 //! the smallest nonce, each absorbed before the next. A searcher that returns
