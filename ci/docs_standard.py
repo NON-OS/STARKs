@@ -8,8 +8,8 @@ header, a crate (a directory with a Cargo.toml) or a verifier directory has
 no README.md, a Vyper contract has no NatSpec `@title` and `@notice`, or a
 tracked document or source file holds an em dash, or the word "wrap"
 outside Rust's own `unwrap` and `wrapping_*`, the README's statement that
-nothing is wrapped, and the record of the rejected wrap (docs/26): the
-proofs are transparent STARKs end to end. Files over 200 lines are
+nothing is wrapped, and the verifiers' page, which records that no proof is
+(docs/05): the proofs are transparent STARKs end to end. Files over 200 lines are
 reported, not failed: format 7's crates, which are being retired, still
 hold many, and generated contracts are as long as their generators make
 them."""
@@ -24,7 +24,7 @@ DIRS = ["evm", "evm/vyper", "evm/src", "evm/tests", "ci", "spec", "lean", "ref"]
 EM = chr(0x2014)  # the em dash
 WRAP = re.compile(r"wrap", re.I)
 STD = re.compile(r"unwrap|wrapping_(add|mul|sub)", re.I)
-WRAP_OK = {"docs/26-rejected-wrapping.md"}
+WRAP_OK = {"docs/05-verifiers.md"}
 TEXT = (".rs", ".py", ".vy", ".sol", ".lean", ".md", ".zig", ".mjs", ".toml", ".yml")
 
 

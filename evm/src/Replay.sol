@@ -18,7 +18,7 @@ library Replay {
     uint256 internal constant LAST = FN + 8 * K.FOLDS;
     uint256 internal constant QN = LAST + 24 * K.LAST;
 
-    /// The DEEP coefficients as drawn (docs/27-deep-delta.md): γ for each
+    /// The DEEP coefficients as drawn (docs/01-protocol.md, section 1.4): γ for each
     /// column, γ'' for each chunk, then δ; laid out as γ for t(z), δ γ for
     /// t(gz) and γ'' for the chunks, the weights the sums below read.
     function gammas(uint256 t) internal pure returns (uint256[] memory g) {

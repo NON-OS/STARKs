@@ -15,7 +15,7 @@ def deep(proof: Bytes[{HEAD}], pos: uint256[{Q}], z: uint256[3], gammas: uint256
     # a sum of at most 110 values below p, or a product of two, never
     # overflows unchecked.
     # The claims canonical; A = sum gamma_i tz_i + sum gamma_(w+j) cz_j and
-    # B = sum gamma_i tgz_i: z and gz share the columns' gammas (docs/27).
+    # B = sum gamma_i tgz_i: z and gz share the columns' gammas (docs/01, section 1.4).
     a0: uint256 = 0
     a1: uint256 = 0
     a2: uint256 = 0

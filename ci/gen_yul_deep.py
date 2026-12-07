@@ -98,7 +98,7 @@ def rows():
                 s = f"add(mul({gam(ix[n], c)}, v{n}), {s})"
             out.append(f"{pad}  x{c} := add(x{c}, {s})")
         out[-1] += " }"
-    # The row's sum serves both points (docs/27): y is x before the chunks.
+    # The row's sum serves both points (docs/01, section 1.4): y is x before the chunks.
     out.append(f"{pad}x0 := mod(x0, {PX}) x1 := mod(x1, {PX}) x2 := mod(x2, {PX}) y0 := x0 y1 := x1 y2 := x2")
     for j in range(K):
         out.append(f"{pad}{{ let h0 := shr(192, calldataload(add(oc, {16 + 24 * j}))) "

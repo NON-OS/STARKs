@@ -30,7 +30,7 @@ def body():
             out.append(f"{pad}v{i}: uint256 = (w{q} >> {192 - 64 * r}) & M")
             out.append(f"{pad}assert v{i} < P, \"canonical\"")
             out += [f"{pad}x{c} = unsafe_add(x{c}, unsafe_mul(gammas[{3 * i + c}], v{i}))" for c in range(3)]
-    # The row's sum serves both points (docs/27): y is x before the chunks.
+    # The row's sum serves both points (docs/01, section 1.4): y is x before the chunks.
     out += [f"{pad}y{c}: uint256 = x{c}" for c in range(3)]
     out.append(f"{pad}o = unsafe_sub(offs[unsafe_add({Q}, k)], offs[{FIRST + 1}])")
     for q in range(7):

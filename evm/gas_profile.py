@@ -29,7 +29,7 @@ SPEC = os.path.join(ROOT, "..", "spec", "t1")
 NAMES = {getattr(opcode_values, k): getattr(mnemonics, k) for k in dir(opcode_values)
          if k.isupper() and hasattr(mnemonics, k)}
 
-# The opcode classes the floor is argued over (docs/28).
+# The opcode classes the floor is argued over (docs/06).
 CLASS = {
     "KECCAK256": "keccak", "SHA3": "keccak",
     "MULMOD": "field", "ADDMOD": "field", "MUL": "field", "MOD": "field",

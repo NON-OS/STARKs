@@ -20,7 +20,7 @@ or refusal class fails the build.
 | `verify8.py` | one proof from the command line | `nox_verify::format8` |
 | `differential.py` | the differential test | `nox_verify/src/bin/verify8_cases.rs` |
 | `poseidon2.py` | Poseidon2 width 8, the pool tree's node and EMPTY_ROOT | `stark8/src/poseidon2` |
-| `shield.py` | the note scheme's tagged hashes: nk, pk, cm, nf | `air8/src/shield/hash.rs` |
+| `shield.py` | the note scheme's tagged hashes: nk, pk, the owner tag, cm, nf | `air8/src/shield/hash.rs` |
 | `transfer_layout.py` | the transfer AIR's columns, schedule and rule expressions | `air8/src/shield/layout.rs`, `expr.rs` |
 | `transfer_rules.py` | its row rules, in the engine's order | `air8/src/shield/program.rs`, `spend.rs`, `nullify.rs` |
 | `transfer_inst.py` | its rules for given words, gathered on stand-ins | `air8::shield::instantiate` |
