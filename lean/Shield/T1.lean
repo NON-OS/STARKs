@@ -26,7 +26,8 @@ proximity parameter `m = 64`, so `√ρ (1 + 1/(2m)) = 129 / 1024` exactly:
 * a line: `ε = (m + 1/2)^7 N^2 / (3 ρ^(3/2) |K|) = 129^7 2^38 / (3 p^3)`;
 * DEEP, two lines after its grind (z, and gz by `δ γ`, docs/27): `2 ε / 2^gd`;
 * each of the 2 radix-8 folds, a degree-7 curve: `7 ε / 2^gc`;
-* composition, 264 constraints: `264 / p^3`; out of domain, degree
+* composition, 292 constraints (49 transitions, 242 row rules, one
+  boundary; `air8::shield`): `292 / p^3`; out of domain, degree
   `8 * 2^12`: `2^15 / p^3`.
 
 The summed error is their sum, written over one denominator below.
@@ -64,7 +65,7 @@ def num (n q c d : Nat) : Nat :=
   129 ^ n * (3 * p ^ 3) * 2 ^ (c + d)
     + 14 * 129 ^ 7 * 2 ^ 38 * 2 ^ (10 * n + q + d)
     + 2 * 129 ^ 7 * 2 ^ 38 * 2 ^ (10 * n + q + c)
-    + 3 * (264 + 2 ^ 15) * 2 ^ (10 * n + q + c + d)
+    + 3 * (292 + 2 ^ 15) * 2 ^ (10 * n + q + c + d)
 
 /-- T1 as it ships: 25 queries, every grind one nonce. -/
 def numT1 : Nat := num 25 query.credit commit.credit deep.credit
@@ -95,14 +96,5 @@ theorem chained_in_eight_it_would_not :
 
 /-- DEEP's round alone, two lines after 20 bits: above 125 bits (docs/27). -/
 theorem delta_deep_round : (2 * 129 ^ 7 * 2 ^ 38) * 2 ^ 125 < 3 * p ^ 3 * 2 ^ 20 := by decide
-
-/-! ### History
-
-The set before the sweep (docs/29): 26 queries after a 24-bit query grind,
-its other rounds as T1's. 101.7 summed bits; it is no longer pinned. -/
-
-theorem pre_sweep_summed_bits :
-    num 26 24 20 20 ^ 10 * 2 ^ 1017 < den 26 24 20 20 ^ 10 ∧
-      den 26 24 20 20 ^ 10 < num 26 24 20 20 ^ 10 * 2 ^ 1018 := by decide
 
 end Shield.T1
