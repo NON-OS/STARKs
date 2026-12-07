@@ -55,6 +55,9 @@ this note.
 
 ## 3. Figures at T1
 
+At the set before the sweep (26 queries, a 24-bit query grind); T1 is now 25 queries at a 26-bit
+query grind, 100.72 summed bits with delta (docs/29).
+
 | | today | with delta |
 |---|---:|---:|
 | DEEP round | 126.5 bits | 125.5 bits |

@@ -1,7 +1,7 @@
 # 29. The proof-bytes sweep
 
-Status: measured. `python3 t1lab/sweep.py target/release` regenerates the grid; the recommended
-set is then measured end to end on regenerated verifiers (section 4).
+Status: adopted. `python3 t1lab/sweep.py target/release` regenerates the grid; the recommended
+set, measured end to end on regenerated verifiers (section 4), is now the T1 set (`spec/t1`).
 
 ## 1. Method
 
@@ -69,21 +69,22 @@ What moves the total:
 25-byte digests**: 100.72 summed bits, the lowest total whose prover stays within 30 s. It
 draws one query fewer than T1 for two more grind bits.
 
-- Lean decides its bits with no axioms: `Shield.T1.candidate_clears_one_hundred` and
-  `candidate_summed_bits` (between 2^-100.8 and 2^-100.7), at T1's rounds with DEEP's two
-  lines (`numN_at_t1` shows the general form is T1's at 26 queries).
+- Lean decides its bits with no axioms: `Shield.T1.t1_clears_one_hundred` and `t1_summed_bits`
+  (between 2^-100.8 and 2^-100.7), with DEEP's two lines; the set before it is kept as
+  `pre_sweep_summed_bits` (101.7 to 101.8).
 - Its prover's grinds expect 2^26 + 3 2^20 Keccak calls, 6.7 s on four cores; the 99th
   percentile of a 26-bit grind is 4.6 times its mean, about 32 s with the rest of the proof.
-  The pinned statement proves in 4.6 s.
+  Measured over 100 statements on four threads (docs/25): median 6.51 s, 99th percentile
+  31.94 s, mean 8.24 s; the pinned statement proves in 2.41 s.
 - The 28-bit grind gives the same proof shape at 102.72 bits for an expected 26.9 s, its 90th
   percentile about a minute.
 
 ## 4. The recommended set, measured
 
-The verifiers regenerated for it from spec/t1 (every count now follows `spec/t1/shape.txt`),
-in a separate tree; 72/72 EVM tests pass there and `ref/t1.py` accepts and refuses tampering.
+The verifiers regenerated for it from spec/t1 (every count follows `spec/t1/shape.txt`);
+72/72 EVM tests pass and `ref/t1.py` accepts the proof and refuses tampering.
 
-| | today (T1) | recommended | change |
+| | before the sweep | T1 now | change |
 |---|---:|---:|---:|
 | proof bytes | 58,410 | 56,613 | -1,797 |
 | floor | 2,379,930 | 2,308,610 | -71,320 |
@@ -92,8 +93,8 @@ in a separate tree; 72/72 EVM tests pass there and `ref/t1.py` accepts and refus
 | Vyper E | 3,074,699 | 3,002,204 | -72,495 |
 | Vyper call | 4,039,271 | 3,938,248 | -101,023 |
 
-Adopting it is a pin: spec/t1 re-emitted at the set, the generated verifiers with it, and
-PRIVATE's copy re-pinned. It changes no code: the set is one file's values.
+Adopting it was a pin: spec/t1 re-emitted at the set and the generated verifiers with it. It
+changed no verifier logic: the set is one file's values.
 
 ## 5. Reproduce
 

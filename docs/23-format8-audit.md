@@ -68,7 +68,7 @@ The DEEP batch with gamma_i and delta gamma_i rests on it; nothing else in forma
 ## 5. Not yet built
 
 - One transfer in one transaction under 600k gas: the T1 verifier ([25-t1-verifier.md](25-t1-verifier.md))
-  measures 3.11M (Yul) and 4.31M (Vyper) in total at 101.708 bits, calldata alone 0.95M.
+  measures 2.45M (Yul) and 3.94M (Vyper) in total at 100.72 bits, calldata alone 0.92M.
 - Prover figures on a low-end laptop core and an ARM board.
 - A machine-checked statement of the zero-knowledge simulator.
 

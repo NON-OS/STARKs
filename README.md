@@ -40,7 +40,7 @@ challenges in F_p^3, every grind credited at what a re-drawing prover pays.
 | set | queries | rate | summed bits | proved by |
 |---|---:|---|---:|---|
 | format 8, every AIR within its caps | 54 | 2^-3 | **100.39** | `stark_params`, FORMAL `format8_sum_100` |
-| T1, one transfer in one transaction | 26 | 2^-6 | **101.708** | `lean/Shield/T1.lean`, `t1_summed_bits`, no axioms |
+| T1, one transfer in one transaction | 25 | 2^-6 | **100.72** | `lean/Shield/T1.lean`, `t1_summed_bits`, no axioms |
 
 The capacity heuristic (182 and 180 bits) assumes the up-to-capacity proximity conjecture, which
 is disproved (ePrint 2025/2046, 2026/782); it is printed for comparison and is not a security
@@ -52,21 +52,21 @@ system, is at 76.66 to 78.29 summed bits; see [Format 7 and its consumers](#form
 
 Measured on a local EVM by `python3 evm/measure_t1.py`, which regenerates every figure
 ([docs/25](docs/25-t1-verifier.md)). E is execution gas; the total is EIP-7623's
-21,000 + max(4z + 16n + E, 10z + 40n) over the call's 60,612 bytes of calldata.
+21,000 + max(4z + 16n + E, 10z + 40n) over the call's 58,820 bytes of calldata.
 
 | | Vyper | Yul |
 |---|---:|---:|
-| transcript | 109,712 | 29,327 |
-| multiproofs, 4 trees | 883,264 | 409,230 |
-| DEEP | 631,420 | 314,315 |
-| FRI, 52 folds and the last layer | 689,349 | 392,767 |
-| composition at z | 589,427 | 324,799 |
-| calls between parts | 171,527 | 86,667 |
-| **E** | **3,074,699** | **1,557,105** |
-| **total, EIP-7623** | **4,039,271** | **2,521,677** |
+| transcript | 109,339 | 29,237 |
+| multiproofs, 4 trees | 857,595 | 396,747 |
+| DEEP | 611,970 | 304,012 |
+| FRI, 50 folds and the last layer | 664,268 | 378,240 |
+| composition at z | 588,420 | 324,249 |
+| calls between parts | 170,612 | 85,560 |
+| **E** | **3,002,204** | **1,518,045** |
+| **total, EIP-7623** | **3,938,248** | **2,454,089** |
 
-The T1 prover: 11.80 s on one thread and 3.32 s on four for the pinned statement, 11.4 s and 3.1 s
-expected for any, 49 MB peak.
+The T1 prover on four threads: 2.41 s for the pinned statement; over 100 statements, a median of
+6.51 s and a 99th percentile of 31.94 s, the 26-bit query grind's luck ([docs/25](docs/25-t1-verifier.md)).
 
 ## Build, prove, verify
 
