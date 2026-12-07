@@ -15,8 +15,9 @@ sys.path.insert(0, os.path.join(ROOT, "..", "ref"))
 from field import P, add3, base, inv3, mul3, pow3, root_of_unity, sub3  # noqa: E402
 from stark import periodic_at  # noqa: E402
 from transfer_air import TransferAir  # noqa: E402
+from t1shape import Q  # noqa: E402
 
-N, ZK = 4096, 2 * 26 + 2
+N, ZK = 4096, 2 * Q + 2  # the zero-knowledge rows at the shape's query count
 
 
 def reference(air, z, tz, tgz, alpha):

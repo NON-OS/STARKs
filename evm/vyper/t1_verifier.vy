@@ -16,7 +16,7 @@ import t1_consts as C
 
 P: constant(uint256) = 18446744069414584321
 M: constant(uint256) = 18446744073709551615
-STRIDE: constant(uint256) = 4069
+STRIDE: constant(uint256) = C.STRIDE
 
 
 # The shape's sizes (t1_consts): the head, the offsets t1_merkle returns

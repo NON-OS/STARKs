@@ -24,6 +24,7 @@ QUERY_GRIND: constant(uint256) = 24
 COMMIT_GRIND: constant(uint256) = 20
 DEEP_GRIND: constant(uint256) = 20
 GAMMAS: constant(uint256) = 60
+STRIDE: constant(uint256) = 4069
 AT_ROOTS: constant(uint256) = 5
 AT_TRACE_Z: constant(uint256) = 55
 AT_TRACE_GZ: constant(uint256) = 1279
