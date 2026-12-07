@@ -10,3 +10,7 @@ description = "Measurements toward one transfer in one transaction: each lever p
 stark8 = { path = "../stark8", features = ["std"] }
 air8 = { path = "../air8" }
 stark_params = { path = "../stark_params" }
+
+[features]
+# The prover on every core (NONOS_PROVER_THREADS to cap it); same bytes.
+parallel = ["stark8/parallel"]
