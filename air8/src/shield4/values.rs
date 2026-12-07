@@ -35,8 +35,8 @@ pub fn values(r: &mut Rules, words: &[u64]) {
 
 /// Input i's position is below 8n + 4: the range check proves
 /// 8n + 3 - pos below 2^61, and for a position past it that difference,
-/// taken in the field, is about p. A dummy's is void. Lane 1's accumulator is held across two more load
-/// rows, to the end of its segment.
+/// taken in the field, is about p. A dummy's is void. Lane 1's
+/// accumulator is held across two more load rows, to its segment's end.
 pub fn bounds(r: &mut Rules, words: &[u64]) {
     let limit = k(8).times(k(words[public::N])).plus(k(3));
     for (lane, &seg) in BOUND_SEGMENTS.iter().enumerate() {
