@@ -7,7 +7,8 @@ Lanes are reduced only where a bound requires it: an S-box's mulmod takes any
 word, so a linear layer feeding one is left unreduced, and the generator
 tracks each lane's bound and asserts it stays below 2^250. The internal
 layer multiplies by its diagonal (-2, 1, 2, 1/2, 3, -1/2, -3, -4) with plain
-arithmetic for 1, 2 and 3 and mulmod otherwise.
+arithmetic for 1, 2 and 3, a subtraction from a multiple of p above the
+product for -2, -3 and -4, and mulmod for the halves.
 
     python3 ci/gen_yul_poseidon2.py [--check]
 
@@ -78,6 +79,13 @@ class Lanes:
             if d in (1, 2, 3):
                 x = {1: f"s{i}", 2: f"shl(1, s{i})", 3: f"mul(s{i}, 3)"}[d]
                 self.bound[i] = d * self.bound[i] + total
+            elif P - d in (2, 3, 4):
+                # -c x as a multiple of p above c x, less c x: no reduction.
+                c = P - d
+                k = -(-c * self.bound[i] // P) * P
+                cx = f"shl(1, s{i})" if c == 2 else f"shl(2, s{i})" if c == 4 else f"mul(s{i}, 3)"
+                x = f"sub({hex(k)}, {cx})"
+                self.bound[i] = k + total
             else:
                 x = f"mulmod(s{i}, {d}, {PX})"
                 self.bound[i] = P + total

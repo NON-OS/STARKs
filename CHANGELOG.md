@@ -15,7 +15,7 @@ Format 8 and its verifiers. Git holds the detail.
   regenerated. The previous statement is `air8::shield_v3`, a test fixture only.
 - `evm/vyper/t1_entry.vy`: a Vyper `verify` in front of the Yul verifier, admitting only the
   pinned code of the verifier and its parts.
-- `evm/src/Poseidon2.sol`: Poseidon2 in Yul, 16,156 gas a permutation.
+- `evm/src/Poseidon2.sol`: Poseidon2 in Yul, 16,035 gas a permutation.
 - `t1lab`'s `t1_grind_times`: the prover's time across statements.
 - Every count the verifiers' generators depend on is read from `spec/t1/shape.txt`.
 

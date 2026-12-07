@@ -40,7 +40,7 @@ The asset is three limbs of its address, below 2^56, 2^56 and 2^48, low first, a
 the AIR refuses a wider limb, so an address has one encoding. The owner tag has four lanes: a
 collision opening one note under two keys, whose nullifiers would differ, costs 2^128. A payer who
 knows a recipient's t computes cm for a public payment without a proof; the pool computes it on
-chain (`evm/src/Poseidon2.sol`, 16,156 gas a permutation).
+chain (`evm/src/Poseidon2.sol`, 16,035 gas a permutation).
 
 **The tree.** Binary over four-lane digests, depth 32, `node(l, r)` the first four lanes of
 `perm(l ‖ r)`, the zero leaf [0, 0, 0, 0] (`spec/poseidon2/vectors.json` holds the empty tree at
