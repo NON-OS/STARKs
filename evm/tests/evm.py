@@ -9,6 +9,9 @@ import boa
 import solcx
 
 SOLC = "0.8.28"
+# The optimizer tuned for the gas of a call rather than the size of the code: every
+# part stays under the 24,576-byte limit, and each verify costs about 22,000 less.
+RUNS = 1_000_000
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -19,7 +22,7 @@ def deploy(path, name, via_ir=True, optimize=True):
     block to the assembler alone: the optimizer adds nothing to it and needs
     more memory than a runner has."""
     solcx.install_solc(SOLC)
-    extra = {"optimize": True, "optimize_runs": 200} if optimize else {}
+    extra = {"optimize": True, "optimize_runs": RUNS} if optimize else {}
     out = solcx.compile_files(
         [os.path.join(ROOT, path)], output_values=["abi", "bin"], solc_version=SOLC,
         via_ir=via_ir, base_path=ROOT, allow_paths=[ROOT], **extra,
@@ -41,7 +44,7 @@ def deploy_args(path, name, args):
     solcx.install_solc(SOLC)
     out = solcx.compile_files(
         [os.path.join(ROOT, path)], output_values=["abi", "bin"], solc_version=SOLC,
-        optimize=True, optimize_runs=200, via_ir=True, base_path=ROOT, allow_paths=[ROOT],
+        optimize=True, optimize_runs=RUNS, via_ir=True, base_path=ROOT, allow_paths=[ROOT],
     )
     c = out[next(k for k in out if k.endswith(":" + name))]
     ctor = next(x for x in c["abi"] if x["type"] == "constructor")

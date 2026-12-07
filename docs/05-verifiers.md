@@ -52,7 +52,7 @@ scans every contract for storage writes, caller checks and non-static calls.
 **The entry.** `t1_entry.vy` is a thin Vyper `verify` in front of the Yul verifier. It is
 constructed only on a verifier whose runtime code, with its part addresses zeroed, and each part's
 runtime code hash to the constants `ci/gen_vyper_entry.py` pins from compiling this tree with solc
-0.8.28. A contract answering true to any call cannot stand in for the verifier or for any part,
+0.8.28, its optimizer tuned for call gas (`RUNS` in `evm/tests/evm.py`). A contract answering true to any call cannot stand in for the verifier or for any part,
 nor can a verifier wired to other parts, and no admitted contract holds a `SELFDESTRUCT`, so the
 one check at construction holds for good (`evm/tests/test_t1_entry.py`). It calls the verifier
 through an interface, so GAS is read directly before the STATICCALL, as an ERC-4337 validation

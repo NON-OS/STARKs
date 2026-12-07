@@ -40,7 +40,7 @@ One named assumption, on DEEP's extra challenge, is the first item to audit
 
 | | |
 |---|---:|
-| verify one transfer on chain, Yul (E 1,479,339) | 2,400,899 gas |
+| verify one transfer on chain, Yul (E 1,457,422) | 2,378,982 gas |
 | the same in Vyper (E 2,951,009) | 3,872,569 gas |
 | the calldata floor of any verifier of this proof | 2,272,400 gas |
 | proof | 55,594 bytes |

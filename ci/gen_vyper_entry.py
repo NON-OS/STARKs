@@ -26,7 +26,7 @@ from t1shape import WORDS
 from vygen import ROOT, emit
 
 sys.path.insert(0, os.path.join(ROOT, "evm", "tests"))
-from evm import SHARED, SOLC, YUL_PARTS  # noqa: E402
+from evm import RUNS, SHARED, SOLC, YUL_PARTS  # noqa: E402
 
 EVM = os.path.join(ROOT, "evm")
 OUT = os.path.join(EVM, "vyper", "t1_entry.vy")
@@ -36,7 +36,7 @@ def runtime(name, via_ir, optimize):
     """The contract's runtime code and its immutables' offsets, by the
     pinned solc with evm.deploy's settings."""
     solcx.install_solc(SOLC)
-    settings = {"viaIR": via_ir, "optimizer": {"enabled": optimize, "runs": 200},
+    settings = {"viaIR": via_ir, "optimizer": {"enabled": optimize, "runs": RUNS},
                 "outputSelection": {"*": {"*": ["evm.deployedBytecode"]}}}
     if not optimize:
         settings["optimizer"] = {"enabled": False}

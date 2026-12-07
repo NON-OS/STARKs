@@ -4,6 +4,9 @@ Format 8 and its verifiers. Git holds the detail.
 
 ## 2026-12-07
 
+- The Yul parts are compiled with the optimizer tuned for call gas (`RUNS` in `evm/tests/evm.py`, one
+  million): E 1,457,422, the Yul call 2,378,982 gas. The entry calls the verifier through an
+  interface, GAS directly before its STATICCALL (ERC-7562, OP-012).
 - T1 moves to rate 2^-7 with 23 queries, every grind 20 bits: 100.24 summed bits, proved in Lean
   with a rational bracket on the square root of 2 (`Shield.T1.t1_summed_bits`). `spec/t1` re-pinned
   (55,594 bytes, `ac974f6b…7d91`); the Yul call is 2,400,899 gas. The verifier generators size their
