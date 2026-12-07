@@ -106,4 +106,38 @@ theorem delta_deep_round : (2 * 129 ^ 7 * 2 ^ 38) * 2 ^ 125 < 3 * p ^ 3 * 2 ^ 20
 theorem delta_summed_bits :
     numDelta ^ 10 * 2 ^ 1017 < denT1 ^ 10 ∧ denT1 ^ 10 < numDelta ^ 10 * 2 ^ 1018 := by decide
 
+/-! ### The sweep's candidate (docs/29)
+
+The same rounds at any query count `n`: the query term is `(129/1024)^n`, so
+the denominator's power of two is `10 n` in place of `10 · 26`. The
+candidate draws 25 positions after a 26-bit query grind, its other grinds
+and rounds as T1's, DEEP with its second line. -/
+
+/-- The summed error's denominator at `n` queries. -/
+def denN (n q c d : Nat) : Nat := 3 * p ^ 3 * 2 ^ (10 * n + q + c + d)
+
+/-- Its numerator: query, two folds, DEEP's two lines, composition, out of domain. -/
+def numN (n q c d : Nat) : Nat :=
+  129 ^ n * (3 * p ^ 3) * 2 ^ (c + d)
+    + 14 * 129 ^ 7 * 2 ^ 38 * 2 ^ (10 * n + q + d)
+    + 2 * 129 ^ 7 * 2 ^ 38 * 2 ^ (10 * n + q + c)
+    + 3 * (264 + 2 ^ 15) * 2 ^ (10 * n + q + c + d)
+
+/-- At 26 queries the general form is T1's, DEEP's second line included. -/
+theorem numN_at_t1 : numN 26 query.credit commit.credit deep.credit = numDelta ∧
+    denN 26 query.credit commit.credit deep.credit = denT1 := by decide
+
+/-- The candidate's query grind: one nonce of 26 bits. -/
+def query26 : Grind := ⟨26, 0⟩
+
+def numC : Nat := numN 25 query26.credit commit.credit deep.credit
+def denC : Nat := denN 25 query26.credit commit.credit deep.credit
+
+/-- **The candidate clears the floor**: below 2^-100. -/
+theorem candidate_clears_one_hundred : numC * 2 ^ 100 < denC := by decide
+
+/-- **Its figure is 100.7**: between 2^-100.8 and 2^-100.7. -/
+theorem candidate_summed_bits :
+    numC ^ 10 * 2 ^ 1007 < denC ^ 10 ∧ denC ^ 10 < numC ^ 10 * 2 ^ 1008 := by decide
+
 end Shield.T1
