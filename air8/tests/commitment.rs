@@ -110,3 +110,33 @@ fn every_membership_path_is_32_levels_from_the_commitment_to_r_mem() {
         }
     }
 }
+
+#[test]
+fn the_compiled_rules_evaluate_as_the_rules() {
+    use air8::shield::expr::Program;
+    use air8::shield::layout::COLUMNS;
+    use stark8::Fp3;
+    let words = example().words();
+    let (exprs, _, _) = air8::shield::instantiate(&words);
+    let prog = Program::new(&exprs);
+    assert!(prog.len() < exprs.len() * 8, "shared subexpressions are merged");
+    let mut s = 17u64;
+    let mut next = || {
+        s = s.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        Fp::new(s >> 1)
+    };
+    for _ in 0..50 {
+        let cur: Vec<Fp> = (0..COLUMNS).map(|_| next()).collect();
+        let nxt: Vec<Fp> = (0..COLUMNS).map(|_| next()).collect();
+        let mut got = vec![Fp::ZERO; exprs.len()];
+        prog.eval(&cur, &nxt, &mut got);
+        let want: Vec<Fp> = exprs.iter().map(|e| e.eval(&cur, &nxt)).collect();
+        assert_eq!(got, want);
+        let mut lift = |v: &[Fp]| -> Vec<Fp3> { v.iter().map(|&x| Fp3::new(x, next(), next())).collect() };
+        let (c3, n3) = (lift(&cur), lift(&nxt));
+        let mut got3 = vec![Fp3::ZERO; exprs.len()];
+        prog.eval(&c3, &n3, &mut got3);
+        let want3: Vec<Fp3> = exprs.iter().map(|e| e.eval(&c3, &n3)).collect();
+        assert_eq!(got3, want3);
+    }
+}
