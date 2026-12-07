@@ -74,7 +74,7 @@ $words
                 // both domains; the powers are taken only for z in F_p.
                 let off := 1
                 if iszero(or(z1, z2)) {
-                    off := iszero(or(isone(z0, z1, z2, 12), isone(mulmod(z0, $sinv, 0xFFFFFFFF00000001), mulmod(z1, $sinv, 0xFFFFFFFF00000001), mulmod(z2, $sinv, 0xFFFFFFFF00000001), 18)))
+                    off := iszero(or(isone(z0, z1, z2, $logn), isone(mulmod(z0, $sinv, 0xFFFFFFFF00000001), mulmod(z1, $sinv, 0xFFFFFFFF00000001), mulmod(z2, $sinv, 0xFFFFFFFF00000001), $logl)))
                 }
                 if off { mstore(add(out, 96), z0) mstore(add(out, 128), z1) mstore(add(out, 160), z2) break }
                 if gt(i, 64) { revert(0, 0) }

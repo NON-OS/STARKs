@@ -11,6 +11,7 @@ Writes evm/vyper/t1_consts.vy; with --check, exits 1 if it differs."""
 import os
 import sys
 
+from t1shape import LOG_N, N
 from vygen import ROOT, emit
 
 sys.path.insert(0, os.path.join(ROOT, "ref"))
@@ -74,7 +75,7 @@ def text():
     half = (s["sets"] + 2) // 2
     lines += [f"INV1: constant(uint256) = {3 * half}", f"INV2: constant(uint256) = {3 * (s['sets'] + 2 - half)}"]
     # A composition chunk's stride, n - (Q + 1) (stark8::stark::domain).
-    lines += [f"STRIDE: constant(uint256) = {4096 - (SET['queries'] + 1)}"]
+    lines += [f"LOG_N: constant(uint256) = {LOG_N}", f"STRIDE: constant(uint256) = {N - (SET['queries'] + 1)}"]
     lines += [f"AT_{name}: constant(uint256) = {v}" for name, v in offs.items()]
     return "\n".join(lines) + "\n"
 

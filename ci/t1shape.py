@@ -10,6 +10,9 @@ from vygen import ROOT
 
 _S = {k: int(v) for k, v in (ln.split() for ln in open(os.path.join(ROOT, "spec", "t1", "shape.txt")))}
 W, K, Q, LOG_L, FOLDS, LAST = (_S[k] for k in ("width", "chunks", "queries", "log_l", "folds", "last"))
+# The trace: 2^LOG_N rows, the evaluation domain 2^log_blowup times larger.
+LOG_N = LOG_L - _S["log_blowup"]
+N = 1 << LOG_N
 # The statement: its public words, the AIR's row sets and row rules.
 WORDS, SETS, RULES = _S["words"], _S["sets"], _S["rules"]
 # The four amounts below 2^61 (fee, tip, the public amounts in and out) and

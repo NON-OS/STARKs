@@ -72,7 +72,7 @@ def deep(proof: Bytes[{HEAD}], pos: uint256[{Q}], z: uint256[3], gammas: uint256
     # adj = (d^2 - 2 y1 y2, 2 y2^2 + d y1, y1^2 + d y2) and N = d adj0 - 2 (y1
     # adj2 + y2 adj1), nonzero as y is off the domain. The norms invert in
     # one batch over F_p.
-    ys: uint256[6] = [z[0], z[1], z[2], unsafe_mul(z[0], G12) % P, unsafe_mul(z[1], G12) % P, unsafe_mul(z[2], G12) % P]
+    ys: uint256[6] = [z[0], z[1], z[2], unsafe_mul(z[0], G_TRACE) % P, unsafe_mul(z[1], G_TRACE) % P, unsafe_mul(z[2], G_TRACE) % P]
     ns: uint256[{2 * Q}] = empty(uint256[{2 * Q}])
     cs: uint256[{6 * Q}] = empty(uint256[{6 * Q}])
     pre: uint256[{2 * Q}] = empty(uint256[{2 * Q}])

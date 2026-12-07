@@ -153,7 +153,7 @@ def text():
                      f"mstore({NORM + 32 * i}, mulmod(mload({RUN + 32 * i}), inv, {PX})) inv := mulmod(inv, n, {PX}) }}"
                      for i in reversed(range(2 * Q)))
     return HEAD.substitute(**lay, nes=3 * Q, esb=96 * Q, back=back, tbl=tbl, inv="\n".join(inv()), rows="\n".join(rows()), claims="\n".join(claims()), offs=OFFS, pos=POS, z=Z, gam=GAM, noffs=t1shape.OFFS,
-                           shift=SHIFT, delta=GAM + 96 * (W + K), ngam=3 * (W + K + 1), g12=pow(7, (P - 1) >> 12, P), q=Q, w=W, w2=2 * W,
+                           shift=SHIFT, delta=GAM + 96 * (W + K), ngam=3 * (W + K + 1), gtrace=pow(7, (P - 1) >> t1shape.LOG_N, P), q=Q, w=W, w2=2 * W,
                            n=2 * W + K, qq=2 * Q)
 
 

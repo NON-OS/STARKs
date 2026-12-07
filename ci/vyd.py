@@ -27,7 +27,7 @@ def inverses(z: uint256[3]) -> uint256[{w}]:
     n0: uint256 = z0
     n1: uint256 = z1
     n2: uint256 = z2
-    for _: uint256 in range(12):
+    for _: uint256 in range({logn}):
         n0, n1, n2 = f3.mul3(n0, n1, n2, n0, n1, n2)
     r0: uint256 = 1
     r1: uint256 = 0

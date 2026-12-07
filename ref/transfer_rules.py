@@ -92,20 +92,25 @@ def commit(r, lane, blk, j, words):
 
 
 def insert(r, words):
-    """The 8-leaf subtree, its left half Q carried two blocks in CARRY, then
-    the 29-level walks."""
+    """The 8-leaf subtree, from beside output 1, one node at a time carried a
+    block in CARRY (air8/src/shield/insert.rs), then the 23-level walks."""
     s = SUB_BLOCK
-    both = [out(0, i) for i in range(4)] + [out(1, i) for i in range(4)]
-    put(r, 0, s, digest(words, Q[0]) + digest(words, Q[1]))
-    put(r, 1, s, digest(words, Q[2]) + digest(words, Q[3]))
-    put(r, 0, s + 1, both)
-    for i, col in enumerate(CARRY):
-        r.at(load(s + 2), sub(nxt(col), out(0, i)))
-        r.at(load(s + 3), sub(nxt(col), cur(col)))
-    put(r, 0, s + 2, digest(words, CMW[0]) + digest(words, CMW[1]))
+    carry = [cur(col) for col in CARRY]
+
+    def set_carry(blk, lane):
+        for i, col in enumerate(CARRY):
+            r.at(load(blk), sub(nxt(col), out(lane, i)))
+
+    put(r, 1, s, digest(words, Q[0]) + digest(words, Q[1]))
+    put(r, 0, s + 1, digest(words, Q[2]) + digest(words, Q[3]))
+    put(r, 1, s + 1, digest(words, CMW[0]) + digest(words, CMW[1]))
+    set_carry(s + 1, 1)
+    put(r, 0, s + 2, carry + [out(0, i) for i in range(4)])
     put(r, 1, s + 2, digest(words, CMW[2]) + [c(0)] * 4)
-    put(r, 0, s + 3, both)
-    put(r, 1, s + 4, [cur(col) for col in CARRY] + [out(0, i) for i in range(4)])
+    set_carry(s + 2, 1)
+    put(r, 1, s + 3, carry + [out(1, i) for i in range(4)])
+    set_carry(s + 3, 0)
+    put(r, 1, s + 4, carry + [out(1, i) for i in range(4)])
     empty = zeros(SUB_HEIGHT)[SUB_HEIGHT]
     for l in range(INSERT_DEPTH):
         blk = INSERT_BLOCK + l

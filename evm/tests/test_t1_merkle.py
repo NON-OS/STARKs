@@ -49,7 +49,7 @@ def test_the_trees_reach_their_roots(merkle):
     assert out[FIRST] == HEAD and all(out[FIRST + t] == min(out[Q * t:Q * t + Q]) for t in range(TREES))
 
 
-@pytest.mark.parametrize("at", [HEAD + 8, 20000, 40000, 55000, -1, 10, 2710])
+@pytest.mark.parametrize("at", [HEAD + 8, 20000, 40000, 50000, -1, 10, 2710])
 def test_a_flipped_byte_is_refused(merkle, at):
     bad = bytearray(proof())
     bad[at] ^= 1

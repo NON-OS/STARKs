@@ -14,7 +14,7 @@ from field import P, add3, mul3, root_of_unity, sub3  # noqa: E402
 from transfer_air import ev, periodic  # noqa: E402
 from transfer_inst import instantiate  # noqa: E402
 from transfer_rules import token  # noqa: E402
-from t1shape import ASSET_AT, WORDS  # noqa: E402
+from t1shape import ASSET_AT, LOG_N, WORDS  # noqa: E402
 
 
 def constants():
@@ -56,7 +56,7 @@ def test_the_program_is_the_rules():
         got = run(k, cur, nxt, words)
         assert [s for _, s in got] == which
         assert [v for v, _ in got] == [ev(e, cur, nxt) for e in exprs]
-        g = root_of_unity(12)
+        g = root_of_unity(LOG_N)
         for s, st in enumerate(sets):
             pts = k["SET_POINTS"][k["SET_START"][s]:k["SET_START"][s + 1]]
             assert pts == [pow(g, r, P) for r in st]

@@ -34,7 +34,7 @@ def test_the_multiproofs_agree_and_cost(merkle):
     print(f"\nmultiproofs: Yul {ga} gas ({size} B), Vyper {gb} gas, Vyper / Yul {gb / ga:.2f}")
 
 
-@pytest.mark.parametrize("at", [HEAD + 8, 20000, 40000, 55000, -1, 10, 2710])
+@pytest.mark.parametrize("at", [HEAD + 8, 20000, 40000, 50000, -1, 10, 2710])
 def test_a_flipped_byte_is_refused(merkle, at):
     bad = bytearray(proof())
     bad[at] ^= 1

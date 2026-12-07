@@ -86,7 +86,8 @@ class TransferAir:
     width, log_rows, max_degree = COLUMNS, LOG_ROWS, 8
     constraints = 16 + len(REGISTERS) + 4 + 5 + 2 + 3
 
-    def __init__(self, words):
+    def __init__(self, words, log_rows=LOG_ROWS):
+        self.log_rows = log_rows
         if len(words) != WORDS or any(w >= P for w in words) \
                 or any(words[i] >= VALUE_LIMIT for i in AMOUNTS) \
                 or any(words[ASSET + i] >> b for i, b in enumerate(ASSET_BITS)):

@@ -11,7 +11,7 @@ import os
 import re
 
 from vygen import ROOT, emit
-from t1shape import ASSET_AT, ASSET_BITS, AT, FEE_AT, FOLDS, GAMMAS, HEAD, K, LAST, LOG_L, Q, W, WORDS
+from t1shape import ASSET_AT, ASSET_BITS, AT, FEE_AT, FOLDS, GAMMAS, HEAD, K, LAST, LOG_L, LOG_N, Q, W, WORDS
 from yul_replay import BODY
 
 OUT = os.path.join(ROOT, "evm", "src", "T1Replay.sol")
@@ -41,7 +41,7 @@ def text():
     c = dict(re.findall(r"^(\w+): constant\(\w+\) = (\w+)$", src, re.M))
     qpos = "\n".join(f"            mstore(0x1d21, {hex(k << 192)}) mstore(add(out, {32 * (6 + 3 * GAMMAS + 3 * FOLDS + k)}), "
                       f"and(shr(192, keccak256(0x1d00, 41)), {(1 << LOG_L) - 1}))" for k in range(Q))
-    return BODY.substitute(nwords=WORDS, label=LABEL.ljust(32, b"\0").hex(), slen=len(LABEL) + 8 * WORDS, qpos=qpos, outb=32 * (6 + 3 * GAMMAS + 3 * FOLDS + Q), words=words(), prefix=c["PREFIX"], per=c["PERIODIC_DIGEST"], rows=c["ROWSETS_DIGEST"],
+    return BODY.substitute(logn=LOG_N, logl=LOG_L, nwords=WORDS, label=LABEL.ljust(32, b"\0").hex(), slen=len(LABEL) + 8 * WORDS, qpos=qpos, outb=32 * (6 + 3 * GAMMAS + 3 * FOLDS + Q), words=words(), prefix=c["PREFIX"], per=c["PERIODIC_DIGEST"], rows=c["ROWSETS_DIGEST"],
                            sinv=c["SHIFT_INV"], nout=6 + 3 * GAMMAS + 3 * FOLDS + Q, head1=HEAD + 1,
                            at_tz=AT["TRACE_Z"], at_tgz=AT["TRACE_GZ"], at_cz=AT["COMP_Z"], tw=24 * W, cw=24 * K,
                            at_dn=AT["DEEP_NONCE"], at_fr=AT["FRI_ROOTS"], at_cn=AT["COMMIT_NONCES"],

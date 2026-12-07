@@ -10,7 +10,7 @@ from vygen import P, ROOT
 sys.path.insert(0, os.path.join(ROOT, "ref"))
 from field import GENERATOR as SHIFT, inv, root_of_unity  # noqa: E402
 
-from t1shape import FIRST, FOLDS, GAMMAS, HEAD, K, LAST, LAST_BYTES, LOG_L, OFFS, Q, REGION, W  # noqa: E402,F401
+from t1shape import FIRST, FOLDS, GAMMAS, HEAD, K, LAST, LAST_BYTES, LOG_L, LOG_N, OFFS, Q, REGION, W  # noqa: E402,F401
 WL = root_of_unity(LOG_L)
 # w^e for e < 2^LOG_L from three base-64 digits, the top one LOG_L - 12 bits wide.
 assert 12 < LOG_L <= 18 + 6
@@ -46,7 +46,7 @@ import t1_consts as C
 P: constant(uint256) = {P}
 M: constant(uint256) = {2**64 - 1}
 SHIFT: constant(uint256) = {SHIFT}
-G12: constant(uint256) = {root_of_unity(12)}
+G_TRACE: constant(uint256) = {root_of_unity(LOG_N)}
 S3: constant(uint256) = {S3}
 # w^(d 64^t), w of order 2^{LOG_L}, d < 64 for t = 0, 1 and d < 2^{LOG_L - 12} for t = 2:
 # w^e from the three base-64 digits of e.

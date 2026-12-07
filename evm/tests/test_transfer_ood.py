@@ -15,13 +15,13 @@ sys.path.insert(0, os.path.join(ROOT, "..", "ref"))
 from field import P, add3, base, inv3, mul3, pow3, root_of_unity, sub3  # noqa: E402
 from stark import periodic_at  # noqa: E402
 from transfer_air import TransferAir  # noqa: E402
-from t1shape import ASSET_AT, Q, SETS, WORDS  # noqa: E402
+from t1shape import ASSET_AT, LOG_N, Q, SETS, WORDS  # noqa: E402
 
-N, ZK = 4096, 2 * Q + 2  # the zero-knowledge rows at the shape's query count
+N, ZK = 1 << LOG_N, 2 * Q + 2  # the zero-knowledge rows at the query count of the shape
 
 
 def reference(air, z, tz, tgz, alpha):
-    g = root_of_unity(12)
+    g = root_of_unity(LOG_N)
     c = air.eval(tz, tgz, periodic_at(air.periodic(), z, N))
     zg = (1, 0, 0)
     for i in range(N - ZK - 1, N):

@@ -16,6 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stark  # noqa: E402
 import wire  # noqa: E402
 from transfer_air import TransferAir  # noqa: E402
+from transfer_layout import log_rows_for  # noqa: E402
 from verify8 import params  # noqa: E402
 
 SPEC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "spec", "transfer8")
@@ -25,7 +26,7 @@ def check(proof, words, rec=lambda name, v: None):
     """None on acceptance, else the refusal."""
     p = params()
     try:
-        air = TransferAir(words)
+        air = TransferAir(words, log_rows_for(p["queries"]))
     except ValueError:
         return "words"
     d = stark.domains(air, p)

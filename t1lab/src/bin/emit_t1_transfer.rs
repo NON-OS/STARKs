@@ -44,7 +44,7 @@ fn main() {
     let shape = format!(
         "width {}\nchunks {}\nqueries {}\nlog_l {}\nfolds {}\nlast {}\nlog_arity {}\n\
          log_blowup {}\nquery_grind {}\ncommit_grind {}\ndeep_grind {}\nfinal_log {}\n\
-         words {}\nsets {}\nrules {}\nfee_at {}\nasset_at {}\n",
+         words {}\nsets {}\nrules {}\nfee_at {}\nasset_at {}\ndepth {}\n",
         s.width,
         s.chunks,
         s.queries,
@@ -61,7 +61,8 @@ fn main() {
         air.row_sets().len(),
         air.row_constraints().len(),
         public::FEE,
-        public::ASSET
+        public::ASSET,
+        air8::shield::layout::DEPTH
     );
     let ws: Vec<String> = words.iter().map(u64::to_string).collect();
     let kat = checkpoints::<Keccak25, _>(&air, &proof, &T1).expect("a shape");

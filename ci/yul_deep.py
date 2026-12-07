@@ -57,7 +57,7 @@ $rows
                 // at $yh + 192 h, y0, y1, y2, p - 2 y1 y2, 2 y2^2, y1^2.
                 for { let h := 0 } lt(h, 2) { h := add(h, 1) } {
                     let s := 1
-                    if h { s := $g12 }
+                    if h { s := $gtrace }
                     let y0 := mulmod(calldataload($z), s, 0xFFFFFFFF00000001)
                     let y1 := mulmod(calldataload(add($z, 32)), s, 0xFFFFFFFF00000001)
                     let y2 := mulmod(calldataload(add($z, 64)), s, 0xFFFFFFFF00000001)

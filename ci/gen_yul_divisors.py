@@ -12,7 +12,7 @@ import os
 
 from gen_vyper_divisors import EXEMPT, G, N
 from gen_yul_transitions import contract
-from t1shape import SETS
+from t1shape import LOG_N, SETS
 from vygen import MASK, ROOT, emit, source, table
 from yulexpr import P, YulCode
 
@@ -59,7 +59,7 @@ def inverses(h, lo, hi, divs):
     for d in divs[lo:hi]:
         if d is None:
             n = z
-            for _ in range(12):
+            for _ in range(LOG_N):
                 n = k.mul(n, n)
             ds.append(k.sub(n, ["1", "0", "0"]))
             continue

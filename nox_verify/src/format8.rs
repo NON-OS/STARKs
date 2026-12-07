@@ -48,7 +48,8 @@ pub fn verify_attestation(proof: &[u8], words: &[u64]) -> Result<(), Refusal> {
 
 /// Accept a transfer `proof` for its 80 public words, or say why not.
 pub fn verify_transfer(proof: &[u8], words: &[u64]) -> Result<(), Refusal> {
-    let air = air8::shield::air::TransferAir::new(words).ok_or(Refusal::Words)?;
+    let rows = air8::shield::layout::log_rows_for(FORMAT8.queries);
+    let air = air8::shield::air::TransferAir::with_log_rows(words, rows).ok_or(Refusal::Words)?;
     let shape = Shape::of(&air, &FORMAT8).ok_or(Refusal::Encoding)?;
     if proof.len() != shape.bytes() {
         return Err(Refusal::Encoding);

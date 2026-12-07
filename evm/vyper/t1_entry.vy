@@ -29,25 +29,25 @@
 #   13 T1Inverses2
 #   14 T1Rest
 PART_HASH: constant(bytes32[15]) = [
-    0xa1dfd98d398f88bc66ff72a492b036d3e88068e4cec4bd3f2d476bd17fca94da,
-    0x28e02f515826fc5c67c598bb88dc5f8e371198755e4b83f3a13acb33530e450e,
-    0xa1dfd98d398f88bc66ff72a492b036d3e88068e4cec4bd3f2d476bd17fca94da,
-    0x60f531faa5f3225a608502f47bb2f3244e30ecd2b7949b91c556745b2bb92b1d,
-    0x95f48d9125c64bbc230e415e9848532246c5d8417a42a7ff9eb8537a3a977c5e,
+    0xf4dc87eecd329e33793307d06b1b01df1dd2d18804c1902b5987a367f2c8f01f,
+    0xfe7e5f0bd9434de1e8539ee3a3978ff13d14c0d313aa05bcaad9f1a5e386c2d9,
+    0xf4dc87eecd329e33793307d06b1b01df1dd2d18804c1902b5987a367f2c8f01f,
+    0xc13d8047533bddb12dd8a28e3a1e7c080303ab46f44ce56363f00623bce12026,
+    0xd74ab077f95a9bc09ffc3bd32e40e13a83e703d6d322e3a7d4c0b92cfbdf6790,
     0x8ecd48dce0d372f4e18c2147f1f60094cd5ddd270555b392ca0b327f26cebeb3,
     0x1acaa8497f129614f11ffee37f9593dca7d15289980e08ddbdbd2336336bfcd7,
     0x1df09f8b634da9c9520065d931140845aa9825ef1e8c4f79ad57246b12e920eb,
-    0xcf3357e6d15642886287f4409ae9cd378ff2761d86852315a4f00978213df260,
-    0x352840314f9227220cfe7b8048e1c691c6128d79ed0958856a912676c75adb8d,
-    0xfaa61b2bbbdc351e392e23a6782d76271e920fe963427868f856dde69ecd8a87,
-    0x1fbbbbd38348088b11d1b9d5d838f199d6cd611bfb1359723e6030257e076a38,
-    0xd41e89fdb671b1ca21617fd4c57b25633f027d25e6eb9cec3257e6b7bb97e826,
-    0x91ae0db0a623762cb43d235cb8dd94e457cebd413d53b991e23630d879b8293e,
-    0x1009df4bd145e2407cecf743ca9af71af1d5bf6439e585f5afe58b5780923220,
+    0x2b161c7e55d9e48664dbdd2fac5c8c1a8b4b4a2d6aa36da9dbc0218e17a3f18b,
+    0x6e77407b89b20260b57329341ffbd73f0dba77cd6cb3885fd77f31c8baf30943,
+    0x4f8c592bbcd26ec4354fd948136b9266b5f7a1fa8009fb10a0cf3a2f9b8b2d48,
+    0x360b54dba025bd223c2b5e89489b288bb641c41c138e3ba5185cb88e50135e37,
+    0x91042cf5d65692ca2b23a014f7ddc0cbc7d59345ac87377224e425c429b20a1d,
+    0x9659dba76145ab9f00e979c94a0e85a5e8158a5fcbcb4b3d8b3f7861559a8f0b,
+    0xbde9ca12efc3a7fc73cd89be2f9a9651ce87b33d6ef7f47ca7caf566c49f2c64,
 ]
 # The verifier's runtime code hash with its 15 part addresses zeroed.
-VERIFIER_HASH: constant(bytes32) = 0x8ab776684a74925078897d80429b2416f8ab35c34941bd940f47f9bc569fd795
-SIZE: constant(uint256) = 7276
+VERIFIER_HASH: constant(bytes32) = 0xd7abb66bf0e928b2010e1b24d789de3335a062bc9b00c34524a9f0cc13fc7b28
+SIZE: constant(uint256) = 7267
 
 VERIFIER: public(immutable(address))
 
@@ -77,7 +77,7 @@ def __init__(verifier: address, parts: address[15]):
     assert extract32(code, 950) == convert(parts[12], bytes32), "part 12"
     assert extract32(code, 1013) == convert(parts[13], bytes32), "part 13"
     assert extract32(code, 1076) == convert(parts[14], bytes32), "part 14"
-    assert keccak256(concat(slice(code, 0, 211), empty(bytes32), slice(code, 243, 30), empty(bytes32), slice(code, 305, 30), empty(bytes32), slice(code, 367, 29), empty(bytes32), slice(code, 428, 29), empty(bytes32), slice(code, 489, 29), empty(bytes32), slice(code, 550, 30), empty(bytes32), slice(code, 612, 31), empty(bytes32), slice(code, 675, 25), empty(bytes32), slice(code, 732, 29), empty(bytes32), slice(code, 793, 29), empty(bytes32), slice(code, 854, 29), empty(bytes32), slice(code, 915, 35), empty(bytes32), slice(code, 982, 31), empty(bytes32), slice(code, 1045, 31), empty(bytes32), slice(code, 1108, 6168))) == VERIFIER_HASH, "verifier code"
+    assert keccak256(concat(slice(code, 0, 211), empty(bytes32), slice(code, 243, 30), empty(bytes32), slice(code, 305, 30), empty(bytes32), slice(code, 367, 29), empty(bytes32), slice(code, 428, 29), empty(bytes32), slice(code, 489, 29), empty(bytes32), slice(code, 550, 30), empty(bytes32), slice(code, 612, 31), empty(bytes32), slice(code, 675, 25), empty(bytes32), slice(code, 732, 29), empty(bytes32), slice(code, 793, 29), empty(bytes32), slice(code, 854, 29), empty(bytes32), slice(code, 915, 35), empty(bytes32), slice(code, 982, 31), empty(bytes32), slice(code, 1045, 31), empty(bytes32), slice(code, 1108, 6159))) == VERIFIER_HASH, "verifier code"
     VERIFIER = verifier
 
 

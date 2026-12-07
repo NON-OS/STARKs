@@ -13,6 +13,8 @@ HEAD, Q, FOLDS, LAST = _C["AT_OPENINGS"], _C["QUERIES"], _C["FOLDS"], _C["LAST"]
 # The statement: its words, the row sets, the asset's first limb.
 WORDS, SETS, ASSET_AT = _C["WORDS"], _C["SETS"], _C["ASSET_AT"]
 AT_LAST = _C["AT_LAST"]
+# The trace: 2^LOG_N rows.
+LOG_N = _C["LOG_N"]
 TREES = 2 + FOLDS
 FIRST = Q * TREES
 TRACE_R = Q * (16 + 8 * _C["WIDTH"]) + 8

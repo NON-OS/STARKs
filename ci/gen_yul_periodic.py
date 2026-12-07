@@ -9,6 +9,7 @@ Writes evm/src/T1Periodic.sol; with --check, exits 1 if it differs."""
 
 import os
 
+from t1shape import LOG_N
 from gen_yul_transitions import contract
 from vygen import MASK, ROOT, emit, scalar, source, table
 from yulexpr import P, YulCode
@@ -27,14 +28,14 @@ def text():
     cols = 1 + max(t >> 72 for t in terms)
     k = YulCode({"z": 4}, call=True, inline=INLINE)
     y = ["z[0]", "z[1]", "z[2]"]
-    for _ in range(6):
+    for _ in range(LOG_N - 6):
         y = k.mul(y, y)
     x = k.mul(y, y)
     zn = y
     for _ in range(6):
         zn = k.mul(zn, zn)
     zn = k.sub(zn, ["1", "0", "0"])
-    # x is z^128, y is z^64; each slot's point minus w, inverted in one batch.
+    # y is z^(n/64), x is z^(n/32); the point of each slot minus w, inverted in one batch.
     ds = [k.temp([f"addmod({(y if s >> 64 else x)[0]}, {int(P, 16) - (s & MASK)}, {P})",
                   (y if s >> 64 else x)[1], (y if s >> 64 else x)[2]]) for s in slots]
     inv = k.inverse_all(ds)

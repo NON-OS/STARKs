@@ -10,6 +10,7 @@ Writes evm/vyper/periodic_at.vy; with --check, exits 1 if it differs."""
 
 import os
 
+from t1shape import LOG_N
 from vygen import MASK, P, ROOT, batch_inverse, emit, scalar, source, table
 
 OUT = os.path.join(ROOT, "evm", "vyper", "periodic_at.vy")
@@ -35,7 +36,7 @@ def periodic(z: uint256[3]) -> uint256[42]:
     y0: uint256 = z[0]
     y1: uint256 = z[1]
     y2: uint256 = z[2]
-    for _: uint256 in range(6):
+    for _: uint256 in range({logn}):
         y0, y1, y2 = f3.mul3(y0, y1, y2, y0, y1, y2)
     x0: uint256 = 0
     x1: uint256 = 0
@@ -81,7 +82,7 @@ def text():
         out.append(f"    o[{3 * c}], o[{3 * c + 1}], o[{3 * c + 2}] = "
                    f"f3.mul3(n0, n1, n2, a{c}_0 % P, a{c}_1 % P, a{c}_2 % P)")
     out.append("    return o")
-    return HEAD + "\n".join(out) + "\n"
+    return HEAD.replace("{logn}", str(LOG_N - 6)) + "\n".join(out) + "\n"
 
 
 if __name__ == "__main__":

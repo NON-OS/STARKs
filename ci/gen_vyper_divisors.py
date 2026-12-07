@@ -12,13 +12,12 @@ if any differs."""
 
 import os
 
-from t1shape import Q, SETS
+from t1shape import LOG_N, N, Q, SETS
 from vyd import HEAD, INV_HEAD
 from vygen import MASK, P, ROOT, batch_inverse, emit, source, table
 
 OUT = [os.path.join(ROOT, "evm", "vyper", f) for f in ("divisors_inv1.vy", "divisors_inv2.vy", "divisors.vy")]
-G = 17492915097719143606  # a generator of the 2^12 roots of unity
-N = 4096
+G = pow(7, (P - 1) >> LOG_N, P)  # a generator of the 2^LOG_N roots of unity
 EXEMPT = 2 * Q + 3  # the last rows, where the transitions are not enforced
 def coeffs(pts):
     """The coefficients of prod (X - pt) over pts, mod p, constant first."""
@@ -62,7 +61,7 @@ def inverses(h, lo, hi, divs):
     j = lambda k: 3 * (k - lo)  # noqa: E731
     out += batch_inverse(list(range(lo, hi)), lambda k: f"o[{j(k)}], o[{j(k) + 1}], o[{j(k) + 2}]")
     out.append("    return o")
-    return INV_HEAD.format(w=w, h=h, lo=lo, hi=hi - 1) + "\n".join(out) + "\n"
+    return INV_HEAD.format(w=w, h=h, lo=lo, hi=hi - 1, logn=LOG_N) + "\n".join(out) + "\n"
 
 
 def text():
