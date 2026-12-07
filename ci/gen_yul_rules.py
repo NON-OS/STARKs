@@ -27,8 +27,30 @@ AID, SLOTS = SETS + 32 * (S3 + 3), SETS + 32 * (S3 + 4)
 PARTS = 4
 
 
+def shared(k, ops, consts, memo):
+    """A rule's value as `value` computes it, every subexpression keyed by its
+    ops and computed once in the part: rules that share a subexpression, as
+    the selects of a path level do, read its temporary. The field operations
+    are the same; only repeats are dropped."""
+    stack = []
+    for op in ops:
+        code = op >> 12
+        if code <= 4:
+            key = (op,)
+            if key not in memo:
+                memo[key] = value(k, [op], consts)
+        else:
+            (kb, b), (ka, a) = stack.pop(), stack.pop()
+            key = ka + kb + (op,)
+            if key not in memo:
+                memo[key] = (k.add, k.sub, k.mul)[code - 5](a, b)
+        stack.append((key, memo[key]))
+    return stack.pop()[1]
+
+
 def part(k_, rs, consts, first):
     k = YulCode(ARRAYS, SLOTS, AID)
+    memo = {}
     runs = [list(g) for _, g in itertools.groupby(rs, key=lambda r: r[1])]
     al = ["alpha[0]", "alpha[1]", "alpha[2]"]
     pows = {1: al}
@@ -37,9 +59,9 @@ def part(k_, rs, consts, first):
     pw = ["pw0[0]", "pw0[1]", "pw0[2]"]
     for run in runs:
         s = run[0][1]
-        h = value(k, run[-1][0], consts)
+        h = shared(k, run[-1][0], consts, memo)
         for ops, _ in reversed(run[:-1]):
-            h = k.add(k.mul(h, al), value(k, ops, consts))
+            h = k.add(k.mul(h, al), shared(k, ops, consts, memo))
         u = k.mul(pw, h)
         k.lines += [f"mstore({SETS + 32 * (3 * s + c)}, addmod(mload({SETS + 32 * (3 * s + c)}), {u[c]}, {P}))"
                     for c in range(3)]
