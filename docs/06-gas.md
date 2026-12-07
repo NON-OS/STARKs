@@ -17,7 +17,7 @@ deployed. `python3 evm/measure_t1.py target/release/emit_t1_transfer` regenerate
 | **E, execution** | **2,951,009** | **1,479,339** | **1.99** |
 | **the transaction, EIP-7623** | **3,872,569** | **2,400,899** | |
 
-Behind `t1_entry.vy` the E of the Yul call is 1,508,061, 28,722 more: the copy of the call by the
+Behind `t1_entry.vy` the E of the Yul call is 1,507,896, 28,557 more: the copy of the call by the
 entry.
 
 Since EIP-7623 a transaction pays `21,000 + max(4z + 16n + E, 10z + 40n)` for z zero and n nonzero

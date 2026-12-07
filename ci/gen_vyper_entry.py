@@ -100,6 +100,10 @@ SIZE: constant(uint256) = {len(top)}
 VERIFIER: public(immutable(address))
 
 
+interface Yul:
+    def verify(proof: Bytes[70000], words: uint256[{WORDS}]) -> bool: view
+
+
 @deploy
 def __init__(verifier: address, parts: address[{n}]):
     for i: uint256 in range({n}):
@@ -114,8 +118,10 @@ def __init__(verifier: address, parts: address[{n}]):
 @external
 @view
 def verify(proof: Bytes[70000], words: uint256[{WORDS}]) -> bool:
-    out: Bytes[32] = raw_call(VERIFIER, abi_encode(proof, words, method_id=method_id("verify(bytes,uint256[{WORDS}])")), max_outsize=32, is_static_call=True)
-    return len(out) == 32 and convert(out, bytes32) == convert(1, bytes32)
+    # Through the interface: GAS is read directly before the STATICCALL, as an
+    # ERC-4337 validation requires (ERC-7562, OP-012), and a reply that is
+    # not one ABI bool reverts.
+    return staticcall Yul(VERIFIER).verify(proof, words)
 '''
 
 
