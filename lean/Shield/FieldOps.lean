@@ -26,6 +26,15 @@ Two kinds of statement:
 
 namespace Shield.FieldOps
 
+/-
+The SAT solver behind `bv_decide` stops after a wall-clock timeout, 10 s by
+default, and on a loaded machine `reduce_exact` needs more: the build then fails
+on time alone. Every call here sets 3600 s, far past what any of them takes, so
+only the answer of the solver decides the build; heartbeats, which count work and not
+time, are set explicitly too.
+-/
+set_option maxHeartbeats 400000
+
 def P : BitVec 64 := 0xFFFFFFFF00000001
 def EPS : BitVec 64 := 0xFFFFFFFF
 
@@ -63,17 +72,17 @@ abbrev PW : BitVec 70 := W P
 theorem add_exact (a b : BitVec 64) (ha : BitVec.ult a P) (hb : BitVec.ult b P) :
     BitVec.ult (add a b) P ∧ (W a + W b = W (add a b) ∨ W a + W b = W (add a b) + PW) := by
   simp only [add, P, EPS, W, PW] at *
-  bv_decide
+  bv_decide (config := { timeout := 3600 })
 
 theorem sub_exact (a b : BitVec 64) (ha : BitVec.ult a P) (hb : BitVec.ult b P) :
     BitVec.ult (sub a b) P ∧ (W a + PW = W (sub a b) + W b ∨ W a = W (sub a b) + W b) := by
   simp only [sub, P, EPS, W, PW] at *
-  bv_decide
+  bv_decide (config := { timeout := 3600 })
 
 theorem neg_exact (a : BitVec 64) (ha : BitVec.ult a P) :
     BitVec.ult (neg a) P ∧ (W a + W (neg a) = 0 ∨ W a + W (neg a) = PW) := by
   simp only [neg, P, W, PW] at *
-  bv_decide
+  bv_decide (config := { timeout := 3600 })
 
 /-- `reduce` with its one multiply written as a shift: a 32 bit word times
 `2^32 - 1` is the word shifted up 32 bits, less itself. Solvers fold adders
@@ -115,7 +124,7 @@ theorem reduce_exact (lo hi : BitVec 64) :
         folded lo hi = W (reduce lo hi) + 2 * PW ∨ folded lo hi = W (reduce lo hi) + 3 * PW) := by
   rw [reduce_is_reduce_shift]
   simp only [reduceShift, folded, W, PW, P, EPS]
-  bv_decide
+  bv_decide (config := { timeout := 3600 })
 
 /-! ### Congruence, over the integers -/
 
