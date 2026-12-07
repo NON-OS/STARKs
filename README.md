@@ -49,10 +49,24 @@ the depth 32 proof of pin 04dacbb, the Yul rows as measured after 7ca771c.
 | the same in Vyper (E 2,951,009) | 3,872,569 gas |
 | the calldata floor of any verifier of this proof | 2,272,400 gas |
 | proof | 55,594 bytes |
-| prover over 100 statements, median and 99th percentile: one thread; four | 1.83 s, 2.62 s; 0.71 s, 0.99 s |
+| prover over 100 statements, median and 99th percentile: one thread; four (`t1_grind_times`, 4-core 2.1 GHz Xeon with AVX-512) | 1.83 s, 2.62 s; 0.71 s, 0.99 s |
+| one proof of the example transfer: one thread; four (`redteam prove`, one run each, 4 vCPU Xeon at 2.10 GHz with AVX2) | 2.95 s; 1.23 s |
 
 `python3 evm/measure_t1.py target/release/emit_t1_transfer` and `target/release/t1_grind_times
 spec/t1/shape.txt 100` reproduce them at that pin ([docs/06](docs/06-gas.md), [docs/07](docs/07-prover.md)).
+
+## Red team
+
+`redteam bitflip` flips every bit of the pinned proof alone and verifies each forgery;
+`redteam families` runs each forgery family. CI runs both on every push to main.
+
+| | single-bit forgeries | family forgeries (7 families) |
+|---|---:|---:|
+| pin 04dacbb, depth 32 proof (55,594 B) | 444,752, 0 accepted | 75,097, 0 accepted |
+| depth 26 proof (52,226 B), CI run 47907662660 at 2e06579 | 417,808, 0 accepted | 71,729, 0 accepted |
+
+At pin 04dacbb, `redteam chain` also sent 200 forged proofs to the verifier on a local anvil chain,
+and every one reverted.
 
 ## Build, test, reproduce
 
