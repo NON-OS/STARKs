@@ -7,13 +7,37 @@
 
 use crate::fp::Fp;
 
+/// The widest vector path to use: 2 for AVX-512, 1 for AVX2, 0 for scalar
+/// code. The processor decides, once; `NONOS_PROVER_SIMD` set to `avx2` or
+/// `scalar` lowers it, to measure or test a narrower path on a wider
+/// processor. The bytes of a proof are the same at every level.
+#[cfg(all(feature = "std", target_arch = "x86_64"))]
+pub fn level() -> u8 {
+    extern crate std;
+    static LEVEL: std::sync::OnceLock<u8> = std::sync::OnceLock::new();
+    *LEVEL.get_or_init(|| {
+        let have = if std::is_x86_feature_detected!("avx512f") {
+            2
+        } else if std::is_x86_feature_detected!("avx2") {
+            1
+        } else {
+            0
+        };
+        let cap = match std::env::var("NONOS_PROVER_SIMD").as_deref() {
+            Ok("scalar") => 0,
+            Ok("avx2") => 1,
+            _ => 2,
+        };
+        have.min(cap)
+    })
+}
+
 /// `x ← x + y t`, `y ← x - y t` for every pair of the two rows.
 pub fn butterfly(x: &mut [Fp], y: &mut [Fp], t: Fp) {
     debug_assert_eq!(x.len(), y.len());
     #[cfg(all(feature = "std", target_arch = "x86_64"))]
     {
-        extern crate std;
-        if x.len() >= 8 && std::is_x86_feature_detected!("avx512f") {
+        if x.len() >= 8 && level() == 2 {
             // SAFETY: the processor has AVX-512F.
             unsafe { avx512::butterfly(x, y, t) };
             return;
