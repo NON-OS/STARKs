@@ -1,5 +1,5 @@
 # NONOS Operating System (AGPL-3.0-or-later)
-"""The note scheme's hashes (docs/30-transfer-v4.md, section 1;
+"""The note scheme's hashes (docs/02-statements.md, section 2.2;
 air8/src/shield/hash.rs), for a wallet to match byte for byte.
 
     python3 ref/shield.py

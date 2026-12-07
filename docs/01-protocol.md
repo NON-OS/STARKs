@@ -1,0 +1,97 @@
+# 1. The protocol
+
+Format 8: a transparent STARK over Goldilocks with challenges in a cubic extension, a composition
+split into masked chunks, DEEP with one shared row sum, and FRI at radix 8. The engine is
+`stark8/` (`no_std`, no dependencies), the circuits `air8/`.
+
+## 1.1 Fields and hashes
+
+| | |
+|---|---|
+| base field | Goldilocks, p = 2^64 - 2^32 + 1 |
+| challenge field | K = F_p^3 = F_p[X]/(X^3 - 2), about 2^192 elements; 2 is not a cube and 3 divides p - 1 |
+| commitments | binary Keccak-256 Merkle trees; a leaf hashes its salts and a whole row; digests 32 bytes, or 25 bytes (`stark8::hash::Keccak25`, the cut bytes zero and never sent) |
+| transcript | a Keccak-256 chain (`stark8::transcript`); field draws by rejection, exactly uniform; a K draw takes three words of one squeeze |
+| hash in the circuits | Poseidon2 over Goldilocks, width 8, x^7 (`spec/poseidon2`), for the transfer; Poseidon (`spec/attest8/poseidon.txt`) for the attestation |
+
+## 1.2 The transcript order
+
+Prover and verifier follow one order (`stark8/src/stark/prove.rs`, `verify.rs`):
+
+1. absorb the label `NONOS-STARK8`, the parameter set, the AIR's shape (width, rows, degree,
+   constraint count), its statement, one digest of its periodic columns and one of its row sets;
+2. commit the trace, its last 2q + 2 rows random; draw α;
+3. compute the composition H on a coset of at least its degree, a coset of n points at a time;
+   cut it at stride s = n - (q + 1) into masked chunks; commit them beside a mask G; draw z off the
+   trace domain and the evaluation coset;
+4. absorb the trace at z and gz and every chunk at z; grind; draw γ for each column, γ'' for each
+   chunk, then δ, which weights the gz terms (section 1.4);
+5. run FRI at radix 8 on the DEEP polynomial plus G, a grind before each folding challenge and one
+   before the query draw; send the last layer as coefficients;
+6. open the trace and composition rows, and each FRI layer's leaf, at every query position.
+
+The verifier checks the composition identity at z, `Σ_j z^(js) H'_j(z) = H(z)` with H(z)
+recomputed from the claims, then FRI, then each query's DEEP value against FRI's first layer.
+`ref/transcript.py` states every absorb, draw and grind; each pinned proof's `kat.txt` lists every
+challenge it draws, and the engine's tests and the reference reproduce it draw by draw.
+
+## 1.3 Constraints
+
+An AIR states transitions over a two-row window, row constraints and boundaries, all batched by
+powers of α. A row constraint holds on a chosen set S of rows and is divided by
+Z_S(x) = Π_(i∈S) (x - g^i) (`stark8/src/stark/rowsets.rs`); its quotient is a polynomial exactly
+when it vanishes on S. The sets, and which set each constraint uses, are absorbed into the
+transcript. The committed domain is n · 2^b whatever the constraint degree, since the quotient is
+split into chunks of degree below n; a transition of degree d costs only transient evaluation work
+on about d · n points.
+
+## 1.4 DEEP
+
+The DEEP polynomial batches the trace quotients at z and gz and the chunks' quotients at z:
+
+    f = Σ_i γ_i q_i^z + δ Σ_i γ_i q_i^gz + Σ_j γ''_j h_j
+
+W + K + 1 coefficients for W columns and K chunks. One row sum a query, `Σ_i γ_i v_i`, serves
+both points. Its soundness, two lines' error under one named assumption, is in
+[03-soundness.md](03-soundness.md) section 3.4.
+
+## 1.5 Grinds
+
+Every grind is one nonce: the prover searches for the least n whose hash with the state has g
+leading zero bits, and the draw after it is squeezed from the state with n absorbed. So a fresh
+draw after a grind costs a prover 2^g hashes, and the grind is credited in full.
+
+## 1.6 Parameter sets
+
+| | format 8 set | T1 set |
+|---|---|---|
+| held in | `spec/format8/params.txt` | `spec/t1/shape.txt` |
+| used for | the attestation (`spec/attest8`), the transfer at rate 2^-3 (`spec/transfer8`) | the transfer verified on chain (`spec/t1`) |
+| rate | 2^-3 | 2^-6 |
+| queries | 54 | 25 |
+| grinds: query, commit, DEEP | 20, 20, 20 | 26, 20, 20 |
+| FRI | radix 8, final degree below 2^3 | radix 8, final degree below 2^6 |
+| digests | 32 bytes | 25 bytes |
+| wire | version 1 | version 2, compact |
+| summed bits | 100.39 at the caps | 100.72 |
+
+An AIR is admitted only within the caps of `spec/format8/params.txt`: 2^19 rows, a 2^22 domain,
+degree 16, 1024 constraints and boundaries, 4,096 rows over every row set. Prover and verifier both
+refuse anything beyond them (`stark8/src/stark/caps.rs`).
+
+## 1.7 The wire
+
+Big-endian, every count fixed by the AIR and the parameter set (`stark8/src/wire/`). A decoder
+refuses a wrong magic or version, any length but the exact one, and any element at or above p, so a
+proof has one encoding.
+
+- **Version 1** sends every opening with its own authentication path.
+- **Version 2**, compact, keeps version 1's head; then per tree (trace, composition, each FRI
+  layer) it sends every distinct opened leaf once, ascending, and one multiproof of the tree's
+  paths. The positions come from replaying the head's transcript (`stark8/src/stark/replay.rs`),
+  so every count is known before it is read. Decoding rebuilds the full proof, which the same
+  verifier checks.
+
+The head, in order: magic and version, the trace and composition roots, the trace at z and gz,
+the chunks at z, the DEEP nonce, each FRI root, each commit nonce, the last layer, the query nonce;
+then the openings. `spec/t1/shape.txt` records every count the encoding depends on.

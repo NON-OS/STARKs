@@ -1,0 +1,93 @@
+# 2. The statements
+
+Two statements are proved in format 8, each an AIR in `air8/` with its own public words. A verifier
+builds the AIR from the words; nothing in a proof names them.
+
+## 2.1 Attestation (`air8::attest`, 9 words)
+
+Under root R, the leaf of context digest D with kind K is one of 256 slots.
+
+| words | content |
+|---|---|
+| 0 to 3 | R, the tree's root |
+| 4 to 7 | D, the digest's four little-endian words, each reduced |
+| 8 | K: 0 kernel, 1 capsule, 3 bootloader |
+
+The leaf is `compress([NONOSLV3, d0, d1, d2], [d3, K, 0, 0])` and each of the 8 levels
+`compress(node, sibling)`, or `compress(sibling, node)` when the node is the right child. 2^9 rows,
+16 compressions of 32 rounds. A boot or spawn gate computes the words from the bytes it is about to
+run and calls `nox_verify::format8::verify_attestation`.
+
+## 2.2 Transfer (`air8::shield`, 80 words)
+
+One shielded transfer: two inputs spent, three outputs created, up to four queued public payments
+inserted with them, values balanced per asset.
+
+**Notes.** Every hash is a tagged Poseidon2 sponge (`air8/src/shield/hash.rs`, `ref/shield.py`):
+lane 6 the tag, lane 7 the input count, lanes 0 to 3 overwritten by each chunk of four inputs (the
+last zero-padded) and a permutation after each; the digest is lanes 0 to 3.
+
+| value | definition | tag | permutations |
+|---|---|---:|---:|
+| nk | `H(sk)` | 4 | 1 |
+| pk | `H(nk)` | 5 | 1 |
+| owner tag t | `H(pk, r)`, r four lanes, fresh a note | 6 | 2 |
+| cm | `H(t, v, a_0, a_1, a_2)` | 1 | 2 |
+| nf | `H(nk, cm, pos)` | 2 | 3 |
+| a dummy's nf | `H(seed, 0, 0, 0, 0, 0)` | 3 | 3 |
+
+The asset is three limbs of its address, below 2^56, 2^56 and 2^48, low first, all zero for ETH;
+the AIR refuses a wider limb, so an address has one encoding. The owner tag has four lanes: a
+collision opening one note under two keys, whose nullifiers would differ, costs 2^128. A payer who
+knows a recipient's t computes cm for a public payment without a proof; the pool computes it on
+chain (`evm/src/Poseidon2.sol`, 16,156 gas a permutation).
+
+**The tree.** Binary over four-lane digests, depth 32, `node(l, r)` the first four lanes of
+`perm(l ‖ r)`, the zero leaf [0, 0, 0, 0] (`spec/poseidon2/vectors.json` holds the empty tree at
+every height). Each transfer inserts one 8-leaf subtree at index n, its first leaf 8n:
+
+    [q0, q1, q2, q3, o0, o1, o2, 0]
+
+the four queue leaves the pool hands it (zero past the count k it takes), then the three outputs.
+
+**Public words.**
+
+| words | content | in the circuit |
+|---|---|---|
+| 0 to 10 | the pool's binding words | bound by the transcript only |
+| 11, 15, 19 | R_old, R_mem, R′ (four each) | R_old: the empty slot's root; R_mem: each input's path; R′: the subtree's |
+| 23 | n | the insert's index, from its path bits |
+| 24, 28 | the two nullifiers | constrained |
+| 32, 36, 40 | the three outputs' commitments | constrained |
+| 44 to 47 | fee, tip, public amount in, public amount out | below 2^61, in the balance |
+| 48 to 50 | the transfer asset's limbs | in input 0's and outputs 0 and 1's commitments |
+| 51 to 63 | binding words (the ciphertext's hash and the rest) | bound by the transcript only |
+| 64, 68, 72, 76 | the four queue leaves | the subtree's first four leaves |
+
+The statement absorbed is `NONOS-TRANSFER-8-V4` followed by the 80 words, eight bytes each,
+big-endian.
+
+**What it proves.**
+
+- Input i is a note of the spender's (nk, pk, t from r, cm) at a position whose 32-level path
+  reaches R_mem, and its nullifier is published; a dummy input skips the path, has value zero and
+  publishes `H_NF_DUMMY(seed, 0^5)`.
+- Each output's commitment is H_CM of its owner tag, value and asset.
+- The empty 8-leaf slot at n walks to R_old, and the subtree walks the same siblings to R′.
+- Every value is below 2^61, so six of them sum below p and conservation in the field is
+  conservation in the integers. Input 0 and the deposit pay outputs 0 and 1 and the payout in the
+  transfer asset; input 1 pays output 2, the fee and the tip in ETH; when the transfer asset is
+  ETH the two balance as one.
+- Each input's position is below 8n + 4: a transfer may spend a queue leaf it inserts, against
+  R_mem = R′, but never one of its own outputs.
+
+**The pool's side.** It accepts R_old as its current root and R_mem in its root history or equal
+to R′; fills the queue words from `queue[head .. head + k]` (so a payment landing after the proof
+is made cannot change them) and advances head by k; records both nullifiers; advances n.
+
+**Layout.** 2^12 rows by 51 columns, degree 8: two Poseidon2 lanes of eight columns, one
+permutation a 32-row block, 79 of the 128 blocks used; witness lanes, path bits, position
+accumulators, registers held on every row, and a range-check column pair (`air8/src/shield/layout.rs`).
+A block's input is set by row constraints on the load row before it. 49 transitions, 242 row
+rules in 44 row sets and one boundary: 292 constraints. The subtree's left half is carried across
+two blocks in the accumulator columns, which hold between load rows (`air8/src/shield/insert.rs`).

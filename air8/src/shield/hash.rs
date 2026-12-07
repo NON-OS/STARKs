@@ -1,6 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
-//! The note scheme's hashes, natively (docs/30, section 1): a tagged
+//! The note scheme's hashes, natively (docs/02, section 2.2): a tagged
 //! Poseidon2 sponge, the tree node, keys, nullifiers, the owner tag and the
 //! commitment.
 //!

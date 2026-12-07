@@ -1,6 +1,6 @@
 # air8/src/shield
 
-The transfer statement ([docs/30](../../../docs/30-transfer-v4.md)): two inputs, three outputs,
+The transfer statement ([docs/02](../../../docs/02-statements.md)): two inputs, three outputs,
 up to four queued public pays inserted with the outputs as one 8-leaf subtree, owner tags of four
 lanes, the asset in three limbs, each input's position bound; 80 public words.
 

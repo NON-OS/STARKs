@@ -1,5 +1,5 @@
 # NONOS Operating System (AGPL-3.0-or-later)
-"""The transfer AIR's layout and row rules (air8/src/shield, docs/30),
+"""The transfer AIR's layout and row rules (air8/src/shield, docs/02),
 stated again: each rule an expression over the window (cur, next) that must vanish
 on its rows, gathered in order of first appearance, as the engine gathers
 them, so the transcript and the powers of alpha agree."""

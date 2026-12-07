@@ -1,6 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
-//! The shielded transfer (`docs/24-transfer-air.md`): its hashes, and the
+//! The previous shielded transfer statement, a test fixture: its hashes, and the
 //! AIR that proves one transfer.
 
 pub mod air;
