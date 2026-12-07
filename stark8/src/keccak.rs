@@ -4,7 +4,7 @@
 //! Merkle node, the transcript, and the proof-of-work, so the final layer is
 //! checked on chain with the EVM's own opcode.
 
-const RC: [u64; 24] = [
+pub(crate) const RC: [u64; 24] = [
     0x0000000000000001,
     0x0000000000008082,
     0x800000000000808A,
@@ -350,9 +350,9 @@ unsafe fn rounds_avx2(s: &mut [[u64; WAYS]; 25]) {
     }
 }
 
-/// `permute` on `WAYS` states at once, with AVX-512 or AVX2 when the
-/// processor has it (`simd::level`, checked at run time), and portable code
-/// otherwise.
+/// `permute` on `WAYS` states at once, with AVX-512 or AVX2 on x86_64 and
+/// FEAT_SHA3 or NEON on aarch64 when the processor has it (`simd::level`,
+/// checked at run time), and portable code otherwise.
 pub fn permute_many(s: &mut [[u64; WAYS]; 25]) {
     #[cfg(all(feature = "std", target_arch = "x86_64"))]
     {
@@ -364,6 +364,19 @@ pub fn permute_many(s: &mut [[u64; WAYS]; 25]) {
         if level == 1 {
             // SAFETY: level 1 or above means the processor has AVX2.
             return unsafe { rounds_avx2(s) };
+        }
+    }
+    #[cfg(all(feature = "std", target_arch = "aarch64"))]
+    {
+        let level = crate::simd::level();
+        if level == 2 {
+            // SAFETY: level 2 on aarch64 means the processor has FEAT_SHA3,
+            // and NEON with it.
+            return unsafe { crate::keccak_neon::rounds_sha3(s) };
+        }
+        if level == 1 {
+            // SAFETY: level 1 or above on aarch64 means the processor has NEON.
+            return unsafe { crate::keccak_neon::rounds_neon(s) };
         }
     }
     for j in 0..WAYS {
@@ -519,6 +532,21 @@ mod tests {
                     // SAFETY: the processor has AVX2.
                     unsafe { rounds_avx2(&mut got) };
                     assert_eq!(got, want, "AVX2");
+                }
+            }
+            #[cfg(target_arch = "aarch64")]
+            {
+                if std::arch::is_aarch64_feature_detected!("sha3") {
+                    let mut got = states(seed);
+                    // SAFETY: the processor has FEAT_SHA3.
+                    unsafe { crate::keccak_neon::rounds_sha3(&mut got) };
+                    assert_eq!(got, want, "SHA3");
+                }
+                if std::arch::is_aarch64_feature_detected!("neon") {
+                    let mut got = states(seed);
+                    // SAFETY: the processor has NEON.
+                    unsafe { crate::keccak_neon::rounds_neon(&mut got) };
+                    assert_eq!(got, want, "NEON");
                 }
             }
         }
