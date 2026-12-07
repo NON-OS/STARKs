@@ -17,6 +17,7 @@ use super::domain::{Domains, SHIFT};
 use crate::air::Air;
 use crate::fp::Fp;
 use crate::fp3::Fp3;
+use super::rows::Lde;
 use crate::ntt::{coset_evals, intt};
 use alloc::vec;
 use alloc::vec::Vec;
@@ -38,11 +39,24 @@ pub fn batch_inv(xs: &[Fp]) -> Vec<Fp> {
     out
 }
 
+/// The columns on the coset `sigma <ω_n>`, row by row.
+fn coset_rows(cols: &[Vec<Fp>], sigma: Fp, n: usize) -> Vec<Fp> {
+    let w = cols.len();
+    let mut rows = vec![Fp::ZERO; n * w];
+    for (c, col) in cols.iter().enumerate() {
+        for (k, v) in coset_evals(col, sigma, n).into_iter().enumerate() {
+            rows[k * w + c] = v;
+        }
+    }
+    rows
+}
+
 /// H's coefficients, `chunks · stride` of them, or None if the trace does not
 /// satisfy the AIR (H then has a coefficient beyond them).
 pub fn quotient<A: Air>(
     air: &A,
     trace: &[Vec<Fp>],
+    lde: &Lde,
     d: &Domains,
     alpha: &[Fp3],
 ) -> Option<Vec<Fp3>> {
@@ -59,7 +73,15 @@ pub fn quotient<A: Air>(
         let sigma = SHIFT * w_e.pow(j as u64);
         let mut out = vec![Fp::ZERO; nc];
         let mut rout = vec![Fp::ZERO; rc.len()];
-        let cols: Vec<Vec<Fp>> = trace.iter().map(|c| coset_evals(c, sigma, n)).collect();
+        // E's coset j is L's coset j 2^(b - e) when E lies in L.
+        let own;
+        let ev: &[Fp] = if d.log_eval_blowup <= d.log_blowup {
+            &lde.cosets[j << (d.log_blowup - d.log_eval_blowup)]
+        } else {
+            own = coset_rows(trace, sigma, n);
+            &own
+        };
+        let w = trace.len();
         let per_c = super::periodic::on_coset(&per, sigma, n);
         let mut pv = vec![Fp::ZERO; per.len()];
         let zinv = d.transition_parts(sigma).0.inv();
@@ -86,10 +108,9 @@ pub fn quotient<A: Air>(
         let (mut cur, mut nxt) = (vec![Fp::ZERO; trace.len()], vec![Fp::ZERO; trace.len()]);
         let mut hj = Vec::with_capacity(n);
         for k in 0..n {
-            for (c, col) in cols.iter().enumerate() {
-                cur[c] = col[k];
-                nxt[c] = col[(k + 1) % n];
-            }
+            cur.copy_from_slice(&ev[k * w..(k + 1) * w]);
+            let k1 = (k + 1) % n;
+            nxt.copy_from_slice(&ev[k1 * w..(k1 + 1) * w]);
             for (v, col) in pv.iter_mut().zip(&per_c) {
                 *v = col[k % col.len()];
             }
