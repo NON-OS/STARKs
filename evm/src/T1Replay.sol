@@ -6,9 +6,9 @@ pragma solidity 0.8.28;
 /// measurement beside evm/vyper/t1_replay.vy: from a compact proof's head and
 /// the 80 words, every challenge ref/transcript.py draws, the grinds checked,
 /// words below p, amounts below 2^61 and the asset's limbs below their widths. Returns alpha, z, the 60 gammas, the
-/// 2 betas and the 25 positions, in that order.
+/// 2 betas and the 27 positions, in that order.
 contract T1Replay {
-    function replay(bytes calldata proof, uint256[80] calldata words) external view returns (uint256[217] memory out) {
+    function replay(bytes calldata proof, uint256[80] calldata words) external view returns (uint256[219] memory out) {
         assembly ("memory-safe") {
             function absorb(s, len) -> t {
                 // The data is already at 0x1c21.
@@ -131,7 +131,7 @@ contract T1Replay {
             { let w := calldataload(2532) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(7844, shl(192, w)) }
             { let w := calldataload(2564) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(7852, shl(192, w)) }
             if bad { revert(0, 0) }
-            let s := absorb(0x570d89f5cdf407c4104836ca08fe3bd4196531b7373be3140b7d5e94fa548b5b, 659)
+            let s := absorb(0x942d4829c20adfae5076c38f1843257212f4401acffc75c1ef70bf15b777fa0c, 659)
             mstore(0x1c21, 0xa79c920ecced3373c6505326ad64388ac6849ebb20717de96778ea72348760f2) s := absorb(s, 32)
             mstore(0x1c21, 0xf3ea33581220f1afb9a8e8886ae48f7cd4b85a06039ce01898131a8fc9f8e589) s := absorb(s, 32)
             mstore(0x1c3a, 0) calldatacopy(0x1c21, add(base, 5), 25) s := absorb(s, 32)
@@ -184,7 +184,7 @@ contract T1Replay {
                 mstore(o, b0) mstore(add(o, 32), b1) mstore(add(o, 64), b2)
             }
             calldatacopy(0x1c21, add(base, 2769), 1536) s := absorb(s, 1536)
-            s := grind(s, add(base, 4305), 26)
+            s := grind(s, add(base, 4305), 20)
             // The query positions, straight-line: the state and the tag set once,
             // each counter written in place.
             mstore(0x1d00, s) mstore8(0x1d20, 1)
@@ -213,9 +213,11 @@ contract T1Replay {
             mstore(0x1d21, 0x16000000000000000000000000000000000000000000000000) mstore(add(out, 6848), and(shr(192, keccak256(0x1d00, 41)), 262143))
             mstore(0x1d21, 0x17000000000000000000000000000000000000000000000000) mstore(add(out, 6880), and(shr(192, keccak256(0x1d00, 41)), 262143))
             mstore(0x1d21, 0x18000000000000000000000000000000000000000000000000) mstore(add(out, 6912), and(shr(192, keccak256(0x1d00, 41)), 262143))
+            mstore(0x1d21, 0x19000000000000000000000000000000000000000000000000) mstore(add(out, 6944), and(shr(192, keccak256(0x1d00, 41)), 262143))
+            mstore(0x1d21, 0x1a000000000000000000000000000000000000000000000000) mstore(add(out, 6976), and(shr(192, keccak256(0x1d00, 41)), 262143))
             // The static array's ABI encoding is its words: return them as they
             // stand, not through a copy.
-            return(out, 6944)
+            return(out, 7008)
         }
     }
 }

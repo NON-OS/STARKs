@@ -1,7 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! A pinned transfer proof at the T1 set, for the on-chain verifier's tests
 //! and gas: the example transfer (`air8::shield::fixture`) proved at rate
-//! 2^-6, 25 queries, grinds 26/20/20, final degree 2^6, binary trees,
+//! 2^-6, 27 queries, grinds 20/20/20, final degree 2^6, binary trees,
 //! 25-byte Keccak digests, the compact wire, from fixed entropy.
 //!
 //!     emit_t1_transfer <out-dir>
@@ -18,8 +18,8 @@ use stark8::wire::{decode_compact, encode_compact, Shape};
 
 pub const T1: Params = Params {
     log_blowup: 6,
-    queries: 25,
-    query_grind: 26,
+    queries: 27,
+    query_grind: 20,
     commit_grind: 20,
     deep_grind: 20,
     final_log: 6,
@@ -70,7 +70,7 @@ fn main() {
         .map(|b| format!("{b:02x}"))
         .collect();
     let manifest = format!(
-        "# Transfer at the T1 set, pinned proof\n\nThe example transfer (`air8::shield::fixture`) proved at rate 2^-{}, {} queries, grinds {} (query), {} (commit) and {} (DEEP), final degree 2^{}, binary trees, from the entropy `t1 transfer`; 25-byte Keccak digests (`stark8::hash::Keccak25`), compact wire (version 2). `words.json` holds its {} public words, `kat.txt` every challenge its transcript draws, `shape.txt` the set and the counts its encoding depends on. Written by `t1lab`'s `emit_t1_transfer`.\n\nSoundness: 100.72 summed bits (Johnson radius, BCIKS20), every grind one nonce and credited in full, proved in Lean with no axioms: `Shield.T1.t1_summed_bits` (`lean/Shield/T1.lean`), between 2^-100.8 and 2^-100.7.\n\n| bytes | keccak256 |\n|---|---|\n| {} | `{hex}` |\n",
+        "# Transfer at the T1 set, pinned proof\n\nThe example transfer (`air8::shield::fixture`) proved at rate 2^-{}, {} queries, grinds {} (query), {} (commit) and {} (DEEP), final degree 2^{}, binary trees, from the entropy `t1 transfer`; 25-byte Keccak digests (`stark8::hash::Keccak25`), compact wire (version 2). `words.json` holds its {} public words, `kat.txt` every challenge its transcript draws, `shape.txt` the set and the counts its encoding depends on. Written by `t1lab`'s `emit_t1_transfer`.\n\nSoundness: 100.69 summed bits (Johnson radius, BCIKS20), every grind one nonce and credited in full, proved in Lean with no axioms: `Shield.T1.t1_summed_bits` (`lean/Shield/T1.lean`), between 2^-100.7 and 2^-100.6.\n\n| bytes | keccak256 |\n|---|---|\n| {} | `{hex}` |\n",
         T1.log_blowup,
         T1.queries,
         T1.query_grind,

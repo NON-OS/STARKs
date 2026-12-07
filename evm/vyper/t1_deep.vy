@@ -29,7 +29,7 @@ N18: constant(uint256) = 262144
 
 @external
 @view
-def deep(proof: Bytes[4313], pos: uint256[25], z: uint256[3], gammas: uint256[180], rows: uint256[225]) -> (uint256[75], uint256[153], uint256[153]):
+def deep(proof: Bytes[4313], pos: uint256[27], z: uint256[3], gammas: uint256[180], rows: uint256[243]) -> (uint256[81], uint256[153], uint256[153]):
     tbl: uint256[192] = TBL
     # Bound, here and below: every index below 2^16, every value below p;
     # a sum of at most 110 values below p, or a product of two, never
@@ -93,11 +93,11 @@ def deep(proof: Bytes[4313], pos: uint256[25], z: uint256[3], gammas: uint256[18
     # adj2 + y2 adj1), nonzero as y is off the domain. The norms invert in
     # one batch over F_p.
     ys: uint256[6] = [z[0], z[1], z[2], unsafe_mul(z[0], G12) % P, unsafe_mul(z[1], G12) % P, unsafe_mul(z[2], G12) % P]
-    ns: uint256[50] = empty(uint256[50])
-    cs: uint256[150] = empty(uint256[150])
-    pre: uint256[50] = empty(uint256[50])
+    ns: uint256[54] = empty(uint256[54])
+    cs: uint256[162] = empty(uint256[162])
+    pre: uint256[54] = empty(uint256[54])
     run: uint256 = 1
-    for k: uint256 in range(25):
+    for k: uint256 in range(27):
         p: uint256 = pos[k]
         x: uint256 = unsafe_mul(unsafe_mul(unsafe_mul(SHIFT, tbl[p & 63]) % P, tbl[unsafe_add(64, (p >> 6) & 63)]) % P, tbl[unsafe_add(128, p >> 12)]) % P
         for h: uint256 in range(2):
@@ -117,13 +117,13 @@ def deep(proof: Bytes[4313], pos: uint256[25], z: uint256[3], gammas: uint256[18
             cs[unsafe_add(unsafe_mul(3, i), 1)] = e1
             cs[unsafe_add(unsafe_mul(3, i), 2)] = e2
     inv: uint256 = f3.pow_p(run, P - 2)
-    for j: uint256 in range(50):
-        i: uint256 = unsafe_sub(49, j)
+    for j: uint256 in range(54):
+        i: uint256 = unsafe_sub(53, j)
         n: uint256 = ns[i]
         ns[i] = unsafe_mul(pre[i], inv) % P
         inv = unsafe_mul(inv, n) % P
-    es: uint256[75] = empty(uint256[75])
-    for k: uint256 in range(25):
+    es: uint256[81] = empty(uint256[81])
+    for k: uint256 in range(27):
         # DEEP: (S_z - A) / (x - z) + delta (S_gz - B) / (x - gz) + R,
         # layer 0's value at the query.
         r: uint256 = unsafe_mul(9, k)

@@ -9,8 +9,8 @@ pragma solidity 0.8.28;
 /// Offsets are T1Merkle's; the proof is read from calldata. Compiled by the
 /// legacy pipeline (evm/tests/evm.py), which keeps this block as written.
 contract T1Fri {
-    function fri(bytes calldata proof, uint256[104] calldata offs, uint256[25] calldata pos,
-                 uint256[75] calldata es, uint256[6] calldata betas) external pure returns (bool ok) {
+    function fri(bytes calldata proof, uint256[112] calldata offs, uint256[27] calldata pos,
+                 uint256[81] calldata es, uint256[6] calldata betas) external pure returns (bool ok) {
         assembly ("memory-safe") {
             function mul3(a0, a1, a2, b0, b1, b2) -> c0, c1, c2 {
                 let q := 0xFFFFFFFF00000001
@@ -412,13 +412,13 @@ contract T1Fri {
                 { let v := shr(192, calldataload(add(la, 1520))) bad := or(bad, gt(v, 18446744069414584320)) mstore(15424, v) }
                 { let v := shr(192, calldataload(add(la, 1528))) bad := or(bad, gt(v, 18446744069414584320)) mstore(15456, v) }
             }
-            for { let k := 0 } lt(k, 25) { k := add(k, 1) } {
-                let e0 := calldataload(add(4164, mul(96, k)))
-                let e1 := calldataload(add(4164, add(mul(96, k), 32)))
-                let e2 := calldataload(add(4164, add(mul(96, k), 64)))
-                let p := calldataload(add(3364, shl(5, k)))
+            for { let k := 0 } lt(k, 27) { k := add(k, 1) } {
+                let e0 := calldataload(add(4484, mul(96, k)))
+                let e1 := calldataload(add(4484, add(mul(96, k), 32)))
+                let e2 := calldataload(add(4484, add(mul(96, k), 64)))
+                let p := calldataload(add(3620, shl(5, k)))
                 {
-                    let o := add(base, calldataload(add(1636, shl(5, k))))
+                    let o := add(base, calldataload(add(1764, shl(5, k))))
                     { let t := calldataload(add(o, add(16, mul(24, and(shr(15, p), 7))))) bad := or(bad, iszero(and(and(eq(shr(192, t), e0), eq(and(shr(128, t), 0xFFFFFFFFFFFFFFFF), e1)), eq(and(shr(64, t), 0xFFFFFFFFFFFFFFFF), e2)))) }
                     let r0 := 0 let r1 := 0 let r2 := 0
                     {
@@ -426,9 +426,9 @@ contract T1Fri {
                         let xi := mulmod(2635249152773512046, mload(add(128, shl(5, and(ex, 63)))), 0xFFFFFFFF00000001)
                         xi := mulmod(xi, mload(add(128, shl(5, add(64, and(shr(6, ex), 63))))), 0xFFFFFFFF00000001)
                         xi := mulmod(xi, mload(add(128, shl(5, add(128, shr(12, ex))))), 0xFFFFFFFF00000001)
-                        r0 := mulmod(calldataload(6564), xi, 0xFFFFFFFF00000001)
-                        r1 := mulmod(calldataload(6596), xi, 0xFFFFFFFF00000001)
-                        r2 := mulmod(calldataload(6628), xi, 0xFFFFFFFF00000001)
+                        r0 := mulmod(calldataload(7076), xi, 0xFFFFFFFF00000001)
+                        r1 := mulmod(calldataload(7108), xi, 0xFFFFFFFF00000001)
+                        r2 := mulmod(calldataload(7140), xi, 0xFFFFFFFF00000001)
                     }
                     { let x := shr(192, calldataload(add(o, 16))) let y := shr(192, calldataload(add(o, 112))) bad := or(bad, or(gt(x, 18446744069414584320), gt(y, 18446744069414584320))) mstore(7040, add(x, y)) mstore(7072, add(x, sub(0xFFFFFFFF00000001, y))) }
                     { let x := shr(192, calldataload(add(o, 64))) let y := shr(192, calldataload(add(o, 160))) bad := or(bad, or(gt(x, 18446744069414584320), gt(y, 18446744069414584320))) mstore(7104, add(x, y)) mstore(7136, add(x, sub(0xFFFFFFFF00000001, y))) }
@@ -477,7 +477,7 @@ contract T1Fri {
                     e0 := mulmod(e0, 16140901060737761281, 0xFFFFFFFF00000001) e1 := mulmod(e1, 16140901060737761281, 0xFFFFFFFF00000001) e2 := mulmod(e2, 16140901060737761281, 0xFFFFFFFF00000001)
                 }
                 {
-                    let o := add(base, calldataload(add(2436, shl(5, k))))
+                    let o := add(base, calldataload(add(2628, shl(5, k))))
                     { let t := calldataload(add(o, add(16, mul(24, and(shr(12, p), 7))))) bad := or(bad, iszero(and(and(eq(shr(192, t), e0), eq(and(shr(128, t), 0xFFFFFFFFFFFFFFFF), e1)), eq(and(shr(64, t), 0xFFFFFFFFFFFFFFFF), e2)))) }
                     let r0 := 0 let r1 := 0 let r2 := 0
                     {
@@ -485,9 +485,9 @@ contract T1Fri {
                         let xi := mulmod(12421013511830570338, mload(add(128, shl(5, and(ex, 63)))), 0xFFFFFFFF00000001)
                         xi := mulmod(xi, mload(add(128, shl(5, add(64, and(shr(6, ex), 63))))), 0xFFFFFFFF00000001)
                         xi := mulmod(xi, mload(add(128, shl(5, add(128, shr(12, ex))))), 0xFFFFFFFF00000001)
-                        r0 := mulmod(calldataload(6660), xi, 0xFFFFFFFF00000001)
-                        r1 := mulmod(calldataload(6692), xi, 0xFFFFFFFF00000001)
-                        r2 := mulmod(calldataload(6724), xi, 0xFFFFFFFF00000001)
+                        r0 := mulmod(calldataload(7172), xi, 0xFFFFFFFF00000001)
+                        r1 := mulmod(calldataload(7204), xi, 0xFFFFFFFF00000001)
+                        r2 := mulmod(calldataload(7236), xi, 0xFFFFFFFF00000001)
                     }
                     { let x := shr(192, calldataload(add(o, 16))) let y := shr(192, calldataload(add(o, 112))) bad := or(bad, or(gt(x, 18446744069414584320), gt(y, 18446744069414584320))) mstore(7040, add(x, y)) mstore(7072, add(x, sub(0xFFFFFFFF00000001, y))) }
                     { let x := shr(192, calldataload(add(o, 64))) let y := shr(192, calldataload(add(o, 160))) bad := or(bad, or(gt(x, 18446744069414584320), gt(y, 18446744069414584320))) mstore(7104, add(x, y)) mstore(7136, add(x, sub(0xFFFFFFFF00000001, y))) }

@@ -29,10 +29,10 @@
 #   13 T1Inverses2
 #   14 T1Rest
 PART_HASH: constant(bytes32[15]) = [
-    0x37e7413ad3443f414d5ed3a73690fe8fedc975199a015064100f4a86b2dcdcb6,
-    0x6852dbae1f620e86f92ee2b7490b315a51cb7f9699e53cbdca3886c9b6c1ea7f,
-    0x37e7413ad3443f414d5ed3a73690fe8fedc975199a015064100f4a86b2dcdcb6,
-    0xb5c2f61347336460fa62c1325f54d1800e863bf067ffb3dcf5cbcea881b73e08,
+    0x4747ab18e7d496a0d48895da68b3a240f3842b2f33c48d9b0f384240e5cd5d9e,
+    0x4f9e6f52f4ad0d39499f96877d7b273498e7f20e4d7a6cfeb2d0dff97191f6f5,
+    0x4747ab18e7d496a0d48895da68b3a240f3842b2f33c48d9b0f384240e5cd5d9e,
+    0x7f4f0a2c50f805e9cb8b4d3be535045cb528311ea2ddfc3f7ec846e52e6912e4,
     0x95f48d9125c64bbc230e415e9848532246c5d8417a42a7ff9eb8537a3a977c5e,
     0x8ecd48dce0d372f4e18c2147f1f60094cd5ddd270555b392ca0b327f26cebeb3,
     0x1acaa8497f129614f11ffee37f9593dca7d15289980e08ddbdbd2336336bfcd7,
@@ -43,11 +43,11 @@ PART_HASH: constant(bytes32[15]) = [
     0xce6fd650296a7f8bb858a83cd4c2237ecfc218c6afb143eaddd0cb3f56efc221,
     0x70bb2afe28ef639d63719994313be63178b8496ab27a82ab0a6bf934a0adc4e4,
     0x52054eb843133388487811dd91e79ab3e70a24fdba8bf20400cb8f3105687f6b,
-    0xe3cb5be846d7410222d5775521d50119bddc3aa2646fdb297c2e36a302dce523,
+    0x8089c4df615213056306b9db3c106b861fccd4946a5cc7901670c9de10190aa0,
 ]
 # The verifier's runtime code hash with its 15 part addresses zeroed.
-VERIFIER_HASH: constant(bytes32) = 0xbd57b97f826da6d61827e8aa6631d1e823451c61222eeed79be826f54b9745e0
-SIZE: constant(uint256) = 6217
+VERIFIER_HASH: constant(bytes32) = 0x565696fd7ec19c74bf2ac0851f50da00c16e688a2ee70fea89ff95ba7600a3f1
+SIZE: constant(uint256) = 6212
 
 VERIFIER: public(immutable(address))
 
@@ -73,7 +73,7 @@ def __init__(verifier: address, parts: address[15]):
     assert extract32(code, 663) == convert(parts[12], bytes32), "part 12"
     assert extract32(code, 706) == convert(parts[13], bytes32), "part 13"
     assert extract32(code, 749) == convert(parts[14], bytes32), "part 14"
-    assert keccak256(concat(slice(code, 0, 168), empty(bytes32), slice(code, 200, 5), empty(bytes32), slice(code, 237, 10), empty(bytes32), slice(code, 279, 10), empty(bytes32), slice(code, 321, 10), empty(bytes32), slice(code, 363, 10), empty(bytes32), slice(code, 405, 10), empty(bytes32), slice(code, 447, 10), empty(bytes32), slice(code, 489, 10), empty(bytes32), slice(code, 531, 9), empty(bytes32), slice(code, 572, 9), empty(bytes32), slice(code, 613, 9), empty(bytes32), slice(code, 654, 9), empty(bytes32), slice(code, 695, 11), empty(bytes32), slice(code, 738, 11), empty(bytes32), slice(code, 781, 5436))) == VERIFIER_HASH, "verifier code"
+    assert keccak256(concat(slice(code, 0, 168), empty(bytes32), slice(code, 200, 5), empty(bytes32), slice(code, 237, 10), empty(bytes32), slice(code, 279, 10), empty(bytes32), slice(code, 321, 10), empty(bytes32), slice(code, 363, 10), empty(bytes32), slice(code, 405, 10), empty(bytes32), slice(code, 447, 10), empty(bytes32), slice(code, 489, 10), empty(bytes32), slice(code, 531, 9), empty(bytes32), slice(code, 572, 9), empty(bytes32), slice(code, 613, 9), empty(bytes32), slice(code, 654, 9), empty(bytes32), slice(code, 695, 11), empty(bytes32), slice(code, 738, 11), empty(bytes32), slice(code, 781, 5431))) == VERIFIER_HASH, "verifier code"
     VERIFIER = verifier
 
 

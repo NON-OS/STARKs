@@ -27,7 +27,7 @@ N18: constant(uint256) = 262144
 
 @external
 @view
-def last(last: Bytes[1544], pos: uint256[25], fs: uint256[75]) -> bool:
+def last(last: Bytes[1544], pos: uint256[27], fs: uint256[81]) -> bool:
     tbl: uint256[192] = TBL
     # Bound: every value below p, so no unchecked sum or product of two
     # overflows.
@@ -41,7 +41,7 @@ def last(last: Bytes[1544], pos: uint256[25], fs: uint256[75]) -> bool:
         lc[unsafe_mul(3, j)] = c0
         lc[unsafe_add(unsafe_mul(3, j), 1)] = c1
         lc[unsafe_add(unsafe_mul(3, j), 2)] = c2
-    for k: uint256 in range(25):
+    for k: uint256 in range(27):
         # The last layer, its 64 coefficients at s w^i.
         ey: uint256 = (pos[k] & 4095) << 6
         y: uint256 = unsafe_mul(unsafe_mul(unsafe_mul(S3, tbl[ey & 63]) % P, tbl[unsafe_add(64, (ey >> 6) & 63)]) % P, tbl[unsafe_add(128, ey >> 12)]) % P

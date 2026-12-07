@@ -28,13 +28,13 @@ N18: constant(uint256) = 262144
 
 @external
 @view
-def fri(layers: Bytes[10416], offs: uint256[104], pos: uint256[25], es: uint256[75], betas: uint256[6]) -> uint256[75]:
+def fri(layers: Bytes[11248], offs: uint256[112], pos: uint256[27], es: uint256[81], betas: uint256[6]) -> uint256[81]:
     tbl: uint256[192] = TBL
     sinv: uint256[2] = SINV
     # Bound, here and below: every index and offset is below 2^24, every
     # value below p, so no unchecked sum or product of two overflows.
-    fs: uint256[75] = empty(uint256[75])
-    for k: uint256 in range(25):
+    fs: uint256[81] = empty(uint256[81])
+    for k: uint256 in range(27):
         e0: uint256 = es[unsafe_mul(3, k)]
         e1: uint256 = es[unsafe_add(unsafe_mul(3, k), 1)]
         e2: uint256 = es[unsafe_add(unsafe_mul(3, k), 2)]
@@ -46,8 +46,8 @@ def fri(layers: Bytes[10416], offs: uint256[104], pos: uint256[25], es: uint256[
         f1: uint256 = 0
         f2: uint256 = 0
         for l: uint256 in range(2):
-            # Layer l's region starts at 5208 l in layers.
-            o: uint256 = unsafe_add(unsafe_sub(offs[unsafe_add(unsafe_mul(25, unsafe_add(2, l)), k)], offs[unsafe_add(102, l)]), unsafe_mul(5208, l))
+            # Layer l's region starts at 5624 l in layers.
+            o: uint256 = unsafe_add(unsafe_sub(offs[unsafe_add(unsafe_mul(27, unsafe_add(2, l)), k)], offs[unsafe_add(110, l)]), unsafe_mul(5624, l))
             sh: uint256 = unsafe_sub(15, unsafe_mul(3, l))
             t: uint256 = convert(extract32(layers, unsafe_add(unsafe_add(o, 16), unsafe_mul(24, (p >> sh) & 7))), uint256)
             assert t >> 192 == e0 and (t >> 128) & M == e1 and (t >> 64) & M == e2, "fold"
