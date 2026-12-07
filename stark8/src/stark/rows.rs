@@ -12,7 +12,6 @@ use super::domain::{Domains, SHIFT};
 use super::salt::{salted, Salts};
 use crate::fp::Fp;
 use crate::merkle::Tree;
-use crate::ntt::coset_evals;
 use alloc::vec;
 use alloc::vec::Vec;
 
@@ -40,17 +39,8 @@ impl Lde {
 pub fn extend(cols: &[Vec<Fp>], d: &Domains) -> Lde {
     let (n, b, w) = (d.n(), 1usize << d.log_blowup, cols.len());
     let w_l = Fp::root_of_unity(d.log_l());
-    let cosets = crate::par::map(b, |j| {
-        let shift = SHIFT * w_l.pow(j as u64);
-        let evals: Vec<Vec<Fp>> = cols.iter().map(|c| coset_evals(c, shift, n)).collect();
-        let mut rows = vec![Fp::ZERO; n * w];
-        for (c, e) in evals.iter().enumerate() {
-            for (k, &v) in e.iter().enumerate() {
-                rows[k * w + c] = v;
-            }
-        }
-        rows
-    });
+    let tw = crate::ntt::twiddles(n, false);
+    let cosets = crate::par::map(b, |j| crate::ntt::coset_rows(cols, SHIFT * w_l.pow(j as u64), n, &tw));
     Lde { width: w, cosets }
 }
 
