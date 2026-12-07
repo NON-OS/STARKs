@@ -83,5 +83,7 @@ of 25 or 32 bytes was proved and measured at the fewest queries that give 100 su
 (`python3 t1lab/sweep.py target/release`). Lower rates take fewer queries; final degree 2^6 removes
 a tree; 25-byte digests save 5.8 to 11.3 kB; no Merkle cap height pays, since the multiproof
 already shares the top levels. Each 4 grind bits buy one to three queries for 16 times the
-expected grind time. T1 is the lowest transaction cost whose prover stays within 30 s at the 99th
-percentile on four cores ([07-prover.md](07-prover.md)).
+expected grind time. T1 is the lowest transaction cost whose expected prover time on four cores stays
+under 10 s: a mean of 8.25 s and a 99th percentile of 34.35 s over 100 statements
+([07-prover.md](07-prover.md)); a 32-bit query grind would cost two queries fewer for an
+expected 408 s.
