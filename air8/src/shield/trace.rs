@@ -12,16 +12,16 @@ use alloc::vec;
 use alloc::vec::Vec;
 use stark8::Fp;
 
-pub(super) type State = [Fp; 8];
+pub(crate) type State = [Fp; 8];
 
-pub(super) struct T(pub(super) Vec<Vec<Fp>>);
+pub(crate) struct T(pub(crate) Vec<Vec<Fp>>);
 
 impl T {
-    pub(super) fn set(&mut self, col: usize, row: usize, v: Fp) {
+    pub(crate) fn set(&mut self, col: usize, row: usize, v: Fp) {
         self.0[col][row] = v;
     }
     /// Run block c on `lane` from `input`; its output.
-    pub(super) fn block(&mut self, lane: usize, c: usize, input: State) -> State {
+    pub(crate) fn block(&mut self, lane: usize, c: usize, input: State) -> State {
         let mut s = input;
         for r in 0..BLOCK {
             for (i, &x) in s.iter().enumerate() {
@@ -34,7 +34,7 @@ impl T {
         s
     }
     /// The witness lanes (and bit) a block's rule reads, on its load row.
-    pub(super) fn wit(&mut self, lane: usize, c: usize, w: &[Fp], bit: Option<bool>) {
+    pub(crate) fn wit(&mut self, lane: usize, c: usize, w: &[Fp], bit: Option<bool>) {
         let row = if c == 0 { 0 } else { input_row(c) - 1 };
         w.iter()
             .enumerate()
@@ -45,24 +45,24 @@ impl T {
     }
 }
 
-pub(super) fn st(lo: [Fp; 4], hi: [Fp; 4]) -> State {
+pub(crate) fn st(lo: [Fp; 4], hi: [Fp; 4]) -> State {
     [lo[0], lo[1], lo[2], lo[3], hi[0], hi[1], hi[2], hi[3]]
 }
 
-pub(super) fn head(tag: u64, len: u64) -> [Fp; 4] {
+pub(crate) fn head(tag: u64, len: u64) -> [Fp; 4] {
     [Fp::ZERO, Fp::ZERO, Fp::new(tag), Fp::new(len)]
 }
 
-pub(super) fn lo(s: &State) -> Digest {
+pub(crate) fn lo(s: &State) -> Digest {
     [s[0], s[1], s[2], s[3]]
 }
 
-pub(super) fn hi(s: &State) -> [Fp; 4] {
+pub(crate) fn hi(s: &State) -> [Fp; 4] {
     [s[4], s[5], s[6], s[7]]
 }
 
 /// A level's input: (node ‖ sibling), swapped when the bit is set.
-pub(super) fn level(node: Digest, sib: Digest, bit: bool) -> State {
+pub(crate) fn level(node: Digest, sib: Digest, bit: bool) -> State {
     if bit {
         st(sib, node)
     } else {
