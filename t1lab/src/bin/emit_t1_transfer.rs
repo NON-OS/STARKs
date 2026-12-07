@@ -13,18 +13,8 @@ use air8::shield::{air::TransferAir, fixture::example, layout::public, trace::tr
 use stark8::air::Air;
 use stark8::hash::Keccak25;
 use stark8::keccak::keccak256;
-use stark8::stark::{prove_with, replay::checkpoints, verify_with, Params};
+use stark8::stark::{prove_with, replay::checkpoints, verify_with, T1};
 use stark8::wire::{decode_compact, encode_compact, Shape};
-
-pub const T1: Params = Params {
-    log_blowup: 7,
-    queries: 23,
-    query_grind: 20,
-    commit_grind: 20,
-    deep_grind: 20,
-    final_log: 6,
-    log_arity: 1,
-};
 
 fn main() {
     let out = std::env::args().nth(1).unwrap_or_else(|| {

@@ -28,18 +28,8 @@ use air8::shield::air::TransferAir;
 use air8::shield::{fixture::example, trace::trace};
 use stark8::air::Air;
 use stark8::hash::Keccak25;
-use stark8::stark::{prove_with, verify_with, Params, Proof};
+use stark8::stark::{prove_with, verify_with, Proof, T1};
 use stark8::wire::{decode_compact, encode_compact};
-
-const T1: Params = Params {
-    log_blowup: 7,
-    queries: 23,
-    query_grind: 20,
-    commit_grind: 20,
-    deep_grind: 20,
-    final_log: 6,
-    log_arity: 1,
-};
 
 /// A path as shown: the pinned files relative to the clone.
 fn shown(path: &str) -> &str {
