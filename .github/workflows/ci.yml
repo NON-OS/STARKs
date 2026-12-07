@@ -253,6 +253,29 @@ jobs:
       - run: target/release/redteam bitflip spec/t1/proof.bin spec/t1/words.json
       - run: target/release/redteam families
 
+  cross:
+    name: every T1 verifier on the same cases
+    needs: hygiene
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: rustup target add wasm32-unknown-unknown
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: pip install -r evm/requirements.txt
+      - run: cargo build --release -p t1lab --bin t1_verify_dir
+      - run: cargo build --profile wallet -p nox_verify_wasm --target wasm32-unknown-unknown
+      # The pinned T1 proof and 72 forgeries through the Rust verifier, the
+      # wasm module, the Vyper verifier and the Yul verifier: the pinned proof
+      # accepted and every forgery refused by all four, or the job fails.
+      - working-directory: evm/tests
+        run: python3 ../../ci/cross_verify.py ../../target/release/t1_verify_dir ../../target/wasm32-unknown-unknown/wallet/nox_verify_wasm.wasm
+
   evm:
     name: on-chain verifier on a local EVM
     needs: hygiene
