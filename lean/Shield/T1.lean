@@ -15,7 +15,7 @@ transcript chains its query grind in eight pieces (`GRIND_CHUNKS`), worth
 one nonce, the query positions squeezed from the state with it absorbed, so
 each of T1's grinds is credited in full.
 
-**T1** (docs/29): 25 queries after a 26-bit query grind, 20-bit commit and
+**T1** (docs/03, section 3.5): 25 queries after a 26-bit query grind, 20-bit commit and
 DEEP grinds, final degree 2^6.
 
 **The rounds** (Johnson radius, BCIKS20, `stark_params::rounds`), over
@@ -24,7 +24,7 @@ proximity parameter `m = 64`, so `√ρ (1 + 1/(2m)) = 129 / 1024` exactly:
 
 * query: `(129 / 1024)^n / 2^gq`, one draw of `n` positions (T1: 25);
 * a line: `ε = (m + 1/2)^7 N^2 / (3 ρ^(3/2) |K|) = 129^7 2^38 / (3 p^3)`;
-* DEEP, two lines after its grind (z, and gz by `δ γ`, docs/27): `2 ε / 2^gd`;
+* DEEP, two lines after its grind (z, and gz by `δ γ`, docs/03, section 3.4): `2 ε / 2^gd`;
 * each of the 2 radix-8 folds, a degree-7 curve: `7 ε / 2^gc`;
 * composition, 292 constraints (49 transitions, 242 row rules, one
   boundary; `air8::shield`): `292 / p^3`; out of domain, degree
@@ -94,7 +94,7 @@ theorem chained_in_eight_it_would_not :
       den 25 23 commit.credit deep.credit < num 25 23 commit.credit deep.credit * 2 ^ 100 := by
   decide
 
-/-- DEEP's round alone, two lines after 20 bits: above 125 bits (docs/27). -/
+/-- DEEP's round alone, two lines after 20 bits: above 125 bits (docs/03, section 3.4). -/
 theorem delta_deep_round : (2 * 129 ^ 7 * 2 ^ 38) * 2 ^ 125 < 3 * p ^ 3 * 2 ^ 20 := by decide
 
 end Shield.T1

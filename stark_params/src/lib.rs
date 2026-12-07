@@ -59,7 +59,7 @@ pub struct Params {
     pub deep_grind: u32,
     /// Lines the DEEP round charges: one for independent coefficients
     /// (format 7), two for a column's γ shared by z and gz through δ
-    /// (format 8, docs/27-deep-delta.md).
+    /// (format 8, docs/03-soundness.md).
     pub deep_lines: u32,
     /// log2 of the trace length n.
     pub log_trace: u32,

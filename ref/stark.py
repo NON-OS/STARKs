@@ -82,7 +82,7 @@ def verify(air, pr, p, rec=lambda name, v: None):
     if not t.check_grind(pr["deep_nonce"], p["deep_grind"]):
         return "grind"
     # gamma for each column, shared by z and gz, gamma'' for each chunk, then
-    # delta (docs/27-deep-delta.md).
+    # delta (docs/01-protocol.md, section 1.4).
     gammas = [t.draw_fp3() for _ in range(w + d["chunks"])]
     for x in gammas:
         rec("gamma", x)
