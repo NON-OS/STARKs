@@ -41,6 +41,12 @@ const T1: Params = Params {
     log_arity: 1,
 };
 
+/// A path as shown: the pinned files relative to the clone.
+fn shown(path: &str) -> &str {
+    path.strip_prefix(concat!(env!("CARGO_MANIFEST_DIR"), "/../"))
+        .unwrap_or(path)
+}
+
 fn accepts(air: &TransferAir, bytes: &[u8]) -> bool {
     check(air, bytes).is_ok()
 }
@@ -106,11 +112,13 @@ fn verify(path: &str) -> bool {
     let ms = start.elapsed().as_secs_f64() * 1e3;
     match &r {
         Ok(()) => println!(
-            "VALID       {path}: {} bytes, verified in {ms:.1} ms",
+            "VALID       {}: {} bytes, verified in {ms:.1} ms",
+            shown(path),
             bytes.len()
         ),
         Err(why) => println!(
-            "REJECTED    {path}: {} bytes, refused at {why} in {ms:.1} ms",
+            "REJECTED    {}: {} bytes, refused at {why} in {ms:.1} ms",
+            shown(path),
             bytes.len()
         ),
     }
@@ -224,7 +232,8 @@ fn bitflip(proof: &str, words_path: &str, log: Option<&str>) -> bool {
     let bits = bytes.len() * 8;
     let cores = std::thread::available_parallelism().map_or(1, |n| n.get());
     println!(
-        "proof {proof}: {} bytes, {bits} bits, valid; {cores} cores",
+        "proof {}: {} bytes, {bits} bits, valid; {cores} cores",
+        shown(proof),
         bytes.len()
     );
     let (next, done, bad) = (
