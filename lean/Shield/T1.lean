@@ -15,14 +15,14 @@ transcript chains its query grind in eight pieces (`GRIND_CHUNKS`), worth
 one nonce, the query positions squeezed from the state with it absorbed, so
 each of T1's grinds is credited in full.
 
-**T1** (docs/03, section 3.5): 25 queries after a 26-bit query grind, 20-bit commit and
+**T1** (docs/03, section 3.5): 27 queries after a 20-bit query grind, 20-bit commit and
 DEEP grinds, final degree 2^6.
 
 **The rounds** (Johnson radius, BCIKS20, `stark_params::rounds`), over
 `K = F_p^3`, `p = 2^64 - 2^32 + 1`, a 2^18 domain at rate `ρ = 2^-6`, the
 proximity parameter `m = 64`, so `√ρ (1 + 1/(2m)) = 129 / 1024` exactly:
 
-* query: `(129 / 1024)^n / 2^gq`, one draw of `n` positions (T1: 25);
+* query: `(129 / 1024)^n / 2^gq`, one draw of `n` positions (T1: 27);
 * a line: `ε = (m + 1/2)^7 N^2 / (3 ρ^(3/2) |K|) = 129^7 2^38 / (3 p^3)`;
 * DEEP, two lines after its grind (z, and gz by `δ γ`, docs/03, section 3.4): `2 ε / 2^gd`;
 * each of the 2 radix-8 folds, a degree-7 curve: `7 ε / 2^gc`;
@@ -53,7 +53,7 @@ def Grind.credit (g : Grind) : Nat := g.bits - g.logChunks
 def p : Nat := 18446744069414584321
 
 /-- T1's grinds, query, commit and DEEP: one nonce each in format 8. -/
-def query : Grind := ⟨26, 0⟩
+def query : Grind := ⟨20, 0⟩
 def commit : Grind := ⟨20, 0⟩
 def deep : Grind := ⟨20, 0⟩
 
@@ -67,31 +67,31 @@ def num (n q c d : Nat) : Nat :=
     + 2 * 129 ^ 7 * 2 ^ 38 * 2 ^ (10 * n + q + c)
     + 3 * (292 + 2 ^ 15) * 2 ^ (10 * n + q + c + d)
 
-/-- T1 as it ships: 25 queries, every grind one nonce. -/
-def numT1 : Nat := num 25 query.credit commit.credit deep.credit
-def denT1 : Nat := den 25 query.credit commit.credit deep.credit
+/-- T1 as it ships: 27 queries, every grind one nonce. -/
+def numT1 : Nat := num 27 query.credit commit.credit deep.credit
+def denT1 : Nat := den 27 query.credit commit.credit deep.credit
 
 theorem t1_grinds_count_in_full :
-    query.credit = 26 ∧ commit.credit = 20 ∧ deep.credit = 20 := by decide
+    query.credit = 20 ∧ commit.credit = 20 ∧ deep.credit = 20 := by decide
 
 /-- **T1 clears the floor**: the summed error is below 2^-100. -/
 theorem t1_clears_one_hundred : numT1 * 2 ^ 100 < denT1 := by decide
 
-/-- **And its figure is 100.7**: the error lies between 2^-100.8 and 2^-100.7,
+/-- **And its figure is 100.6**: the error lies between 2^-100.7 and 2^-100.6,
 stated on tenth powers so it stays in `Nat`. -/
 theorem t1_summed_bits :
-    numT1 ^ 10 * 2 ^ 1007 < denT1 ^ 10 ∧ denT1 ^ 10 < numT1 ^ 10 * 2 ^ 1008 := by decide
+    numT1 ^ 10 * 2 ^ 1006 < denT1 ^ 10 ∧ denT1 ^ 10 < numT1 ^ 10 * 2 ^ 1007 := by decide
 
 /-- The query round is the weakest: its term alone is above 2^-100.8. -/
 theorem the_query_round_binds :
-    (3 * p ^ 3 * 2 ^ 250 * 2 ^ 26) ^ 10 < (129 ^ 25 * (3 * p ^ 3)) ^ 10 * 2 ^ 1008 := by
+    (3 * p ^ 3 * 2 ^ 270 * 2 ^ 20) ^ 10 < (129 ^ 27 * (3 * p ^ 3)) ^ 10 * 2 ^ 1008 := by
   decide
 
 /-- Had T1's query grind been chained in eight pieces, as format 7's is, it
-would be credited at 23 bits and the set would fall below the floor. -/
+would be credited at 17 bits and the set would fall below the floor. -/
 theorem chained_in_eight_it_would_not :
-    (⟨26, 3⟩ : Grind).credit = 23 ∧
-      den 25 23 commit.credit deep.credit < num 25 23 commit.credit deep.credit * 2 ^ 100 := by
+    (⟨20, 3⟩ : Grind).credit = 17 ∧
+      den 27 17 commit.credit deep.credit < num 27 17 commit.credit deep.credit * 2 ^ 100 := by
   decide
 
 /-- DEEP's round alone, two lines after 20 bits: above 125 bits (docs/03, section 3.4). -/
