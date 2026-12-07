@@ -1,5 +1,5 @@
 # NONOS Operating System (AGPL-3.0-or-later)
-"""The note scheme's hashes (docs/24-transfer-air.md, section 1;
+"""The note scheme's hashes (docs/30-transfer-v4.md, section 1;
 air8/src/shield/hash.rs), for a wallet to match byte for byte.
 
     python3 ref/shield.py
@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from poseidon2 import compress, permute  # noqa: E402
 
-CM, NF, NF_DUMMY, NK, PK = 1, 2, 3, 4, 5
+CM, NF, NF_DUMMY, NK, PK, T = 1, 2, 3, 4, 5, 6
 SPEC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "spec", "shield")
 
 
@@ -40,9 +40,15 @@ def pk(nk_):
     return sponge(PK, nk_)
 
 
-def cm(v, asset_id, pk_, rho):
-    """asset_id: 0 for ETH, 1 for the pool's token."""
-    return sponge(CM, list(pk_) + [v, asset_id] + list(rho))
+def tag(pk_, r):
+    """A note's owner tag: four lanes, r fresh for each note."""
+    return sponge(T, list(pk_) + list(r))
+
+
+def cm(t, v, asset):
+    """asset: the address's three limbs (56, 56, 48 bits, low first), zero
+    for ETH."""
+    return sponge(CM, list(t) + [v] + list(asset))
 
 
 def nf(nk_, cm_, pos):
@@ -59,8 +65,9 @@ def main():
     for c in v["notes"]:
         k = nk(c["sk"])
         p = pk(k)
-        m = cm(c["v"], c["id"], p, c["rho"])
-        ok &= [k, p, m, nf(k, m, c["pos"])] == [c["nk"], c["pk"], c["cm"], c["nf"]]
+        t = tag(p, c["r"])
+        m = cm(t, c["v"], c["asset"])
+        ok &= [k, p, t, m, nf(k, m, c["pos"])] == [c["nk"], c["pk"], c["t"], c["cm"], c["nf"]]
     ok &= all(nf_dummy(c["seed"]) == c["nf"] for c in v["dummies"])
     print("shield vectors agree" if ok else "shield vectors DIFFER")
     sys.exit(0 if ok else 1)

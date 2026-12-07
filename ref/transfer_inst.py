@@ -1,16 +1,17 @@
 # NONOS Operating System (AGPL-3.0-or-later)
-"""The transfer's rules for given words (air8::shield::instantiate): gathered
-on stand-ins, so two equal words never merge two rules and the shape, the
-row sets and the transcript are one for every statement; then each
-stand-in replaced by its word, and the asset id's by the id."""
+"""The transfer's rules for given words (air8::shield::instantiate):
+gathered on stand-ins, so two equal words never merge two rules and the
+shape, the row sets and the transcript are one for every statement; then
+each stand-in replaced by its word, and the token flag's by the flag."""
 
-from transfer_rules import asset_id, rules
+from transfer_layout import WORDS
+from transfer_rules import rules, token
 
 
 def stand_in(i): return (1 << 60) + ((i + 1) << 36) + 0x5A5A
 
 
-ID_STAND_IN = (1 << 60) + 0x01234567
+FLAG_STAND_IN = (1 << 60) + 0x01234567
 
 
 def subst(e, f):
@@ -23,11 +24,10 @@ def subst(e, f):
 
 def instantiate(words):
     """Rules gathered on stand-ins (one shape whatever the words), then each
-    stand-in replaced by its word and the id's by the asset's id."""
-    r = rules([stand_in(i) for i in range(66)] + [ID_STAND_IN])
+    stand-in replaced by its word and the flag's by the transfer asset's."""
+    r = rules([stand_in(i) for i in range(WORDS)] + [FLAG_STAND_IN])
     sets, which = r.sets()
-    i = asset_id(words, True)
-    back = {stand_in(k): words[k] for k in range(66)}
-    back[ID_STAND_IN] = i
+    back = {stand_in(k): words[k] for k in range(WORDS)}
+    back[FLAG_STAND_IN] = token(words)
     exprs = [subst(e, lambda v: back.get(v, v)) for e, _ in r.rules]
     return exprs, sets, which

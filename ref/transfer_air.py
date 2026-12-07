@@ -6,8 +6,8 @@ and the row rules of transfer_rules.py."""
 
 import poseidon2 as p2
 from field import P, add3, mul3, scale3, sub3
-from transfer_layout import (ACC, BIT, COLUMNS, DUMMY, LANE, LOG_ROWS, RACC, RBIT, REGISTERS, V,
-                             WT)
+from transfer_layout import (ACC, ASSET, ASSET_BITS, BIT, COLUMNS, DUMMY, LANE, LOG_ROWS, RACC, RBIT,
+                             REGISTERS, V, WORDS, WT)
 from transfer_inst import instantiate
 
 AMOUNTS = (44, 45, 46, 47)
@@ -87,8 +87,9 @@ class TransferAir:
     constraints = 16 + len(REGISTERS) + 4 + 5 + 2 + 3
 
     def __init__(self, words):
-        if len(words) != 66 or any(w >= P for w in words) \
-                or any(words[i] >= VALUE_LIMIT for i in AMOUNTS):
+        if len(words) != WORDS or any(w >= P for w in words) \
+                or any(words[i] >= VALUE_LIMIT for i in AMOUNTS) \
+                or any(words[ASSET + i] >> b for i, b in enumerate(ASSET_BITS)):
             raise ValueError("words")
         self.words = list(words)
         self.exprs, self.sets, self.which = instantiate(words)
@@ -124,4 +125,4 @@ class TransferAir:
         return [(RACC, 0, 0)]
 
     def statement(self):
-        return b"NONOS-TRANSFER-8" + b"".join(w.to_bytes(8, "big") for w in self.words)
+        return b"NONOS-TRANSFER-8-V4" + b"".join(w.to_bytes(8, "big") for w in self.words)

@@ -1,6 +1,6 @@
 # NONOS Operating System (AGPL-3.0-or-later)
-"""The transfer AIR's layout and row rules (air8/src/shield, docs/24), stated
-again: each rule an expression over the window (cur, next) that must vanish
+"""The transfer AIR's layout and row rules (air8/src/shield, docs/30),
+stated again: each rule an expression over the window (cur, next) that must vanish
 on its rows, gathered in order of first appearance, as the engine gathers
 them, so the transcript and the powers of alpha agree."""
 
@@ -47,21 +47,25 @@ def output_is(r, lane, blk, want, scale=None):
 
 def digest(words, at): return [c(words[at + i]) for i in range(4)]
 def reg4(col): return [cur(col + i) for i in range(4)]
-def asset_id(words, transfer):
-    """The transfer asset's id; a 67th word, when present, is the id."""
-    i = words[66] if len(words) > 66 else int(any(words[ASSET:ASSET + 5]))
-    return i if transfer else 0
+def token(words):
+    """1 if the transfer asset is a token, 0 for ETH; an 81st word, when
+    present, is the flag."""
+    return words[WORDS] if len(words) > WORDS else int(any(words[ASSET:ASSET + 3]))
+
+
+def limbs(words, transfer):
+    return [c(words[ASSET + i] if transfer else 0) for i in range(3)]
 
 
 def spend(r, lane, words):
     start(r, lane, NK_BLOCK, c(TAG["nk"]), 4, [wit(lane, i) for i in range(4)])
     output_is(r, lane, NK_BLOCK, reg4(NK))
     start(r, lane, PK_BLOCK, c(TAG["pk"]), 4, [out(lane, i) for i in range(4)])
-    start(r, lane, CM_BLOCK, c(TAG["cm"]), 10, [out(lane, i) for i in range(4)])
-    c1 = CM_BLOCK + 1
-    absorb(r, lane, c1, [cur(V + lane), c(asset_id(words, lane == 0)), wit(lane, 0), wit(lane, 1)])
-    absorb(r, lane, c1 + 1, [wit(lane, 0), wit(lane, 1), c(0), c(0)])
-    output_is(r, lane, c1 + 1, reg4(CMI[lane]))
+    start(r, lane, T_BLOCK, c(TAG["t"]), 8, [out(lane, i) for i in range(4)])
+    absorb(r, lane, T_BLOCK + 1, [wit(lane, i) for i in range(4)])
+    start(r, lane, CM_BLOCK, c(TAG["cm"]), 8, [out(lane, i) for i in range(4)])
+    absorb(r, lane, CM_BLOCK + 1, [cur(V + lane)] + limbs(words, lane == 0))
+    output_is(r, lane, CM_BLOCK + 1, reg4(CMI[lane]))
     for l in range(DEPTH):
         level(r, lane, PATH_BLOCK + l, [out(lane, i) for i in range(4)], lane)
         accumulate(r, PATH_BLOCK + l, lane, l == 0)
@@ -78,17 +82,27 @@ def spend(r, lane, words):
 
 
 def commit(r, lane, blk, j, words):
-    start(r, lane, blk, c(TAG["cm"]), 10, [wit(lane, i) for i in range(4)])
-    absorb(r, lane, blk + 1, [cur(V + 2 + j), c(asset_id(words, j < 2)), wit(lane, 0), wit(lane, 1)])
-    absorb(r, lane, blk + 2, [wit(lane, 0), wit(lane, 1), c(0), c(0)])
-    output_is(r, lane, blk + 2, digest(words, CMW[j]))
+    start(r, lane, blk, c(TAG["cm"]), 8, [wit(lane, i) for i in range(4)])
+    absorb(r, lane, blk + 1, [cur(V + 2 + j)] + limbs(words, j < 2))
+    output_is(r, lane, blk + 1, digest(words, CMW[j]))
 
 
 def insert(r, words):
-    put(r, 0, SUB_BLOCK, digest(words, CMW[0]) + digest(words, CMW[1]))
-    put(r, 1, SUB_BLOCK, digest(words, CMW[2]) + [c(0)] * 4)
-    put(r, 1, TOP_BLOCK, [out(0, i) for i in range(4)] + [out(1, i) for i in range(4)])
-    empty = zeros(2)[2]
+    """The 8-leaf subtree, its left half Q carried two blocks in CARRY, then
+    the 29-level walks."""
+    s = SUB_BLOCK
+    both = [out(0, i) for i in range(4)] + [out(1, i) for i in range(4)]
+    put(r, 0, s, digest(words, Q[0]) + digest(words, Q[1]))
+    put(r, 1, s, digest(words, Q[2]) + digest(words, Q[3]))
+    put(r, 0, s + 1, both)
+    for i, col in enumerate(CARRY):
+        r.at(load(s + 2), sub(nxt(col), out(0, i)))
+        r.at(load(s + 3), sub(nxt(col), cur(col)))
+    put(r, 0, s + 2, digest(words, CMW[0]) + digest(words, CMW[1]))
+    put(r, 1, s + 2, digest(words, CMW[2]) + [c(0)] * 4)
+    put(r, 0, s + 3, both)
+    put(r, 1, s + 4, [cur(col) for col in CARRY] + [out(0, i) for i in range(4)])
+    empty = zeros(SUB_HEIGHT)[SUB_HEIGHT]
     for l in range(INSERT_DEPTH):
         blk = INSERT_BLOCK + l
         old = [c(x) for x in empty] if l == 0 else [out(0, i) for i in range(4)]
@@ -107,9 +121,20 @@ def values(r, words):
     v, w = (lambda j: cur(V + j)), (lambda i: c(words[i]))
     a = sub(sub(sub(add(v(0), w(AMOUNT_IN)), v(2)), v(3)), w(AMOUNT_OUT))
     b = sub(sub(sub(v(1), v(4)), w(FEE)), w(TIP))
-    i = c(asset_id(words, True))
+    i = c(token(words))
     r.at(0, add(a, mul(sub(c(1), i), b)))
     r.at(0, mul(i, b))
+
+
+def bounds(r, words):
+    """Each input's position below 8n + 4: the range check proves 8n + 3 -
+    pos below 2^61; lane 1's accumulator held two more load rows."""
+    limit = add(mul(c(8), c(words[N])), c(3))
+    for lane, seg in enumerate(BOUND_SEGMENTS):
+        real = sub(c(1), cur(DUMMY[lane]))
+        r.at(64 * seg + 63, sub(cur(RACC), mul(real, sub(limit, cur(ACC[lane])))))
+    for blk in (NF_BLOCK + 2, NF_BLOCK + 3):
+        r.at(load(blk), sub(nxt(ACC[1]), cur(ACC[1])))
 
 
 def rules(words):
@@ -120,5 +145,5 @@ def rules(words):
         commit(r, lane, OUT_BLOCKS[j], j, words)
     insert(r, words)
     values(r, words)
+    bounds(r, words)
     return r
-

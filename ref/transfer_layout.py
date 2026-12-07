@@ -7,15 +7,23 @@ LOG_ROWS, BLOCK = 12, 32
 LANE, W, BIT, ACC, WT = (0, 8), (16, 20), (24, 25), (26, 28), (27, 29)
 NK, CMI, V, DUMMY, RBIT, RACC, COLUMNS = 30, (34, 38), 42, (47, 48), 49, 50, 51
 REGISTERS = list(range(30, 47)) + [47, 48]
-NK_BLOCK, PK_BLOCK, CM_BLOCK, PATH_BLOCK, DEPTH = 0, 1, 2, 5, 32
+NK_BLOCK, PK_BLOCK, T_BLOCK, CM_BLOCK, PATH_BLOCK, DEPTH = 0, 1, 2, 4, 6, 32
 NF_BLOCK = PATH_BLOCK + DEPTH
 SPEND = NF_BLOCK + 3
-OUT_BLOCKS = (SPEND, SPEND + 3, SPEND)
-SUB_BLOCK = SPEND + 6
-TOP_BLOCK, INSERT_BLOCK, INSERT_DEPTH = SUB_BLOCK + 1, SUB_BLOCK + 2, 30
+OUT_BLOCKS = (SPEND, SPEND + 2, SPEND)
+SUB_BLOCK, SUB_HEIGHT = SPEND + 4, 3
+INSERT_BLOCK = SUB_BLOCK + 5
+INSERT_DEPTH = DEPTH - SUB_HEIGHT
+# The accumulators carry the subtree's left half across two blocks.
+CARRY = (ACC[0], WT[0], ACC[1], WT[1])
+# Each input's position bound: a 64-row range-check segment.
+BOUND_SEGMENTS = (NF_BLOCK * BLOCK // 64, NF_BLOCK * BLOCK // 64 + 1)
 R_OLD, R_MEM, R_NEW, N, NF, CMW = 11, 15, 19, 23, (24, 28), (32, 36, 40)
 FEE, TIP, AMOUNT_IN, AMOUNT_OUT, ASSET = 44, 45, 46, 47, 48
-TAG = {"cm": 1, "nf": 2, "nf_dummy": 3, "nk": 4, "pk": 5}
+ASSET_BITS = (56, 56, 48)
+Q = (64, 68, 72, 76)
+WORDS = 80
+TAG = {"cm": 1, "nf": 2, "nf_dummy": 3, "nk": 4, "pk": 5, "t": 6}
 
 
 def c(v): return ("c", v)

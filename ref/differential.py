@@ -62,7 +62,8 @@ def mutants(n, rng):
 
 def transfer_cases(n, rng):
     """The pinned transfer proof, flips in its head and anywhere, and changed
-    words: a constrained one, a bound one, and a fee at 2^61."""
+    words: a constrained one, a bound one, a fee at 2^61, and the asset's
+    top limb at 2^48."""
     d = os.path.join(SPEC, "..", "transfer8")
     proof = open(os.path.join(d, "proof.bin"), "rb").read()
     words = json.load(open(os.path.join(d, "words.json")))["words"]
@@ -74,6 +75,9 @@ def transfer_cases(n, rng):
     w = list(words)
     w[44] = 1 << 61
     yield "tfee", proof, w
+    w = list(words)
+    w[50] = 1 << 48
+    yield "tlimb", proof, w
     for i in range(n):
         b = bytearray(proof)
         at = rng.randrange(5, 6000) if i % 2 else rng.randrange(5, len(b))
@@ -111,7 +115,7 @@ def main():
     rust = {l.split()[0]: rust_cls(l) for l in out.stdout.splitlines()}
     bad = 0
     for name, proof, words in cases:
-        ours = cls(check_transfer(proof, words) if len(words) == 66 else check(proof, words))
+        ours = cls(check_transfer(proof, words) if len(words) == 80 else check(proof, words))
         pinned = name in SLOTS or name == "transfer"
         if ours != rust.get(name) or (pinned and ours != "ok"):
             print(f"DISAGREE {name}: reference {ours}, gate {rust.get(name)}")
