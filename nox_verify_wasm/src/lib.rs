@@ -7,6 +7,8 @@
 //!     nv_verify(statement, proof_ptr, proof_len, words_ptr, n_words) -> code
 //!     nv_statement_words(statement) -> words, 0 for an unknown statement
 //!     nv_reason(buf_ptr, buf_len) -> len   why the last nv_verify refused, UTF-8
+//!     nv_verify_t1(proof_ptr, proof_len, words_ptr, n_words) -> code
+//!                                       the T1 transfer, 80 words, module t1
 //!     nv_attest_words(root_ptr, ctx_ptr, ctx_len, kind, out_ptr) -> code
 //!                                       the attestation's nine words from a
 //!                                       root (four u64) and the context bytes
@@ -25,17 +27,18 @@
 pub mod attest;
 pub mod hashing;
 pub mod memory;
+pub mod t1;
 
 use nox_verify::statements::{ACTIVITY, ATTEST, CLAIM, NOT_BEFORE, TRANSFER};
 use nox_verify::{verify_why, Statement};
 use std::sync::Mutex;
 
-const UNKNOWN: u32 = 100;
+pub(crate) const UNKNOWN: u32 = 100;
 
 /// The last refusal's reason. A page runs one verification at a time.
 static REASON: Mutex<&'static str> = Mutex::new("");
 
-fn record(r: &'static str) {
+pub(crate) fn record(r: &'static str) {
     if let Ok(mut g) = REASON.lock() {
         *g = r;
     }
@@ -65,7 +68,6 @@ fn statement(id: u32) -> Option<&'static Statement> {
         _ => None,
     }
 }
-
 
 #[no_mangle]
 pub extern "C" fn nv_statement_words(id: u32) -> u32 {
@@ -109,5 +111,3 @@ pub unsafe extern "C" fn nv_verify(
         }
     }
 }
-
-

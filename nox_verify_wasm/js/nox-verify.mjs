@@ -53,6 +53,32 @@ async function instantiate(source) {
 /** Load the module from a URL, a Response body's bytes, or an ArrayBuffer. */
 export async function load(source) {
   const x = (await instantiate(source)).exports;
+  // The proof and words copied in, `f` run on them, both freed; a trap is a
+  // refusal, never a pass.
+  const call = (proof, words, f) => {
+    const n = words.length;
+    const pp = x.nv_alloc(proof.length);
+    const wp = x.nv_alloc(n * 8);
+    let code = 100;
+    try {
+      // views after both allocations: a growing memory detaches older ones
+      new Uint8Array(x.memory.buffer, pp, proof.length).set(proof);
+      const w = new BigUint64Array(x.memory.buffer, wp, n);
+      for (let i = 0; i < n; i++) {
+        // a number above 2^53 has already lost bits; take only exact words
+        if (typeof words[i] !== "bigint") throw new TypeError("public words must be bigint");
+        w[i] = words[i];
+      }
+      code = f(pp, proof.length, wp);
+    } catch (e) {
+      if (e instanceof TypeError) throw e;
+      code = 7;
+    } finally {
+      x.nv_free(pp, proof.length);
+      x.nv_free(wp, n * 8);
+    }
+    return { ok: code === 0, code, reason: REASON[code] ?? "refused" };
+  };
   return {
     /**
      * The attestation's nine public words for a slot of `root` (four bigint
@@ -161,28 +187,12 @@ export async function load(source) {
      * from text with `wordsFromJson`, never through `JSON.parse`.
      */
     verify(statement, proof, words) {
-      const n = words.length;
-      const pp = x.nv_alloc(proof.length);
-      const wp = x.nv_alloc(n * 8);
-      let code = 100;
-      try {
-        // views after both allocations: a growing memory detaches older ones
-        new Uint8Array(x.memory.buffer, pp, proof.length).set(proof);
-        const w = new BigUint64Array(x.memory.buffer, wp, n);
-        for (let i = 0; i < n; i++) {
-          // a number above 2^53 has already lost bits; take only exact words
-          if (typeof words[i] !== "bigint") throw new TypeError("public words must be bigint");
-          w[i] = words[i];
-        }
-        code = x.nv_verify(statement, pp, proof.length, wp, n);
-      } catch (e) {
-        if (e instanceof TypeError) throw e;
-        code = 7; // a trap is a refusal, never a pass
-      } finally {
-        x.nv_free(pp, proof.length);
-        x.nv_free(wp, n * 8);
-      }
-      return { ok: code === 0, code, reason: REASON[code] ?? "refused" };
+      return call(proof, words, (pp, n, wp) => x.nv_verify(statement, pp, n, wp, words.length));
+    },
+    /** The T1 transfer (format 8, spec/t1, 80 words): code 0 verified, 1 not a
+     * T1 proof, 2 refused, 100 a bad buffer or not T1 words. */
+    verifyT1(proof, words) {
+      return call(proof, words, (pp, n, wp) => x.nv_verify_t1(pp, n, wp, words.length));
     },
   };
 }

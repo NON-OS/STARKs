@@ -436,8 +436,10 @@ dependencies = [
 name = "nox_verify_wasm"
 version = "0.1.0"
 dependencies = [
+ "air8",
  "blake3",
  "nox_verify",
+ "stark8",
 ]
 
 [[package]]

@@ -10,6 +10,10 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 nox_verify = { path = "../nox_verify" }
+# The T1 transfer: its AIR and the format 8 verifier, as the on-chain verifiers
+# are generated against them.
+air8 = { path = "../air8" }
+stark8 = { path = "../stark8" }
 # Streaming BLAKE3 for measuring a downloaded image a chunk at a time. Already
 # in the lock as the engine's; the same crate the kernel measures with.
 blake3 = { version = "1.0", default-features = false }

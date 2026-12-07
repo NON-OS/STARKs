@@ -74,5 +74,19 @@ for (const [st, set, file] of sets) {
   console.log(`${ok ? "ok  " : "FAIL"} tree refolds to the proofs' root: ${rootOk}, leaf: ${leafOk}, blake3: ${whole === want && streamed === want}`);
   if (!ok) bad++;
 }
+// The T1 transfer, spec/t1: the pinned proof verifies; a flipped byte and a
+// changed word are refused.
+{
+  const proof = new Uint8Array(readFileSync(join(spec, "t1", "proof.bin")));
+  // spec/t1 names its array "words"; the same exact-integer reader takes it.
+  const words = wordsFromJson(readFileSync(join(spec, "t1", "words.json"), "utf8").replace('"words"', '"publics"'));
+  const honest = v.verifyT1(proof, words);
+  const flipped = proof.slice(); flipped[proof.length >> 1] ^= 1;
+  const moved = words.slice(); moved[0] = (moved[0] + 1n) % P;
+  const r1 = v.verifyT1(flipped, words), r2 = v.verifyT1(proof, moved);
+  const ok = honest.ok && !r1.ok && !r2.ok && words.length === 80;
+  n++; if (!ok) bad++;
+  console.log(`${ok ? "ok  " : "FAIL"} t1 honest=${honest.code} flipped=${r1.code} moved=${r2.code}`);
+}
 console.log(`${n - bad} of ${n} pinned proofs: verified, and refused when changed`);
 process.exit(bad ? 1 : 0);
