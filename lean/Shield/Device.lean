@@ -6,11 +6,16 @@ Poseidon chains and a padding region in one 2^14-row trace, and one wire.
 
 | kind | chain | compressions | rows | row 0, pinned lanes | at the checkpoint |
 |---|---|---|---|---|---|
-| 0 | bootloader in B | 9 | 320 | 0 domain, 5 kind 3, 6 and 7 zero | B |
-| 1 | kernel in P | 9 | 320 | 0 domain, 5 kind 0, 6 and 7 zero | P |
+| 0 | bootloader in B | 9 | 320 | 0 domain, 5 kind 3, 7 zero | B |
+| 1 | kernel in P | 9 | 320 | 0 domain, 5 kind 0, 7 zero | P |
 | 2 | device in R | 21 | 704 | 0 device domain, 5 to 7 zero | R |
 | 3 | tag | 1 | 64 | 0 tag domain, 5 and 6 the scope, 7 zero | the tag |
 | 4 | padding | none | 8192 | nothing | nothing |
+
+In the bootloader and kernel chains lane 6 of row 0 is not pinned: it is
+the witnessed slot + 1 of the enrolled leaf, as `leaf_at` writes it. The path
+fixes the slot, and an enrolled tree holds each leaf with its own slot + 1, so
+the leaf that opens carries the slot it opens at.
 
 The only binding between regions: lanes 1 to 4 of row 0 in the device chain
 equal the same lanes in the tag chain. That is the secret, so the tag is the
@@ -21,8 +26,10 @@ What is proved here, over the layout the circuit's `kind_map` reports:
 - each chain's rows are (compressions + 1) * 32, and the regions stack to 9,600
   rows, inside 2^14 and past 2^13, so the trace is 2^14;
 - each chain's checkpoint row is inside its region;
-- each chain pins eight cells, four at row 0 and four at the checkpoint, 32 in
-  all; no pinned lane of row 0 is one of the wired lanes 1 to 4;
+- the bootloader and kernel chains pin seven cells, lanes 0, 5 and 7 at row 0
+  and four at the checkpoint; the device and tag chains pin eight, lanes 0, 5,
+  6 and 7 at row 0 and four at the checkpoint; 30 in all; no pinned lane of
+  row 0 is one of the wired lanes 1 to 4;
 - the wire joins four distinct cells of the device chain to four distinct cells
   of the tag chain, lane for lane, and no other region is wired;
 - the kinds' periodic columns start 11 apart, at 5, 16, 27 and 38, and the
@@ -59,8 +66,14 @@ def checkpoints : List Nat := compressions.map fun c => c * rounds
 def kindMap : List (Nat × Nat × Nat × Nat × Nat) :=
   [(5, 11, 30, 1, 29), (16, 11, 30, 1, 29), (27, 11, 30, 1, 29), (38, 11, 30, 1, 29), (49, 0, 0, 1, 1)]
 
-/-- Row 0's pinned lanes, per chain. -/
-def pinnedLanes : List Nat := [0, 5, 6, 7]
+/-- Row 0 pinned lanes, per chain. Lane 6 of the slot chains is the
+    witnessed slot + 1. -/
+def bootPins : List Nat := [0, 5, 7]
+def kernelPins : List Nat := [0, 5, 7]
+def devicePins : List Nat := [0, 5, 6, 7]
+def tagPins : List Nat := [0, 5, 6, 7]
+
+def pinnedLanes : List (List Nat) := [bootPins, kernelPins, devicePins, tagPins]
 def wiredLanes : List Nat := [1, 2, 3, 4]
 def kindBootloader : Nat := 3
 def kindKernel : Nat := 0
@@ -91,9 +104,16 @@ theorem the_trace_is_two_to_the_fourteen :
 theorem every_checkpoint_is_inside_its_chain :
     (checkpoints.zip chainRows).all (fun p => p.1 < p.2) = true := rfl
 
-theorem each_chain_pins_eight_cells : pinnedLanes.length + 4 = 8 ∧ 4 * 8 = 32 := ⟨rfl, rfl⟩
+theorem each_chain_pins_its_cells :
+    pinnedLanes.map (·.length + 4) = [7, 7, 8, 8] ∧ sum (pinnedLanes.map (·.length + 4)) = 30 :=
+  ⟨rfl, rfl⟩
 
-theorem no_pinned_lane_is_wired : pinnedLanes.all (fun l => !wiredLanes.contains l) = true := rfl
+theorem the_slot_chains_leave_lane_six_to_the_slot :
+    !bootPins.contains 6 ∧ !kernelPins.contains 6 ∧ devicePins.contains 6 ∧ tagPins.contains 6 :=
+  by decide
+
+theorem no_pinned_lane_is_wired :
+    pinnedLanes.all (fun ls => ls.all (fun l => !wiredLanes.contains l)) = true := rfl
 
 theorem the_wire_joins_device_to_tag_lane_for_lane :
     wire = [((640, 1), (1344, 1)), ((640, 2), (1344, 2)), ((640, 3), (1344, 3)), ((640, 4), (1344, 4))] := rfl
