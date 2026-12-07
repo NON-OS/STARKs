@@ -10,6 +10,10 @@ Format 8 and its verifiers. Git holds the detail.
   38 sets, 295 constraints. `spec/t1` re-pinned (60,032 bytes, `130698d7…152f`), the Yul call
   2,593,095 gas; `spec/shield` and `spec/transfer8` re-emitted, every verifier regenerated.
   `Poseidon2.sol`'s `commit` computes a public payment's commitment for 15,784 gas.
+- The prover: one extension of each matrix shared by every stage; Keccak eight states at a time
+  (AVX-512 or AVX2, chosen at run time) for grinds, salts, leaves and nodes; a row-major coset
+  transform with AVX-512 butterflies. Every step's proofs are bit-identical. The T1 transfer's 99th
+  percentile over 100 statements is 2.62 s on one thread and 0.99 s on four.
 - T1 set: 27 queries after a 20-bit query grind, every grind 20 bits, 100.69 summed bits
   (`Shield.T1.t1_summed_bits`). The prover's 99th percentile over 100 statements is 6.99 s on
   one thread and 1.96 s on four. `spec/t1` re-pinned (61,282 bytes, `878a3761…fe71`); the Yul

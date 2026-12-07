@@ -84,6 +84,6 @@ of 25 or 32 bytes was proved and measured at the fewest queries that give 100 su
 a tree; 25-byte digests save 5.8 to 11.3 kB; no Merkle cap height pays, since the multiproof
 already shares the top levels. The query grind then trades queries against the prover's tail:
 a grind of g bits has a geometric least nonce of mean 2^g, so its 99th percentile is about 4.6
-times its mean. T1 is the cheapest point whose 99th percentile on one core is within 10 s
-([07-prover.md](07-prover.md) section 7.3): a 22-bit grind needs the same 27 queries and misses
-it, a 24-bit one saves a query and takes 24.4 s.
+times its mean. T1 is the cheapest point whose 99th percentile on one core stays within 10 s
+without AVX-512 ([07-prover.md](07-prover.md) section 7.3): a 22-bit grind needs the same 27
+queries, and a 24-bit one saves a query but takes 7.7 s with AVX-512 and past 10 s on AVX2 alone.
