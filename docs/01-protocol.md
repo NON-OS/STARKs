@@ -68,12 +68,12 @@ draw after a grind costs a prover 2^g hashes, and the grind is credited in full.
 | held in | `spec/format8/params.txt` | `spec/t1/shape.txt` |
 | used for | the attestation (`spec/attest8`), the transfer at rate 2^-3 (`spec/transfer8`) | the transfer verified on chain (`spec/t1`) |
 | rate | 2^-3 | 2^-6 |
-| queries | 54 | 25 |
-| grinds: query, commit, DEEP | 20, 20, 20 | 26, 20, 20 |
+| queries | 54 | 27 |
+| grinds: query, commit, DEEP | 20, 20, 20 | 20, 20, 20 |
 | FRI | radix 8, final degree below 2^3 | radix 8, final degree below 2^6 |
 | digests | 32 bytes | 25 bytes |
 | wire | version 1 | version 2, compact |
-| summed bits | 100.39 at the caps | 100.72 |
+| summed bits | 100.39 at the caps | 100.69 |
 
 An AIR is admitted only within the caps of `spec/format8/params.txt`: 2^19 rows, a 2^22 domain,
 degree 16, 1024 constraints and boundaries, 4,096 rows over every row set. Prover and verifier both

@@ -17,7 +17,7 @@ and a bootloader.
 | `air.rs` | the `Air` trait every statement implements |
 
 The protocol is [docs/01](../docs/01-protocol.md); its soundness is 100.39 summed bits at the format 8
-caps (`stark_params`) and 100.72 at T1, and its DEEP batch's assumption is [docs/03](../docs/03-soundness.md)
+caps (`stark_params`) and 100.69 at T1, and its DEEP batch's assumption is [docs/03](../docs/03-soundness.md)
 section 3.4.
 
 ## Features

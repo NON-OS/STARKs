@@ -8,7 +8,7 @@ and compares all of them; each command below runs from the repository root.
 
 | pin | bytes | keccak256 | written by |
 |---|---:|---|---|
-| `spec/t1/proof.bin`, the transfer at T1 | 55,863 | `732677efd5d477ae08d4d0c1b38f1c3b23d4e87087292f29874d3b553d2c8337` | `t1lab`'s `emit_t1_transfer` |
+| `spec/t1/proof.bin`, the transfer at T1 | 61,282 | `878a37616c211eeaf6e51bad0de6283e6899342c6f0b55f679d193c8947bfe71` | `t1lab`'s `emit_t1_transfer` |
 | `spec/transfer8/proof.bin`, the transfer at the format 8 set | 170,653 | `0740a7db68b96fef4e208b1ad5dd14f0cc1ed38cf72b9a57b0065fdb004a306c` | `air8`'s `emit_transfer8` |
 | `spec/attest8/kernel/proof.bin` | 112,677 | `1117ae613050dacc1fca2bdb10363d5fa170c8a511c059a085d8a317f0060319` | `air8`'s `emit_attest8` |
 | `spec/attest8/capsule/proof.bin` | 112,677 | `6321c437113e3ce383e00b62a617be37d9060f33794b816e5f55e3645a487d86` | the same |

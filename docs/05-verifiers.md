@@ -17,7 +17,7 @@ no pairing curve.
 ## 5.1 The reference
 
 `ref/` verifies every pinned proof and reproduces every challenge its `kat.txt` lists:
-`python3 ref/t1.py` (the T1 transfer, 89 draws, and a flipped byte in each part refused),
+`python3 ref/t1.py` (the T1 transfer, 91 draws, and a flipped byte in each part refused),
 `python3 ref/transfer8.py` (119 draws), `python3 ref/verify8.py` (the attestations).
 `python3 ref/differential.py target/release/verify8_cases` runs the gate and the reference on
 the pinned proofs and their mutants (flipped bytes, cut proofs, moved words, a fee at 2^61, an
@@ -30,7 +30,7 @@ The T1 verifier checks, in order:
 1. **The transcript** (`t1_replay.vy`, `T1Replay`): every word below p, the four amounts below
    2^61, the asset's limbs below 2^56, 2^56 and 2^48, as `TransferAir::new` does; the statement,
    every root, claim and nonce absorbed as its wire bytes; the three grinds; α, z, the 60 DEEP
-   coefficients, the two β and the 25 positions drawn.
+   coefficients, the two β and the 27 positions drawn.
 2. **The multiproofs** (`t1_merkle.vy`, `T1Merkle`): each of the four trees reaches its root from
    its distinct leaves, sorted by a generated network, with nothing left over. Each tree is one
    queue of nodes by heap index: a node's sibling is the next queued node or the wire's next

@@ -42,7 +42,7 @@ region columns are committed. Each circuit has three guards:
 
 The figures are in [docs/12-soundness.md](docs/12-soundness.md): 77.8 bits on the query phase at
 point A, its weakest round once the chained query grind is credited at its last piece
-(NKA-2026-016), and 77.01 bits summed over every round (`stark_params`). Format 8 ([docs/01](docs/01-protocol.md)) is at 100.39 summed bits at its caps and 100.72 at T1; its zero
+(NKA-2026-016), and 77.01 bits summed over every round (`stark_params`). Format 8 ([docs/01](docs/01-protocol.md)) is at 100.39 summed bits at its caps and 100.69 at T1; its zero
 knowledge covers Merkle paths by salting every leaf, its verifier is checked against a second one
 written from the specification (`ref/`), and its audit scope, with the test or theorem behind each
 figure, is [docs/03](docs/03-soundness.md) and [docs/08](docs/08-reproducibility.md).

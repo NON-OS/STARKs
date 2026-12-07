@@ -20,7 +20,7 @@ BCIKS20's correlated-agreement error for a line (`stark_params::rounds`):
 ## 3.2 The T1 set
 
 The transfer verified on chain (`spec/t1`): 2^12 rows at rate 2^-6, a 2^18 domain, so
-`√ρ (1 + 1/(2m)) = 129/1024` exactly; 25 queries, grinds 26, 20 and 20, two folds.
+`√ρ (1 + 1/(2m)) = 129/1024` exactly; 27 queries, every grind 20 bits, two folds.
 
 | round | bits |
 |---|---:|
@@ -28,15 +28,15 @@ The transfer verified on chain (`spec/t1`): 2^12 rows at rate 2^-6, a 2^18 domai
 | out of domain, degree 8 · 2^12 | 177.0 |
 | DEEP, two lines after 20 bits | 125.5 |
 | each of 2 folds after 20 bits | 123.7 |
-| queries, (129/1024)^25 after 26 bits | 100.72 |
-| **sum (Johnson radius, BCIKS20)** | **100.72** |
+| queries, (129/1024)^27 after 20 bits | 100.70 |
+| **sum (Johnson radius, BCIKS20)** | **100.69** |
 
 Lean decides it with no axioms (`lean/Shield/T1.lean`):
 
 | theorem | statement |
 |---|---|
 | `Shield.T1.t1_clears_one_hundred` | the summed error is below 2^-100 |
-| `Shield.T1.t1_summed_bits` | it lies between 2^-100.8 and 2^-100.7 |
+| `Shield.T1.t1_summed_bits` | it lies between 2^-100.7 and 2^-100.6 |
 | `Shield.T1.the_query_round_binds` | the query round's term alone is above 2^-100.8 |
 | `Shield.T1.delta_deep_round` | DEEP's two lines after 20 bits: above 125 bits |
 | `Shield.T1.t1_grinds_count_in_full` | each grind is one nonce, credited at its bits |
@@ -82,8 +82,8 @@ Every rate from 2^-3 to 2^-6, query grind from 20 to 32 bits, final degree 2^3 a
 of 25 or 32 bytes was proved and measured at the fewest queries that give 100 summed bits
 (`python3 t1lab/sweep.py target/release`). Lower rates take fewer queries; final degree 2^6 removes
 a tree; 25-byte digests save 5.8 to 11.3 kB; no Merkle cap height pays, since the multiproof
-already shares the top levels. Each 4 grind bits buy one to three queries for 16 times the
-expected grind time. T1 is the lowest transaction cost whose expected prover time on four cores stays
-under 10 s: a mean of 8.25 s and a 99th percentile of 34.35 s over 100 statements
-([07-prover.md](07-prover.md)); a 32-bit query grind would cost two queries fewer for an
-expected 408 s.
+already shares the top levels. The query grind then trades queries against the prover's tail:
+a grind of g bits has a geometric least nonce of mean 2^g, so its 99th percentile is about 4.6
+times its mean. T1 is the cheapest point whose 99th percentile on one core is within 10 s
+([07-prover.md](07-prover.md) section 7.3): a 22-bit grind needs the same 27 queries and misses
+it, a 24-bit one saves a query and takes 24.4 s.
