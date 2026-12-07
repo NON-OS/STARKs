@@ -18,17 +18,31 @@ FORBIDDEN = {0x55: "SSTORE", 0x5D: "TSTORE", 0x32: "ORIGIN", 0x33: "CALLER",
              0xF5: "CREATE2", 0xFF: "SELFDESTRUCT"}
 
 
+# STOP, JUMP, RETURN, REVERT, INVALID, SELFDESTRUCT: execution does not fall
+# through them.
+HALTS = {0x00, 0x56, 0xF3, 0xFD, 0xFE, 0xFF}
+
+
 def opcodes(code, trailer):
-    """The opcodes of runtime code, PUSH data skipped; with `trailer`, solc's
-    CBOR metadata cut (its length is the code's last two bytes). Vyper's
-    runtime code has none."""
+    """The opcodes execution can reach in runtime code, PUSH data skipped;
+    with `trailer`, solc's CBOR metadata cut (its length is the code's last
+    two bytes). A byte is reached only by falling through an instruction
+    that does not halt, or by a jump, which lands on a JUMPDEST; so after a
+    halt the walk resumes at the next JUMPDEST byte. That skips data, such as
+    the jump tables Vyper appends, and checks every byte that can run."""
     if trailer:
         code = code[: len(code) - 2 - int.from_bytes(code[-2:], "big")]
-    i = 0
+    i, live = 0, True
     while i < len(code):
         op = code[i]
+        if not live and op != 0x5B:
+            i += 1
+            continue
+        live = True
         yield op
         i += 1 + (op - 0x5F if 0x60 <= op <= 0x7F else 0)
+        if op in HALTS:
+            live = False
 
 
 def runtimes():
