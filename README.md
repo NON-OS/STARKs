@@ -38,7 +38,12 @@ One named assumption, on DEEP's extra challenge, is the first item to audit
 
 ## Cost
 
-| | |
+The pinned T1 proof is at tree depth 26 (`spec/t1/MANIFEST.md`): 52,226 bytes, keccak256
+`4ac01ff9...7b4f`. Its gas, calldata floor, prove time and peak memory are pending measurement on an
+idle named machine, and no figure is given for them here until then. The figures below are those of
+the depth 32 proof of pin 04dacbb, the Yul rows as measured after 7ca771c.
+
+| depth 32, pin 04dacbb | |
 |---|---:|
 | verify one transfer on chain, Yul (E 1,455,882) | 2,377,442 gas |
 | the same in Vyper (E 2,951,009) | 3,872,569 gas |
@@ -47,7 +52,7 @@ One named assumption, on DEEP's extra challenge, is the first item to audit
 | prover over 100 statements, median and 99th percentile: one thread; four | 1.83 s, 2.62 s; 0.71 s, 0.99 s |
 
 `python3 evm/measure_t1.py target/release/emit_t1_transfer` and `target/release/t1_grind_times
-spec/t1/shape.txt 100` reproduce them ([docs/06](docs/06-gas.md), [docs/07](docs/07-prover.md)).
+spec/t1/shape.txt 100` reproduce them at that pin ([docs/06](docs/06-gas.md), [docs/07](docs/07-prover.md)).
 
 ## Build, test, reproduce
 
