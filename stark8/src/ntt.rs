@@ -132,20 +132,7 @@ pub fn coset_rows(cols: &[Vec<Fp>], s: Fp, n: usize, tw: &[Fp]) -> Vec<Fp> {
             let (lo, hi) = block.split_at_mut(half * w);
             for k in 0..half {
                 let t = tw[k * step];
-                let (a, b) = (&mut lo[k * w..(k + 1) * w], &mut hi[k * w..(k + 1) * w]);
-                if k == 0 {
-                    for (x, y) in a.iter_mut().zip(b.iter_mut()) {
-                        let u = *y;
-                        *y = *x - u;
-                        *x = *x + u;
-                    }
-                } else {
-                    for (x, y) in a.iter_mut().zip(b.iter_mut()) {
-                        let u = *y * t;
-                        *y = *x - u;
-                        *x = *x + u;
-                    }
-                }
+                crate::simd::butterfly(&mut lo[k * w..(k + 1) * w], &mut hi[k * w..(k + 1) * w], t);
             }
         }
         half *= 2;
