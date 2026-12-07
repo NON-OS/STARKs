@@ -46,7 +46,7 @@ pub fn verify_attestation(proof: &[u8], words: &[u64]) -> Result<(), Refusal> {
     verify(&air, &p, &FORMAT8).map_err(Refusal::Proof)
 }
 
-/// Accept a transfer `proof` for its 66 public words, or say why not.
+/// Accept a transfer `proof` for its 80 public words, or say why not.
 pub fn verify_transfer(proof: &[u8], words: &[u64]) -> Result<(), Refusal> {
     let air = air8::shield::air::TransferAir::new(words).ok_or(Refusal::Words)?;
     let shape = Shape::of(&air, &FORMAT8).ok_or(Refusal::Encoding)?;

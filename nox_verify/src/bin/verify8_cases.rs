@@ -5,7 +5,7 @@
 //!     verify8_cases <dir>
 //!
 //! Each case is `<name>.bin`, the proof, and `<name>.words`, its decimal
-//! words on one line: nine for an attestation, sixty-six for a transfer.
+//! words on one line: nine for an attestation, eighty for a transfer.
 //! Prints `<name> ok` or `<name> refused <reason>` per case, sorted by name.
 
 use nox_verify::format8::{verify_attestation, verify_transfer};
@@ -25,9 +25,9 @@ fn main() {
         let proof = std::fs::read(format!("{dir}/{name}.bin")).unwrap_or_default();
         let text = std::fs::read_to_string(format!("{dir}/{name}.words")).unwrap_or_default();
         let words: Option<Vec<u64>> = text.split_whitespace().map(|w| w.parse().ok()).collect();
-        // Nine words are an attestation, sixty-six a transfer.
+        // Nine words are an attestation, eighty a transfer.
         let check = |w: Vec<u64>| match w.len() {
-            66 => verify_transfer(&proof, &w),
+            80 => verify_transfer(&proof, &w),
             _ => verify_attestation(&proof, &w),
         };
         match words.map(check) {
