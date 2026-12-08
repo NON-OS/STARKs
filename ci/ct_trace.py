@@ -10,6 +10,9 @@ a dummy flag or a value shows as a jump taken a different number of times.
 - trace_paths::fill: the whole transfer trace fill (air8::shield::trace).
 - ops_paths::measure (with --gen): ops 1, 2 and 3 of the device API
   (shield_kit) over NPW1 transfers that pass the checks.
+- prove_paths::measure: the prover (stark8 prove_with) to its first
+  transcript draw: the zero-knowledge rows, the interpolation, the
+  extension over L and the salted trace tree, on secrets and entropy.
 
     python3 ci/ct_trace.py BIN [--seeds N] [--collect FUNCTION] [--gen]
 

@@ -105,6 +105,14 @@ out alike when `handle` runs (in one process, glibc malloc branched on the layou
 each seed left). Six seeds run the same 13,886,955 instructions with the same jump counts; with
 the walk put back to its branch on the position bit, they differ.
 
+The prover is checked by running it as far as its first transcript draw: `prove_paths` makes, in
+`prove_with` order, the zero-knowledge rows from the entropy, the interpolation of each column,
+the extension over L and the salted trace tree, on the trace of a witness with secrets and
+entropy from a seed. Three seeds, three different roots, the same 13,500,460,168 instructions and
+the same jump counts; a planted branch on one trace value shows. What follows the root draws
+from the transcript, which is public: the query positions and the grinds take steps that depend
+on it, by design.
+
     cd ct_probe && cargo build --release && cargo build --release --target wasm32-unknown-unknown
     python3 ci/ct_check.py ct_probe/target/release/libct_probe.so \
         ct_probe/target/wasm32-unknown-unknown/release/ct_probe.wasm

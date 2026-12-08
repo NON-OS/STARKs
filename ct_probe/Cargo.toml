@@ -17,6 +17,10 @@ path = "src/bin/trace_paths.rs"
 name = "ops_paths"
 path = "src/bin/ops_paths.rs"
 
+[[bin]]
+name = "prove_paths"
+path = "src/bin/prove_paths.rs"
+
 [dependencies]
 stark8 = { path = "../stark8" }
 air8 = { path = "../air8" }
