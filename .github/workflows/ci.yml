@@ -318,6 +318,12 @@ jobs:
         run: python3 ../../ci/cross_verify.py ../../target/release/t1_verify_dir ../../target/wasm32-unknown-unknown/wallet/nox_verify_wasm.wasm --spec ../../spec/t1-user
       - run: cargo run --release -p t1lab --bin emit_t1_user "$RUNNER_TEMP/t1-user" && diff -r "$RUNNER_TEMP/t1-user" spec/t1-user
       - run: cargo run --release -p t1lab --bin emit_nsk1 "$RUNNER_TEMP/nsk1" && diff -r "$RUNNER_TEMP/nsk1" spec/nsk1
+      # Differential fuzz: 3 random user transfers, each proved, and 20
+      # random single-byte forgeries of each plus a changed public word,
+      # through the Rust, wasm, Vyper and Yul verifiers and the chain entry.
+      # The nightly diff_fuzz workflow runs it at a large count.
+      - run: cargo build --release -p t1lab --bin random_user
+      - run: python3 ci/diff_fuzz.py target/release/t1_verify_dir target/wasm32-unknown-unknown/wallet/nox_verify_wasm.wasm target/release/random_user --seed ${{ github.run_number }} --count 3 --forged 20
 
   evm:
     name: on-chain verifier on a local EVM

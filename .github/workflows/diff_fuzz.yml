@@ -1,0 +1,37 @@
+# NONOS Operating System (AGPL-3.0-or-later)
+# Differential fuzz across the T1 verifiers at a large count: random user
+# transfers, each proved, with random single-byte forgeries of each and a
+# changed public word, through the Rust, wasm, Vyper and Yul verifiers and
+# the chain entry. Nightly and on demand, with a new seed each run; the
+# ci workflow runs the same at a small count on every push.
+
+name: diff_fuzz
+
+on:
+  schedule:
+    - cron: "29 4 * * *"
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  verifiers:
+    name: random transfers through every T1 verifier
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: rustup target add wasm32-unknown-unknown
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: pip install -r evm/requirements.txt
+      - run: cargo build --release -p t1lab --bin t1_verify_dir --bin random_user
+      - run: cargo build --profile wallet -p nox_verify_wasm --target wasm32-unknown-unknown
+      - run: python3 ci/diff_fuzz.py target/release/t1_verify_dir target/wasm32-unknown-unknown/wallet/nox_verify_wasm.wasm target/release/random_user --seed ${{ github.run_number }}${{ github.run_attempt }} --count 40 --forged 100
