@@ -12,11 +12,24 @@ polynomials of length at most r is onto exactly when r >= D (`lemma_u`).
 `lemma_u_values` is the form docs/04 states: s distinct points x_i, where
 the residue is the value P(x_i), and the minimal polynomials of z and gz.
 
-Hypotheses left to the caller, on paper in docs/04: each minimal
-polynomial has no root in F_p, two distinct minimal polynomials are
-coprime, and Z_(H\R) is a unit modulo each (F_p[X]/(m_z) is a field and
-z is no root of Z_(H\R)). Z_(H\R) has no root among the x_i (L is
-disjoint from H).
+Hypotheses of `lemma_u_values`, and what ensures each in the protocol:
+- `hcx`, no point is a root of a minimal polynomial, and `hcc`, distinct
+  minimal polynomials are coprime: K = F_p[X]/(X^3 - 2) (docs/01 line 12,
+  `stark8/src/fp3.rs`), and X^3 - 2 is irreducible since 2 is not a cube
+  (`stark8/tests/field.rs`, `two_is_not_a_cube_so_x3_minus_2_is_irreducible`,
+  `cubic_extension_is_a_field`). So a z outside F_p has an irreducible cubic
+  minimal polynomial, with no root in F_p, and two distinct ones are coprime;
+  a z in F_p is a point instead. That field theory step is on paper.
+- `hZc`, Z_(H\R) is a unit modulo the minimal polynomials of z and gz:
+  the roots of Z_(H\R) lie in H, and `draw_z` (`stark8/src/stark/mod.rs`)
+  redraws until z^n != 1 and (z/s)^|L| != 1; gz follows, as g^n = 1
+  (`stark8/src/stark/draw_z_tests.rs`). In K, a field, Z(z) != 0 makes Z
+  invertible modulo m_z: on paper, as above.
+- `hZx`, Z_(H\R) has no root among the points of L: L = s<w_L> with s
+  outside every power of two subgroup, so L never meets H
+  (`stark8/tests/lemma_u.rs`, `the_shift_is_outside_every_power_of_two_subgroup`).
+The bound itself is tied to the code: `stark8/tests/lemma_u.rs` computes
+s + 3c = 2q + 6 from T1 and asserts that `zk::rows` at T1 is at least it.
 -/
 
 namespace Shield.LemmaU
