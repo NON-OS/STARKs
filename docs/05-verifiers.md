@@ -17,11 +17,12 @@ no pairing curve.
 ## 5.1 The reference
 
 `ref/` verifies every pinned proof and reproduces every challenge its `kat.txt` lists:
-`python3 ref/t1.py` (the T1 transfer, 91 draws, and a flipped byte in each part refused),
+`python3 ref/t1.py` (the T1 transfer, 87 draws, and a flipped byte in each part refused),
 `python3 ref/transfer8.py` (119 draws), `python3 ref/verify8.py` (the attestations).
 `python3 ref/differential.py target/release/verify8_cases` runs the gate and the reference on
 the pinned proofs and their mutants (flipped bytes, cut proofs, moved words, a fee at 2^61, an
-asset limb past its width): 86 cases, and any difference in acceptance or refusal class fails CI.
+asset limb past its width): 86 cases by default, 158 as CI runs it, and any difference in
+acceptance or refusal class fails CI.
 
 ## 5.2 On chain
 
@@ -30,7 +31,7 @@ The T1 verifier checks, in order:
 1. **The transcript** (`t1_replay.vy`, `T1Replay`): every word below p, the four amounts below
    2^61, the asset's limbs below 2^56, 2^56 and 2^48, as `TransferAir::new` does; the statement,
    every root, claim and nonce absorbed as its wire bytes; the three grinds; α, z, the 60 DEEP
-   coefficients, the two β and the 27 positions drawn.
+   coefficients, the two β and the 23 positions drawn.
 2. **The multiproofs** (`t1_merkle.vy`, `T1Merkle`): each of the four trees reaches its root from
    its distinct leaves, sorted by a generated network, with nothing left over. Each tree is one
    queue of nodes by heap index: a node's sibling is the next queued node or the wire's next
@@ -38,8 +39,8 @@ The T1 verifier checks, in order:
 3. **DEEP** (`t1_rows.vy`, `t1_deep.vy`, `T1Deep`): every claim and opened value below p; a
    query's one row sum against the γ serves z and gz.
 4. **FRI** (`t1_fri.vy`, `t1_last.vy`, `T1Fri`): each fold an inverse DFT of eight values and
-   Horner in β / x, reduced lazily; the last fold equals the last layer's 64 coefficients at its
-   point.
+   Horner in β / x, reduced lazily; the last fold equals the 32 coefficients of the last layer at
+   its point.
 5. **The composition identity at z**: H(z) from the two Poseidon2 lanes and the other transitions,
    the 251 row rules in four parts, the 14 periodic columns in barycentric form and the divisors in
    two batch inversions equals the chunks at z^(n - q - 1).
