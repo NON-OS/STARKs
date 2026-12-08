@@ -19,6 +19,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tests"))
 import boa  # noqa: E402
 from eth_abi import encode  # noqa: E402
+from eth_utils import keccak  # noqa: E402
 from evm import RULES, deploy, gas  # noqa: E402
 from t1shape import FOLDS, HEAD, LAST, Q, SETS, TREES, WORDS, regions  # noqa: E402
 
@@ -114,9 +115,13 @@ def main():
     y["T1Rest"].rest(z, tz, acc, sets, pw, inv[0], inv[1])
     rows.append(("composition at z", comp, ycomp + gas(y["T1Rest"])))
     ver = boa.load(os.path.join(ROOT, "vyper", "t1_verifier.vy"), [v(n).address for n in PARTS])
+    # As a transaction starts: every account cold (EIP-2929). titanoboa keeps
+    # what deploying touched warm, which took 2,500 gas off each part called.
+    boa.env.evm.reset_access_counters()
     assert ver.verify(proof, words)
     e = gas(ver)
-    data = bytes(4) + encode(["bytes", f"uint256[{WORDS}]"], [proof, words])
+    sel = keccak(f"verify(bytes,uint256[{WORDS}])".encode())[:4]
+    data = sel + encode(["bytes", f"uint256[{WORDS}]"], [proof, words])
     zero = data.count(0)
     total = 21000 + max(4 * zero + 16 * (len(data) - zero) + e, 10 * zero + 40 * (len(data) - zero))
     print("| part | Vyper gas | Yul gas | Vyper / Yul |\n|---|---:|---:|---:|")
@@ -125,6 +130,7 @@ def main():
     from evm import deploy_args
     from evm import yul_parts
     yv = deploy_args("src/T1VerifierYul.sol", "T1VerifierYul", [[p.address for p in yul_parts()]])
+    boa.env.evm.reset_access_counters()
     assert yv.verify(proof, words)
     ey = gas(yv)
     floor = 10 * zero + 40 * (len(data) - zero)

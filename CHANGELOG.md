@@ -15,6 +15,9 @@ Format 8 and its verifiers. Git holds the detail.
 - The entry takes one calldata for one proof. The Yul FRI fold reduces its Horner only where it
   must, and the multiproof walk takes eight steps an iteration: E 1,362,603 to 1,336,033.
 - The chain red team never counts the valid proof as a forgery.
+- Gas is measured as a transaction pays it, every account cold (EIP-2929): through the entry E
+  1,364,599 to 1,402,099. The headline verify figure is the anvil transaction, 2,272,383 gas; the
+  calldata floor 2,137,490, not 2,137,370.
 
 ## 2026-12-07
 

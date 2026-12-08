@@ -1,8 +1,22 @@
 # 6. Gas
 
-Measured on titanoboa's local EVM (Prague rules) on the pinned transfer `spec/t1`; nothing is
-deployed. `python3 evm/measure_t1.py target/release/emit_t1_transfer` regenerates section 6.1,
-`python3 evm/gas_profile.py` sections 6.2 and 6.3.
+One verify of the pinned transfer `spec/t1` (depth 26) through `t1_entry.vy`, sent as a real
+transaction on a fresh anvil chain, costs 2,272,383 gas: 867,596 for the calldata (21,000, 4 a zero
+byte and 16 a nonzero byte, 2,629 zero and 52,255 nonzero) and 1,404,787 execution.
+`python3 evm/redteam_chain.py --forged 1000` measures it; CI runs it on every push, job "on-chain
+verifier on a local EVM" on a GitHub ubuntu-latest runner (run 48036413291 at 3a64648). Gas does not
+depend on the machine.
+
+The parts below are measured on the local EVM of titanoboa (Prague rules); nothing is deployed.
+`python3 evm/measure_t1.py target/release/emit_t1_transfer` regenerates section 6.1,
+`python3 evm/gas_profile.py` sections 6.2 and 6.3. Each measured call starts as a transaction does,
+every account and slot cold (EIP-2929, `evm/tests/conftest.py`); `evm/tests/test_cold_calls.py`
+fails if a call measured twice costs two figures.
+
+Engine note: titanoboa had kept warm every account a deployment touched, and the entry constructor
+reads the code hash of the verifier and of each part, so a verify through the entry read 1,364,599,
+37,500 low (15 calls at 100 gas in place of 2,600). Cold, titanoboa and revm (pyrevm 0.3.7) agree
+on 1,402,099; anvil executes 2,688 more, not traced.
 
 ## 6.1 One verify call
 
@@ -20,8 +34,9 @@ for a measurement on an idle named machine. Sections 6.5 and 6.6 are at the dept
 | **E, execution** | **2,951,009** | **1,455,882** | **2.03** |
 | **the transaction, EIP-7623** | **3,872,569** | **2,377,442** | |
 
-Behind `t1_entry.vy` the E of the Yul call is 1,484,439, 28,557 more: the copy of the call by the
-entry.
+Behind `t1_entry.vy` the depth 32 figure, 1,484,439, was measured with every part warm. At the depth
+26 pin, every account cold, the entry adds 66,066 to the Yul call (1,402,099 against 1,336,033): its
+cold call to the verifier and its copies of the calldata.
 
 Since EIP-7623 a transaction pays `21,000 + max(4z + 16n + E, 10z + 40n)` for z zero and n nonzero
 bytes of calldata. The call carries the 55,594-byte proof and 80 words: 58,244 bytes, 2,612 zero.
@@ -119,8 +134,12 @@ The call on `spec/t1` is 54,884 bytes: the selector, the ABI head (64), the proo
 to 52,256) and the 80 public words (2,560, of which 2,287 bytes are zero). The proof: its head
 3,545 (roots 50, values at z 1,224 and at gz 1,224, composition at z 192, FRI roots 50, nonces 32,
 the last layer 768, the header 5); its leaves 24,656 (23 in each tree: trace 424, composition 232,
-each FRI layer 208, each with a 16-byte salt); its digests 24,025 (961 of 25 bytes). The standard
-price binds (2,203,581); the floor is 2,137,370.
+each FRI layer 208, each with a 16-byte salt); its digests 24,025 (961 of 25 bytes). Of its bytes 2,629 are zero
+and 52,255 nonzero. The standard price binds: 2,272,383 on anvil (section 6.7), 2,269,695 on revm.
+The floor, 21,000 + 10z + 40n, is 2,137,490; it binds only for E below 6z + 24n = 1,269,894, and
+the E of the Yul verifier through the entry is 1,402,099, 132,205 above. The Yul verifier called
+without the entry pays 2,203,629 (E 1,336,033). This section gave the floor as 2,137,370 until the
+correction: counted with a zero selector, 4 zero bytes more than the call carries.
 
 | candidate | bytes | floor | whole transaction | what it touches |
 |---|---:|---:|---:|---|
@@ -138,7 +157,8 @@ salts (zero knowledge). None is taken for 0.9.4; each is a change of the wire, t
 `evm/redteam_chain.py` deploys the entry and the Yul verifier on a local anvil chain, sends the
 proof as a transaction, then 1,000 forged transactions (bit flips, byte replacements, truncations
 and swapped words), none equal to the proof; CI runs it on every push, on the pinned proof and on
-a user transfer. At pin 53a85e9 (tree depth 26, CI run 47983893008):
+a user transfer. At pin 53a85e9 (tree depth 26, CI run 47983893008), and the same at 3a64648
+(run 48036413291):
 
 | proof | the proof itself | forged transactions |
 |---|---|---:|
