@@ -1,0 +1,12 @@
+[package]
+name = "shield_kit"
+version = "0.1.0"
+edition = "2021"
+license = "AGPL-3.0-or-later"
+description = "The shield device API: NSK1 requests over NPW1 transfers, no_std, for a capsule"
+
+[dependencies]
+# NPW1, the checks before proving, the T1 transfer AIR; the format 8 prover
+# and verifier. Both build without std (the no_std CI job).
+air8 = { path = "../air8" }
+stark8 = { path = "../stark8" }

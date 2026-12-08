@@ -11,6 +11,7 @@ members = [
     "nox_verify",
     "nox_verify_wasm",
     "nox_prove_wasm",
+    "shield_kit",
     "stark_proofs",
     "stark_params",
     "stark8",

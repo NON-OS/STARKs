@@ -70,6 +70,9 @@ jobs:
           for f in fri8 not_before claim; do
             cargo build --release -p stark_proofs --lib --no-default-features --features "$f" --target x86_64-unknown-none
           done
+      # The shield device API a capsule links: NPW1, the checks, the prover
+      # and the verifier, with no std.
+      - run: cargo build --release -p shield_kit --lib --target x86_64-unknown-none
 
   engine:
     name: engine
