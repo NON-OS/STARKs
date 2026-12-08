@@ -77,3 +77,21 @@ At the format 8 set, 2^9 rows, one slot of a 256-slot tree, with `std`: 0.35 to 
 thread and 0.12 to 0.14 s on four, 112,677 bytes, verified in 3 ms
 (`cargo build --release -p air8 --bin bench_attest8 --features stark8/std`); most of it is the
 five 20-bit grinds.
+
+## 7.6 Forged proofs
+
+`t1lab`'s `redteam bitflip` flips every bit of the pinned proof alone and verifies each forgery;
+`redteam families` makes forgeries by kind. CI runs both on every push. At pin 53a85e9 (tree
+depth 26, `spec/t1`, CI run 47983893008):
+
+| forgeries | made | accepted |
+|---|---:|---:|
+| single bit flips, every bit of the proof | 417,808 | 0 |
+| a public input tampered | 320 | 0 |
+| replayed against another statement | 2,000 | 0 |
+| truncated or extended | 52,290 | 0 |
+| query openings swapped | 759 | 0 |
+| an out-of-domain value altered | 330 | 0 |
+| a foreign FRI layer spliced in | 30 | 0 |
+| a ground nonce replaced | 16,000 | 0 |
+

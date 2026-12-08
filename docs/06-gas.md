@@ -132,3 +132,16 @@ price binds (2,203,581); the floor is 2,137,370.
 Not offered: one fold fewer (-3,166 bytes, E about +180,000), arity 4 (+11,300 bytes), digests
 under 25 bytes (below 100 bits of collision resistance), trace or composition leaves without
 salts (zero knowledge). None is taken for 0.9.4; each is a change of the wire, the ABI or the set.
+
+## 6.7 Forged calls on a chain
+
+`evm/redteam_chain.py` deploys the entry and the Yul verifier on a local anvil chain, sends the
+proof as a transaction, then 1,000 forged transactions (bit flips, byte replacements, truncations
+and swapped words), none equal to the proof; CI runs it on every push, on the pinned proof and on
+a user transfer. At pin 53a85e9 (tree depth 26, CI run 47983893008):
+
+| proof | the proof itself | forged transactions |
+|---|---|---:|
+| `spec/t1`, 52,226 bytes | accepted, transaction gas 2,272,383 | 1,000, all reverted, 0 accepted |
+| `spec/t1-user`, 52,401 bytes | accepted, transaction gas 2,277,523 | 1,000, all reverted, 0 accepted |
+

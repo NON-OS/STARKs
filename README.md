@@ -76,7 +76,7 @@ container, AVX-512), five runs each.
 | | single-bit forgeries | family forgeries (7 families) |
 |---|---:|---:|
 | pin 04dacbb, depth 32 proof (55,594 B) | 444,752, 0 accepted | 75,097, 0 accepted |
-| depth 26 proof (52,226 B), CI run 47907662660 at 2e06579 | 417,808, 0 accepted | 71,729, 0 accepted |
+| pin 53a85e9, depth 26 proof (52,226 B), CI run 47983893008 | 417,808, 0 accepted | 71,729, 0 accepted |
 
 At pin 04dacbb, `redteam chain` also sent 200 forged proofs to the verifier on a local anvil chain,
 and every one reverted. Since 696c81f CI runs it on every push, through the entry and the Yul
