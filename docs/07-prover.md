@@ -3,6 +3,9 @@
 `stark8::stark::prove_with` over any admitted AIR. Measured on a 4-core 2.1 GHz Xeon with AVX-512
 (eight threads oversubscribe it); `python3 evm/measure_t1.py target/release/emit_t1_transfer`
 reproduces section 7.1, `target/release/t1_grind_times spec/t1/shape.txt 100` section 7.2.
+The times and memory of sections 7.1 to 7.3 were measured on the depth 32 set of pin 04dacbb; the
+depth 26 times wait for a measurement on the same machine. The proof bytes of 7.3 are of the
+depth 26 code (they do not depend on the machine).
 
 ## 7.1 The pinned transfer
 
@@ -41,11 +44,11 @@ statement with grinds aside (`t1_row 7 <queries> 0 0 0 6 k25 compact transfer`),
 
 | query grind | queries | summed bits | proof bytes | p99, 1 thread | p99, 4 threads |
 |---:|---:|---:|---:|---:|---:|
-| 16 | 25 | 103.22 | 59,138 | 3.45 s | 1.33 s |
-| 18 | 24 | 101.73 | 56,491 | 3.53 s | 1.20 s |
-| **20** | **23** | **100.24** | **54,819** | **3.22 s** | **1.25 s** |
-| 22 | 23 | 102.24 | 54,819 | 4.21 s | 1.76 s |
-| 24 | 22 | 100.75 | 53,072 | 6.99 s | 2.44 s |
+| 16 | 25 | 103.22 | 55,920 | 3.45 s | 1.33 s |
+| 18 | 24 | 101.73 | 53,365 | 3.53 s | 1.20 s |
+| **20** | **23** | **100.24** | **53,026** | **3.22 s** | **1.25 s** |
+| 22 | 23 | 102.24 | 53,026 | 4.21 s | 1.76 s |
+| 24 | 22 | 100.75 | 50,204 | 6.99 s | 2.44 s |
 
 A grind is Keccak, 52.8 ns a call here with AVX-512 and 179.6 ns with AVX2 alone, so without
 AVX-512 a 24-bit grind costs about 3.4 times as much and its 99th percentile on one core passes
