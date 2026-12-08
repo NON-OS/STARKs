@@ -1,9 +1,9 @@
 # 10. Claims, each against its evidence
 
-Five claims made of this work in public, each with a verdict, the public file and line that
-carries it, and the command that checks it. Files of NON-OS/STARKs are cited at `2448b03`, files
-of NON-OS/shielded-pool at `509b190`; neither later commit moves the cited lines. Nothing here is
-deployed on a public chain (claim 5).
+Six claims made of this work in public, each with a verdict, the public file and line that carries
+it, and the command that checks it. Files of NON-OS/STARKs are cited at `2448b03`, files of
+NON-OS/shielded-pool at `509b190`, unless a line names `68d5dda`, the T1 set at 2q + 7 random
+rows; no later commit moves the cited lines. Nothing here is deployed on a public chain (claim 5).
 
 | claim | verdict |
 |---|---|
@@ -12,6 +12,7 @@ deployed on a public chain (claim 5).
 | 3. No operator in the pool | holds, with one fixed fee receiver (10.3) |
 | 4. No relayer needed | holds, with what a submitter shows (10.4) |
 | 5. What exists today | as listed in 10.5 |
+| 6. A T1 proof is zero knowledge | holds at 2q + 7 random rows, with the entropy of 10.6 |
 
 ## 10.1 No trusted setup
 
@@ -40,12 +41,12 @@ bound applies rests on the four items above. The capacity conjecture is not used
 ## 10.2 One transaction verifies the STARK itself
 
 Holds. The pool forwards the proof bytes to the T1 entry, which calls the Yul verifier of the
-STARK (`evm/vyper/t1_entry.vy:86-100`): the FRI queries, the Merkle paths and the constraint
-check run on chain, in the transaction that carries the proof. No SNARK, no recursion, no
-aggregation, no second proof. On a fresh anvil chain (Foundry 1.10.1, Osaka, the rules of
-Ethereum mainnet) one verify through the entry is one transaction of 2,272,383 gas
-(`docs/06-gas.md:3-8`), under the Osaka cap of 16,777,216 gas a transaction (EIP-7825). CI sends
-it, then 1,000 forged transactions, every push (`.github/workflows/ci.yml:416-417`).
+STARK (`evm/vyper/t1_entry.vy:86-100`): the FRI queries, the Merkle paths and the constraint check
+run on chain, in the transaction that carries the proof. No SNARK, no recursion, no aggregation,
+no second proof. On a fresh anvil chain (Foundry 1.10.1, Osaka, the rules of Ethereum mainnet) one
+verify through the entry is one transaction of 2,256,628 gas (`docs/06-gas.md:3-8` at `68d5dda`),
+under the Osaka cap of 16,777,216 gas a transaction (EIP-7825). CI sends it, then 1,000 forged
+transactions, every push (`.github/workflows/ci.yml:416-417`).
 
     python3 evm/redteam_chain.py --forged 1000
 
@@ -118,13 +119,13 @@ by its relay.
 |---|---|---|---|
 | public repositories | NON-OS/STARKs, NON-OS/shielded-pool | | |
 | proven soundness of T1 | 100.24 summed bits | `docs/03-soundness.md:33`, `lean/Shield/T1.lean:96` | `(cd lean && lake build)` |
-| every single-bit flip of the pinned proof, native | 417,808, 0 accepted | `.github/workflows/ci.yml:351` | `target/release/redteam bitflip spec/t1/proof.bin spec/t1/words.json` |
-| the same through the wasm verifier | 417,808, 0 accepted | `nox_verify_wasm/README.md` (the module against the native verifier) | `node nox_verify_wasm/js/flips.mjs ...` |
-| the same through the pool verifier on revm | 417,808, 0 accepted | | |
+| every single-bit flip of the pinned proof, native | 413,008, 0 accepted | `.github/workflows/ci.yml:351` | `target/release/redteam bitflip spec/t1/proof.bin spec/t1/words.json` |
+| the same through the wasm verifier | 413,008, 0 accepted | `nox_verify_wasm/README.md` at `68d5dda` (the module against the native verifier) | `node nox_verify_wasm/js/flips.mjs ...` |
+| the same through the pool verifier on revm | 417,808, 0 accepted, at the previous pin (2q + 2) | | |
 | wasm against native, fuzz corpus | 385 cases, the same verdict on each | `nox_verify_wasm/README.md` | `python3 ci/corpus_cases.py DIR` |
-| forged transactions on a chain | 1,000 a proof, 0 accepted | `docs/06-gas.md:170-171` | `python3 evm/redteam_chain.py --forged 1000` |
+| forged transactions on a chain | 1,000 a proof, 0 accepted, at the previous pin; at 2q + 7 the CI run of the push | `docs/06-gas.md:162-171` at `68d5dda` | `python3 evm/redteam_chain.py --forged 1000` |
 | fuzz, one hour a target | `npw1` 5,471,714 runs, `nsk1` 425,067, `decode_t1` 697,101; then `npw1` 2,535,372, `nsk1` 292,260; 0 crashes | commits `5ce8878`, `c154995` | `cargo +nightly fuzz run decode_t1 -- -max_total_time=3600` |
-| one verify on mainnet rules | 2,272,383 gas, one transaction | `docs/06-gas.md:3-8` | `python3 evm/redteam_chain.py --forged 1000` |
+| one verify on mainnet rules | 2,256,628 gas, one transaction | `docs/06-gas.md:3-8` at `68d5dda` | `python3 evm/redteam_chain.py --forged 1000` |
 | deployed on a public chain | nothing | NON-OS/shielded-pool `docs/deployment.md:3-4` | |
 
 The pool verifier on revm: pyrevm 0.3.7 over the Yul verifier behind the entry at
@@ -132,3 +133,19 @@ NON-OS/shielded-pool `8363378`, every flip of `spec/t1/proof.bin`, the pinned pr
 first; the run is not in CI. The whole transfer and withdrawal on mainnet rules are in
 NON-OS/shielded-pool `docs/gas.md`. Nothing is deployed: every script of both repositories runs
 against a local node, and none signs or sends to a public network.
+
+## 10.6 A T1 proof is zero knowledge
+
+Holds for proofs at the T1 set: the transfer the pool verifies, and what the wallet prover
+(`nox_prove_wasm`) and the shield device API (`shield_kit`) emit. Over F_p a trace column shows
+2q + 6 values (the q queries, the q rows after them through the composition, and z and gz in
+F_p^3); T1 makes the last 2q + 7 rows of every column uniform, and by Lemma U those values are
+then uniform whatever the witness (`docs/04-zero-knowledge.md:9-28` at `68d5dda`). The composition
+and FRI carry their own masks (section 4.1), the leaves their salts (section 4.2). It rests on the
+entropy the caller gives the prover (section 4.4). Before `68d5dda` the set took 2q + 2 rows, four
+values a column short (NKA-2026-168); the proofs pinned then carry the public example witness and
+a test witness; no user proof was made. Format 8 keeps 2q + 2 and is not zero knowledge: it
+carries public statements only.
+
+    cargo test --release -p stark8 --test zk_rank
+    cargo test --release -p t1lab --test zk_leak
