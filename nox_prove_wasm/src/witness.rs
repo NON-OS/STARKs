@@ -34,12 +34,33 @@ pub fn prove_npw(npw: &[u8], entropy: &[u8]) -> Result<Vec<u8>, u32> {
     out
 }
 
+/// Whether the `len` bytes at `ptr` lie inside this module memory. Memory
+/// only grows, so a range inside it at entry stays inside it for the call.
+fn inside(ptr: *const u8, len: usize) -> bool {
+    #[cfg(target_arch = "wasm32")]
+    let end = core::arch::wasm32::memory_size(0).saturating_mul(65536);
+    #[cfg(not(target_arch = "wasm32"))]
+    let end = usize::MAX;
+    (ptr as usize).checked_add(len).is_some_and(|e| e <= end)
+}
+
+/// Zeroes `b` with volatile writes, so the stores are kept.
+fn zero(b: &mut [u8]) {
+    for x in b.iter_mut() {
+        // SAFETY: `x` is a valid, exclusive byte of the caller buffer; a
+        // volatile write keeps the store from being dropped.
+        unsafe { core::ptr::write_volatile(x, 0) };
+    }
+}
+
 /// Proves the NPW1 transfer at `npw` (`npw_len` bytes) with the ZK salts
 /// drawn from the `entropy_len` bytes at `entropy` (16 to 64). They must come
 /// from `crypto.getRandomValues`, fresh for each proof: the proof hides the
 /// witness only if they are secret and never reused. Returns the proof length, its
 /// bytes written to `out` if it fits in `cap`; or minus the refusal code.
-/// The `npw_len` bytes at `npw` are zeroed in every case.
+/// The `npw_len` bytes at `npw` are zeroed in every case where they lie in
+/// memory; a range past memory, for any argument, is refused before
+/// anything is proved, and `npw` past memory is left alone.
 ///
 /// # Safety
 /// `npw` points to `npw_len` writable bytes, `entropy` to `entropy_len`
@@ -53,23 +74,22 @@ pub unsafe extern "C" fn np_prove_witness(
     out: *mut u8,
     cap: usize,
 ) -> i32 {
-    if npw.is_null() || entropy.is_null() || !(16..=64).contains(&entropy_len) {
+    if npw.is_null() || !inside(npw, npw_len) {
         return -1;
     }
-    // SAFETY: the caller contract gives `npw_len` bytes at `npw`, and
-    // `entropy_len` readable bytes at `entropy`.
-    let (input, seed) = unsafe {
-        (
-            core::slice::from_raw_parts_mut(npw, npw_len),
-            core::slice::from_raw_parts(entropy, entropy_len),
-        )
-    };
-    let got = prove_npw(input, seed);
-    for b in input.iter_mut() {
-        // SAFETY: `b` is a valid, exclusive byte of the caller buffer; a
-        // volatile write keeps the store from being dropped.
-        unsafe { core::ptr::write_volatile(b, 0) };
+    // SAFETY: `npw_len` bytes at `npw` lie in memory (checked above), and
+    // the caller contract gives them to this call alone.
+    let input = unsafe { core::slice::from_raw_parts_mut(npw, npw_len) };
+    let seed_ok =
+        !entropy.is_null() && (16..=64).contains(&entropy_len) && inside(entropy, entropy_len);
+    if !seed_ok || (!out.is_null() && !inside(out, cap)) {
+        zero(input);
+        return -1;
     }
+    // SAFETY: `entropy_len` bytes at `entropy` lie in memory (checked above).
+    let seed = unsafe { core::slice::from_raw_parts(entropy, entropy_len) };
+    let got = prove_npw(input, seed);
+    zero(input);
     match got {
         Ok(p) => {
             if !out.is_null() && p.len() <= cap {

@@ -82,6 +82,48 @@ def run(engine, module, npw, entropy=b"\x11" * 32, cap=1 << 17, out=True, abi=No
     return (r, zero), mem.size(store)
 
 
+TOP = 2**32
+
+
+def abi(engine, module, b, npw_p=None, npw_len=None, ent_p=None, ent_len=32, out_p=None,
+        cap=1 << 17):
+    """np_prove_witness with one pointer or length moved: its answer, whether
+    out kept its sentinel, and whether the npw buffer (in memory) is zero."""
+    store = wasmtime.Store(engine)
+    store.set_limits(memory_size=CAP)
+    ex = wasmtime.Instance(store, module, []).exports(store)
+    mem = ex["memory"]
+    p = ex["np_alloc"](store, len(b))
+    mem.write(store, b, p)
+    e = ex["np_alloc"](store, 64)
+    mem.write(store, b"\x11" * 64, e)
+    o = ex["np_alloc"](store, 1 << 17)
+    mem.write(store, b"\xaa" * (1 << 17), o)
+    args = (p if npw_p is None else npw_p, len(b) if npw_len is None else npw_len,
+            e if ent_p is None else ent_p, ent_len, o if out_p is None else out_p, cap)
+    try:
+        r = ex["np_prove_witness"](store, *args)
+    except wasmtime.Trap:
+        return "trap", False, False
+    kept = bytes(mem.read(store, o, o + (1 << 17))) == b"\xaa" * (1 << 17)
+    zero = bytes(mem.read(store, p, p + len(b))) == bytes(len(b))
+    return r, kept, zero
+
+
+# Ranges past memory or past 2^32, for each pointer: a code back, no
+# trap, out untouched, and npw zeroed when it lies in memory (False: npw
+# itself is the range out of memory, and is left alone).
+ABI = [("npw ptr + len passes 2^32", dict(npw_p=TOP - 16), False),
+       ("npw len 2^32 - 1", dict(npw_len=TOP - 1), False),
+       ("npw past memory", dict(npw_p=TOP - 4096, npw_len=16), False),
+       ("entropy ptr + len passes 2^32", dict(ent_p=TOP - 8, ent_len=16), True),
+       ("entropy past memory", dict(ent_p=TOP - 4096), True),
+       ("out ptr + cap passes 2^32", dict(out_p=TOP - 64, cap=TOP - 1), True),
+       ("out past memory", dict(out_p=TOP - 4096), True),
+       ("entropy 15 bytes", dict(ent_len=15), True),
+       ("entropy 65 bytes", dict(ent_len=65), True)]
+
+
 def native(parse_bin, npw, d):
     path = os.path.join(d, "case.npw")
     with open(path, "wb") as f:
@@ -150,8 +192,20 @@ def main():
             if not ok:
                 bad += 1
                 print(f"FAIL {name}: wasm {r}, native {nat}")
+        for name, kw, npw_in in ABI:
+            r, kept, zero = abi(engine, module, b, **kw)
+            ok = r != "trap" and r < 0 and kept and (zero or not npw_in)
+            peak[name] = 0
+            if not ok:
+                bad += 1
+                print(f"FAIL {name}: {r}, out kept {kept}, npw zeroed {zero}")
         n = len(peak)
         top = max(v for k, v in peak.items() if k != "honest")
+        # The honest proof with a cap one short: its length back, nothing written.
+        r, kept, zero = abi(engine, module, b, cap=1)
+        if not (isinstance(r, int) and r > 1 and kept and zero):
+            bad += 1
+            print(f"FAIL cap one short: {r}, out kept {kept}, npw zeroed {zero}")
         print(f"{n} cases, {bad} failing; pages at most {top} on refusals, {peak.get('honest')} on the honest proof")
     return 1 if bad else 0
 
