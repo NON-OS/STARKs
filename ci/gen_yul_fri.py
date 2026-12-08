@@ -64,18 +64,21 @@ def fft(slots, w, fresh, lines, bound):
     return out
 
 
-def mul3(x, y, out):
-    """Yul for out := x y in F_p[X]/(X^3 - 2), each product below 2^134."""
+def mul3(x, y, out, reduce=True):
+    """Yul for out := x y in F_p[X]/(X^3 - 2), reduced mod p or, with
+    reduce False, left as the sum of the products."""
     (a0, a1, a2), (b0, b1, b2) = x, y
-    return (f"{out[0]} := mod(add(mul({a0}, {b0}), shl(1, add(mul({a1}, {b2}), mul({a2}, {b1})))), {PX}) "
-            f"{out[1]} := mod(add(add(mul({a0}, {b1}), mul({a1}, {b0})), shl(1, mul({a2}, {b2}))), {PX}) "
-            f"{out[2]} := mod(add(add(mul({a0}, {b2}), mul({a1}, {b1})), mul({a2}, {b0})), {PX})")
+    r = (lambda v: f"mod({v}, {PX})") if reduce else (lambda v: v)
+    return (f"{out[0]} := {r(f'add(mul({a0}, {b0}), shl(1, add(mul({a1}, {b2}), mul({a2}, {b1}))))')} "
+            f"{out[1]} := {r(f'add(add(mul({a0}, {b1}), mul({a1}, {b0})), shl(1, mul({a2}, {b2})))')} "
+            f"{out[2]} := {r(f'add(add(mul({a0}, {b2}), mul({a1}, {b1})), mul({a2}, {b0}))')}")
 
 
 def fold():
     """Yul folding the leaf at o (value k, coordinate c at 16 + 8 (3k + c))
-    with r into e. The inverse DFT's outputs stay below 8p and the Horner's
-    running value below 9p, so every product is below 2^134."""
+    with r into e. The inverse DFT's outputs stay below 8p; the Horner's
+    running value is reduced only where its next products would reach
+    2^256."""
     n, bound = [24], {}
 
     def fresh():
@@ -86,10 +89,22 @@ def fold():
         g.append(fft([("in", 16 + 8 * (3 * k + c)) for k in range(8)], vyq_fold.ZETA_INV, fresh, lines, bound))
     assert max(bound.values()) * P < 1 << 67
     lines.append(" ".join(f"e{c} := {m(g[c][7])}" for c in range(3)))
+    # The running value below 2^bits. A step multiplies it by r (below p)
+    # in a sum of five products, below 2^(bits + 64 + 2.33), then adds a slot
+    # below 8p: below 2^(bits + 67). Reduced, a step leaves below p + 8p, so
+    # below 2^68. A step is reduced only when the products of the next step would
+    # not stay below 2^256; the sum of the last step goes to mulmod as it stands.
+    bits, top = (max(bound.values()) * P).bit_length(), 256 - 64 - 3
+    assert bits >= 64 and 9 * P < 1 << 68
     for j in reversed(range(7)):
+        out = bits + 64 + 3
+        reduce = j > 0 and out > top
+        bits = 68 if reduce else out
+        assert bits <= top or j == 0
         lines.append("{ let t0 := 0 let t1 := 0 let t2 := 0 "
-                     + mul3(("e0", "e1", "e2"), ("r0", "r1", "r2"), ("t0", "t1", "t2")) + " "
+                     + mul3(("e0", "e1", "e2"), ("r0", "r1", "r2"), ("t0", "t1", "t2"), reduce) + " "
                      + " ".join(f"e{c} := add(t{c}, {m(g[c][j])})" for c in range(3)) + " }")
+    assert bits < 256
     lines.append(" ".join(f"e{c} := mulmod(e{c}, {vyq_fold.INV8}, {PX})" for c in range(3)))
     return lines, n[0]
 
