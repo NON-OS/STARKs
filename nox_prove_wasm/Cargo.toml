@@ -14,3 +14,8 @@ crate-type = ["cdylib", "rlib"]
 air8 = { path = "../air8" }
 stark8 = { path = "../stark8" }
 
+
+[features]
+# The threaded build (src/pool.rs): stark8::par maps go to the Web Workers
+# of the page, which share this module memory. Built by js/build-threads.sh.
+threads = ["stark8/parallel"]

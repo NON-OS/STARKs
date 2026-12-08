@@ -9,7 +9,17 @@
 //! `t1lab/src/bin/emit_t1_transfer.rs` does natively, so its bytes must equal
 //! `spec/t1/proof.bin`.
 
+// The wait and notify instructions of wasm atomics are a nightly library
+// feature; only the threaded build, which needs nightly for build-std, uses them.
+#![cfg_attr(
+    all(feature = "threads", target_arch = "wasm32"),
+    feature(stdarch_wasm_atomic_wait)
+)]
+
 extern crate alloc;
+
+#[cfg(all(feature = "threads", target_arch = "wasm32"))]
+pub mod pool;
 
 use air8::shield::{air::TransferAir, fixture::example, trace::trace};
 use alloc::vec::Vec;

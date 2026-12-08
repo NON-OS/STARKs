@@ -107,6 +107,25 @@ jobs:
       - run: cargo build --profile wallet -p nox_prove_wasm --target wasm32-unknown-unknown
       - run: node nox_prove_wasm/js/check.mjs target/wasm32-unknown-unknown/wallet/nox_prove_wasm.wasm
 
+  prover_threads:
+    name: T1 prover in wasm, threaded build
+    needs: hygiene
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: nightly-2026-01-16
+          components: rust-src
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      # Natively the threads feature is stark8 on std threads: the proof
+      # must still be spec/t1/proof.bin byte for byte.
+      - run: cargo test --release -p nox_prove_wasm --features threads
+      # The module the Web Workers share: std rebuilt with wasm atomics.
+      - run: bash nox_prove_wasm/js/build-threads.sh
+
   client:
     name: client (Zig)
     needs: hygiene

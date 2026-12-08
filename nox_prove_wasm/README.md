@@ -21,3 +21,19 @@ proof must equal `spec/t1/proof.bin` byte for byte:
 
 `bench.mjs` runs the module in Chromium (the playwright package) and prints the
 time of each prove; nothing leaves the machine. This build runs on one thread.
+
+## Threaded
+
+With the `threads` feature, `src/pool.rs` gives `stark8::par` a pool of Web
+Workers that share the module memory: one worker proves and calls
+`np_set_pool(threads)`; each other worker calls `np_worker` and takes job
+indices. The proof does not depend on the thread count.
+
+    bash nox_prove_wasm/js/build-threads.sh
+    node nox_prove_wasm/js/bench-threads.mjs target/wasm32-unknown-unknown/wallet/nox_prove_wasm.wasm 5 1 2 4
+
+The build needs nightly-2026-01-16 with `rust-src`: it rebuilds std
+(`-Zbuild-std`) with wasm atomics; the page needs cross-origin isolation (COOP `same-origin`, COEP
+`require-corp`), which `bench-threads.mjs` serves from 127.0.0.1. Each helper
+worker gets its own stack (1 MiB) and thread-local block, allocated by the
+prover worker before the helper first runs (`js/worker.js`).
