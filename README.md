@@ -108,6 +108,7 @@ verifier, on the pinned proof and on a user transfer (`spec/t1-user`): at 53a85e
 7. [Prover](docs/07-prover.md): time, memory, parallelism, the grinds
 8. [Reproducibility](docs/08-reproducibility.md): pins, commands, CI
 9. [Timing on secret values](docs/09-constant-time.md): the secret paths in Rust and wasm, what holds and what does not
+10. [Claims](docs/10-claims.md): each public claim, its verdict, its file and line, its command
 
 ## Repository
 
