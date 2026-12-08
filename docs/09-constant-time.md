@@ -97,6 +97,14 @@ unless the profiles are the same: on this container 3,900,584 instructions for e
 `trace::level` put back to its branch on the position bit, the profiles differ. This covers the
 x86-64 build; the wasm build of the fill is held only by the static check of its parts.
 
+The device API is checked the same way: `ops_paths` runs ops 1 (check), 2 (words) and 3
+(nullifiers) of `shield_kit::handle` over NPW1 transfers of the shape of the user transfer that
+pass the checks, with the key, blindings, seeds, values, positions (so paths) and output tags and
+values from a seed. Each input is written by one process and read by another, so the heap is laid
+out alike when `handle` runs (in one process, glibc malloc branched on the layout the setup of
+each seed left). Six seeds run the same 13,886,955 instructions with the same jump counts; with
+the walk put back to its branch on the position bit, they differ.
+
     cd ct_probe && cargo build --release && cargo build --release --target wasm32-unknown-unknown
     python3 ci/ct_check.py ct_probe/target/release/libct_probe.so \
         ct_probe/target/wasm32-unknown-unknown/release/ct_probe.wasm

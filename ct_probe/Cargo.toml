@@ -13,9 +13,14 @@ crate-type = ["cdylib", "rlib"]
 name = "trace_paths"
 path = "src/bin/trace_paths.rs"
 
+[[bin]]
+name = "ops_paths"
+path = "src/bin/ops_paths.rs"
+
 [dependencies]
 stark8 = { path = "../stark8" }
 air8 = { path = "../air8" }
+shield_kit = { path = "../shield_kit" }
 
 # As the wallet builds the prover: one unit, whole-program optimisation,
 # with symbols so callgrind names the functions.

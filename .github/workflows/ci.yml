@@ -280,6 +280,8 @@ jobs:
       # different secrets under callgrind: the same instructions and the same
       # jumps taken, or the job fails.
       - run: python3 ci/ct_trace.py ct_probe/target/release/trace_paths --seeds 4
+      # Ops 1, 2 and 3 of the device API on six NPW1 transfers of one shape.
+      - run: python3 ci/ct_trace.py ct_probe/target/release/ops_paths --seeds 6 --collect ops_paths::measure --gen
 
   fuzz8:
     name: fuzz the decoders, NPW1 and the device API
