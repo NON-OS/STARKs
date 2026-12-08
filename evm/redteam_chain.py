@@ -110,7 +110,7 @@ def main():
 
         rng = random.Random(2026)
         forged = []
-        for _ in range(args.forged):
+        while len(forged) < args.forged:
             b = bytearray(proof)
             kind = rng.randrange(4)
             if kind == 0:
@@ -121,12 +121,17 @@ def main():
                 forged.append(("truncated", bytes(b[:rng.randrange(len(b))])))
             elif kind == 2:
                 i = rng.randrange(len(b))
-                b[i] = rng.randrange(256)
+                b[i] ^= rng.randrange(1, 256)
                 forged.append(("byte replaced", bytes(b)))
             else:
                 i, j = sorted(rng.sample(range(len(b) - 8), 2))
                 b[i:i + 8], b[j:j + 8] = b[j:j + 8], b[i:i + 8]
                 forged.append(("words swapped", bytes(b)))
+            # A forgery is never the valid proof itself: a swap of two equal
+            # words leaves it whole, and is drawn again.
+            if forged[-1][1] == proof:
+                forged.pop()
+        assert all(p != proof for _, p in forged)
         reverted, accepted, start = 0, 0, time.time()
         for n, (kind, p) in enumerate(forged, 1):
             r = send(sender, call(p), entry)
