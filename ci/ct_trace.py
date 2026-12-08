@@ -45,11 +45,14 @@ def by_address(path):
         return last[i] + int(tok) if tok[0] in "+-" else int(tok, 16) if tok.startswith("0x") else int(tok)
     for line in open(path):
         line = line.rstrip("\n")
-        m = re.match(r"ob=\((\d+)\)(?: (.*))?", line)
+        # An object is named where it first shows, as the object of a
+        # function (ob=) or of a callee (cob=); later records give its number.
+        m = re.match(r"(c?ob)=\((\d+)\)(?: (.*))?", line)
         if m:
-            if m.group(2):
-                objs[m.group(1)] = m.group(2)
-            ob = objs.get(m.group(1), "")
+            if m.group(3):
+                objs[m.group(2)] = m.group(3)
+            if m.group(1) == "ob":
+                ob = objs.get(m.group(2), "")
             continue
         m = re.match(r"(c?fn)=\((\d+)\)(?: (.*))?", line)
         if m:
@@ -88,6 +91,32 @@ def by_address(path):
     return counts
 
 
+# glibc named first as the object of a callee, then entered by its number:
+# only the call from main may count.
+NAMED_LATER = """positions: instr line
+events: Ir
+ob=(1) /bin/x
+fn=(1) main
+cob=(2) /usr/lib/x86_64-linux-gnu/libc.so.6
+cfn=(2) __libc_malloc2
+calls=1 0x10 0
+0x20 0 5
+ob=(2)
+fn=(2)
+0x10 0 7
+jcnd=1/2 0x14 0
+0x12 0
+"""
+
+
+def self_test(d):
+    """True when glibc is set aside wherever callgrind first names it."""
+    path = os.path.join(d, "named_later")
+    with open(path, "w") as f:
+        f.write(NAMED_LATER)
+    return by_address(path) == {("main", "call", 0x20, "__libc_malloc2"): 1}
+
+
 HEADER = re.compile(r"^(pid|cmd|creator|desc|version|part|positions|events):")
 
 
@@ -124,6 +153,9 @@ def main():
                          "follow the heap the public setup leaves (calls into it still count)")
     a = ap.parse_args()
     with tempfile.TemporaryDirectory() as d:
+        if a.set_aside_heap and not self_test(d):
+            print("glibc named on a callee line is not set aside")
+            return 2
         runs = [profile(a.binary, s, d, a.collect, a.gen, a.gen_with, a.set_aside_heap)
                 for s in range(1, a.seeds + 1)]
     first_total, first = runs[0]
