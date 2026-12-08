@@ -20,6 +20,7 @@ const T1: Params = Params {
     deep_grind: 20,
     final_log: 6,
     log_arity: 1,
+    zk_margin: 7,
 };
 
 fn pin() -> &'static (TransferAir, Vec<u8>) {

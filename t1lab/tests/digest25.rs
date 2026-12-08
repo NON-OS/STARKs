@@ -16,6 +16,7 @@ const P: Params = Params {
     deep_grind: 4,
     final_log: 3,
     log_arity: 1,
+    zk_margin: 2,
 };
 
 #[test]

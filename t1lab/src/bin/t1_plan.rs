@@ -27,6 +27,7 @@ fn main() {
             deep_grind: n(3),
             final_log: n(4),
             log_arity: 1,
+            zk_margin: 7,
         };
         let calc = if transfer {
             t1lab::calc_of(&t1lab::fixture::transfer().0, &p)

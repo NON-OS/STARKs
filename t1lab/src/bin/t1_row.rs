@@ -55,6 +55,7 @@ fn main() {
         deep_grind: n(4),
         final_log: n(5),
         log_arity: 1,
+        zk_margin: 7,
     };
     let compact = a[7] == "compact";
     let (bytes, ps, vs, calc) = if circuit == "transfer" {

@@ -81,7 +81,7 @@ pub struct Prepared {
 pub fn prepare(npw: &[u8]) -> Prepared {
     let t = parse(npw).expect("NPW1");
     let air = TransferAir::new(&t.w.words()).expect("the public words");
-    let d = Domains::new(air.log_rows(), air.max_degree(), T1.log_blowup, T1.queries).expect("T1");
+    let d = Domains::new(air.log_rows(), air.max_degree(), T1.log_blowup, T1.queries, T1.zk_margin).expect("T1");
     Prepared {
         air,
         d,
