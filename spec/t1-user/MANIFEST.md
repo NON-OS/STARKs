@@ -5,7 +5,7 @@ The user transfer of `air8::shield::user` (its own key, notes, tree and insert; 
 | file | bytes | keccak256 |
 |---|---|---|
 | witness.npw | 3072 | `b18b7921ea7eaadf2b41e7196707f486db7dd83a8bb4a974abee89c2bd4142fd` |
-| proof.bin | 52401 | `1f3ef0cfb4158e29156fd130a384ff34504ed3e8a030ab76115987b01fd11163` |
+| proof.bin | 52551 | `4fdfce294d9033b4d1c1eb203ea06e68bb584ca52251eaf85fc8b5a6b5584900` |
 | invalid/2-wrong-path.npw | 3072 | `eedba48a8ede818876f6d7ff85b8f09389158a0ad407ba82d7705b934c5d8b91` |
 | invalid/2-wrong-key.npw | 3072 | `da902e62d6139718426a45d98f73fedfd1d830bffabac22204af7bcc3db6dc0c` |
 | invalid/4-wrong-insert-root.npw | 3072 | `a62cd97b0fd08eacf15cbbedb65def8d7bdec3700e7f3d08900bf58980a1a30d` |

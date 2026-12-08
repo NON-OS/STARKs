@@ -25,7 +25,7 @@ def shape():
 
 
 # The set, as spec/t1/shape.txt records it, with 25-byte digests.
-T1 = {k: shape()[k] for k in ("log_blowup", "queries", "query_grind", "commit_grind", "deep_grind", "final_log", "log_arity")} | {"digest_bytes": 25}
+T1 = {k: shape()[k] for k in ("log_blowup", "queries", "query_grind", "commit_grind", "deep_grind", "final_log", "log_arity", "zk_margin")} | {"digest_bytes": 25}
 
 
 def check(proof, words, rec=lambda name, v: None):

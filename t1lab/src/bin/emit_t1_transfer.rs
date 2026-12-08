@@ -33,7 +33,7 @@ fn main() {
     // generators and the reference read the set from here alone.
     let shape = format!(
         "width {}\nchunks {}\nqueries {}\nlog_l {}\nfolds {}\nlast {}\nlog_arity {}\n\
-         log_blowup {}\nquery_grind {}\ncommit_grind {}\ndeep_grind {}\nfinal_log {}\n\
+         log_blowup {}\nzk_margin {}\nquery_grind {}\ncommit_grind {}\ndeep_grind {}\nfinal_log {}\n\
          words {}\nsets {}\nrules {}\nfee_at {}\nasset_at {}\ndepth {}\n",
         s.width,
         s.chunks,
@@ -43,6 +43,7 @@ fn main() {
         s.last,
         s.log_arity,
         T1.log_blowup,
+        T1.zk_margin,
         T1.query_grind,
         T1.commit_grind,
         T1.deep_grind,

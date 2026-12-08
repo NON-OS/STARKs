@@ -40,7 +40,7 @@ For each op of `shield_kit` and each status it gives, one request (`.req`) and t
 | op3-s7-position-0 | 3084 | 12 | `3fee212ff25fae8ca0fc9843bec9a3f234986f2f73026e1a4a80c7015f216c82` |
 | op3-s8-position-1 | 3084 | 12 | `b99075335544f002909f0bf9043129bc3f5d5ed4d920e3b8cb522dd608a4b72d` |
 | op3-s9-unbalanced | 3084 | 12 | `b07916c7e38c4efb2f1b8c681951a045ddf38c256e55e2bc045ac0f131ea876e` |
-| op4-s0-prove | 3116 | 52188 | `9e4935f91416bdb33f84b9090979b08a45ddeacf5e50648063690cf5aa9faa04` |
+| op4-s0-prove | 3116 | 51463 | `aaff52c5abe564bcedb8b78fbb6ce064d0bd6f6342cde68e96f4845672cd22fb` |
 | op4-s1-truncated | 144 | 12 | `fd9be50576768b2ea819f366e67817865bdfdbfac5f359bdc908060dfd5dc570` |
 | op4-s11-amount-past-limit | 3116 | 12 | `12cc81807c9a631fc5a135c9c9582cc6ba142fc686cc61b84019aa0750697710` |
 | op4-s2-path-0 | 3116 | 12 | `297f5614e5931321576639c026369927be981fa040f0944aea36763c56acb8ef` |
@@ -52,7 +52,7 @@ For each op of `shield_kit` and each status it gives, one request (`.req`) and t
 | op4-s7-position-0 | 3116 | 12 | `3fee212ff25fae8ca0fc9843bec9a3f234986f2f73026e1a4a80c7015f216c82` |
 | op4-s8-position-1 | 3116 | 12 | `b99075335544f002909f0bf9043129bc3f5d5ed4d920e3b8cb522dd608a4b72d` |
 | op4-s9-unbalanced | 3116 | 12 | `b07916c7e38c4efb2f1b8c681951a045ddf38c256e55e2bc045ac0f131ea876e` |
-| op5-s0-verify | 52828 | 12 | `5b01d55a663d6885c45ed47c40ee13291780c184a4504144938347713ec8b68a` |
-| op5-s1-flipped | 52828 | 12 | `fd9be50576768b2ea819f366e67817865bdfdbfac5f359bdc908060dfd5dc570` |
+| op5-s0-verify | 52103 | 12 | `5b01d55a663d6885c45ed47c40ee13291780c184a4504144938347713ec8b68a` |
+| op5-s1-flipped | 52103 | 12 | `fd9be50576768b2ea819f366e67817865bdfdbfac5f359bdc908060dfd5dc570` |
 | op5-s64-short-words | 112 | 12 | `3699d58334390bb39f8c63852ee2bce8f31291116ea7cd40d1e80bb9667d8e75` |
 | op9-s64-unknown-op | 3084 | 12 | `3699d58334390bb39f8c63852ee2bce8f31291116ea7cd40d1e80bb9667d8e75` |

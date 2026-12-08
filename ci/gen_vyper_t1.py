@@ -28,6 +28,12 @@ SET = {k: int(v) for k, v in (ln.split() for ln in open(os.path.join(ROOT, "spec
 DIG = 25
 
 
+def shape_margin():
+    """The random-row margin of the set, which its identity names."""
+    path = os.path.join(ROOT, "spec", "t1", "shape.txt")
+    return int(dict(ln.split() for ln in open(path)).get("zk_margin", 2))
+
+
 def shape():
     """The counts the encoding depends on; the set's own values are SET."""
     path = os.path.join(ROOT, "spec", "t1", "shape.txt")
@@ -38,7 +44,8 @@ def text():
     s = shape()
     air = TransferAir([0] * s["words"])
     t = Transcript(b"NONOS-STARK8")
-    t.absorb(b"".join(SET[k].to_bytes(4, "big") for k in KEYS))
+    margin = shape_margin()  # named only when it is not 2, the margin of format 8
+    t.absorb(b"".join(SET[k].to_bytes(4, "big") for k in KEYS) + (margin.to_bytes(4, "big") if margin != 2 else b""))
     t.absorb(b"".join(be64(v) for v in (air.width, air.log_rows, air.max_degree, air.constraints)))
     per = keccak256(b"".join(be64(len(c)) + b"".join(be64(v) for v in c) for c in air.periodic()))
     sets, rc = row_sets(air), row_constraints(air)

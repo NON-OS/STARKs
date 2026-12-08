@@ -15,6 +15,8 @@ WORDS, SETS, ASSET_AT = _C["WORDS"], _C["SETS"], _C["ASSET_AT"]
 AT_LAST = _C["AT_LAST"]
 # The trace: 2^LOG_N rows.
 LOG_N = _C["LOG_N"]
+# Random rows at the end of the trace: 2 queries + the margin.
+ZK = 2 * Q + _C["ZK_MARGIN"]
 TREES = 2 + FOLDS
 FIRST = Q * TREES
 TRACE_R = Q * (16 + 8 * _C["WIDTH"]) + 8
