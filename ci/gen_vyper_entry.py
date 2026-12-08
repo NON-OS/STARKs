@@ -118,6 +118,16 @@ def __init__(verifier: address, parts: address[{n}]):
 @external
 @view
 def verify(proof: Bytes[70000], words: uint256[{WORDS}]) -> bool:
+    # One calldata for one proof: the canonical encoding only, the proof at
+    # offset {32 + 32 * WORDS}, padded with zeros to a word, nothing after it.
+    # The decoder alone ignores the padding and any trailing bytes.
+    n: uint256 = len(proof)
+    pad: uint256 = (32 - n % 32) % 32
+    assert len(msg.data) == {4 + 64 + 32 * WORDS} + n + pad, "calldata length"
+    assert convert(slice(msg.data, 4, 32), uint256) == {32 + 32 * WORDS}, "proof offset"
+    if pad != 0:
+        last: uint256 = convert(slice(msg.data, len(msg.data) - 32, 32), uint256)
+        assert last % (1 << (8 * pad)) == 0, "proof padding"
     # Through the interface: GAS is read directly before the STATICCALL, as an
     # ERC-4337 validation requires (ERC-7562, OP-012), and a reply that is
     # not one ABI bool reverts.
