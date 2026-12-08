@@ -415,6 +415,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "nox_prove_wasm"
+version = "0.1.0"
+dependencies = [
+ "air8",
+ "stark8",
+]
+
+[[package]]
 name = "nox_prover"
 version = "0.1.0"
 dependencies = [

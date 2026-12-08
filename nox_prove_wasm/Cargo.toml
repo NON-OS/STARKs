@@ -1,0 +1,16 @@
+[package]
+name = "nox_prove_wasm"
+version = "0.1.0"
+edition = "2021"
+license = "AGPL-3.0-or-later"
+description = "The T1 transfer prover for a web page: plain exports, no bindings toolchain"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# The T1 transfer: its AIR, trace and pinned example, and the format 8 prover,
+# as t1lab/src/bin/emit_t1_transfer.rs proves spec/t1.
+air8 = { path = "../air8" }
+stark8 = { path = "../stark8" }
+
