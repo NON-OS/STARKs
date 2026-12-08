@@ -33,6 +33,12 @@ pub fn trace_stage(
     for c in coeffs.iter_mut() {
         intt(c);
     }
+    // The CI check of the check: a branch on one secret bit, which
+    // ci/ct_trace.py must report on the runner.
+    #[cfg(feature = "plant")]
+    if core::hint::black_box(coeffs[0][1].value() & 1) == 1 {
+        core::hint::black_box(coeffs[0][2] * coeffs[0][3]);
+    }
     let lde = rows::extend(&coeffs, d);
     core::hint::black_box(rows::commit::<Keccak25>(&lde, d, T1.log_arity, salts, TRACE).root());
     (coeffs, lde)

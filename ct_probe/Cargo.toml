@@ -6,6 +6,10 @@ license = "AGPL-3.0-or-later"
 publish = false
 description = "The secret paths of the prover as exported functions, for ci/ct_check.py to read in the compiled code"
 
+[features]
+# A branch on a secret bit in trace_stage, built only to see the check fail.
+plant = []
+
 [lib]
 crate-type = ["cdylib", "rlib"]
 

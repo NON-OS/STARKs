@@ -289,6 +289,16 @@ jobs:
       # then the quotient to the composition tree (alpha fixed, public).
       - run: python3 ci/ct_trace.py ct_probe/target/release/prove_paths --seeds 3 --collect ct_probe::stages::trace_stage --gen --gen-with ct_probe/target/release/ops_paths --set-aside-heap
       - run: python3 ci/ct_trace.py ct_probe/target/release/prove_paths --seeds 3 --collect ct_probe::stages::comp_stage --gen --gen-with ct_probe/target/release/ops_paths --set-aside-heap
+      # The check of the check: built with a branch on one secret bit in
+      # trace_stage (feature plant), the same run must fail there.
+      - working-directory: ct_probe
+        run: cargo build --release --features plant --target-dir target/plant --bin prove_paths
+      - run: |
+          if python3 ci/ct_trace.py ct_probe/target/plant/release/prove_paths --seeds 3 --collect ct_probe::stages::trace_stage --gen --gen-with ct_probe/target/release/ops_paths --set-aside-heap > plant.out; then
+            echo "the planted branch was not seen"; exit 1
+          fi
+          cat plant.out
+          grep -q "lie in: \['ct_probe::stages::trace_stage'\]" plant.out
       # The same paths in the wasm the browser runs: fuel per export under
       # wasmtime, the same for four transfers.
       - run: pip install wasmtime==51.0.0
