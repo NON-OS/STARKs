@@ -3,11 +3,25 @@
 `stark8::stark::prove_with` over any admitted AIR. Measured on a 4-core 2.1 GHz Xeon with AVX-512
 (eight threads oversubscribe it); `python3 evm/measure_t1.py target/release/emit_t1_transfer`
 reproduces section 7.1, `target/release/t1_grind_times spec/t1/shape.txt 100` section 7.2.
-The times and memory of sections 7.1 to 7.3 were measured on the depth 32 set of pin 04dacbb; the
-depth 26 times wait for a measurement on the same machine. The proof bytes of 7.3 are of the
-depth 26 code (they do not depend on the machine).
+The times and memory of sections 7.1 to 7.3 were measured on the depth 32 set of pin 04dacbb, but
+for the depth 26 rows below. The proof bytes of 7.3 are of the depth 26 code (they do not depend on
+the machine).
 
 ## 7.1 The pinned transfer
+
+At depth 26 (`spec/t1`, STARKs `35296b2`), on a 4-vCPU Xeon at 2.1 GHz with AVX-512 (a cloud
+container, load average about 1.5), `target/release/t1_grind_times spec/t1/shape.txt N` with
+`NONOS_PROVER_THREADS` set, the release profile and `--features parallel`:
+
+| threads | proofs | p50 | p90 | p99 | max |
+|---:|---:|---:|---:|---:|---:|
+| 4 | 100 | 0.53 s | 0.60 s | 0.64 s | 0.65 s |
+| 1 | 40 | 1.37 s | 1.59 s | 1.72 s | 1.72 s |
+
+The same machine runs NON-OS/shielded-pool `cargo run --release --example prove_bench -- 20`
+(prove and self-verify, 4 threads) at a median of 0.53 s to 0.59 s and a 99th percentile of 0.63 s
+to 0.71 s over three runs of 20, peak RSS 220 MB. These are the release figures. The rows below
+are depth 32, pin 04dacbb.
 
 | threads | time | peak memory |
 |---:|---:|---:|
