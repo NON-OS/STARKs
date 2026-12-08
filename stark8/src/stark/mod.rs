@@ -6,7 +6,7 @@
 //! z and gz, γ'' a chunk, then δ), and run FRI on the DEEP polynomial over L.
 
 pub mod caps;
-mod compose;
+pub mod compose;
 pub mod deep;
 pub mod domain;
 pub mod periodic;

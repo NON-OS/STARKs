@@ -282,9 +282,10 @@ jobs:
       - run: python3 ci/ct_trace.py ct_probe/target/release/trace_paths --seeds 4
       # Ops 1, 2 and 3 of the device API on six NPW1 transfers of one shape.
       - run: python3 ci/ct_trace.py ct_probe/target/release/ops_paths --seeds 6 --collect ops_paths::measure --gen
-      # The prover to its first transcript draw: rows, interpolation, the
-      # extension and the salted trace tree, on three secrets and entropies.
-      - run: python3 ci/ct_trace.py ct_probe/target/release/prove_paths --seeds 3 --collect prove_paths::measure
+      # The prover on three transfers up to the transcript: the trace tree,
+      # then the quotient to the composition tree (alpha fixed, public).
+      - run: python3 ci/ct_trace.py ct_probe/target/release/prove_paths --seeds 3 --collect prove_paths::trace_stage --gen --gen-with ct_probe/target/release/ops_paths --set-aside-heap
+      - run: python3 ci/ct_trace.py ct_probe/target/release/prove_paths --seeds 3 --collect prove_paths::comp_stage --gen --gen-with ct_probe/target/release/ops_paths --set-aside-heap
 
   fuzz8:
     name: fuzz the decoders, NPW1 and the device API

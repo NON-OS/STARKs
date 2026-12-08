@@ -10,9 +10,10 @@ a dummy flag or a value shows as a jump taken a different number of times.
 - trace_paths::fill: the whole transfer trace fill (air8::shield::trace).
 - ops_paths::measure (with --gen): ops 1, 2 and 3 of the device API
   (shield_kit) over NPW1 transfers that pass the checks.
-- prove_paths::measure: the prover (stark8 prove_with) to its first
-  transcript draw: the zero-knowledge rows, the interpolation, the
-  extension over L and the salted trace tree, on secrets and entropy.
+- prove_paths::trace_stage and prove_paths::comp_stage (with --gen and
+  --gen-with ops_paths): the prover (stark8 prove_with) on NPW1 transfers
+  that pass the checks, to the trace tree, then from the quotient to the
+  composition tree (alpha fixed, as it is public).
 
     python3 ci/ct_trace.py BIN [--seeds N] [--collect FUNCTION] [--gen]
 
@@ -25,22 +26,76 @@ import subprocess
 import sys
 import tempfile
 
+GLIBC = re.compile(r"^(_int_|malloc|free|realloc|calloc|unlink_chunk|alloc_perturb|__mem(cpy|move|set)_|0x0)")
+POS = re.compile(r"^(0x[0-9a-f]+|[+-]\d+|\*)$")
+
+
+def by_address(path):
+    """Counts by address outside glibc: instructions, calls made (how many)
+    and conditional jumps (executed, taken, target). A jump line gives its
+    source on the position line after it."""
+    names, cur, last, call, calls, jump = {}, None, [0, 0], None, 0, None
+    counts = {}
+
+    def pos(tok, i):
+        if tok == "*":
+            return last[i]
+        return last[i] + int(tok) if tok[0] in "+-" else int(tok, 16) if tok.startswith("0x") else int(tok)
+    for line in open(path):
+        line = line.rstrip("\n")
+        m = re.match(r"(c?fn)=\((\d+)\)(?: (.*))?", line)
+        if m:
+            if m.group(3):
+                names[m.group(2)] = m.group(3)
+            name = names.get(m.group(2), m.group(2))
+            cur, call = (name, None) if m.group(1) == "fn" else (cur, name)
+            continue
+        m = re.match(r"^calls=(\d+) ", line)
+        if m:
+            calls = int(m.group(1))
+            continue
+        m = re.match(r"^jcnd=(\d+)/(\d+) (\S+)", line)
+        if m:
+            jump = m.groups()
+            continue
+        t = line.split()
+        if len(t) >= 2 and POS.match(t[0]):
+            last = [pos(t[0], 0), pos(t[1], 1)]
+            if GLIBC.match(cur or ""):
+                call = jump = None
+                continue
+            if jump is not None:
+                key = (cur, "jcnd", last[0]) + jump
+                counts[key] = counts.get(key, 0) + 1
+                jump = None
+            elif call is not None:
+                key = (cur, "call", last[0], call)
+                counts[key] = counts.get(key, 0) + calls
+                call = None
+            elif len(t) >= 3:
+                key = (cur, "ir", last[0])
+                counts[key] = counts.get(key, 0) + int(t[2])
+    return counts
+
+
 HEADER = re.compile(r"^(pid|cmd|creator|desc|version|part|positions|events):")
 
 
-def profile(binary, seed, d, collect, gen):
+def profile(binary, seed, d, collect, gen, gen_with, heap=False):
     out = os.path.join(d, f"cg.{seed}")
     arg = str(seed)
     if gen:
         # The input is written by one process and read by another, so the
         # heap is laid out the same before the collected function runs.
         arg = os.path.join(d, f"in.{seed}")
-        subprocess.run([binary, "gen", str(seed), arg], capture_output=True, check=True)
+        subprocess.run([gen_with or binary, "gen", str(seed), arg], capture_output=True, check=True)
     run = subprocess.run(["valgrind", "--tool=callgrind", f"--callgrind-out-file={out}",
                           "--collect-jumps=yes", "--dump-instr=yes",
                           f"--toggle-collect={collect}*", binary, arg],
                          capture_output=True, text=True, check=True)
     total = re.search(r"Collected : (\d+)", run.stderr)
+    if heap:
+        return int(total.group(1)) if total else 0, by_address(out)
     lines = [l for l in open(out) if not HEADER.match(l)]
     return int(total.group(1)) if total else 0, lines
 
@@ -53,21 +108,29 @@ def main():
                     help="the function to collect in (trace_paths::fill, ops_paths::measure)")
     ap.add_argument("--gen", action="store_true",
                     help="write each input with `BIN gen SEED FILE` first, then run `BIN FILE`")
+    ap.add_argument("--gen-with", help="with --gen: the bin that writes the inputs, in place of BIN")
+    ap.add_argument("--set-aside-heap", action="store_true",
+                    help="compare by address outside glibc malloc, free and mem*: their branches "
+                         "follow the heap the public setup leaves (calls into them still count)")
     a = ap.parse_args()
     with tempfile.TemporaryDirectory() as d:
-        runs = [profile(a.binary, s, d, a.collect, a.gen) for s in range(1, a.seeds + 1)]
+        runs = [profile(a.binary, s, d, a.collect, a.gen, a.gen_with, a.set_aside_heap)
+                for s in range(1, a.seeds + 1)]
     first_total, first = runs[0]
     if first_total == 0:
         print(f"nothing collected: {a.collect} was not found")
         return 1
     bad = [s for s, (_, lines) in enumerate(runs, 1) if lines != first]
     totals = ", ".join(str(t) for t, _ in runs)
-    jumps = sum(l.startswith("jcnd=") for l in first)
+    jumps = sum(1 for k in first if k[1] == "jcnd") if a.set_aside_heap else sum(l.startswith("jcnd=") for l in first)
     if bad:
         print(f"{a.collect} differs on seeds {bad}: instructions {totals}")
         return 1
+    if a.set_aside_heap:
+        first_total = sum(v for k, v in first.items() if k[1] == "ir")
     print(f"{a.collect}, {a.seeds} seeds of one public shape: the same {first_total:,} "
-          f"instructions and the same counts in all {jumps} conditional jump records")
+          f"instructions and the same counts in all {jumps} conditional jump records"
+          + (", glibc heap and mem* set aside" if a.set_aside_heap else ""))
     return 0
 
 

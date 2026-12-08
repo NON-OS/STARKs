@@ -1,68 +1,84 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
-//! The prover on secrets up to its first transcript draw: the trace of a
-//! witness of the shape of the user transfer, its secrets and the
-//! entropy from a seed (as `trace_paths` draws them), then in `measure`
-//! the calls `stark8::stark::prove_with` makes first, in its order: the
-//! zero-knowledge rows randomized, each column interpolated, the trace
-//! extended over L and committed in a salted Merkle tree. What follows the
-//! root depends on the transcript, which is public. `ci/ct_trace.py`
-//! compares what ran in `measure` for several seeds.
+//! The prover on secrets up to the transcript: an NPW1 transfer that passes
+//! the checks (written by `ops_paths gen`, secrets from a seed), its trace,
+//! and entropy from a digest of its bytes; then the calls
+//! `stark8::stark::prove_with` makes before its first draw that depends on
+//! a commitment, in its order. `trace_stage`: the zero-knowledge rows, the
+//! interpolation of each column, the extension over L and the salted trace
+//! tree. `comp_stage`, with alpha fixed (it is public): the quotient, its
+//! masked chunks and mask, their extension and the salted composition
+//! tree. What follows draws from the transcript, which is public.
+//! `ci/ct_trace.py --gen-with ops_paths` compares what ran in each.
 //!
-//!     prove_paths <seed>
+//!     prove_paths <file>
 
 use air8::shield::air::TransferAir;
+use air8::shield::input::parse;
 use air8::shield::trace::trace;
-use air8::shield::user::transfer;
 use stark8::air::Air;
+use stark8::fp3::Fp3;
 use stark8::hash::Keccak25;
+use stark8::keccak::keccak256;
 use stark8::ntt::intt;
 use stark8::stark::domain::Domains;
-use stark8::stark::salt::{Salts, TRACE};
-use stark8::stark::{rows, zk, T1};
+use stark8::stark::rows::{self, Lde};
+use stark8::stark::salt::{Salts, COMP, TRACE};
+use stark8::stark::{compose, zk, T1};
 use stark8::Fp;
 
-/// The first stage of `prove_with`, to the trace root.
+/// To the trace root: the coefficients and their extension.
 #[inline(never)]
-fn measure(cols: &[Vec<Fp>], d: &Domains, entropy: &[u8]) -> [u8; 32] {
-    let mut rng = zk::Rng::new(entropy);
-    let salts = Salts::new(entropy);
+fn trace_stage(
+    cols: &[Vec<Fp>],
+    d: &Domains,
+    rng: &mut zk::Rng,
+    salts: &Salts,
+) -> (Vec<Vec<Fp>>, Lde) {
     let mut coeffs = cols.to_vec();
-    zk::randomize_rows(&mut coeffs, d.zk_rows, &mut rng);
+    zk::randomize_rows(&mut coeffs, d.zk_rows, rng);
     for c in coeffs.iter_mut() {
         intt(c);
     }
     let lde = rows::extend(&coeffs, d);
-    rows::commit::<Keccak25>(&lde, d, T1.log_arity, &salts, TRACE).root()
+    std::hint::black_box(rows::commit::<Keccak25>(&lde, d, T1.log_arity, salts, TRACE).root());
+    (coeffs, lde)
+}
+
+/// To the composition root.
+#[inline(never)]
+fn comp_stage(
+    air: &TransferAir,
+    coeffs: &[Vec<Fp>],
+    lde: &Lde,
+    d: &Domains,
+    rng: &mut zk::Rng,
+    salts: &Salts,
+) -> [u8; 32] {
+    let count = air.constraints() + air.row_constraints().len() + air.boundaries().len();
+    let a = Fp3::from_base(Fp::new(0x1234_5678_9abc));
+    let alpha: Vec<Fp3> = std::iter::successors(Some(Fp3::ONE), |x| Some(*x * a))
+        .take(count)
+        .collect();
+    let h = compose::quotient(air, coeffs, lde, d, &alpha).expect("a trace that satisfies the AIR");
+    let chunks = zk::masked_chunks(&h, d.chunks, d.stride, d.n() - d.stride, rng);
+    let mask = rng.poly3(d.n());
+    let mut comp = compose::as_base_columns(&chunks);
+    comp.extend(compose::as_base_columns(core::slice::from_ref(&mask)));
+    let comp_lde = rows::extend(&comp, d);
+    rows::commit::<Keccak25>(&comp_lde, d, T1.log_arity, salts, COMP).root()
 }
 
 fn main() {
-    let seed: u64 = std::env::args()
-        .nth(1)
-        .and_then(|s| s.parse().ok())
-        .unwrap_or(1);
-    let mut s = seed.wrapping_mul(0x9e37_79b9_7f4a_7c15) | 1;
-    let mut next = || {
-        s ^= s << 13;
-        s ^= s >> 7;
-        s ^= s << 17;
-        s
-    };
-    let mut fp = || Fp::new(next() % stark8::fp::P);
-    let mut w = transfer().w;
-    w.sk = [fp(), fp(), fp(), fp()];
-    for x in w.inputs.iter_mut() {
-        x.r = [fp(), fp(), fp()];
-        x.seed = [fp(), fp(), fp(), fp()];
-        x.siblings.iter_mut().flatten().for_each(|v| *v = fp());
-    }
-    for o in w.outputs.iter_mut() {
-        o.t = [fp(), fp(), fp(), fp()];
-    }
-    let air = TransferAir::new(&transfer().w.words()).expect("the public words");
+    let file = std::env::args().nth(1).expect("usage: prove_paths <file>");
+    let npw = std::fs::read(file).expect("an NPW1 file");
+    let t = parse(&npw).expect("NPW1");
+    let air = TransferAir::new(&t.w.words()).expect("the public words");
     let d = Domains::new(air.log_rows(), air.max_degree(), T1.log_blowup, T1.queries).expect("T1");
-    let cols = trace(&w);
-    let entropy: Vec<u8> = (0..4).flat_map(|_| next().to_le_bytes()).collect();
-    let root = measure(&cols, &d, &entropy);
-    println!("root {:02x}{:02x}..", root[0], root[1]);
+    let cols = trace(&t.w);
+    let entropy = keccak256(&npw);
+    let (mut rng, salts) = (zk::Rng::new(&entropy), Salts::new(&entropy));
+    let (coeffs, lde) = trace_stage(&cols, &d, &mut rng, &salts);
+    let root = comp_stage(&air, &coeffs, &lde, &d, &mut rng, &salts);
+    println!("composition root {:02x}{:02x}..", root[0], root[1]);
 }
