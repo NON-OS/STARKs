@@ -118,7 +118,8 @@ def main():
         whole.update(g)
         print(f"| {part} | " + " | ".join(f"{g[c]:,}" for c in classes) + f" | {sum(g.values()):,} |")
     print("| **all** | " + " | ".join(f"**{whole[c]:,}**" for c in classes) + f" | **{sum(whole.values()):,}** |")
-    data = bytes(4) + encode(["bytes", f"uint256[{WORDS}]"], [proof, words])
+    sel = keccak(f"verify(bytes,uint256[{WORDS}])".encode())[:4]
+    data = sel + encode(["bytes", f"uint256[{WORDS}]"], [proof, words])
     z = data.count(0)
     n = len(data) - z
     print(f"\nE {e:,}, of which the profile attributes {sum(whole.values()):,}")

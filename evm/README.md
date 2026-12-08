@@ -9,6 +9,7 @@ The on-chain verifiers, measured on a local EVM (titanoboa); nothing is deployed
 | `vyper/t1_entry.vy` | a thin Vyper verify in front of the Yul verifier, constructed only on the pinned solc's code for it and its parts |
 | `tests/` | every part against the pinned proof, against tampering and against its counterpart in the other language |
 | `measure_t1.py` | every gas figure in docs/06 section 6.1, and the prover's times |
+| `levers.py` | the model of docs/06 section 6.8: the whole verify transaction against the levers of the proof shape |
 | `modexp_osaka.py` | the MODEXP calls of one verify, priced under Prague and under Osaka (EIP-7883) |
 | `gas_profile.py` | the Yul verifier's gas by opcode class and part: docs/06's figures |
 

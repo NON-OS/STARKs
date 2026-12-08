@@ -170,3 +170,45 @@ a user transfer. At pin 53a85e9 (tree depth 26, CI run 47983893008), and the sam
 | `spec/t1`, 52,226 bytes | accepted, transaction gas 2,272,383 | 1,000, all reverted, 0 accepted |
 | `spec/t1-user`, 52,401 bytes | accepted, transaction gas 2,277,523 | 1,000, all reverted, 0 accepted |
 
+## 6.8 Levers, modeled
+
+A study of the proof shape against the whole verify transaction, at 100 or more summed bits, one
+transaction, no outer proof. It changes nothing of the 0.9.4 proof: every figure here is a model,
+`python3 evm/levers.py` (64 seeds of random query positions). The bits port
+`stark_params::Report` and give 100.24 at the shape of `spec/t1`; the bytes follow the wire of
+section 6.6 with the multiproof digests counted on random positions (957 on average, 961 on the
+positions of `spec/t1`); the execution starts from the anvil figure of `spec/t1`, 1,404,787, and
+scales each part of `evm/gas_profile.py` by the count it grows with: hashes for the Merkle walk,
+queries times opened values for DEEP, queries times folds times the radix for FRI (80%) and
+queries times the last layer (20%, an assumed split), proof bytes for the copies. One point
+calibrates it, so a shape far from `spec/t1` carries a larger error.
+
+| shape | bits | proof | E | whole transaction |
+|---|---:|---:|---:|---:|
+| `spec/t1`: rate 2^-7, 23 queries, grinds 20, radix 8 | 100.24 | 52,132 | 1,404,787 | 2,270,851 (2,272,383 on anvil) |
+| a 24-bit query grind, 22 queries | 100.75 | 50,115 | 1,362,593 | about 2,196,000 |
+| rate 2^-8, 21 queries | 103.76 | 50,280 | 1,349,283 | about 2,186,000 |
+| rate 2^-9, 18 queries | 100.80 | 45,784 | 1,243,256 | about 2,008,000 |
+| rate 2^-9, 17 queries, a 24-bit query grind | 100.31 | 43,637 | 1,199,379 | about 1,930,000 |
+| the same, the four inversions batched in one | 100.31 | 43,637 | 1,195,247 | about 1,926,000 |
+
+The lowest at 100 summed bits is about 1,926,000 gas, 15% under `spec/t1`: rate 2^-9 (a 2^20
+domain, four times the prover work and memory of the trees), 17 queries and a query grind of 24
+bits (2^24 Keccak calls a proof, 16 times the grind of 20 bits). Each lever alone, against
+`spec/t1`:
+
+- **Grinding.** 24 bits on the query draw drop one query: about -74,000. The grind is a cost of
+  the prover, paid on every proof, on the device that proves.
+- **Rate.** A query at rate 2^-9 buys 4.49 bits, at 2^-7 3.49, so fewer queries reach 100 bits;
+  the trees deepen by two levels. The largest lever: about -263,000 at 20-bit grinds.
+- **FRI radix 16.** Worse: a leaf carries 16 values, the proof grows by about 6,500 bytes, about
+  +291,000. A smaller last layer (2^3) adds a fold and is worse by about 217,000.
+- **Path batching.** The multiproof already shares every digest two paths share. Sending the top
+  levels of each tree whole (a cap of 2^4) saves hashes and adds digests: about +4,000.
+- **Batched inversion.** The four MODEXP calls (4,032 gas under Osaka) as one inversion and nine
+  multiplications: about -4,100, and the four live in three part contracts.
+- **Trace width.** One trace column fewer: about -9,300, from its leaf bytes, its two values out
+  of the domain and its DEEP term. A narrower trace is a change of the statement.
+
+Before any of these is taken, the chosen shape needs its verifier generated and measured on a
+chain, its Lean sum, and its prover time on the devices that prove.

@@ -30,7 +30,8 @@ def test_the_yul_verifier_accepts_and_costs(yul_verifier):
     words = json.load(open(os.path.join(SPEC, "words.json")))["words"]
     assert yul_verifier.verify(pr, words)
     e = gas(yul_verifier)
-    data = bytes(4) + encode(["bytes", f"uint256[{WORDS}]"], [pr, words])
+    from eth_utils import keccak
+    data = keccak(f"verify(bytes,uint256[{WORDS}])".encode())[:4] + encode(["bytes", f"uint256[{WORDS}]"], [pr, words])
     z = data.count(0)
     total = 21000 + max(4 * z + 16 * (len(data) - z) + e, 10 * z + 40 * (len(data) - z))
     print(f"\nT1 verify, Yul: E {e}, EIP-7623 total {total}")
