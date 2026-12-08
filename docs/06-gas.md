@@ -243,3 +243,8 @@ rate 2^-7, the public words packed into 8 bytes):
 
 The best inside the prover of today is about 5% under T1. None changes privacy or soundness, and
 each needs a new statement, its Lean sum and its verifier: not taken for 2.6% to 5%.
+
+## 6.10 Candidates for the next proof format, none taken alone
+Wire only and proven, soundness unchanged: the verifier derives the FRI leaf slot of the previous fold (24 bytes a query a
+layer, 1,104 bytes, about -17,700 gas on `spec/t1`) and composition chunk 0 at z (24 bytes). To check first: a Goldilocks^2
+challenge field (BCHKS25, -0.5% to -2%, its factor of 2) and leaves without salts (zero knowledge to prove).
