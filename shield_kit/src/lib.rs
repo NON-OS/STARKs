@@ -25,6 +25,8 @@
 extern crate alloc;
 
 mod ops;
+#[cfg(feature = "test_prover")]
+pub mod test_prover;
 
 use alloc::vec::Vec;
 

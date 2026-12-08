@@ -9,3 +9,6 @@ response is NSK1 with a status it names, the request zeroed, only the golden pro
 verifies). Each never panics, and whatever it accepts re-encodes to the same bytes.
 
     cargo +nightly fuzz run decode8 -- -max_total_time=60
+
+`nsk1` fuzzes op 4 with the test prover of `shield_kit` (feature `test_prover`), which builds only
+with debug assertions: run the targets without `-O`, as `cargo fuzz` does by default.

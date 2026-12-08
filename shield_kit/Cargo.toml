@@ -10,3 +10,8 @@ description = "The shield device API: NSK1 requests over NPW1 transfers, no_std,
 # and verifier. Both build without std (the no_std CI job).
 air8 = { path = "../air8" }
 stark8 = { path = "../stark8" }
+
+[features]
+# A stand-in for the STARK of op 4, for the fuzz target nsk1 only. It
+# compiles only with debug assertions on: a release build refuses it.
+test_prover = []

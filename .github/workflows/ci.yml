@@ -207,6 +207,12 @@ jobs:
       # The shield device API: each op and refusal, and the NSK1 golden
       # vectors of spec/nsk1 replayed byte for byte.
       - run: cargo test --release -p shield_kit
+      # The test prover of op 4 (for the fuzz target nsk1) must never reach a
+      # release: a release build with it is refused at compile time.
+      - run: |
+          if cargo build --release -p shield_kit --features test_prover; then
+            echo "a release build took the test prover"; exit 1
+          fi
       # A kernel and a bootloader link it: nothing may reach for std.
       - run: cargo build --release -p stark8 --lib --target x86_64-unknown-none
 

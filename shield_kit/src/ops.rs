@@ -10,8 +10,8 @@ use air8::shield::layout::public::WORDS;
 use air8::shield::trace::trace;
 use alloc::vec::Vec;
 use stark8::hash::Keccak25;
-use stark8::stark::{prove_with, verify_with, T1};
-use stark8::wire::{decode_compact, encode_compact};
+use stark8::stark::{verify_with, T1};
+use stark8::wire::decode_compact;
 
 const PROVER_REFUSED: u32 = 10;
 
@@ -37,15 +37,30 @@ fn prove(t: &Transfer, entropy: &[u8]) -> (u32, Vec<u8>) {
         return (PROVER_REFUSED, Vec::new());
     };
     let mut cols = trace(&t.w);
-    let proof = prove_with::<Keccak25, _>(&air, &cols, &T1, entropy);
+    let proof = stark(&air, &cols, entropy, &t.w.words());
     air8::shield::wipe::wipe_trace(&mut cols);
-    match proof
-        .ok()
-        .and_then(|p| encode_compact::<Keccak25, _>(&air, &T1, &p))
-    {
+    match proof {
         Some(bytes) => (0, bytes),
         None => (PROVER_REFUSED, Vec::new()),
     }
+}
+
+/// The proof of `cols` under `air`, as compact wire bytes.
+#[cfg(not(feature = "test_prover"))]
+fn stark(
+    air: &TransferAir,
+    cols: &[Vec<stark8::Fp>],
+    entropy: &[u8],
+    _: &[u64],
+) -> Option<Vec<u8>> {
+    let p = stark8::stark::prove_with::<Keccak25, _>(air, cols, &T1, entropy).ok()?;
+    stark8::wire::encode_compact::<Keccak25, _>(air, &T1, &p)
+}
+
+/// The stand-in of `crate::test_prover`, for fuzzing only.
+#[cfg(feature = "test_prover")]
+fn stark(_: &TransferAir, _: &[Vec<stark8::Fp>], _: &[u8], words: &[u64]) -> Option<Vec<u8>> {
+    Some(crate::test_prover::prove(words))
 }
 
 fn verify(body: &[u8]) -> (u32, Vec<u8>) {

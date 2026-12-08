@@ -12,7 +12,9 @@ libfuzzer-sys = "0.4"
 stark_proofs = { path = "../stark_proofs", features = ["fri8"] }
 stark8 = { path = "../stark8" }
 air8 = { path = "../air8" }
-shield_kit = { path = "../shield_kit" }
+# The test prover makes op 4 fast enough to fuzz; it builds only with
+# debug assertions, as cargo fuzz builds without -O.
+shield_kit = { path = "../shield_kit", features = ["test_prover"] }
 
 # Its own workspace, so the fuzz build never touches the main one's lock or profile.
 [workspace]
