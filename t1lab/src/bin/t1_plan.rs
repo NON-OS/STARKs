@@ -8,7 +8,7 @@
 //! figure under BCIKS20's Johnson radius; the heuristic is not a security
 //! level, its conjecture being disproved).
 
-use stark8::stark::Params;
+use stark8::stark::{Params, T1};
 
 fn main() {
     let a: Vec<String> = std::env::args().skip(1).collect();
@@ -27,7 +27,7 @@ fn main() {
             deep_grind: n(3),
             final_log: n(4),
             log_arity: 1,
-            zk_margin: 7,
+            zk_margin: T1.zk_margin,
         };
         let calc = if transfer {
             t1lab::calc_of(&t1lab::fixture::transfer().0, &p)

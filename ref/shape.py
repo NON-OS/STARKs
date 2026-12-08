@@ -6,12 +6,16 @@ absorbs (stark8/src/stark/domain.rs, caps.rs, rowsets.rs, mod.rs)."""
 from keccak import keccak256
 from transcript import Transcript, be64
 
+# The random-row margin of format 8, which its identity leaves unnamed
+# (stark8 caps::FORMAT8); a set with another margin states it.
+FORMAT8_MARGIN = 2
+
 
 def domains(air, p):
     """The shape format 8 gives `air` under `p` (the set and its caps), or
     None beyond the caps."""
     lr, md, q = air.log_rows, air.max_degree, p["queries"]
-    n, zk = 1 << lr, 2 * q + p.get("zk_margin", 2)
+    n, zk = 1 << lr, 2 * q + p.get("zk_margin", FORMAT8_MARGIN)
     stride = n - (q + 1)
     nr = len(row_constraints(air))
     caps = (1 <= lr <= p["max_log_rows"] and lr + p["log_blowup"] <= p["max_log_domain"]
@@ -50,9 +54,9 @@ def start(air, p):
     t = Transcript(b"NONOS-STARK8")
     keys = ("log_blowup", "queries", "query_grind", "commit_grind", "deep_grind",
             "final_log", "log_arity")
-    margin = p.get("zk_margin", 2)  # named only when it is not 2, the margin of format 8
+    margin = p.get("zk_margin", FORMAT8_MARGIN)
     t.absorb(b"".join(p[k].to_bytes(4, "big") for k in keys)
-             + (margin.to_bytes(4, "big") if margin != 2 else b""))
+             + (margin.to_bytes(4, "big") if margin != FORMAT8_MARGIN else b""))
     t.absorb(b"".join(be64(v) for v in (air.width, air.log_rows, air.max_degree,
                                         air.constraints)))
     t.absorb(air.statement())

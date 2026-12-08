@@ -31,7 +31,7 @@ DIG = 25
 def shape_margin():
     """The random-row margin of the set, which its identity names."""
     path = os.path.join(ROOT, "spec", "t1", "shape.txt")
-    return int(dict(ln.split() for ln in open(path)).get("zk_margin", 2))
+    return int(dict(ln.split() for ln in open(path))["zk_margin"])
 
 
 def shape():

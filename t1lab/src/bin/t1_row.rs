@@ -10,7 +10,7 @@
 
 use stark8::air::Air;
 use stark8::hash::{Hash, Keccak, Keccak25};
-use stark8::stark::{prove_with, verify_with, Params};
+use stark8::stark::{prove_with, verify_with, Params, T1};
 use stark8::wire::{decode_compact, encode, encode_compact};
 use std::time::Instant;
 use t1lab::fixture::{attestation, transfer};
@@ -55,7 +55,7 @@ fn main() {
         deep_grind: n(4),
         final_log: n(5),
         log_arity: 1,
-        zk_margin: 7,
+        zk_margin: T1.zk_margin,
     };
     let compact = a[7] == "compact";
     let (bytes, ps, vs, calc) = if circuit == "transfer" {

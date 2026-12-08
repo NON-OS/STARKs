@@ -8,20 +8,9 @@
 use air8::shield::air::TransferAir;
 use libfuzzer_sys::fuzz_target;
 use stark8::hash::Keccak25;
-use stark8::stark::{verify_with, Params};
+use stark8::stark::{verify_with, T1};
 use stark8::wire::decode_compact;
 use std::sync::OnceLock;
-
-const T1: Params = Params {
-    log_blowup: 7,
-    queries: 23,
-    query_grind: 20,
-    commit_grind: 20,
-    deep_grind: 20,
-    final_log: 6,
-    log_arity: 1,
-    zk_margin: 7,
-};
 
 fn pin() -> &'static (TransferAir, Vec<u8>) {
     static PIN: OnceLock<(TransferAir, Vec<u8>)> = OnceLock::new();

@@ -29,7 +29,7 @@ fn shape(path: &str) -> Params {
         deep_grind: get("deep_grind"),
         final_log: get("final_log"),
         log_arity: get("log_arity"),
-        zk_margin: 7,
+        zk_margin: get("zk_margin"),
     }
 }
 
