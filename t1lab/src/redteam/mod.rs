@@ -35,7 +35,7 @@ impl Pin {
         let words = words(&format!("{dir}/words.json"));
         let air = TransferAir::new(&words).expect("the public words");
         let proof = decode_compact::<Keccak25, _>(&bytes, &air, &T1).expect("decodes");
-        assert_eq!(verify_with::<Keccak25, _>(&air, &proof, &T1), Ok(()));
+        honest(verify_with::<Keccak25, _>(&air, &proof, &T1).is_ok());
         Pin {
             dir: dir.to_string(),
             bytes,
@@ -49,6 +49,15 @@ impl Pin {
     /// Whether `p` verifies against the pinned statement.
     pub fn ok(&self, p: &Proof) -> bool {
         verify_with::<Keccak25, _>(&self.air, p, &T1).is_ok()
+    }
+}
+
+/// The first line of every forge run: the honest proof is accepted, or the
+/// run stops with exit 1, since forgeries refused against it prove nothing.
+pub fn honest(ok: bool) {
+    println!("honest: {}", if ok { "accepted" } else { "refused" });
+    if !ok {
+        std::process::exit(1);
     }
 }
 

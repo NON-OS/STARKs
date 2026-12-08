@@ -208,7 +208,7 @@ fn line(done: usize, bad: usize, start: Instant) -> String {
 fn bitflip(proof: &str, words_path: &str, log: Option<&str>) -> bool {
     let bytes = std::fs::read(proof).unwrap_or_else(|e| panic!("{proof}: {e}"));
     let air = TransferAir::new(&words(words_path)).expect("the public words");
-    assert!(accepts(&air, &bytes), "the unmodified proof verifies");
+    t1lab::redteam::honest(accepts(&air, &bytes));
     let bits = bytes.len() * 8;
     let cores = std::thread::available_parallelism().map_or(1, |n| n.get());
     println!(

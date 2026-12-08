@@ -95,7 +95,7 @@ def main():
             [sys.executable, "-m", "vyper", "-f", "bytecode", os.path.join(ROOT, "vyper", "t1_entry.vy")],
             text=True).strip()[2:])
         entry = deploy(sender, entry_code + encode(["address", f"address[{len(parts)}]"], [verifier, parts]))
-        print(f"deployed: {len(set(parts))} parts, the verifier {verifier}, the entry {entry}")
+        deployed = f"deployed: {len(set(parts))} parts, the verifier {verifier}, the entry {entry}"
 
         proof = open(os.path.join(SPEC, "proof.bin"), "rb").read()
         words = json.load(open(os.path.join(SPEC, "words.json")))["words"]
@@ -103,6 +103,8 @@ def main():
         call = lambda p: sel + encode(["bytes", f"uint256[{WORDS}]"], [p, words])
         r = send(sender, call(proof), entry)
         ok = int(r["status"], 16) == 1
+        print(f"honest: {'accepted' if ok else 'refused'}")
+        print(deployed)
         print(f"valid proof: {'PASSED' if ok else 'REVERTED'}, transaction gas {int(r['gasUsed'], 16):,}, "
               f"{len(proof):,} bytes")
         if not ok:

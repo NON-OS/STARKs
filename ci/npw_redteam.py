@@ -176,6 +176,11 @@ def main():
     engine = wasmtime.Engine()
     module = wasmtime.Module.from_file(engine, wasm)
     bad, peak = 0, {}
+    (r, _) = run(engine, module, b)
+    honest = isinstance(r[0], int) and r[0] > 0 and r[1] is True
+    print(f"honest: {'accepted' if honest else 'refused'}")
+    if not honest:
+        return 1
     with tempfile.TemporaryDirectory() as d:
         for name, npw, want in cases(b):
             (r, pages) = run(engine, module, npw)

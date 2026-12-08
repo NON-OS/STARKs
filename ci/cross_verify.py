@@ -87,6 +87,13 @@ def main():
         got = {"rust": verdicts([a.rust, d]),
                "wasm": verdicts([a.node, os.path.join(ROOT, "nox_verify_wasm", "js", "verify_dir.mjs"), a.wasm, d])}
     got.update(evm(all_cases))
+    # First: every verifier accepts the pinned proof, or the forgeries below
+    # were refused against nothing and the run stops.
+    honest = all(v.get("000_pinned") == "accept" for v in got.values())
+    print(f"honest: {'accepted' if honest else 'refused'}")
+    if not honest:
+        print(", ".join(f"{k} {v.get('000_pinned', 'missing')}" for k, v in got.items()))
+        return 1
     bad = 0
     for name, _, _ in all_cases:
         want = "accept" if name == "000_pinned" else "refuse"
