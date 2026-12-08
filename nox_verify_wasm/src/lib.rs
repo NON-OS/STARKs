@@ -1,21 +1,23 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! `nox_verify` as a WebAssembly module a page instantiates with nothing but
-//! `WebAssembly.instantiate`: no bindings generator, no imports, four exports.
+//! `WebAssembly.instantiate`: no bindings generator, no imports, these exports:
 //!
-//!     nv_alloc(len) -> ptr              a buffer the page fills
-//!     nv_free(ptr, len)                 give it back
-//!     nv_verify(statement, proof_ptr, proof_len, words_ptr, n_words) -> code
-//!     nv_statement_words(statement) -> words, 0 for an unknown statement
-//!     nv_reason(buf_ptr, buf_len) -> len   why the last nv_verify refused, UTF-8
-//!     nv_verify_t1(proof_ptr, proof_len, words_ptr, n_words) -> code
-//!                                       the T1 transfer, 80 words, module t1
-//!     nv_attest_words(root_ptr, ctx_ptr, ctx_len, kind, out_ptr) -> code
-//!                                       the attestation's nine words from a
-//!                                       root (four u64) and the context bytes
-//!     nv_leaf(kind, digest_ptr, out_ptr) -> code      a slot's leaf, four u64
-//!     nv_fold_tree(leaves_ptr, n, out_ptr) -> code     a complete tree's root
-//!     nv_b3_reset() / nv_b3_update(ptr, len) / nv_b3_finish(out_ptr)
-//!                                       BLAKE3 over a stream, one at a time
+//! ```text
+//! nv_alloc(len) -> ptr              a buffer the page fills
+//! nv_free(ptr, len)                 give it back
+//! nv_verify(statement, proof_ptr, proof_len, words_ptr, n_words) -> code
+//! nv_statement_words(statement) -> words, 0 for an unknown statement
+//! nv_reason(buf_ptr, buf_len) -> len   why the last nv_verify refused, UTF-8
+//! nv_verify_t1(proof_ptr, proof_len, words_ptr, n_words) -> code
+//!                                   the T1 transfer, 80 words, module t1
+//! nv_attest_words(root_ptr, ctx_ptr, ctx_len, kind, out_ptr) -> code
+//!                                   the nine words of the attestation from a
+//!                                   root (four u64) and the context bytes
+//! nv_leaf(kind, digest_ptr, out_ptr) -> code      the leaf of a slot, four u64
+//! nv_fold_tree(leaves_ptr, n, out_ptr) -> code     the root of a complete tree
+//! nv_b3_reset() / nv_b3_update(ptr, len) / nv_b3_finish(out_ptr)
+//!                                   BLAKE3 over a stream, one at a time
+//! ```
 //!
 //! Statements: 1 the 36-word transfer, 2 the 37-word transfer with
 //! `not_before`, 3 the 38-word claim, 4 the attestation (a kernel, capsule

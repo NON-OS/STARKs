@@ -105,6 +105,9 @@ jobs:
       # Every pinned proof verifies, and each is refused with a word moved or
       # a byte flipped.
       - run: cargo test --release -p nox_verify
+      # The examples in the doc comments of the verifier crates compile and
+      # run, so a stale example cannot sit unread.
+      - run: cargo test --release --doc -p nox_verify -p nox_verify_wasm -p stark8 -p air8 -p stark_params
       - run: cargo build --profile wallet -p nox_verify_wasm --target wasm32-unknown-unknown
       - run: node nox_verify_wasm/js/check.mjs target/wasm32-unknown-unknown/wallet/nox_verify_wasm.wasm spec
       # The T1 prover in wasm, one thread: native and wasm builds each write
