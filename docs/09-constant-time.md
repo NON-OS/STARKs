@@ -137,3 +137,40 @@ transcript, which is public: the query positions and the grinds take steps that 
     python3 ci/ct_check.py ct_probe/target/release/libct_probe.so \
         ct_probe/target/wasm32-unknown-unknown/release/ct_probe.wasm
     python3 ci/ct_trace.py ct_probe/target/release/trace_paths --seeds 4
+
+## 9.6 What each check covers
+
+Every secret path of the prover side and the check in CI that runs over it. Static: `ct_check.py`
+reads the compiled export (x86-64 and wasm32). Callgrind: `ct_trace.py` on the x86-64 build,
+instructions, calls and jumps (run and taken) the same for every seed. Fuel and counters:
+`ct_wasm.py --branches` on the wasm build, fuel and every branch, table target and taken count
+the same for every seed. A dash: no check in CI runs it.
+
+| secret path | static | callgrind | fuel | counters |
+|---|---|---|---|---|
+| field add, sub, mul and reduction | `ct_fp_*`, no branch | in every run below | in every run below | in every run below |
+| Poseidon2, `nk`, `pk`, tag, `cm`, `nf` | - (read once, 9.1) | ops 1 to 3, the fill | `ct_ops`, `ct_fill` | `ct_ops`, `ct_fill` |
+| the spent path (`cswap`, `walk`, `level`) | `cswap`, `walk` (loop control only) | ops 1 to 3, the fill | `ct_ops`, `ct_fill` | `ct_ops`, `ct_fill` |
+| a dummy input (`pick`, `pick_u64`, `gap`) | `pick_u64`, no branch | the fill, seeds 1 to 4 | `ct_fill` | `ct_fill` |
+| the trace fill | - | `trace_paths`, 4 seeds | `ct_fill`, 4 seeds | `ct_fill`, 4 seeds |
+| device API ops 1 to 3 | - | `ops_paths`, 6 seeds | `ct_ops`, 4 seeds | `ct_ops`, 4 seeds |
+| the prover to the composition tree | - | `prove_paths`, 3 transfers, glibc set aside | `ct_stages`, 4 seeds | `ct_stages`, 4 seeds |
+| after the composition root (queries, FRI, grinds) | - | - | - | - |
+| the wipes (witness, trace, NPW1 bytes, prover buffers) | - | - | - | - |
+| the NPW1 parser on a refused input | - | - | - | - |
+
+After the composition root the prover draws from the transcript, which is public. The wipes are
+held by review and by the proofs and vectors being the same bytes (9.2), not by a timing check.
+The parser stops at the first bad word of bytes the caller wrote (9.3).
+
+What each method cannot see:
+
+- **Static** reads only the exports listed, and finds a jump on a value, not a memory index on
+  one (a table read that a cache would show) nor an instruction whose latency follows its operand.
+- **Callgrind** runs the x86-64 build of this toolchain only, counts instructions and jumps but
+  not the addresses read, and covers the seeds it runs; in the prover, glibc malloc, free, memcpy
+  and memset are set aside, as the heap each transfer starts from differs.
+- **Fuel** counts wasm operators executed (and the bytes a bulk copy moves): two paths of equal
+  length cost the same, and it says nothing of the machine code an engine emits.
+- **The counters** see every branch and call the wasm takes, not the addresses it reads, nor
+  whether an engine lowers `select` to a branch, nor the time of a single operator.
