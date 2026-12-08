@@ -21,14 +21,27 @@ fn fence() {
     core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
 }
 
-/// Clears the spending key, each blinding and seed, and each value of `w`.
+/// Clears the secrets of `w`: the spending key; each input with its
+/// blinding, seed, value, position, path and dummy flag; each output with
+/// its owner tag and value. What it leaves is public: the asset, the
+/// insert, the queue, the bound words and the public amounts.
 pub fn wipe(w: &mut Witness) {
     clear(&mut w.sk);
     for x in w.inputs.iter_mut() {
         clear(&mut x.r);
         clear(&mut x.seed);
-        // SAFETY: as in `clear`, for one u64.
-        unsafe { core::ptr::write_volatile(&mut x.v, 0) };
+        x.siblings.iter_mut().for_each(|d| clear(d));
+        // SAFETY: as in `clear`, for one u64 and one bool of the input.
+        unsafe {
+            core::ptr::write_volatile(&mut x.v, 0);
+            core::ptr::write_volatile(&mut x.pos, 0);
+            core::ptr::write_volatile(&mut x.dummy, false);
+        }
+    }
+    for o in w.outputs.iter_mut() {
+        clear(&mut o.t);
+        // SAFETY: as in `clear`, for one u64 of the output.
+        unsafe { core::ptr::write_volatile(&mut o.v, 0) };
     }
     fence();
 }
