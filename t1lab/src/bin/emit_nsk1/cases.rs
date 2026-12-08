@@ -16,8 +16,7 @@ fn edited(edit: impl Fn(&mut Transfer)) -> Vec<u8> {
     encode(&t)
 }
 
-/// Each refusal of the checks, by name, as NPW1. The last passes the checks
-/// with public amounts past 2^61, which no proof carries: the prover refuses.
+/// Each refusal of the checks, by name, as NPW1.
 fn refusals() -> Vec<(&'static str, Vec<u8>)> {
     let one = |x: Fp| x + Fp::ONE;
     let past = air8::shield::layout::VALUE_LIMIT;

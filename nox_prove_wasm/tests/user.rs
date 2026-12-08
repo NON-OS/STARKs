@@ -48,5 +48,5 @@ fn each_invalid_witness_is_refused_with_its_code_and_zeroed() {
         assert!(npw.iter().all(|&b| b == 0), "{name}: the input is zeroed");
         seen += 1;
     }
-    assert_eq!(seen, 6);
+    assert_eq!(seen, 7);
 }

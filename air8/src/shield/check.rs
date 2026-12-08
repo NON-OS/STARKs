@@ -4,11 +4,12 @@
 //! rebuild the roots it names (a wrong path, or a wrong key, which changes
 //! every commitment it owns), whose insert path does not rebuild the root
 //! before, that spends a nullifier named spent, a position past its bound,
-//! or values that do not balance as `values::values` states it. `wipe`
-//! clears the secrets of a witness once it is no longer needed.
+//! values that do not balance as `values::values` states it, or a public
+//! word past the range a proof carries. `wipe` clears the secrets of a
+//! witness once it is no longer needed.
 
 use super::input::Transfer;
-use super::layout::{public, DEPTH, INSERT_DEPTH, SUB_HEIGHT};
+use super::layout::{public, DEPTH, INSERT_DEPTH, SUB_HEIGHT, VALUE_LIMIT};
 use super::tree::walk;
 use super::witness::Witness;
 use stark8::Fp;
@@ -28,6 +29,9 @@ pub enum Refusal {
     Position(usize),
     /// The values do not balance.
     Values,
+    /// A public amount at or past 2^61, or an asset limb past its bits: a
+    /// public word no proof carries.
+    Range,
 }
 
 impl Refusal {
@@ -39,6 +43,7 @@ impl Refusal {
             Refusal::Spent(i) => 5 + i as u32,
             Refusal::Position(i) => 7 + i as u32,
             Refusal::Values => 9,
+            Refusal::Range => 11,
         }
     }
 }
@@ -78,7 +83,23 @@ pub fn check(t: &Transfer) -> Result<(), Refusal> {
     if !balanced || w.bound.iter().any(|&(i, _)| i >= public::WORDS) {
         return Err(Refusal::Values);
     }
+    if !in_range(&w.words()) {
+        return Err(Refusal::Range);
+    }
     Ok(())
+}
+
+/// Whether the public words are in the range a proof carries: each amount
+/// below 2^61, each asset limb within its bits (`TransferAir::new`).
+fn in_range(words: &[u64]) -> bool {
+    let amounts = [
+        public::FEE,
+        public::TIP,
+        public::AMOUNT_IN,
+        public::AMOUNT_OUT,
+    ];
+    amounts.iter().all(|&i| words[i] < VALUE_LIMIT)
+        && (0..3).all(|i| words[public::ASSET + i] >> public::ASSET_BITS[i] == 0)
 }
 
 fn clear(d: &mut [Fp]) {

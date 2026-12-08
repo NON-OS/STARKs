@@ -55,7 +55,7 @@ fuzz_target!(|data: &[u8]| {
     let resp = handle(&mut req);
     assert!(req.iter().all(|&b| b == 0), "the request is zeroed");
     let (status, out) = read_response(&resp).expect("an NSK1 response");
-    assert!(status <= 10 || status == BAD_REQUEST, "status {status}");
+    assert!(status <= 11 || status == BAD_REQUEST, "status {status}");
     let size = match (status, op) {
         (0, 2) => 640,
         (0, 3) => 64,

@@ -2,7 +2,8 @@
 
 //! The NSK1 golden vectors of spec/nsk1, replayed: each request gives its
 //! response byte for byte and is zeroed after the call; every op has a
-//! vector with status 0, and every status the API names has a vector.
+//! vector with status 0, and every status the API names has a vector but
+//! 10 (the prover refusing a transfer that passed the checks: none known).
 
 use shield_kit::{handle, read_response};
 use std::collections::BTreeSet;
@@ -30,5 +31,5 @@ fn each_golden_request_gives_its_response_byte_for_byte() {
     }
     let statuses: BTreeSet<u32> = seen.iter().map(|&(_, s)| s).collect();
     assert!((1..=5).all(|op| seen.contains(&(op, 0))), "status 0 per op");
-    assert_eq!(statuses, (0..=10).chain([64]).collect(), "every status");
+    assert_eq!(statuses, (0..=9).chain([11, 64]).collect(), "every status");
 }

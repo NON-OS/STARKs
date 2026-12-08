@@ -52,6 +52,13 @@ fn invalid() -> Vec<(&'static str, Box<dyn Fn(&mut Transfer)>)> {
             "9-unbalanced.npw",
             Box::new(|t: &mut Transfer| t.w.outputs[0].v += 1),
         ),
+        (
+            "11-amount-past-limit.npw",
+            Box::new(|t: &mut Transfer| {
+                let past = air8::shield::layout::VALUE_LIMIT;
+                (t.w.amount_in, t.w.amount_out) = (past, past)
+            }),
+        ),
     ]
 }
 
@@ -96,7 +103,7 @@ fn main() {
         rows.push(format!("| invalid/{name} | {} | `{}` |", b.len(), hex(&b)));
     }
     let manifest = format!(
-        "# A user transfer at the T1 set, NPW1 golden vectors\n\nThe user transfer of `air8::shield::user` (its own key, notes, tree and insert; tree depth 26) as NPW1 bytes (`witness.npw`, layout in `air8/src/shield/input.rs`), its proof at the T1 set from the entropy `t1 user golden vector` (`proof.bin`, compact wire, 25-byte Keccak digests) and its 80 public words (`words.json`). A page proves with entropy of its own; this one is fixed so the bytes reproduce. Under `invalid/`, one witness per refusal of `air8::shield::check`, its file named with the refusal code: 2 a path or key that does not rebuild the note root, 4 the insert root, 6 a nullifier named spent, 7 a position past 8n + 3, 9 unbalanced values. Written by `emit_t1_user` of `t1lab`.\n\n| file | bytes | keccak256 |\n|---|---|---|\n{}\n",
+        "# A user transfer at the T1 set, NPW1 golden vectors\n\nThe user transfer of `air8::shield::user` (its own key, notes, tree and insert; tree depth 26) as NPW1 bytes (`witness.npw`, layout in `air8/src/shield/input.rs`), its proof at the T1 set from the entropy `t1 user golden vector` (`proof.bin`, compact wire, 25-byte Keccak digests) and its 80 public words (`words.json`). A page proves with entropy of its own; this one is fixed so the bytes reproduce. Under `invalid/`, one witness per refusal of `air8::shield::check`, its file named with the refusal code: 2 a path or key that does not rebuild the note root, 4 the insert root, 6 a nullifier named spent, 7 a position past 8n + 3, 9 unbalanced values, 11 a public amount at 2^61. Written by `emit_t1_user` of `t1lab`.\n\n| file | bytes | keccak256 |\n|---|---|---|\n{}\n",
         rows.join("\n")
     );
     write("MANIFEST.md", manifest.as_bytes());
