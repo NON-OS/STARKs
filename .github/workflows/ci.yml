@@ -292,7 +292,7 @@ jobs:
       # The same paths in the wasm the browser runs: fuel per export under
       # wasmtime, the same for four transfers.
       - run: pip install wasmtime==51.0.0
-      - run: python3 ci/ct_wasm.py ct_probe/target/wasm32-unknown-unknown/release/ct_probe.wasm ct_probe/target/release/ops_paths --seeds 4
+      - run: python3 ci/ct_wasm.py ct_probe/target/wasm32-unknown-unknown/release/ct_probe.wasm ct_probe/target/release/ops_paths --seeds 4 --branches
 
   fuzz8:
     name: fuzz the decoders, NPW1 and the device API

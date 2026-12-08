@@ -82,11 +82,18 @@ and reads the fuel each export burns: ops 1 to 3 of the device API (69,971,565),
 (14,141,318) and the prover to the composition tree (59,916,907,359), the same for every seed. The
 AIR is built from the public words before the measure, and the probe allocates from a bump
 allocator over memory reserved first, so the allocator takes the same steps for every seed. With
-the walk put back to its branch on the position bit, ops 1 to 3 burn different fuel. The limit of
-the method: fuel counts operators executed, so a branch on a secret between two arms of equal
-length burns the same fuel and is not seen here; the native callgrind check sees each jump taken.
-Whether an engine emits a conditional move or a branch for `select` is its own choice and is not
-measured.
+the walk put back to its branch on the position bit, ops 1 to 3 burn different fuel.
+
+Fuel counts operators executed, so a branch on a secret between two arms of equal length burns
+the same fuel. With `--branches` the module is rewritten first so each `br_if` keeps two counters
+in memory past the heap (how often it ran, how often it was taken) and each `br_table` one per
+target, with loads, adds and stores only; the counters are read after every export and must be
+the same for every seed. The module has 3,887 sites (3,862 `br_if`, 25 `br_table`, no `if`); the
+three exports set 394, 482 and 1,032 counters, the same for four seeds. The check first runs a
+small module with a branch between two arms of equal fuel both ways, and refuses to go on unless
+the fuel is the same and the counters differ. With the walk put back to a branch whose two arms
+each call the node hash, the counters differ at four sites. Whether an engine emits a
+conditional move or a branch for `select` is its own choice and is not measured.
 
 ## 9.5 The check in CI
 
