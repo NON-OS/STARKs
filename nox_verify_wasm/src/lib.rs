@@ -23,7 +23,7 @@
 //! `not_before`, 3 the 38-word claim, 4 the attestation (a kernel, capsule
 //! or bootloader slot, nine words), 5 the 18-word activity claim. The code is 0 for a proof that
 //! verifies, `Refusal::code` for one that does not, and 100 for an unknown
-//! statement or a null buffer. Words are little-endian u64, one per public
+//! statement, a null buffer or a range past the module memory. Words are little-endian u64, one per public
 //! word, the way a `BigUint64Array` lays them out.
 
 pub mod attest;
@@ -52,8 +52,8 @@ pub(crate) fn record(r: &'static str) {
 #[no_mangle]
 pub unsafe extern "C" fn nv_reason(buf: *mut u8, len: usize) -> usize {
     let r = REASON.lock().map(|g| *g).unwrap_or("");
-    if !buf.is_null() {
-        let n = r.len().min(len);
+    let n = r.len().min(len);
+    if !buf.is_null() && memory::inside(buf, n) {
         // SAFETY: the caller's contract gives `len` writable bytes at `buf`.
         unsafe { core::ptr::copy_nonoverlapping(r.as_ptr(), buf, n) };
     }
@@ -93,6 +93,10 @@ pub unsafe extern "C" fn nv_verify(
     };
     if proof.is_null() || words.is_null() || (words as usize) % 8 != 0 {
         record("a null or misaligned buffer");
+        return UNKNOWN;
+    }
+    if !crate::memory::inside(proof, proof_len) || !crate::memory::inside_words(words, n_words) {
+        record("a buffer past memory");
         return UNKNOWN;
     }
     // SAFETY: non-null, and the caller's contract gives the lengths.

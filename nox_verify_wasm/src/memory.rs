@@ -28,3 +28,20 @@ pub unsafe extern "C" fn nv_free(ptr: *mut u8, len: usize) {
         unsafe { std::alloc::dealloc(ptr, l) }
     }
 }
+
+/// Whether the `len` bytes at `ptr` lie inside this module memory. Memory
+/// only grows, so a range inside it at entry stays inside it for the call.
+/// Every export checks its ranges with this before it reads or writes, so a
+/// range past memory is refused, never a trap halfway through a call.
+pub(crate) fn inside(ptr: *const u8, len: usize) -> bool {
+    #[cfg(target_arch = "wasm32")]
+    let end = core::arch::wasm32::memory_size(0).saturating_mul(65536);
+    #[cfg(not(target_arch = "wasm32"))]
+    let end = usize::MAX;
+    (ptr as usize).checked_add(len).is_some_and(|e| e <= end)
+}
+
+/// `inside` for `n` u64 words at `ptr`.
+pub(crate) fn inside_words(ptr: *const u64, n: usize) -> bool {
+    n.checked_mul(8).is_some_and(|len| inside(ptr.cast(), len))
+}

@@ -88,5 +88,21 @@ for (const [st, set, file] of sets) {
   n++; if (!ok) bad++;
   console.log(`${ok ? "ok  " : "FAIL"} t1 honest=${honest.code} flipped=${r1.code} moved=${r2.code}`);
 }
+// A range past the module memory is refused with 100 by every export that
+// takes one, before it reads or writes; a trap halfway through used to leave
+// the BLAKE3 stream locked for good.
+{
+  const x = (await WebAssembly.instantiate(readFileSync(wasm), {})).instance.exports;
+  const far = 0x7fffffff, buf = x.nv_alloc(64), out = x.nv_alloc(72);
+  x.nv_b3_reset();
+  const refused = [
+    x.nv_b3_update(buf, far), x.nv_verify(1, buf, far, out, 36), x.nv_verify_t1(buf, far, out, 80),
+    x.nv_attest_words(out, buf, far, 1, out), x.nv_fold_tree(out, 1 << 16, out), x.nv_b3_finish(far),
+  ];
+  const after = x.nv_b3_update(buf, 64) === 0 && x.nv_b3_finish(out) === 0;
+  const ok = refused.every((c) => c === 100) && after;
+  if (!ok) bad++;
+  console.log(`${ok ? "ok  " : "FAIL"} ranges past memory refused (${refused.join(" ")}), blake3 usable after: ${after}`);
+}
 console.log(`${n - bad} of ${n} pinned proofs: verified, and refused when changed`);
 process.exit(bad ? 1 : 0);

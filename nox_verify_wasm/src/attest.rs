@@ -4,6 +4,7 @@
 //! from the bytes a page holds.
 
 use super::UNKNOWN;
+use crate::memory::{inside, inside_words};
 
 /// # Safety
 /// `root` points to 4 readable u64s, `ctx` to `ctx_len` readable bytes (or is
@@ -22,6 +23,10 @@ pub unsafe extern "C" fn nv_attest_words(
         return UNKNOWN;
     }
     if ctx.is_null() && ctx_len != 0 {
+        return UNKNOWN;
+    }
+    let ranges = inside_words(root, 4) && inside_words(out, 9) && inside(ctx, ctx_len);
+    if !ranges {
         return UNKNOWN;
     }
     // SAFETY: non-null and aligned, and the caller's contract gives the lengths.
@@ -50,6 +55,9 @@ pub unsafe extern "C" fn nv_leaf(kind: u32, digest: *const u8, out: *mut u64) ->
     if digest.is_null() || out.is_null() || (out as usize) % 8 != 0 {
         return UNKNOWN;
     }
+    if !inside(digest, 32) || !inside_words(out, 4) {
+        return UNKNOWN;
+    }
     // SAFETY: 32 readable bytes by the caller's contract.
     let d: [u8; 32] = unsafe { core::ptr::read_unaligned(digest as *const [u8; 32]) };
     let l = nox_verify::attest::leaf(kind as u64, &d);
@@ -68,6 +76,9 @@ pub unsafe extern "C" fn nv_fold_tree(leaves: *const u64, n: usize, out: *mut u6
         return UNKNOWN;
     }
     if n == 0 || n > 1 << 16 {
+        return UNKNOWN;
+    }
+    if !inside_words(leaves, 4 * n) || !inside_words(out, 4) {
         return UNKNOWN;
     }
     // SAFETY: `4 * n` readable u64s by the caller's contract; n is bounded above.

@@ -39,6 +39,10 @@ pub unsafe extern "C" fn nv_verify_t1(
         record("a null or misaligned buffer");
         return UNKNOWN;
     }
+    if !crate::memory::inside(proof, proof_len) || !crate::memory::inside_words(words, n_words) {
+        record("a buffer past memory");
+        return UNKNOWN;
+    }
     // SAFETY: non-null and aligned, and the contract of the caller gives the lengths.
     let (p, w) = unsafe {
         (

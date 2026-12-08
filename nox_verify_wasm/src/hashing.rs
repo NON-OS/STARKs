@@ -20,7 +20,7 @@ pub extern "C" fn nv_b3_reset() {
 /// `ptr` points to `len` readable bytes, or is null with `len` 0.
 #[no_mangle]
 pub unsafe extern "C" fn nv_b3_update(ptr: *const u8, len: usize) -> u32 {
-    if ptr.is_null() && len != 0 {
+    if (ptr.is_null() && len != 0) || !crate::memory::inside(ptr, len) {
         return UNKNOWN;
     }
     let Ok(mut g) = B3.lock() else {
@@ -40,7 +40,7 @@ pub unsafe extern "C" fn nv_b3_update(ptr: *const u8, len: usize) -> u32 {
 /// `out` points to 32 writable bytes. Ends the stream; 100 if none was begun.
 #[no_mangle]
 pub unsafe extern "C" fn nv_b3_finish(out: *mut u8) -> u32 {
-    if out.is_null() {
+    if out.is_null() || !crate::memory::inside(out, 32) {
         return UNKNOWN;
     }
     let Ok(mut g) = B3.lock() else {
