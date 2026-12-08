@@ -142,7 +142,8 @@ Holds for proofs at the T1 set: the transfer the pool verifies, and what the wal
 F_p^3); T1 makes the last 2q + 7 rows of every column uniform, and by Lemma U those values are
 then uniform whatever the witness (`docs/04-zero-knowledge.md:9-28` at `68d5dda`). The composition
 and FRI carry their own masks (section 4.1), the leaves their salts (section 4.2). It rests on the
-entropy the caller gives the prover (section 4.4). Before `68d5dda` the set took 2q + 2 rows, four
+entropy the caller gives the prover (section 4.4), which the prover clears after use with
+everything it derives from it (`docs/09-constant-time.md`, section 9.2). Before `68d5dda` the set took 2q + 2 rows, four
 values a column short (NKA-2026-168); the proofs pinned then carry the public example witness and
 a test witness; no user proof was made. Format 8 keeps 2q + 2 and is not zero knowledge: it
 carries public statements only.

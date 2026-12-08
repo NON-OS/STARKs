@@ -30,7 +30,9 @@ randomness is a Keccak stream from the prover's entropy, under separate domain t
   32). Format 8 keeps 2q + 2 for its pinned statements: four values a column lie outside the
   masks, so a format 8 proof is not zero knowledge and must not carry a private witness. At
   2q + 2 on the T1 AIR, the composition and the uncovered values together fix no linear form of
-  the witness (`t1lab/tests/zk_leak`); that bound is no part of the claim.
+  the witness (`t1lab/tests/zk_leak`); that bound is no part of the claim. The trace height
+  counts the margin (`air8::shield::layout::log_rows_for`): at 2^11 rows and margin 7 the
+  transfer fits up to 28 queries (`air8/tests/trace_height.rs`).
 - **Composition.** H is cut at stride s = n - (q + 1); chunk j carries `x^s ρ_j - ρ_(j-1)` with ρ
   uniform of degree at most q. The masks cancel in `Σ_j x^(js) H'_j = H`, every chunk stays below
   degree n, and the q + 1 values a chunk reveals are uniform but for the one sum the verifier
@@ -61,3 +63,8 @@ by a secret it alone holds. With a PRF, the proof stays zero knowledge up to the
 while the key is secret, provided the PRF's input covers the whole statement and witness (two
 witnesses must never share a mask); equal inputs then give identical proofs, revealing only their
 equality, and the key's disclosure unmasks every proof made under it.
+
+The same holds for the entropy and what is drawn from it, so the prover leaves neither behind:
+the wallet prover and the device API zero the entropy buffer the caller passed, and the prover
+clears the seeds of the mask and salt streams, the salt messages, the masks and the hash states
+that held the seeds when a proof is made or refused (`docs/09-constant-time.md`, section 9.2).
