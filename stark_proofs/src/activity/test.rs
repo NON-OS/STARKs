@@ -393,7 +393,7 @@ const AUDIT_A: usize = 199_742;
 const AUDIT_B: usize = 4_334;
 
 /// The Lean model's constants are the circuit's: read out of
-/// `lean/Shield/Activity.lean` and compared with what `circuit` builds.
+/// `lean/Shield/Activity/Count.lean` and compared with what `circuit` builds.
 #[test]
 fn the_lean_model_is_the_circuit() {
     use super::circuit::{pins, CHECKPOINT_ROW, COMPRESSIONS, POSITION_ROW};
@@ -401,13 +401,13 @@ fn the_lean_model_is_the_circuit() {
     use crate::crypto::stark::air::{ActivityCount, ShieldRegion, WIDTH};
     const LEAN: &str = include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../lean/Shield/Activity.lean"
+        "/../lean/Shield/Activity/Count.lean"
     ));
     let def = |name: &str| -> u64 {
         let key = std::format!("def {name} : Nat := ");
         let at = LEAN
             .find(&key)
-            .unwrap_or_else(|| panic!("{name} is not defined in Activity.lean"));
+            .unwrap_or_else(|| panic!("{name} is not defined in Count.lean"));
         LEAN[at + key.len()..]
             .split_whitespace()
             .next()
@@ -417,7 +417,7 @@ fn the_lean_model_is_the_circuit() {
     let list = |name: &str| -> Vec<u64> {
         let at = LEAN
             .find(&std::format!("def {name} "))
-            .unwrap_or_else(|| panic!("{name} is not in Activity.lean"));
+            .unwrap_or_else(|| panic!("{name} is not in Count.lean"));
         let body = &LEAN[at + LEAN[at..].find(":=").expect("its body")..];
         let body = &body[..body.find("]\n").expect("its end")];
         body.split(|c: char| !c.is_ascii_digit())
