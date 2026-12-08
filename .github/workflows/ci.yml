@@ -268,6 +268,9 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
       - run: rustup target add wasm32-unknown-unknown
       - run: sudo apt-get install -y wabt valgrind
       # The field operations, the swap by a position bit and the walk up a
@@ -284,8 +287,12 @@ jobs:
       - run: python3 ci/ct_trace.py ct_probe/target/release/ops_paths --seeds 6 --collect ops_paths::measure --gen
       # The prover on three transfers up to the transcript: the trace tree,
       # then the quotient to the composition tree (alpha fixed, public).
-      - run: python3 ci/ct_trace.py ct_probe/target/release/prove_paths --seeds 3 --collect prove_paths::trace_stage --gen --gen-with ct_probe/target/release/ops_paths --set-aside-heap
-      - run: python3 ci/ct_trace.py ct_probe/target/release/prove_paths --seeds 3 --collect prove_paths::comp_stage --gen --gen-with ct_probe/target/release/ops_paths --set-aside-heap
+      - run: python3 ci/ct_trace.py ct_probe/target/release/prove_paths --seeds 3 --collect ct_probe::stages::trace_stage --gen --gen-with ct_probe/target/release/ops_paths --set-aside-heap
+      - run: python3 ci/ct_trace.py ct_probe/target/release/prove_paths --seeds 3 --collect ct_probe::stages::comp_stage --gen --gen-with ct_probe/target/release/ops_paths --set-aside-heap
+      # The same paths in the wasm the browser runs: fuel per export under
+      # wasmtime, the same for four transfers.
+      - run: pip install wasmtime==51.0.0
+      - run: python3 ci/ct_wasm.py ct_probe/target/wasm32-unknown-unknown/release/ct_probe.wasm ct_probe/target/release/ops_paths --seeds 4
 
   fuzz8:
     name: fuzz the decoders, NPW1 and the device API

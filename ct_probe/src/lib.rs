@@ -4,6 +4,14 @@
 //! edge so `ci/ct_check.py` finds each in the compiled code (x86-64 and
 //! wasm32) and checks it has no branch on a value: the field operations,
 //! the swap and the select by a secret bit and the walk up a spent path.
+//! `stages` holds the prover up to the transcript, and `wasm` the exports
+//! the wasm fuel check calls.
+
+extern crate alloc;
+
+pub mod stages;
+#[cfg(target_arch = "wasm32")]
+mod wasm;
 
 use air8::shield::hash::Digest;
 use air8::shield::tree::{cswap, pick_u64, walk};

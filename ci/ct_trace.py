@@ -10,8 +10,8 @@ a dummy flag or a value shows as a jump taken a different number of times.
 - trace_paths::fill: the whole transfer trace fill (air8::shield::trace).
 - ops_paths::measure (with --gen): ops 1, 2 and 3 of the device API
   (shield_kit) over NPW1 transfers that pass the checks.
-- prove_paths::trace_stage and prove_paths::comp_stage (with --gen and
-  --gen-with ops_paths): the prover (stark8 prove_with) on NPW1 transfers
+- ct_probe::stages::trace_stage and ct_probe::stages::comp_stage, run by
+  prove_paths (with --gen and --gen-with ops_paths): the prover (stark8 prove_with) on NPW1 transfers
   that pass the checks, to the trace tree, then from the quotient to the
   composition tree (alpha fixed, as it is public).
 

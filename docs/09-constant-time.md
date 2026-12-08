@@ -73,12 +73,20 @@ A probe crate exports each function with inlining stopped at its edge: the field
    the offset of its first word at or past p. The caller wrote the bytes, so this reveals nothing
    the caller lacks; a well-formed witness takes one path.
 
-## 9.4 The wasm engine
+## 9.4 The wasm build
 
-The module itself has no branch in the field or the hash, but wasm makes no promise about time:
-whether an engine emits a conditional move or a branch for `select` is its own choice, and it was
-not measured here. The secret paths in a page are as constant as the engine makes `select`; the
-wasm check below finds no branch on a value in the module.
+The module has no branch in the field or the hash (9.1), and the wasm the browser runs is also
+checked by running it: `ci/ct_wasm.py` runs the wasm build of `ct_probe` under wasmtime with fuel
+metering, a fresh instance for every transfer (four, of one public shape, secrets from seeds),
+and reads the fuel each export burns: ops 1 to 3 of the device API (69,971,565), the trace fill
+(14,141,318) and the prover to the composition tree (59,916,907,359), the same for every seed. The
+AIR is built from the public words before the measure, and the probe allocates from a bump
+allocator over memory reserved first, so the allocator takes the same steps for every seed. With
+the walk put back to its branch on the position bit, ops 1 to 3 burn different fuel. The limit of
+the method: fuel counts operators executed, so a branch on a secret between two arms of equal
+length burns the same fuel and is not seen here; the native callgrind check sees each jump taken.
+Whether an engine emits a conditional move or a branch for `select` is its own choice and is not
+measured.
 
 ## 9.5 The check in CI
 
