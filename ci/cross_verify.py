@@ -73,11 +73,14 @@ def evm(all_cases):
 
 
 def main():
+    global SPEC
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("rust")
     ap.add_argument("wasm")
     ap.add_argument("--node", default="node")
+    ap.add_argument("--spec", default=SPEC, help="a statement directory: proof.bin and words.json")
     a = ap.parse_args()
+    SPEC = a.spec
     all_cases = cases()
     with tempfile.TemporaryDirectory() as d:
         write(d, all_cases)
@@ -91,7 +94,7 @@ def main():
         if any(v != want for v in row.values()):
             bad += 1
             print(f"FAIL {name}: want {want}, " + ", ".join(f"{k} {v}" for k, v in row.items()))
-    verdict = "all agree: the pinned proof accepted, every forgery refused" if not bad else f"FAILED: {bad} cases off"
+    verdict = f"all agree: the proof of {os.path.relpath(SPEC, ROOT)} accepted, every forgery refused" if not bad else f"FAILED: {bad} cases off"
     print(f"{len(all_cases)} cases, {len(got)} verifiers (rust, wasm, vyper, yul): {verdict}")
     return 1 if bad else 0
 

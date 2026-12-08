@@ -1,0 +1,84 @@
+// NONOS Operating System (AGPL-3.0-or-later)
+
+//! A user transfer proved from its NPW1 bytes (`air8::shield::input`). The
+//! transfer is checked before any proving (`air8::shield::check`); the
+//! parsed witness is wiped and the caller buffer of NPW1 bytes is zeroed
+//! before the export returns, proved or refused. Nothing is logged.
+
+use air8::shield::air::TransferAir;
+use air8::shield::check::{check, wipe};
+use air8::shield::input::parse;
+use air8::shield::trace::trace;
+use alloc::vec::Vec;
+use stark8::hash::Keccak25;
+use stark8::stark::{prove_with, T1};
+use stark8::wire::encode_compact;
+
+/// The prover refused a transfer the check passed.
+pub const PROVER_REFUSED: u32 = 10;
+
+/// The proof of the transfer in `npw` with the ZK salts drawn from
+/// `entropy`, or the refusal code.
+pub fn prove_npw(npw: &[u8], entropy: &[u8]) -> Result<Vec<u8>, u32> {
+    let mut t = parse(npw).ok_or(1u32)?;
+    let out = (|| {
+        check(&t).map_err(|r| r.code())?;
+        let air = TransferAir::new(&t.w.words()).ok_or(PROVER_REFUSED)?;
+        let mut cols = trace(&t.w);
+        let proof = prove_with::<Keccak25, _>(&air, &cols, &T1, entropy);
+        cols.iter_mut()
+            .flatten()
+            .for_each(|x| *x = stark8::Fp::ZERO);
+        encode_compact::<Keccak25, _>(&air, &T1, &proof.map_err(|_| PROVER_REFUSED)?)
+            .ok_or(PROVER_REFUSED)
+    })();
+    wipe(&mut t.w);
+    out
+}
+
+/// Proves the NPW1 transfer at `npw` (`npw_len` bytes) with the ZK salts
+/// drawn from the `entropy_len` bytes at `entropy` (16 to 64; a page gives
+/// fresh ones from `crypto.getRandomValues`). Returns the proof length, its
+/// bytes written to `out` if it fits in `cap`; or minus the refusal code.
+/// The `npw_len` bytes at `npw` are zeroed in every case.
+///
+/// # Safety
+/// `npw` points to `npw_len` writable bytes, `entropy` to `entropy_len`
+/// readable bytes, and `out` is null or points to `cap` writable bytes.
+#[no_mangle]
+pub unsafe extern "C" fn np_prove_witness(
+    npw: *mut u8,
+    npw_len: usize,
+    entropy: *const u8,
+    entropy_len: usize,
+    out: *mut u8,
+    cap: usize,
+) -> i32 {
+    if npw.is_null() || entropy.is_null() || !(16..=64).contains(&entropy_len) {
+        return -1;
+    }
+    // SAFETY: the caller contract gives `npw_len` bytes at `npw`, and
+    // `entropy_len` readable bytes at `entropy`.
+    let (input, seed) = unsafe {
+        (
+            core::slice::from_raw_parts_mut(npw, npw_len),
+            core::slice::from_raw_parts(entropy, entropy_len),
+        )
+    };
+    let got = prove_npw(input, seed);
+    for b in input.iter_mut() {
+        // SAFETY: `b` is a valid, exclusive byte of the caller buffer; a
+        // volatile write keeps the store from being dropped.
+        unsafe { core::ptr::write_volatile(b, 0) };
+    }
+    match got {
+        Ok(p) => {
+            if !out.is_null() && p.len() <= cap {
+                // SAFETY: `out` has `cap` writable bytes and `p.len() <= cap`.
+                unsafe { core::ptr::copy_nonoverlapping(p.as_ptr(), out, p.len()) };
+            }
+            p.len() as i32
+        }
+        Err(code) => -(code as i32),
+    }
+}

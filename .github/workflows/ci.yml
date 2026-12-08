@@ -306,6 +306,11 @@ jobs:
       # accepted and every forgery refused by all four, or the job fails.
       - working-directory: evm/tests
         run: python3 ../../ci/cross_verify.py ../../target/release/t1_verify_dir ../../target/wasm32-unknown-unknown/wallet/nox_verify_wasm.wasm
+      # The same on a user transfer (spec/t1-user), proved from its NPW1
+      # witness, and the golden vectors reproduced from their emitter.
+      - working-directory: evm/tests
+        run: python3 ../../ci/cross_verify.py ../../target/release/t1_verify_dir ../../target/wasm32-unknown-unknown/wallet/nox_verify_wasm.wasm --spec ../../spec/t1-user
+      - run: cargo run --release -p t1lab --bin emit_t1_user "$RUNNER_TEMP/t1-user" && diff -r "$RUNNER_TEMP/t1-user" spec/t1-user
 
   evm:
     name: on-chain verifier on a local EVM
@@ -332,3 +337,4 @@ jobs:
         with:
           version: stable
       - run: python3 evm/redteam_chain.py --forged 1000
+      - run: python3 evm/redteam_chain.py --forged 1000 --spec spec/t1-user

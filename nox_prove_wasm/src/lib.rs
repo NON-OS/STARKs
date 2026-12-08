@@ -20,6 +20,7 @@ extern crate alloc;
 
 #[cfg(all(feature = "threads", target_arch = "wasm32"))]
 pub mod pool;
+pub mod witness;
 
 use air8::shield::{air::TransferAir, fixture::example, trace::trace};
 use alloc::vec::Vec;

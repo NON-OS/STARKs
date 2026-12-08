@@ -9,6 +9,8 @@ plain functions over its own memory, so a page loads it with
 | `np_alloc(len)` | `len` bytes of module memory, aligned to 8 |
 | `np_free(ptr, len)` | frees what `np_alloc` returned |
 | `np_prove_example(out, cap)` | proves the pinned statement of `spec/t1`; writes the proof if it fits in `cap` and returns its length, 0 if refused |
+| `np_prove_witness(npw, len, entropy, elen, out, cap)` | proves a user transfer from its NPW1 bytes (`air8/src/shield/input.rs`) with ZK salts from `elen` (16 to 64) bytes of entropy the page draws; returns the proof length or minus the refusal code (1 format, 2 or 3 a path or key, 4 the insert root, 5 or 6 a spent note, 7 or 8 a position, 9 values, 10 the prover); the NPW1 bytes are zeroed in every case |
+| `np_keccak_check(rounds)` | 1 if the batched keccak-f equals the scalar one |
 
 The pinned statement is the example transfer of `air8::shield::fixture`, proved
 at the T1 set from the entropy `t1 transfer`, as `t1lab` writes `spec/t1`. The
@@ -21,6 +23,13 @@ proof must equal `spec/t1/proof.bin` byte for byte:
 
 `bench.mjs` runs the module in Chromium (the playwright package) and prints the
 time of each prove; nothing leaves the machine. This build runs on one thread.
+
+A user transfer is refused before any proving when its paths or key do not rebuild the
+roots it names, its insert path does not rebuild the root before, it spends a nullifier
+named spent, a position passes 8n + 3, or its values do not balance
+(`air8/src/shield/check.rs`). The parsed witness is wiped after proving and nothing is
+logged. `spec/t1-user` holds the golden vectors: a user witness, its proof and one
+invalid witness per refusal; `js/check.mjs` runs them all through the module.
 
 ## SIMD128
 

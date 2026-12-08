@@ -67,10 +67,13 @@ def deploy(sender, code):
 
 
 def main():
+    global SPEC
     a = argparse.ArgumentParser()
     a.add_argument("--anvil", default="anvil")
     a.add_argument("--forged", type=int, default=200)
+    a.add_argument("--spec", default=SPEC, help="a statement directory: proof.bin and words.json")
     args = a.parse_args()
+    SPEC = args.spec
     node = subprocess.Popen([args.anvil, "--port", str(PORT), "--silent", "--code-size-limit", "24576"],
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
