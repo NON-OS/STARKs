@@ -99,6 +99,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      # No 64-bit value cast to usize in a decoder crate (a usize is 32 bits
+      # on wasm32): usize::try_from only.
+      - run: ci/no_u64_usize.sh
       # Every pinned proof verifies, and each is refused with a word moved or
       # a byte flipped.
       - run: cargo test --release -p nox_verify
