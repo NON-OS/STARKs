@@ -19,6 +19,7 @@ pub trait Scrub {
 /// u64 below p, `Fp3` three of them.
 trait Zeroable: Copy {}
 impl Zeroable for u8 {}
+impl Zeroable for [u8; 45] {}
 impl Zeroable for Fp {}
 impl Zeroable for Fp3 {}
 
@@ -31,6 +32,13 @@ fn clear<T: Zeroable>(d: &mut [T]) {
     // compiler knows, so the zeroing above is never removed as dead; it
     // stays one memset rather than a volatile store a word.
     core::hint::black_box(ptr);
+}
+
+/// The salt messages, each the seed, the tree and the index.
+impl Scrub for Vec<[u8; 45]> {
+    fn scrub(&mut self) {
+        clear(self);
+    }
 }
 
 impl Scrub for Vec<Fp3> {

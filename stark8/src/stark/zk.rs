@@ -49,7 +49,7 @@ impl Rng {
         k.update(b"NONOS-STARK8-ZK");
         k.update(entropy);
         Rng {
-            seed: k.finalize(),
+            seed: k.finalize_clear(),
             block: [0; 32],
             counter: 0,
             used: 32,
@@ -61,7 +61,7 @@ impl Rng {
             let mut k = Keccak::default();
             k.update(&self.seed);
             k.update(&self.counter.to_le_bytes());
-            self.block = k.finalize();
+            self.block = k.finalize_clear();
             self.counter += 1;
             self.used = 0;
         }
