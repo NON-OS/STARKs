@@ -24,6 +24,7 @@ pub mod pool;
 use air8::shield::{air::TransferAir, fixture::example, trace::trace};
 use alloc::vec::Vec;
 use stark8::hash::Keccak25;
+use stark8::keccak::{permute, permute_many, WAYS};
 use stark8::stark::{prove_with, T1};
 use stark8::wire::encode_compact;
 
@@ -77,4 +78,31 @@ pub unsafe extern "C" fn np_prove_example(out: *mut u8, cap: usize) -> usize {
         unsafe { core::ptr::copy_nonoverlapping(p.as_ptr(), out, p.len()) };
     }
     p.len()
+}
+
+/// 1 if the batched keccak-f of this build (SIMD128 in a build with it)
+/// equals the scalar one on `rounds` pseudo-random batches, lane for lane.
+#[no_mangle]
+pub extern "C" fn np_keccak_check(rounds: u32) -> u32 {
+    let mut x = 0x9E37_79B9_7F4A_7C15u64;
+    for _ in 0..rounds {
+        let mut s: [[u64; WAYS]; 25] = core::array::from_fn(|_| {
+            core::array::from_fn(|_| {
+                x = x
+                    .wrapping_mul(6364136223846793005)
+                    .wrapping_add(1442695040888963407);
+                x
+            })
+        });
+        let want: [[u64; 25]; WAYS] = core::array::from_fn(|j| {
+            let mut one: [u64; 25] = core::array::from_fn(|i| s[i][j]);
+            permute(&mut one);
+            one
+        });
+        permute_many(&mut s);
+        if (0..WAYS).any(|j| (0..25).any(|i| s[i][j] != want[j][i])) {
+            return 0;
+        }
+    }
+    1
 }

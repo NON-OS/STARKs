@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The threaded T1 prover module: std rebuilt with wasm atomics, one shared
+# The threaded T1 prover module with SIMD128: std rebuilt with wasm atomics, one shared
 # memory the page creates and every worker imports, and the hooks a worker
 # needs before it runs (its stack pointer and thread-local block).
 #
@@ -8,7 +8,7 @@
 # Writes target/wasm32-unknown-unknown/wallet/nox_prove_wasm.wasm.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-RUSTFLAGS="-C target-feature=+atomics,+bulk-memory,+mutable-globals \
+RUSTFLAGS="-C target-feature=+atomics,+bulk-memory,+mutable-globals,+simd128 \
  -C link-arg=--shared-memory -C link-arg=--import-memory \
  -C link-arg=--max-memory=2147483648 \
  -C link-arg=--export=__stack_pointer -C link-arg=--export=__wasm_init_tls \

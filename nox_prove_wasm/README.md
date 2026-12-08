@@ -22,6 +22,13 @@ proof must equal `spec/t1/proof.bin` byte for byte:
 `bench.mjs` runs the module in Chromium (the playwright package) and prints the
 time of each prove; nothing leaves the machine. This build runs on one thread.
 
+## SIMD128
+
+Built with `RUSTFLAGS="-C target-feature=+simd128"`, stark8 batches keccak-f
+two states to a register (`stark8/src/keccak_wasm.rs`); `np_keccak_check`
+compares it with the scalar keccak-f inside the module, and `js/check.mjs`
+runs that check before it proves. The threaded build always has SIMD128.
+
 ## Threaded
 
 With the `threads` feature, `src/pool.rs` gives `stark8::par` a pool of Web

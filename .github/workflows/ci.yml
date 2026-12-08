@@ -106,6 +106,10 @@ jobs:
       - run: cargo test --release -p nox_prove_wasm
       - run: cargo build --profile wallet -p nox_prove_wasm --target wasm32-unknown-unknown
       - run: node nox_prove_wasm/js/check.mjs target/wasm32-unknown-unknown/wallet/nox_prove_wasm.wasm
+      # The same with SIMD128: stark8::keccak_wasm checked lane for lane
+      # against the scalar keccak-f inside the module, and the pinned bytes.
+      - run: RUSTFLAGS="-C target-feature=+simd128" cargo build --profile wallet -p nox_prove_wasm --target wasm32-unknown-unknown --target-dir target/simd128
+      - run: node nox_prove_wasm/js/check.mjs target/simd128/wasm32-unknown-unknown/wallet/nox_prove_wasm.wasm
 
   prover_threads:
     name: T1 prover in wasm, threaded build

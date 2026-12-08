@@ -350,9 +350,9 @@ unsafe fn rounds_avx2(s: &mut [[u64; WAYS]; 25]) {
     }
 }
 
-/// `permute` on `WAYS` states at once, with AVX-512 or AVX2 on x86_64 and
-/// FEAT_SHA3 or NEON on aarch64 when the processor has it (`simd::level`,
-/// checked at run time), and portable code otherwise.
+/// `permute` on `WAYS` states at once: AVX-512 or AVX2 on x86_64, FEAT_SHA3 or NEON on aarch64
+/// (checked at run time, `simd::level`), portable code otherwise; SIMD128 in a wasm32 build with it.
+#[cfg(not(all(target_arch = "wasm32", target_feature = "simd128")))]
 pub fn permute_many(s: &mut [[u64; WAYS]; 25]) {
     #[cfg(all(feature = "std", target_arch = "x86_64"))]
     {
@@ -382,11 +382,11 @@ pub fn permute_many(s: &mut [[u64; WAYS]; 25]) {
     for j in 0..WAYS {
         let mut one: [u64; 25] = core::array::from_fn(|i| s[i][j]);
         permute(&mut one);
-        for (i, v) in one.iter().enumerate() {
-            s[i][j] = *v;
-        }
+        (0..25).for_each(|i| s[i][j] = one[i]);
     }
 }
+#[cfg(all(target_arch = "wasm32", target_feature = "simd128"))]
+pub use crate::keccak_wasm::rounds_simd128 as permute_many;
 
 /// An absorbing Keccak-256 sponge.
 #[derive(Clone, Default)]
