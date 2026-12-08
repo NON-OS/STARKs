@@ -23,6 +23,17 @@ pub fn cswap(a: &Digest, b: &Digest, bit: u64) -> (Digest, Digest) {
     (l, r)
 }
 
+/// `yes` when `bit` is set, else `no`, with no branch on it (`cswap`).
+pub fn pick(bit: bool, yes: &Digest, no: &Digest) -> Digest {
+    cswap(no, yes, u64::from(bit)).0
+}
+
+/// `yes` when `bit` is set, else `no`, under a mask: no branch on it.
+pub fn pick_u64(bit: bool, yes: u64, no: u64) -> u64 {
+    let mask = core::hint::black_box(0u64.wrapping_sub(u64::from(bit)));
+    no ^ ((no ^ yes) & mask)
+}
+
 /// A walk from `leaf` at `index` up `siblings`.
 pub fn walk(leaf: Digest, index: u64, siblings: &[Digest]) -> Digest {
     siblings.iter().enumerate().fold(leaf, |h, (l, s)| {

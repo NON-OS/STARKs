@@ -2,8 +2,9 @@
 """The secret paths of the prover in the compiled code: ct_probe built for
 x86-64 and wasm32, each function of it read for a conditional branch.
 
-- The field operations and the swap by a position bit (`tree::cswap`) have
-  none: no `jcc` on x86-64; no `if`, `br_if` or `br_table` in wasm.
+- The field operations, the swap by a position bit (`tree::cswap`, which
+  `tree::pick` uses) and the select by the dummy flag (`tree::pick_u64`)
+  have none: no `jcc` on x86-64; no `if`, `br_if` or `br_table` in wasm.
 - The walk up a spent path (`ct_walk`) has loop control only: on x86-64
   each `jcc` follows a `cmp` of a register with a constant (a counter);
   in wasm there is no `if` or `br_table` and each `br_if` closes a loop.
@@ -18,7 +19,7 @@ import shutil
 import subprocess
 import sys
 
-NONE = ["ct_fp_mul", "ct_fp_add", "ct_fp_sub", "4tree5cswap"]
+NONE = ["ct_fp_mul", "ct_fp_add", "ct_fp_sub", "4tree5cswap", "ct_pick_u64"]
 LOOPS = ["ct_walk"]
 
 

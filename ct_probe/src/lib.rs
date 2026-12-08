@@ -3,10 +3,10 @@
 //! The secret paths of the prover, exported with inlining stopped at their
 //! edge so `ci/ct_check.py` finds each in the compiled code (x86-64 and
 //! wasm32) and checks it has no branch on a value: the field operations,
-//! the swap by a position bit and the walk up a spent path.
+//! the swap and the select by a secret bit and the walk up a spent path.
 
 use air8::shield::hash::Digest;
-use air8::shield::tree::{cswap, walk};
+use air8::shield::tree::{cswap, pick_u64, walk};
 use stark8::Fp;
 
 fn digest(w: &[u64; 4]) -> Digest {
@@ -38,6 +38,12 @@ pub extern "C" fn ct_cswap(a: &[u64; 4], b: &[u64; 4], bit: u64, out: &mut [u64;
     for (o, x) in out.iter_mut().zip(l.iter().chain(&r)) {
         *o = x.value();
     }
+}
+
+#[no_mangle]
+#[inline(never)]
+pub extern "C" fn ct_pick_u64(bit: bool, yes: u64, no: u64) -> u64 {
+    pick_u64(bit, yes, no)
 }
 
 #[no_mangle]

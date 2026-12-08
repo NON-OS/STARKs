@@ -45,6 +45,13 @@ A probe crate exports each function with inlining stopped at its edge: the field
   transfers built, proved and verified on one thread of this container, 5 rounds taken in turn:
   3.782 s before and 3.829 s after on average (+1.2%), with the rounds overlapping (3.69 to
   3.86 s, 3.70 to 3.90 s): within the noise of the measurement.
+- **A dummy input.** For a dummy, the nullifier, the trace of its nullifier block, the root
+  word and the pre-prove check computed less (no nk or commitment, about four permutations; one
+  walk of R_mem), so the time of a proof said whether an input is a dummy. Each now computes both
+  and selects by the flag under a mask (`tree::pick`, `tree::pick_u64`), and the position gap is
+  masked (`values::gap`). Proofs of 30 random transfers and of 10 wallet transfers (inserts with
+  two dummy inputs among them) are the same bytes as before; 10 proofs, 6 rounds in turn, 4.079 s
+  before and 4.127 s after on average (+1.2%, rounds overlapping).
 - **The wipe.** `wipe::wipe` (also `check::wipe`) clears every secret of a witness: the key;
   each input with its blinding, seed, value, position, path and dummy flag; each output with its
   owner tag and value (before, it left the outputs, positions and paths). The witness, the trace
@@ -53,15 +60,12 @@ A probe crate exports each function with inlining stopped at its edge: the field
 
 ## 9.3 What does not
 
-1. **A dummy input takes a shorter path.** For a dummy, the trace and `Witness::nf` skip `nk` and
-   the commitment of that input, four permutations (nk, pk, the tag, the commitment). The time of
-   a proof says whether one input is a dummy. The fix is to compute both and select.
-2. **The prover buffers are not cleared.** The extended trace, the composition and the Merkle
+1. **The prover buffers are not cleared.** The extended trace, the composition and the Merkle
    leaves inside `prove_with` are freed without clearing. (The trace columns themselves are cleared
    with volatile stores, `wipe::wipe_trace`, in `shield_kit` and `nox_prove_wasm`; before, plain
    stores just before the free, which the compiler may drop.) The fix is a clearing pass on the
    prover buffers that hold trace values.
-3. **The NPW1 parser stops at the first bad word.** A refused input takes time in proportion to
+2. **The NPW1 parser stops at the first bad word.** A refused input takes time in proportion to
    the offset of its first word at or past p. The caller wrote the bytes, so this reveals nothing
    the caller lacks; a well-formed witness takes one path.
 

@@ -6,6 +6,7 @@
 
 use super::hash::{Asset, Digest, ETH, NF, NF_DUMMY, NK as TAG_NK, PK as TAG_PK, T as TAG_T};
 use super::layout::*;
+use super::tree::{pick, pick_u64};
 use super::witness::Witness;
 use crate::p2;
 use alloc::vec;
@@ -99,7 +100,7 @@ pub fn trace_rows(w: &Witness, log_rows: u32) -> Vec<Vec<Fp>> {
         );
         let asset = if lane == 0 { w.asset } else { ETH };
         s = t.block(lane, CM_BLOCK, st(lo(&s), value_chunk(x.v, &asset)));
-        let pos = if x.dummy { 0 } else { x.pos };
+        let pos = pick_u64(x.dummy, 0, x.pos);
         let (mut acc, mut wt) = (Fp::ZERO, Fp::ONE);
         for l in 0..DEPTH {
             let (c, b) = (PATH_BLOCK + l, x.pos >> l & 1 == 1);
@@ -109,11 +110,11 @@ pub fn trace_rows(w: &Witness, log_rows: u32) -> Vec<Vec<Fp>> {
             s = t.block(lane, c, level(lo(&s), x.siblings[l], b));
         }
         let d = x.dummy;
-        let first = if d { x.seed } else { w.nk() };
+        let first = pick(d, &x.seed, &w.nk());
         t.wit(lane, NF_BLOCK, &x.seed, None);
-        let tag = if d { NF_DUMMY } else { NF };
+        let tag = pick_u64(d, NF_DUMMY, NF);
         s = t.block(lane, NF_BLOCK, st(first, head(tag, 9)));
-        let cmi = if d { [Fp::ZERO; 4] } else { w.cm_in(lane) };
+        let cmi = pick(d, &[Fp::ZERO; 4], &w.cm_in(lane));
         s = t.block(lane, NF_BLOCK + 1, st(cmi, hi(&s)));
         let p: State = st([Fp::new(pos), Fp::ZERO, Fp::ZERO, Fp::ZERO], hi(&s));
         t.block(lane, NF_BLOCK + 2, p);

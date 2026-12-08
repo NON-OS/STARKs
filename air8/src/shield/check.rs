@@ -54,13 +54,14 @@ pub fn check(t: &Transfer) -> Result<(), Refusal> {
         return Err(Refusal::Insert);
     }
     for (i, x) in w.inputs.iter().enumerate() {
-        if x.dummy {
-            continue;
-        }
-        if x.pos >= 1 << DEPTH || x.pos > 8 * w.n + 3 {
+        // Both checks run for a dummy too, so its time is the time of a
+        // note; only the outcome is ignored for it.
+        let far = (x.pos >= 1 << DEPTH) | (x.pos > 8 * w.n + 3);
+        let off = walk(w.cm_in(i), x.pos, &x.siblings) != t.root;
+        if !x.dummy & far {
             return Err(Refusal::Position(i));
         }
-        if walk(w.cm_in(i), x.pos, &x.siblings) != t.root {
+        if !x.dummy & off {
             return Err(Refusal::Path(i));
         }
     }

@@ -2,10 +2,11 @@
 
 //! The swap by a position bit with no branch (`tree::cswap`) gives what the
 //! branch gave: (a, b) for a clear bit, (b, a) for a set one, only the low
-//! bit read; and a walk with it equals the branching walk on random paths.
+//! bit read; `pick` and `pick_u64` select by a bit; and a walk with the
+//! swap equals the branching walk on random paths.
 
 use air8::shield::hash::{node, Digest};
-use air8::shield::tree::{cswap, walk};
+use air8::shield::tree::{cswap, pick, pick_u64, walk};
 use stark8::Fp;
 
 /// splitmix64.
@@ -41,6 +42,16 @@ fn the_swap_takes_both_orders_by_the_low_bit() {
     }
     let top = [Fp::new(stark8::fp::P - 1); 4];
     assert_eq!(cswap(&top, &[Fp::ZERO; 4], 1), ([Fp::ZERO; 4], top));
+}
+
+#[test]
+fn pick_takes_yes_for_a_set_bit_and_no_for_a_clear_one() {
+    let mut s = 3;
+    for _ in 0..1000 {
+        let (a, b, x, y) = (digest(&mut s), digest(&mut s), next(&mut s), next(&mut s));
+        assert_eq!((pick(true, &a, &b), pick(false, &a, &b)), (a, b));
+        assert_eq!((pick_u64(true, x, y), pick_u64(false, x, y)), (x, y));
+    }
 }
 
 #[test]
