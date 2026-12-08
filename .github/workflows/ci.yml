@@ -283,7 +283,7 @@ jobs:
     name: on-chain verifier on a local EVM
     needs: hygiene
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -296,3 +296,11 @@ jobs:
       - run: python3 ci/gen_vyper_rules.py --check && python3 ci/gen_vyper_periodic.py --check && python3 ci/gen_vyper_divisors.py --check && python3 ci/gen_vyper_transitions.py --check && python3 ci/gen_vyper_t1.py --check && python3 ci/gen_vyper_sort.py --check && python3 ci/gen_vyper_queries.py --check && python3 ci/gen_yul_fri.py --check && python3 ci/gen_yul_deep.py --check && python3 ci/gen_yul_replay.py --check && python3 ci/gen_yul_rules.py --check && python3 ci/gen_yul_transitions.py --check && python3 ci/gen_yul_periodic.py --check && python3 ci/gen_yul_divisors.py --check && python3 ci/gen_yul_verifier.py --check && python3 ci/gen_yul_merkle.py --check && python3 ci/gen_yul_poseidon2.py --check && python3 ci/gen_vyper_entry.py --check
       - working-directory: evm/tests
         run: python -m pytest -q
+      # The chain red team: the entry in front of the Yul verifier on a local
+      # anvil chain, the pinned proof sent as a transaction, then forged
+      # transfers, each of which must revert. Prints the counts; fails if any
+      # forgery is accepted. Nothing reaches any other chain.
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+      - run: python3 evm/redteam_chain.py --forged 1000
