@@ -104,6 +104,7 @@ pub fn permute(s: &mut [u64; 25]) {
 }
 
 mod clear;
+
 /// States a batch: eight fill an AVX-512 register's lanes, two AVX2
 /// registers' or eight scalar passes. `s[i][j]` is lane i of state j.
 pub const WAYS: usize = 8;
@@ -553,9 +554,7 @@ mod tests {
         for j in 0..WAYS {
             let mut one: [u64; 25] = core::array::from_fn(|i| s[i][j]);
             permute(&mut one);
-            for (i, v) in one.iter().enumerate() {
-                s[i][j] = *v;
-            }
+            one.iter().enumerate().for_each(|(i, v)| s[i][j] = *v);
         }
         s
     }

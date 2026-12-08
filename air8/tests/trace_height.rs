@@ -27,6 +27,9 @@ fn the_height_follows_the_margin() {
             assert!(fits(log, q, m) && (log == LOG_ROWS || !fits(log - 1, q, m)), "q {q} m {m}");
         }
     }
-    // 29 queries: 2q + 3 fits 2^11, 2q + 8 does not.
+    // At margin 7, 28 queries fill 2^11 exactly (1,984 + 56 + 8 = 2,048);
+    // 29 need 2,050 and double, where 2q + 3 still fit.
+    assert!(fits(LOG_ROWS, 28, 7) && !fits(LOG_ROWS, 29, 7));
+    assert_eq!(log_rows_for(28, 7), LOG_ROWS);
     assert_eq!((log_rows_for(29, 2), log_rows_for(29, 7)), (LOG_ROWS, LOG_ROWS + 1));
 }
