@@ -55,6 +55,19 @@ the depth 32 proof of pin 04dacbb, the Yul rows as measured after 7ca771c.
 `python3 evm/measure_t1.py target/release/emit_t1_transfer` and `target/release/t1_grind_times
 spec/t1/shape.txt 100` reproduce them at that pin ([docs/06](docs/06-gas.md), [docs/07](docs/07-prover.md)).
 
+In a browser, at the depth 26 pin (`nox_prove_wasm`, the proof equal to `spec/t1/proof.bin` on every
+run): one prove of the example transfer in HeadlessChrome 158 on a 4-core Xeon at 2.30 GHz (a cloud
+container, AVX-512), five runs each.
+
+| depth 26, `nox_prove_wasm`, Chromium | median | p90 |
+|---|---:|---:|
+| one thread | 8.858 s | 10.539 s |
+| one thread, SIMD128 | 8.183 s | 8.715 s |
+| Web Workers with SIMD128: one; two; four | 6.946 s; 4.609 s; 3.449 s | 7.469 s; 4.858 s; 3.490 s |
+
+`node nox_prove_wasm/js/bench.mjs` and `js/bench-threads.mjs` reproduce them
+([nox_prove_wasm](nox_prove_wasm/README.md)).
+
 ## Red team
 
 `redteam bitflip` flips every bit of the pinned proof alone and verifies each forgery;
