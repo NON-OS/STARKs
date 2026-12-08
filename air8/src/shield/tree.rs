@@ -6,15 +6,28 @@
 use super::hash::{node, Digest};
 use alloc::collections::BTreeMap;
 use alloc::vec::Vec;
+use stark8::Fp;
+
+/// (a, b) when the low bit of `bit` is 0, (b, a) when it is 1, with no
+/// branch on it: each lane moves under a mask, so the time and the code
+/// path are the same for either order (a position bit is secret).
+#[inline(never)]
+pub fn cswap(a: &Digest, b: &Digest, bit: u64) -> (Digest, Digest) {
+    let mask = core::hint::black_box(0u64.wrapping_sub(bit & 1));
+    let (mut l, mut r) = (*a, *b);
+    for i in 0..4 {
+        let t = (a[i].value() ^ b[i].value()) & mask;
+        l[i] = Fp::new(a[i].value() ^ t);
+        r[i] = Fp::new(b[i].value() ^ t);
+    }
+    (l, r)
+}
 
 /// A walk from `leaf` at `index` up `siblings`.
 pub fn walk(leaf: Digest, index: u64, siblings: &[Digest]) -> Digest {
     siblings.iter().enumerate().fold(leaf, |h, (l, s)| {
-        if index >> l & 1 == 1 {
-            node(s, &h)
-        } else {
-            node(&h, s)
-        }
+        let (a, b) = cswap(&h, s, index >> l);
+        node(&a, &b)
     })
 }
 

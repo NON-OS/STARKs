@@ -1,0 +1,23 @@
+[package]
+name = "ct_probe"
+version = "0.0.0"
+edition = "2021"
+license = "AGPL-3.0-or-later"
+publish = false
+description = "The secret paths of the prover as exported functions, for ci/ct_check.py to read in the compiled code"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+stark8 = { path = "../stark8" }
+air8 = { path = "../air8" }
+
+# As the wallet builds the prover: one unit, whole-program optimisation.
+[profile.release]
+lto = "fat"
+codegen-units = 1
+
+# Its own workspace, so its build never touches the main lock or profile.
+[workspace]
+members = ["."]

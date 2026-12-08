@@ -1,0 +1,85 @@
+# 9. Timing on secret values
+
+The paths a prover runs on secret values: the key chain (sk to nk to pk), the note commitment, the
+nullifier, the path of a spent note, the trace the prover fills, and the wipe of a parsed NPW1
+witness. Each was read in its source and in what it compiles to, x86-64 (`--release`, fat LTO,
+one codegen unit) and `wasm32-unknown-unknown` (the same, as `nox_prove_wasm` builds), looking for
+a branch, a loop bound or a memory index that depends on a secret. The question is local timing
+(a process sharing the core or the cache, a page script measuring a proof): nothing here is sent
+to a peer before the proof itself, which is zero knowledge (section 4).
+
+## 9.1 Method
+
+A probe crate exports each function with inlining stopped at its edge: the field operations
+(`Fp::new`, add, sub, mul, which inline the 128-bit reduction), `nk`, `pk`, `tag`, `cm`, `nf`
+(`air8::shield::hash`), `cswap` and `walk` (`air8::shield::tree`). The x86-64 code is read with
+`objdump`, the wasm with `wasm-tools print`; every conditional jump (`jcc`; `if`, `br_if`,
+`br_table`) is traced to the value it tests.
+
+| function | x86-64 | wasm32 |
+|---|---|---|
+| `Fp::new`, add, sub, mul | no jump; `cmov`, `adc`, `sbb` | no branch; `select` |
+| Poseidon2 rounds, `compress`, `m4` | loop counters only | loop counters only; `__multi3` has no branch |
+| `sponge` (nk, pk, nf) | the chunk loop, on the input length | the same |
+| `nk`, `pk`, `tag`, `cm` | no jump | no branch |
+| `nf` | the allocation check only | the same |
+| `cswap` (swap by a position bit) | no jump | no branch |
+| `walk` | loop counters only (`cmp` with a constant) | loop back-edges only |
+
+## 9.2 What holds
+
+- **The field.** Add, sub, mul and the reduction compile with no jump on either target: every
+  carry and borrow is a `cmov` or `adc` on x86-64 and a `select` in wasm.
+- **The hash.** The Poseidon2 permutation has fixed rounds, no table and no index on its state; the
+  sponge loops on the input length, which is fixed for each use (4 for nk and pk, 9 for nf).
+- **Keys and notes.** `nk`, `pk`, the owner tag and the commitment are straight-line calls into the
+  permutation. The asset of an input slot is chosen by the slot, not by a value.
+- **Values.** The trace writes each value as 64 bits (`v >> (63 - k) & 1`), a fixed loop with no
+  branch on the bit.
+- **The spent path.** `tree::walk` and `trace::level` put (node, sibling) in order by bit l of the
+  position with `tree::cswap`: each lane moves under a mask (`0 - bit`), so neither the code path
+  nor the time depends on the bit. Before, both branched on it (`bt` and `jae` on x86-64, `br_if`
+  in wasm), and a process on the same core could learn the position, so which leaf is spent. The
+  trace sums the bits of the position as `wt * bit`, with no branch either. The proofs of
+  `spec/t1-user` and `spec/nsk1` are the same bytes after the change. The cost, on 10 random
+  transfers built, proved and verified on one thread of this container, 5 rounds taken in turn:
+  3.782 s before and 3.829 s after on average (+1.2%), with the rounds overlapping (3.69 to
+  3.86 s, 3.70 to 3.90 s): within the noise of the measurement.
+- **The wipe.** `check::wipe`, the NPW1 bytes in `shield_kit::handle` and in `np_prove_witness`
+  are cleared with volatile stores, which the compiler keeps.
+
+## 9.3 What does not
+
+1. **A dummy input takes a shorter path.** For a dummy, the trace and `Witness::nf` skip `nk` and
+   the commitment of that input, four permutations (nk, pk, the tag, the commitment). The time of
+   a proof says whether one input is a dummy. The fix is to compute both and select.
+2. **The trace and the prover buffers are not reliably cleared.** `shield_kit` and
+   `nox_prove_wasm` zero the trace columns with plain stores just before the vector is freed; the
+   compiler may drop such stores as dead. The extended trace, the composition and the Merkle leaves
+   inside `prove_with` are freed without clearing. The fix is volatile stores on the trace and a
+   clearing pass on the prover buffers that hold trace values.
+3. **`wipe` clears part of the witness.** It clears sk, each input blinding, seed and value; it
+   leaves the output tags and values, the positions and the paths, which are secret too. The fix
+   is to clear every field of `Witness` but the public amounts.
+4. **The NPW1 parser stops at the first bad word.** A refused input takes time in proportion to
+   the offset of its first word at or past p. The caller wrote the bytes, so this reveals nothing
+   the caller lacks; a well-formed witness takes one path.
+
+## 9.4 The wasm engine
+
+The module itself has no branch in the field or the hash, but wasm makes no promise about time:
+whether an engine emits a conditional move or a branch for `select` is its own choice, and it was
+not measured here. The secret paths in a page are as constant as the engine makes `select`; the
+wasm check below finds no branch on a value in the module.
+
+## 9.5 The check in CI
+
+`ct_probe` exports the field operations, `cswap` and `walk`; the CI job `timing` builds it for
+x86-64 and wasm32 and runs `ci/ct_check.py`, which fails on any conditional jump in the field
+operations or `cswap`, and on any in `walk` but loop control: on x86-64 a `jcc` after a `cmp` of a
+register with a constant, in wasm a `br_if` that closes a loop. Run on the walk before the swap, it
+reports the `bt` / `jae` pair and the `br_if` on the position bit.
+
+    cd ct_probe && cargo build --release && cargo build --release --target wasm32-unknown-unknown
+    python3 ci/ct_check.py ct_probe/target/release/libct_probe.so \
+        ct_probe/target/wasm32-unknown-unknown/release/ct_probe.wasm

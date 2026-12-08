@@ -61,13 +61,11 @@ pub(crate) fn hi(s: &State) -> [Fp; 4] {
     [s[4], s[5], s[6], s[7]]
 }
 
-/// A level's input: (node ‖ sibling), swapped when the bit is set.
+/// A level's input: (node ‖ sibling), swapped when the bit is set, with
+/// no branch on the bit (`tree::cswap`).
 pub(crate) fn level(node: Digest, sib: Digest, bit: bool) -> State {
-    if bit {
-        st(sib, node)
-    } else {
-        st(node, sib)
-    }
+    let (l, r) = super::tree::cswap(&node, &sib, u64::from(bit));
+    st(l, r)
 }
 
 /// A commitment input's second half: the value, the asset's limbs, the top
@@ -106,7 +104,7 @@ pub fn trace_rows(w: &Witness, log_rows: u32) -> Vec<Vec<Fp>> {
         for l in 0..DEPTH {
             let (c, b) = (PATH_BLOCK + l, x.pos >> l & 1 == 1);
             t.wit(lane, c, &x.siblings[l], Some(b));
-            (acc, wt) = (acc + if b { wt } else { Fp::ZERO }, wt + wt);
+            (acc, wt) = (acc + wt * Fp::new(u64::from(b)), wt + wt);
             rows.push((input_row(c), acc, wt));
             s = t.block(lane, c, level(lo(&s), x.siblings[l], b));
         }
