@@ -74,39 +74,54 @@ def mul3(x, y, out, reduce=True):
             f"{out[2]} := {r(f'add(add(mul({a0}, {b2}), mul({a1}, {b1})), mul({a2}, {b0}))')}")
 
 
-def fold():
-    """Yul folding the leaf at o (value k, coordinate c at 16 + 8 (3k + c))
-    with r into e. The inverse DFT's outputs stay below 8p; the Horner's
-    running value is reduced only where its next products would reach
-    2^256."""
+def dft(lines):
+    """The three inverse DFTs of the leaf (value k, coordinate c at
+    16 + 8 (3k + c)) into memory slots: each coordinate slots, the bound of
+    every slot in multiples of p, and the slot count."""
     n, bound = [24], {}
 
     def fresh():
         n[0] += 1
         return n[0] - 1
-    lines, g = [], []
-    for c in range(3):
-        g.append(fft([("in", 16 + 8 * (3 * k + c)) for k in range(8)], vyq_fold.ZETA_INV, fresh, lines, bound))
+    g = [fft([("in", 16 + 8 * (3 * k + c)) for k in range(8)], vyq_fold.ZETA_INV, fresh, lines, bound)
+         for c in range(3)]
     assert max(bound.values()) * P < 1 << 67
-    lines.append(" ".join(f"e{c} := {m(g[c][7])}" for c in range(3)))
-    # The running value below 2^bits. A step multiplies it by r (below p)
-    # in a sum of five products, below 2^(bits + 64 + 2.33), then adds a slot
-    # below 8p: below 2^(bits + 67). Reduced, a step leaves below p + 8p, so
-    # below 2^68. A step is reduced only when the products of the next step would
-    # not stay below 2^256; the sum of the last step goes to mulmod as it stands.
-    bits, top = (max(bound.values()) * P).bit_length(), 256 - 64 - 3
-    assert bits >= 64 and 9 * P < 1 << 68
+    return g, bound, n[0]
+
+
+def horner_plan(slot):
+    """Which of the seven Horner steps reduce, highest coefficient first, for
+    slots below slot p. The running value is below 2^bits; a step multiplies
+    it by r (below p, p = 2^64 - 2^32 + 1) in a sum of five products, below
+    2^(bits + 64 + 2.33), then adds a slot: below 2^(bits + 67). Reduced, a
+    step leaves below p + slot p. A step is reduced only when the products
+    of the next step would not stay below 2^256; the sum of the last step
+    goes to mulmod as it stands."""
+    bits, top, low = (slot * P).bit_length(), 256 - 64 - 3, ((slot + 1) * P).bit_length()
+    assert bits >= 64 and low <= top
+    plan = []
     for j in reversed(range(7)):
         out = bits + 64 + 3
         reduce = j > 0 and out > top
-        bits = 68 if reduce else out
+        bits = low if reduce else out
         assert bits <= top or j == 0
+        plan.append(reduce)
+    assert bits < 256
+    return plan
+
+
+def fold():
+    """Yul folding the leaf at o with r into e: the inverse DFT, then the
+    Horner in r (horner_plan), then the division by 8."""
+    lines = []
+    g, bound, n = dft(lines)
+    lines.append(" ".join(f"e{c} := {m(g[c][7])}" for c in range(3)))
+    for j, reduce in zip(reversed(range(7)), horner_plan(max(bound.values()))):
         lines.append("{ let t0 := 0 let t1 := 0 let t2 := 0 "
                      + mul3(("e0", "e1", "e2"), ("r0", "r1", "r2"), ("t0", "t1", "t2"), reduce) + " "
                      + " ".join(f"e{c} := add(t{c}, {m(g[c][j])})" for c in range(3)) + " }")
-    assert bits < 256
     lines.append(" ".join(f"e{c} := mulmod(e{c}, {vyq_fold.INV8}, {PX})" for c in range(3)))
-    return lines, n[0]
+    return lines, n
 
 
 def text():
