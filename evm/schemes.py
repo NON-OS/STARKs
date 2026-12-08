@@ -130,9 +130,12 @@ def main():
     a.add_argument("--seeds", type=int, default=16)
     a.add_argument("--prover", type=float, default=10.0, help="one-thread prover seconds at most")
     a.add_argument("--capacity", action="store_true", help="also the capacity regime, not proven")
+    a.add_argument("--statements", action="store_true", help="the statement study of docs/06 section 6.9")
     args = a.parse_args()
     seeds, global_limit = args.seeds, args.prover
     globals()["LIMIT"] = global_limit
+    if args.statements:
+        return statement_study(seeds)
     base = model("fri", T1, 7, 3, 20, 0, 5, seeds, False)
     print(f"calibration, spec/t1 shape: bits {base['bits']:.2f}, proof {base['proof']:,.0f} B, "
           f"total {base['total']:,.0f} (anvil 2,272,383), prover {base['prover']:.2f} s (2.95 s measured)")
@@ -166,6 +169,21 @@ def main():
                      for g in (20, 24, 28)), key=lambda m: m["total"] if m["prover"] <= LIMIT else 1e12)
             print(f"T1 {scheme}: t0 {m['t0']}, proof {m['proof']:,.0f} B, total {m['total']:,.0f}")
 
+
+
+def statement_study(seeds):
+    """FRI at rate 2^-7, 20-bit grinds, the public words packed, for slimmer
+    layouts of the T1 statement: the total and the prover against T1."""
+    base = model("fri", T1, 7, 3, 20, 0, 5, seeds, False)
+    rows = {"words packed": T1, "and the public ranges in the contract": (11, 51, 8, 9, 293, 192),
+            "and 13 registers, not 19": (11, 45, 8, 9, 293, 192), "and 9 registers": (11, 41, 8, 9, 293, 192),
+            "one lane, 2^12 rows, 36 columns": (12, 36, 8, 9, 170, 192),
+            "one lane, 2^12 rows, 30 columns": (12, 30, 8, 9, 170, 192)}
+    print("| statement | proof B | E | total | against T1 | prover, one thread |")
+    for name, st in rows.items():
+        m = model("fri", st, 7, 3, 20, 0, 5, seeds, True)
+        print(f"| {name} | {m['proof']:,.0f} | {m['e']:,.0f} | {m['total']:,.0f} | {m['total'] - base['total']:+,.0f} "
+              f"| {m['prover']:.2f} s ({base['prover']:.2f} s) |")
 
 if __name__ == "__main__":
     main()

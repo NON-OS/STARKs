@@ -229,3 +229,17 @@ One million is not reached. With a degree of 2^11 the test has one or two foldin
 and WHIR save little; the opened rows of the trace and the composition and their two paths fill
 most of the proof, and the EIP-7623 floor (40 gas a nonzero byte) asks for a proof under about
 23,500 bytes.
+
+The statement itself, inside the prover of today (`python3 evm/schemes.py --statements`, FRI at
+rate 2^-7, the public words packed into 8 bytes):
+
+| change to T1 | total | against T1 | prover, one thread (model) |
+|---|---:|---:|---:|
+| public words packed | 2,255,966 | -13,409 | 2.35 s, as today |
+| and the ranges of the public amounts checked by the contract | 2,248,033 | -21,342 | 2.35 s |
+| and 13 constant columns, not 19 | 2,196,914 | -72,461 | 2.15 s |
+| and 9 constant columns | 2,162,644 | -106,731 | 2.01 s |
+| one Poseidon2 lane, 2^12 rows, 30 columns | 2,080,715 | -188,660 | 2.95 s, over today |
+
+The best inside the prover of today is about 5% under T1. None changes privacy or soundness, and
+each needs a new statement, its Lean sum and its verifier: not taken for 2.6% to 5%.
