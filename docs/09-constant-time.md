@@ -63,8 +63,9 @@ A probe crate exports each function with inlining stopped at its edge: the field
   +7.3% and were dropped for the memset. What the prover derives from the entropy is held the
   same way: the zero-knowledge stream (its seed and last block), the salt seed, each salt message
   and the masks G and rho; the sponge that hashes a seed ends in `Keccak::finalize_clear`, its
-  lanes zeroed by volatile stores. The eight-way Keccak of the salt draws (`keccak256_many`) keeps
-  its lanes on the stack: it is the path every verifier shares (NKA-2026-176).
+  lanes zeroed by volatile stores, and the eight-way salt draws (`keccak256_many_clear`) zero
+  their lanes and padded blocks; the verifier path is the same code with the clears compiled
+  out (NKA-2026-176).
 - **The wipe.** `wipe::wipe` (also `check::wipe`) clears every secret of a witness: the key;
   each input with its blinding, seed, value, position, path and dummy flag; each output with its
   owner tag and value (before, it left the outputs, positions and paths). The witness, the trace
