@@ -246,5 +246,5 @@ each needs a new statement, its Lean sum and its verifier: not taken for 2.6% to
 
 ## 6.10 Candidates for the next proof format, none taken alone
 Wire only and proven, soundness unchanged: the verifier derives the FRI leaf slot of the previous fold (24 bytes a query a
-layer, 1,104 bytes, about -17,700 gas on `spec/t1`) and composition chunk 0 at z (24 bytes). To check first: a Goldilocks^2
-challenge field (BCHKS25, -0.5% to -2%, its factor of 2) and leaves without salts (zero knowledge to prove).
+layer, 1,104 bytes, about -17,700 gas on `spec/t1`) and composition chunk 0 at z (24 bytes). Dropped: a Goldilocks^2 field
+(BCHKS25 Theorems 4.2 and 4.5 set m = ceil(sqrt(rho)/eta): 25 queries at rate 2^-7, not 23). Open: leaves without salts.
