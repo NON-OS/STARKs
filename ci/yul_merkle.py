@@ -6,10 +6,38 @@ node's children while they hash."""
 
 from string import Template
 
+# The walk takes UNROLL steps an iteration, each in its own block, and
+# leaves after any step that reaches the root: fewer loop jumps a node.
+# Measured on spec/t1 (evm/gas_profile.py): T1Merkle 368,255 at 1, 359,281
+# at 2, 350,452 at 4, 346,101 at 8; at 8 its code is 16,888 bytes.
+UNROLL = 8
+STEP = """                    {
+                        let b := shl(5, and(i, 1))
+                        mstore(b, mload(qr))
+                        switch eq(mload(add(qr, 96)), xor(i, 1))
+                        case 0 {
+                            mstore(xor(b, 32), and(calldataload(cp), $m))
+                            cp := add(cp, 25)
+                            qr := add(qr, 64)
+                        }
+                        default {
+                            mstore(xor(b, 32), mload(add(qr, 64)))
+                            qr := add(qr, 128)
+                        }
+                        mstore(qw, and(keccak256(0, 64), $m))
+                        mstore(add(qw, 32), shr(1, i))
+                        qw := add(qw, 64)
+                        i := mload(add(qr, 32))
+                    }
+"""
+WALK = ("                for {} gt(i, 1) {} {\n"
+        + "                    if lt(i, 2) { break }\n".join([STEP] * UNROLL)
+        + "                }\n")
+
 # One tree, written out by the generator: its depth, leaf width and root
 # offset constants ($-substituted); KEYS, its sorted keys, when its depth
 # differs from the tree before it.
-TREE = Template('''                mstore(add(out, shl(5, $ft)), at)
+TREE = Template("""                mstore(add(out, shl(5, $ft)), at)
 $keysblock                // The queue at $queue, cleared of the nodes of the last tree: each node two
                 // words, its digest's 25 bytes and then its heap index (2^d + i), a
                 // level ascending and then the level above, so a node's sibling, if
@@ -36,28 +64,11 @@ $keysblock                // The queue at $queue, cleared of the nodes of the la
                 let qr := $queue
                 let i := mload($queue1)
                 let cp := add(base, at)
-                for {} gt(i, 1) {} {
-                    let b := shl(5, and(i, 1))
-                    mstore(b, mload(qr))
-                    switch eq(mload(add(qr, 96)), xor(i, 1))
-                    case 0 {
-                        mstore(xor(b, 32), and(calldataload(cp), $m))
-                        cp := add(cp, 25)
-                        qr := add(qr, 64)
-                    }
-                    default {
-                        mstore(xor(b, 32), mload(add(qr, 64)))
-                        qr := add(qr, 128)
-                    }
-                    mstore(qw, and(keccak256(0, 64), $m))
-                    mstore(add(qw, 32), shr(1, i))
-                    qw := add(qw, 64)
-                    i := mload(add(qr, 32))
-                }
+@WALK@
                 at := sub(cp, base)
                 if gt(qw, top) { top := qw }
                 if iszero(eq(mload(qr), and(calldataload(add(base, $r)), $m))) { revert(0, 0) }
-''')
+""".replace("@WALK@\n", WALK))
 
 KEYS = Template('''            // Keys (index << 5 | query), sorted ascending; a tree as deep as
             // the one before has its keys.
