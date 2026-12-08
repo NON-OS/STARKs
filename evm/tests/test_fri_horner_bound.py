@@ -4,13 +4,31 @@ worst-case inputs: every slot at its bound less one, r at p - 1 in each
 coordinate. Each step is evaluated as the Yul evaluates it, on unbounded
 integers: every product, doubling and sum must stay below 2^256, and the
 fold must equal the reference over F_p[X]/(X^3 - 2), p = 2^64 - 2^32 + 1."""
+import importlib
 import os
 import random
 import sys
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "ci"))
-import gen_yul_fri  # noqa: E402
-import vyq_fold  # noqa: E402
+CI = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "ci"))
+
+
+def from_ci(*names):
+    """Import names from ci/ with ci/ modules of the same name as a test
+    helper (t1shape) set aside, then put the helpers back, so neither
+    shadows the other for the tests collected after this one."""
+    shared = {f[:-3] for f in os.listdir(CI) if f.endswith(".py")}
+    aside = {n: sys.modules.pop(n) for n in list(sys.modules) if n in shared}
+    sys.path.insert(0, CI)
+    try:
+        return [importlib.import_module(n) for n in names]
+    finally:
+        sys.path.remove(CI)
+        for n in shared:
+            sys.modules.pop(n, None)
+        sys.modules.update(aside)
+
+
+gen_yul_fri, vyq_fold = from_ci("gen_yul_fri", "vyq_fold")
 
 P = 2**64 - 2**32 + 1
 WORD = 1 << 256
