@@ -4,6 +4,20 @@ Format 8 and its verifiers. Git holds the detail.
 
 ## 2026-12-08
 
+- **NKA-2026-168 (medium).** The T1 prover masked 2q + 2 trace rows, but over the base field a
+  column is seen at 2q + 6 values (q openings, q through the composition, and the out-of-domain
+  pair in the cubic extension), so zero knowledge was unproven, short by four values. No linear
+  leak of the witness was measured and no exploit is known. T1 now masks 2q + 7 rows, the margin is
+  named in the set identity so a proof at another margin is refused, and a rank test pins the full
+  view. Soundness is unchanged; every T1 proof and verifier constant was re-made.
+- Lemma U machine checked in Lean (`lean/Shield/LemmaU`), the field theory step named on paper.
+- **NKA-2026-175 (low).** The browser prover cleared the witness after a proof but left the caller
+  entropy in module memory; with the public proof it gives every mask. The entropy is now cleared
+  on every path.
+- **NKA-2026-176 (low).** The prover cleared its trace buffers but not its zero-knowledge seed,
+  salt seed, masks or the hash states that held the seeds, the eight-way salt draws included. They
+  are now cleared when dropped. The trace height also counts the mask margin, which it did not.
+- `nox_verify_wasm`: every export refuses a range past the module memory instead of trapping.
 - Tree depth 26 for the T1 transfer: 2^11 rows, a 2^18 domain, 301 constraints; 100.24 summed bits
   in Lean, which now names the set and holds the Rust set to it (`the_constants_are_the_set`,
   `t1lab/tests/lean_set.rs`). `spec/t1` 52,226 bytes, `4ac01ff9…7b4f`.
