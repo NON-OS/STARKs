@@ -41,7 +41,7 @@ lanes 0 to 3. The owner tag and the commitment are one truncated permutation eac
 The asset is three limbs of its address, below 2^56, 2^56 and 2^48, low first, all zero for ETH;
 the AIR refuses a wider limb, so an address has one encoding and a commitment's input reads back
 as one value and one asset. Lane 7 keeps the two apart: the owner tag's is 6, a commitment's
-`a_2 + 2^48` lies in [2^48, 2^49). A tree node is untagged, and a membership path is exactly 32
+`a_2 + 2^48` lies in [2^48, 2^49). A tree node is untagged, and a membership path is exactly 26
 levels, so no node is read as a leaf. All three rest on one assumption: two inputs with the same
 first four output lanes cost about 2^128 to find. So does the owner tag's binding: opening one
 note under two keys, whose nullifiers would differ, is such a collision. A payer who knows a
@@ -75,7 +75,7 @@ big-endian.
 
 **What it proves.**
 
-- Input i is a note of the spender's (nk, pk, t from r, cm) at a position whose 32-level path
+- Input i is a note of the spender's (nk, pk, t from r, cm) at a position whose 26-level path
   reaches R_mem, and its nullifier is published; a dummy input skips the path, has value zero and
   publishes `H_NF_DUMMY(seed, 0^5)`.
 - Each output's commitment is cm of its owner tag, value and asset.
