@@ -88,6 +88,16 @@ operations or `cswap`, and on any in `walk` but loop control: on x86-64 a `jcc` 
 register with a constant, in wasm a `br_if` that closes a loop. Run on the walk before the swap, it
 reports the `bt` / `jae` pair and the `br_if` on the position bit.
 
+The whole trace fill is checked by running it. `trace_paths` fills the trace of a witness with
+the public shape of the user transfer and secrets from a seed (the key; each input blinding,
+seed, value, position, path and dummy flag, seeds 1 to 4 giving the four dummy pairs; each output
+tag and value). `ci/ct_trace.py` runs it under callgrind for four seeds, collecting in the fill
+alone with every instruction and every conditional jump counted, executed and taken, and fails
+unless the profiles are the same: on this container 3,900,584 instructions for each seed. With
+`trace::level` put back to its branch on the position bit, the profiles differ. This covers the
+x86-64 build; the wasm build of the fill is held only by the static check of its parts.
+
     cd ct_probe && cargo build --release && cargo build --release --target wasm32-unknown-unknown
     python3 ci/ct_check.py ct_probe/target/release/libct_probe.so \
         ct_probe/target/wasm32-unknown-unknown/release/ct_probe.wasm
+    python3 ci/ct_trace.py ct_probe/target/release/trace_paths --seeds 4

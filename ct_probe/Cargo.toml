@@ -7,16 +7,22 @@ publish = false
 description = "The secret paths of the prover as exported functions, for ci/ct_check.py to read in the compiled code"
 
 [lib]
-crate-type = ["cdylib"]
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "trace_paths"
+path = "src/bin/trace_paths.rs"
 
 [dependencies]
 stark8 = { path = "../stark8" }
 air8 = { path = "../air8" }
 
-# As the wallet builds the prover: one unit, whole-program optimisation.
+# As the wallet builds the prover: one unit, whole-program optimisation,
+# with symbols so callgrind names the functions.
 [profile.release]
 lto = "fat"
 codegen-units = 1
+debug = 1
 
 # Its own workspace, so its build never touches the main lock or profile.
 [workspace]

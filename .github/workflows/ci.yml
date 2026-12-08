@@ -263,13 +263,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: rustup target add wasm32-unknown-unknown
-      - run: sudo apt-get install -y wabt
+      - run: sudo apt-get install -y wabt valgrind
       # The field operations, the swap by a position bit and the walk up a
       # spent path, built for x86-64 and wasm32 and read instruction by
       # instruction (docs/09-constant-time.md).
       - working-directory: ct_probe
         run: cargo build --release && cargo build --release --target wasm32-unknown-unknown
       - run: python3 ci/ct_check.py ct_probe/target/release/libct_probe.so ct_probe/target/wasm32-unknown-unknown/release/ct_probe.wasm
+      # The whole trace fill, run on four witnesses of one public shape and
+      # different secrets under callgrind: the same instructions and the same
+      # jumps taken, or the job fails.
+      - run: python3 ci/ct_trace.py ct_probe/target/release/trace_paths --seeds 4
 
   fuzz8:
     name: fuzz the decoders, NPW1 and the device API
