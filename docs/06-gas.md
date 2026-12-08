@@ -16,7 +16,12 @@ fails if a call measured twice costs two figures.
 Engine note: titanoboa had kept warm every account a deployment touched, and the entry constructor
 reads the code hash of the verifier and of each part, so a verify through the entry read 1,364,599,
 37,500 low (15 calls at 100 gas in place of 2,600). Cold, titanoboa and revm (pyrevm 0.3.7) agree
-on 1,402,099; anvil executes 2,688 more, not traced.
+on 1,402,099 under Prague. anvil (Foundry 1.10.1 in CI) runs Osaka, the rules of Ethereum
+mainnet: EIP-7883 prices each of the four MODEXP calls, a 32-byte base, exponent and modulus
+with a 64-bit exponent, at 1,008 in place of 336 (no division by 3, a floor of 500), 2,688 more in
+all, which is the whole gap: 1,404,787 executed on anvil. `python3 evm/modexp_osaka.py` hooks
+the MODEXP calls of the honest verify in titanoboa and prints the four inputs, both prices and the
+Osaka E, 1,404,787.
 
 ## 6.1 One verify call
 
@@ -54,8 +59,8 @@ below the floor only the bytes of the proof count, at 40 gas a nonzero byte.
 ## 6.2 Where it goes
 
 Every opcode is charged to the part contract running it, memory expansion and Keccak words
-included; a call's own charge goes to the caller. Four MODEXP calls (EIP-2565, 336 each) are the
-field inversions.
+included; the charge of a call itself goes to the caller. Four MODEXP calls (EIP-2565, 336 each; 1,008 each
+under Osaka, EIP-7883) are the field inversions.
 
 | part | Keccak | field | calldata | memory | stack, ALU, control | calls, MODEXP | total |
 |---|---:|---:|---:|---:|---:|---:|---:|

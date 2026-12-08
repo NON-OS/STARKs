@@ -18,6 +18,8 @@ Format 8 and its verifiers. Git holds the detail.
 - Gas is measured as a transaction pays it, every account cold (EIP-2929): through the entry E
   1,364,599 to 1,402,099. The headline verify figure is the anvil transaction, 2,272,383 gas; the
   calldata floor 2,137,490, not 2,137,370.
+- The 2,688 gas anvil executes above titanoboa is Osaka: EIP-7883 prices the four MODEXP
+  inversions at 1,008 each, not 336 (`evm/modexp_osaka.py`).
 
 ## 2026-12-07
 
