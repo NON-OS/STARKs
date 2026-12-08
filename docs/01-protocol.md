@@ -18,9 +18,10 @@ split into masked chunks, DEEP with one shared row sum, and FRI at radix 8. The 
 
 Prover and verifier follow one order (`stark8/src/stark/prove.rs`, `verify.rs`):
 
-1. absorb the label `NONOS-STARK8`, the parameter set, the AIR's shape (width, rows, degree,
-   constraint count), its statement, one digest of its periodic columns and one of its row sets;
-2. commit the trace, its last 2q + 2 rows random; draw α;
+1. absorb the label `NONOS-STARK8`, the parameter set (seven words, and the random-row margin when
+   it is not 2), the shape of the AIR (width, rows, degree, constraint count), its statement, one
+   digest of its periodic columns and one of its row sets;
+2. commit the trace, its last 2q + margin rows random (2 in format 8, 7 in T1); draw α;
 3. compute the composition H on a coset of at least its degree, a coset of n points at a time;
    cut it at stride s = n - (q + 1) into masked chunks; commit them beside a mask G; draw z off the
    trace domain and the evaluation coset;

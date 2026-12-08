@@ -3,10 +3,11 @@
 titanoboa charges it (Prague, EIP-2565) and as Osaka does (EIP-7883), with
 every account cold as a transaction starts (evm/tests/conftest.py).
 
-    python3 evm/modexp_osaka.py
+    python3 evm/modexp_osaka.py [<spec dir>]
 
 Prints the lengths and exponent size of each call, both prices, and the total
-difference: what anvil, on Osaka, executes above titanoboa."""
+difference: what anvil, on Osaka, executes above titanoboa. The proof is
+spec/t1 unless another directory of proof.bin and words.json is given."""
 
 import json
 import os
@@ -37,7 +38,7 @@ def prices(b, e, m, bits):
 
 def main():
     berlin.extract_lengths = lengths
-    spec = os.path.join(ROOT, "..", "spec", "t1")
+    spec = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "..", "spec", "t1")
     proof = open(os.path.join(spec, "proof.bin"), "rb").read()
     words = json.load(open(os.path.join(spec, "words.json")))["words"]
     parts = [p.address for p in yul_parts()]

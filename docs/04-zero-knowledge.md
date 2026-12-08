@@ -6,12 +6,26 @@ randomness is a Keccak stream from the prover's entropy, under separate domain t
 
 ## 4.1 Values
 
-- **Trace.** Each column is revealed at the q query points, at the q points after them through the
-  composition, and at z and gz: 2q + 2 points off the trace domain. The last 2q + 2 rows of every
-  column are uniform and no transition reads them; the map from those rows to the revealed values
-  is a scaled Cauchy matrix, invertible, so the values are uniform. A statement has
-  n - 2q - 3 rows: at T1 (2^11 rows, 23 queries), 1,999 of 2,048, of which the transfer
-  uses 1,984 (62 blocks of 32).
+- **Trace.** Over F_p a column is revealed at the q query points, at the q points after them through
+  the composition, and at z and gz, which lie in F_p^3: q + q + 3 + 3 = 2q + 6 values. The last |R|
+  rows of every column are uniform and no transition reads them. Lemma U (per column, the random
+  part is P(X) = Z_(H\R)(X) g(X), with g uniform of degree below |R|): for distinct base points
+  x_1..x_s in L, and z, gz with c distinct minimal polynomials among them (c = 2 in general; c = 1
+  when gz is a conjugate of z), the map g -> (P(x_1..x_s), P mod m_z, P mod m_gz) is onto F_p^s x
+  K^c exactly when |R| >= s + 3c. Proof: CRT onto F_p[X]/(Π(X - x_i) m_z m_gz); Z_(H\R) is a unit
+  modulo each factor, as no root lies in H (L is disjoint from H, and z and gz are off H and L: both
+  sides draw z again until z^n ≠ 1 and (z/σ)^|L| ≠ 1 for σ the shift of L, `draw_z` at
+  `stark8/src/stark/mod.rs:153-161`, and gz follows: g^n = 1 and |L| is a multiple of n, so z off H
+  and L puts gz off them; a z in F_p only lowers the view). Columns are independent. With s = 2q and
+  c = 2 the values are uniform once |R| >= 2q + 6. `stark8/tests/zk_rank.rs` measures the rank: 2q +
+  6 of 2q + 6 at the T1 margin, 2q + 2 at the format 8 margin.
+- **The margin.** T1 takes |R| = 2q + 7 (`Params::zk_margin`, `zk::rows`): 2q + 6, and one row
+  more so that leaves without salts need no change of row count. A statement has n - 2q - 8 rows:
+  at T1 (2^11 rows, 23 queries), 1,994 of 2,048, of which the transfer uses 1,984 (62 blocks of
+  32). Format 8 keeps 2q + 2 for its pinned statements: four values a column lie outside the
+  masks, so a format 8 proof is not zero knowledge and must not carry a private witness. At
+  2q + 2 on the T1 AIR, the composition and the uncovered values together fix no linear form of
+  the witness (`t1lab/tests/zk_leak`); that bound is no part of the claim.
 - **Composition.** H is cut at stride s = n - (q + 1); chunk j carries `x^s ρ_j - ρ_(j-1)` with ρ
   uniform of degree at most q. The masks cancel in `Σ_j x^(js) H'_j = H`, every chunk stays below
   degree n, and the q + 1 values a chunk reveals are uniform but for the one sum the verifier

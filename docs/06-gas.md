@@ -1,11 +1,11 @@
 # 6. Gas
 
-One verify of the pinned transfer `spec/t1` (depth 26) through `t1_entry.vy`, sent as a real
-transaction on a fresh anvil chain, costs 2,272,383 gas: 867,596 for the calldata (21,000, 4 a zero
-byte and 16 a nonzero byte, 2,629 zero and 52,255 nonzero) and 1,404,787 execution.
-`python3 evm/redteam_chain.py --forged 1000` measures it; CI runs it on every push, job "on-chain
-verifier on a local EVM" on a GitHub ubuntu-latest runner (run 48036413291 at 3a64648). Gas does not
-depend on the machine.
+One verify of the pinned transfer `spec/t1` (depth 26, 2q + 7 random rows) through `t1_entry.vy`,
+as a transaction on Osaka rules, costs 2,256,628 gas: 858,264 for the calldata (21,000, 4 a zero
+byte and 16 a nonzero byte, 2,596 zero and 51,680 nonzero) and 1,398,364 execution.
+`python3 evm/redteam_chain.py --forged 1000` measures it on anvil; CI runs it on every push, job
+"on-chain verifier on a local EVM". The previous pin (2q + 2 rows, 52,226 bytes) cost 2,272,383
+on anvil (run 48036413291), as the engine note gives it. Gas does not depend on the machine.
 
 The parts below are measured on the local EVM of titanoboa (Prague rules); nothing is deployed.
 `python3 evm/measure_t1.py target/release/emit_t1_transfer` regenerates section 6.1,
@@ -14,14 +14,14 @@ every account and slot cold (EIP-2929, `evm/tests/conftest.py`); `evm/tests/test
 fails if a call measured twice costs two figures.
 
 Engine note: titanoboa had kept warm every account a deployment touched, and the entry constructor
-reads the code hash of the verifier and of each part, so a verify through the entry read 1,364,599,
-37,500 low (15 calls at 100 gas in place of 2,600). Cold, titanoboa and revm (pyrevm 0.3.7) agree
-on 1,402,099 under Prague. anvil (Foundry 1.10.1 in CI) runs Osaka, the rules of Ethereum
-mainnet: EIP-7883 prices each of the four MODEXP calls, a 32-byte base, exponent and modulus
-with a 64-bit exponent, at 1,008 in place of 336 (no division by 3, a floor of 500), 2,688 more in
-all, which is the whole gap: 1,404,787 executed on anvil. `python3 evm/modexp_osaka.py` hooks
-the MODEXP calls of the honest verify in titanoboa and prints the four inputs, both prices and the
-Osaka E, 1,404,787.
+reads the code hash of the verifier and of each part, so a verify through the entry read 37,500 low
+(15 calls at 100 gas in place of 2,600). Cold, titanoboa gives 1,395,676 under Prague (at the
+previous pin titanoboa and revm, pyrevm 0.3.7, agreed on 1,402,099). anvil (Foundry 1.10.1 in CI)
+runs Osaka, the rules of Ethereum mainnet: EIP-7883 prices each of the four MODEXP calls, a 32-byte
+base, exponent and modulus with a 64-bit exponent, at 1,008 in place of 336 (no division by 3, a
+floor of 500), 2,688 more in all, which is the whole gap. `python3 evm/modexp_osaka.py [<spec dir>]`
+hooks the MODEXP calls of the honest verify in titanoboa and prints the four inputs, both prices and
+the Osaka E: 1,398,364 for `spec/t1`, 1,409,419 for `spec/t1-user`.
 
 ## 6.1 One verify call
 
@@ -135,15 +135,15 @@ error; it is dropped for the transaction it costs.
 
 ## 6.6 The bytes of the call
 
-The call on `spec/t1` is 54,884 bytes: the selector, the ABI head (64), the proof (52,226, padded
-to 52,256) and the 80 public words (2,560, of which 2,287 bytes are zero). The proof: its head
+The call on `spec/t1` is 54,276 bytes: the selector, the ABI head (64), the proof (51,626, padded
+to 51,648) and the 80 public words (2,560, of which 2,287 bytes are zero). The proof: its head
 3,545 (roots 50, values at z 1,224 and at gz 1,224, composition at z 192, FRI roots 50, nonces 32,
 the last layer 768, the header 5); its leaves 24,656 (23 in each tree: trace 424, composition 232,
-each FRI layer 208, each with a 16-byte salt); its digests 24,025 (961 of 25 bytes). Of its bytes 2,629 are zero
-and 52,255 nonzero. The standard price binds: 2,272,383 on anvil (section 6.7), 2,269,695 on revm.
-The floor, 21,000 + 10z + 40n, is 2,137,490; it binds only for E below 6z + 24n = 1,269,894, and
-the E of the Yul verifier through the entry is 1,402,099, 132,205 above. The Yul verifier called
-without the entry pays 2,203,629 (E 1,336,033). This section gave the floor as 2,137,370 until the
+each FRI layer 208, each with a 16-byte salt); its digests 23,425 (937 of 25 bytes). Of its bytes 2,587 are zero
+and 51,680 nonzero. The standard price binds: 2,256,628 on Osaka rules (section 6.7).
+The floor, 21,000 + 10z + 40n, is 2,114,160; it binds only for E below 6z + 24n = 1,255,896, and
+the E of the Yul verifier through the entry is 1,395,676 under Prague, 139,780 above. The Yul
+verifier called without the entry pays 2,187,988 (E 1,329,724). This section gave the floor as 2,137,370 until the
 correction: counted with a zero selector, 4 zero bytes more than the call carries.
 
 | candidate | bytes | floor | whole transaction | what it touches |
@@ -162,13 +162,13 @@ salts (zero knowledge). None is taken for 0.9.4; each is a change of the wire, t
 `evm/redteam_chain.py` deploys the entry and the Yul verifier on a local anvil chain, sends the
 proof as a transaction, then 1,000 forged transactions (bit flips, byte replacements, truncations
 and swapped words), none equal to the proof; CI runs it on every push, on the pinned proof and on
-a user transfer. At pin 53a85e9 (tree depth 26, CI run 47983893008), and the same at 3a64648
-(run 48036413291):
+a user transfer. At the previous pin (2q + 2 rows, CI runs 47983893008 and 48036413291) each proof
+passed and its 1,000 forgeries all reverted. At 2q + 7, on Osaka rules (`evm/modexp_osaka.py`):
 
 | proof | the proof itself | forged transactions |
 |---|---|---:|
-| `spec/t1`, 52,226 bytes | accepted, transaction gas 2,272,383 | 1,000, all reverted, 0 accepted |
-| `spec/t1-user`, 52,401 bytes | accepted, transaction gas 2,277,523 | 1,000, all reverted, 0 accepted |
+| `spec/t1`, 51,626 bytes | accepted, transaction gas 2,256,628 | the CI run of the push |
+| `spec/t1-user`, 52,551 bytes | accepted, transaction gas 2,282,723 | the CI run of the push |
 
 ## 6.8 Levers, modeled
 
@@ -177,7 +177,7 @@ transaction, no outer proof. It changes nothing of the 0.9.4 proof: every figure
 `python3 evm/levers.py` (64 seeds of random query positions). The bits port
 `stark_params::Report` and give 100.24 at the shape of `spec/t1`; the bytes follow the wire of
 section 6.6 with the multiproof digests counted on random positions (957 on average, 961 on the
-positions of `spec/t1`); the execution starts from the anvil figure of `spec/t1`, 1,404,787, and
+positions of the previous pin); the execution starts from its anvil figure, 1,404,787, and
 scales each part of `evm/gas_profile.py` by the count it grows with: hashes for the Merkle walk,
 queries times opened values for DEEP, queries times folds times the radix for FRI (80%) and
 queries times the last layer (20%, an assumed split), proof bytes for the copies. One point
