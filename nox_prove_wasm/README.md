@@ -24,6 +24,11 @@ proof must equal `spec/t1/proof.bin` byte for byte:
 `bench.mjs` runs the module in Chromium (the playwright package) and prints the
 time of each prove; nothing leaves the machine. This build runs on one thread.
 
+The entropy of `np_prove_witness` must come from `crypto.getRandomValues`, fresh for
+each proof: the salts that hide the witness are drawn from it, so the proof hides the
+witness only if the entropy is secret and never reused. The fixed entropy of
+`spec/t1-user` is for the golden vectors alone.
+
 A user transfer is refused before any proving when its paths or key do not rebuild the
 roots it names, its insert path does not rebuild the root before, it spends a nullifier
 named spent, a position passes 8n + 3, or its values do not balance

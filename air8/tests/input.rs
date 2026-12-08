@@ -7,7 +7,7 @@
 use air8::shield::air::TransferAir;
 use air8::shield::check::{check, Refusal};
 use air8::shield::encode::encode;
-use air8::shield::input::{parse, Transfer};
+use air8::shield::input::{blank, parse, parse_into, Transfer};
 use air8::shield::trace::trace;
 use air8::shield::user::transfer;
 use stark8::hash::Keccak25;
@@ -79,4 +79,34 @@ fn the_user_transfer_proves_and_verifies_at_t1() {
     let air = TransferAir::new(&t.w.words()).expect("words");
     let proof = prove_with::<Keccak25, _>(&air, &trace(&t.w), &T1, b"t1 user").expect("proves");
     assert_eq!(verify_with::<Keccak25, _>(&air, &proof, &T1), Ok(()));
+}
+
+/// No secret word is left in the slot a failed parse was given.
+fn clean(w: &air8::shield::witness::Witness) -> bool {
+    let zero = |d: &[Fp]| d.iter().all(|x| *x == Fp::ZERO);
+    zero(&w.sk)
+        && w.inputs
+            .iter()
+            .all(|x| zero(&x.r) && zero(&x.seed) && x.v == 0)
+}
+
+#[test]
+fn a_parse_that_fails_after_the_key_leaves_no_key_behind() {
+    let b = encode(&transfer());
+    // From just past the key (8 bytes of head, 4 words of key) to one byte
+    // short of the end, cut at every word, and at one byte past each.
+    for cut in (8 + 32..b.len()).step_by(8).flat_map(|c| [c, c + 1]) {
+        let mut w = blank();
+        assert!(parse_into(&b[..cut], &mut w).is_none(), "cut at {cut}");
+        assert!(clean(&w), "cut at {cut}: a secret word is left");
+    }
+    // A word past p near the end: the key and blindings were read first.
+    let mut bad = b.clone();
+    let at = b.len() - 8 * 5;
+    bad[at..at + 8].copy_from_slice(&u64::MAX.to_le_bytes());
+    let mut w = blank();
+    assert!(parse_into(&bad, &mut w).is_none());
+    assert!(clean(&w), "a late failure leaves a secret word");
+    let mut w = blank();
+    assert!(parse_into(&b, &mut w).is_some() && w.sk == transfer().w.sk);
 }

@@ -23,6 +23,7 @@ pub mod user;
 pub mod tree;
 pub mod values;
 pub mod witness;
+pub mod words;
 
 use crate::shield::expr::{Rules, E};
 use crate::shield::program::k;

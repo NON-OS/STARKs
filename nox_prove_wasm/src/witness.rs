@@ -37,8 +37,9 @@ pub fn prove_npw(npw: &[u8], entropy: &[u8]) -> Result<Vec<u8>, u32> {
 }
 
 /// Proves the NPW1 transfer at `npw` (`npw_len` bytes) with the ZK salts
-/// drawn from the `entropy_len` bytes at `entropy` (16 to 64; a page gives
-/// fresh ones from `crypto.getRandomValues`). Returns the proof length, its
+/// drawn from the `entropy_len` bytes at `entropy` (16 to 64). They must come
+/// from `crypto.getRandomValues`, fresh for each proof: the proof hides the
+/// witness only if they are secret and never reused. Returns the proof length, its
 /// bytes written to `out` if it fits in `cap`; or minus the refusal code.
 /// The `npw_len` bytes at `npw` are zeroed in every case.
 ///
