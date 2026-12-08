@@ -256,7 +256,7 @@ jobs:
       - run: python3 ci/reproduce8.py --limit 120
 
   fuzz8:
-    name: fuzz the format 8 decoder and verifier
+    name: fuzz the decoders, NPW1 and the device API
     needs: hygiene
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -266,12 +266,16 @@ jobs:
       - run: cargo install cargo-fuzz --locked
       # From the committed seeds (fuzz/corpus): arbitrary bytes into both
       # decoders, and flips of an honest proof. No panic, one encoding per
-      # proof, and only the honest bytes verify.
+      # proof, and only the honest bytes verify. Then the NPW1 parser, the
+      # shield device API (NSK1) and the T1 transfer proof decoder.
       - working-directory: fuzz
         run: |
           cargo +nightly fuzz run decode8 -- -max_total_time=60
           cargo +nightly fuzz run decode8c -- -max_total_time=60
           cargo +nightly fuzz run mutate8 -- -max_total_time=60
+          cargo +nightly fuzz run npw1 -- -max_total_time=60
+          cargo +nightly fuzz run nsk1 -- -max_total_time=60
+          cargo +nightly fuzz run decode_t1 -- -max_total_time=60
 
   redteam:
     name: the red team against the pinned T1 proof

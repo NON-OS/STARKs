@@ -12,6 +12,7 @@ libfuzzer-sys = "0.4"
 stark_proofs = { path = "../stark_proofs", features = ["fri8"] }
 stark8 = { path = "../stark8" }
 air8 = { path = "../air8" }
+shield_kit = { path = "../shield_kit" }
 
 # Its own workspace, so the fuzz build never touches the main one's lock or profile.
 [workspace]
@@ -55,6 +56,27 @@ bench = false
 [[bin]]
 name = "mutate_t1"
 path = "fuzz_targets/mutate_t1.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "npw1"
+path = "fuzz_targets/npw1.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "nsk1"
+path = "fuzz_targets/nsk1.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_t1"
+path = "fuzz_targets/decode_t1.rs"
 test = false
 doc = false
 bench = false
