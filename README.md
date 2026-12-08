@@ -79,7 +79,9 @@ container, AVX-512), five runs each.
 | depth 26 proof (52,226 B), CI run 47907662660 at 2e06579 | 417,808, 0 accepted | 71,729, 0 accepted |
 
 At pin 04dacbb, `redteam chain` also sent 200 forged proofs to the verifier on a local anvil chain,
-and every one reverted.
+and every one reverted. Since 696c81f CI runs it on every push, through the entry and the Yul
+verifier, on the pinned proof and on a user transfer (`spec/t1-user`): at 53a85e9 (CI run
+47983893008), 1,000 forged transactions for each, all reverted, 0 accepted.
 
 ## Build, test, reproduce
 

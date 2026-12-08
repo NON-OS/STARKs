@@ -41,7 +41,7 @@ The T1 verifier checks, in order:
    Horner in β / x, reduced lazily; the last fold equals the last layer's 64 coefficients at its
    point.
 5. **The composition identity at z**: H(z) from the two Poseidon2 lanes and the other transitions,
-   the 245 row rules in four parts, the 14 periodic columns in barycentric form and the divisors in
+   the 251 row rules in four parts, the 14 periodic columns in barycentric form and the divisors in
    two batch inversions equals the chunks at z^(n - q - 1).
 
 The work is split into part contracts for the 24,576-byte code limit: 17 in Vyper, 15 calls to 14

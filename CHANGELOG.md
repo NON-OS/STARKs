@@ -2,6 +2,20 @@
 
 Format 8 and its verifiers. Git holds the detail.
 
+## 2026-12-08
+
+- Tree depth 26 for the T1 transfer: 2^11 rows, a 2^18 domain, 301 constraints; 100.24 summed bits
+  in Lean, which now names the set and holds the Rust set to it (`the_constants_are_the_set`,
+  `t1lab/tests/lean_set.rs`). `spec/t1` 52,226 bytes, `4ac01ff9…7b4f`.
+- NPW1, a user transfer as the prover takes it (`air8/src/shield/input.rs`), checked before proving
+  and wiped after; `spec/t1-user` holds a user transfer, its proof and one invalid witness per
+  refusal. The four verifiers and the chain red team run on it in CI.
+- `nox_prove_wasm`: the T1 prover in a web page, one thread or on Web Workers, with keccak-f in
+  wasm SIMD128; the proof bytes equal the native ones. `shield_kit`: the shield device API, no std.
+- The entry takes one calldata for one proof. The Yul FRI fold reduces its Horner only where it
+  must, and the multiproof walk takes eight steps an iteration: E 1,362,603 to 1,336,033.
+- The chain red team never counts the valid proof as a forgery.
+
 ## 2026-12-07
 
 - The Yul parts are compiled with the optimizer tuned for call gas (`RUNS` in `evm/tests/evm.py`, one

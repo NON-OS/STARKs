@@ -48,7 +48,7 @@ note under two keys, whose nullifiers would differ, is such a collision. A payer
 recipient's t computes cm for a public payment without a proof; the pool computes it on chain
 (`evm/src/Poseidon2.sol`'s `commit`, 15,784 gas).
 
-**The tree.** Binary over four-lane digests, depth 32, `node(l, r)` the first four lanes of
+**The tree.** Binary over four-lane digests, depth 26, `node(l, r)` the first four lanes of
 `perm(l ‖ r)`, the zero leaf [0, 0, 0, 0] (`spec/poseidon2/vectors.json` holds the empty tree at
 every height). Each transfer inserts one 8-leaf subtree at index n, its first leaf 8n:
 
@@ -91,9 +91,9 @@ big-endian.
 to R′; fills the queue words from `queue[head .. head + k]` (so a payment landing after the proof
 is made cannot change them) and advances head by k; records both nullifiers; advances n.
 
-**Layout.** 2^12 rows by 51 columns, degree 8: two Poseidon2 lanes of eight columns, one
-permutation a 32-row block, 75 of the 128 blocks used; witness lanes, path bits, position
+**Layout.** 2^11 rows by 51 columns, degree 8: two Poseidon2 lanes of eight columns, one
+permutation a 32-row block, 62 of the 64 blocks used; witness lanes, path bits, position
 accumulators, registers held on every row, and a range-check column pair (`air8/src/shield/layout.rs`).
-A block's input is set by row constraints on the load row before it. 49 transitions, 245 row
-rules in 38 row sets and one boundary: 295 constraints. The subtree's left half is carried across
+The input of a block is set by row constraints on the load row before it. 49 transitions, 251 row
+rules in 37 row sets and one boundary: 301 constraints. The left half of the subtree is carried across
 two blocks in the accumulator columns, which hold between load rows (`air8/src/shield/insert.rs`).

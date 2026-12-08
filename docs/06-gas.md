@@ -6,6 +6,9 @@ deployed. `python3 evm/measure_t1.py target/release/emit_t1_transfer` regenerate
 
 ## 6.1 One verify call
 
+Sections 6.1 to 6.3 are the figures of the depth 32 proof of pin 04dacbb; the depth 26 figures wait
+for a measurement on an idle named machine. Sections 6.5 and 6.6 are at the depth 26 pin.
+
 | part | Vyper | Yul | Vyper / Yul |
 |---|---:|---:|---:|
 | transcript | 114,891 | 29,203 | 3.93 |

@@ -8,8 +8,8 @@ and compares all of them; each command below runs from the repository root.
 
 | pin | bytes | keccak256 | written by |
 |---|---:|---|---|
-| `spec/t1/proof.bin`, the transfer at T1 | 55,594 | `ac974f6b294e81266d255a0b4876b6a7f21c982c1533213834b83e4fbd157d91` | `emit_t1_transfer` of `t1lab` |
-| `spec/transfer8/proof.bin`, the transfer at the format 8 set | 170,653 | `78cf4a85c3f8819f5933dc3fb585c65d0c21a6b9177a35d334ea43e93916c54e` | `air8`'s `emit_transfer8` |
+| `spec/t1/proof.bin`, the transfer at T1, tree depth 26 | 52,226 | `4ac01ff9ebd6525a01b6f3957c60073028d022cbdbea499466edd5d165957b4f` | `emit_t1_transfer` of `t1lab` |
+| `spec/transfer8/proof.bin`, the transfer at the format 8 set | 170,653 | `84a25567f3ed27aa77fca0253d1ae2c1e0e1d0fb6dd3d457f7f8958807af32eb` | `emit_transfer8` of `air8` |
 | `spec/attest8/kernel/proof.bin` | 112,677 | `1117ae613050dacc1fca2bdb10363d5fa170c8a511c059a085d8a317f0060319` | `air8`'s `emit_attest8` |
 | `spec/attest8/capsule/proof.bin` | 112,677 | `6321c437113e3ce383e00b62a617be37d9060f33794b816e5f55e3645a487d86` | the same |
 | `spec/attest8/bootloader/proof.bin` | 112,677 | `d8d05c4292ef3cc9c41e55b65f65c2c17cee53573a633cc32a7af8e85f992279` | the same |

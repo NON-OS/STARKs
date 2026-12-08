@@ -19,16 +19,16 @@ BCIKS20's correlated-agreement error for a line (`stark_params::rounds`):
 
 ## 3.2 The T1 set
 
-The transfer verified on chain (`spec/t1`): 2^12 rows at rate 2^-7, a 2^19 domain, so
+The transfer verified on chain (`spec/t1`, tree depth 26): 2^11 rows at rate 2^-7, a 2^18 domain, so
 `√ρ (1 + 1/(2m)) = 129/(1024 √2)`; 23 queries, every grind 20 bits, two folds. Lean brackets `√2`
 between 14142135/10^7 and 14142136/10^7 and bounds the sum from both sides.
 
 | round | bits |
 |---|---:|
-| composition, 295 constraints | 183.8 |
-| out of domain, degree 8 · 2^12 | 177.0 |
-| DEEP, two lines after 20 bits | 122.0 |
-| each of 2 folds after 20 bits | 120.2 |
+| composition, 301 constraints | 183.8 |
+| out of domain, degree 8 · 2^11 | 178.0 |
+| DEEP, two lines after 20 bits | 124.0 |
+| each of 2 folds after 20 bits | 122.2 |
 | queries, (129/(1024 √2))^23 after 20 bits | 100.24 |
 | **sum (Johnson radius, BCIKS20)** | **100.24** |
 
@@ -39,7 +39,7 @@ Lean decides it with no axioms (`lean/Shield/T1.lean`):
 | `Shield.T1.t1_clears_one_hundred` | the summed error is below 2^-100 |
 | `Shield.T1.t1_summed_bits` | it lies between 2^-100.3 and 2^-100.2 |
 | `Shield.T1.the_query_round_binds` | the term of the query round alone is above 2^-100.3 |
-| `Shield.T1.delta_deep_round` | the two DEEP lines after 20 bits: above 122 bits |
+| `Shield.T1.delta_deep_round` | the two DEEP lines after 20 bits: above 124 bits |
 | `Shield.T1.t1_grinds_count_in_full` | each grind is one nonce, credited at its bits |
 | `Shield.T1.chained_in_eight_it_would_not` | a query grind chained in eight pieces would leave the set below 2^-100 |
 
