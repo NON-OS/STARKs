@@ -884,6 +884,7 @@ name = "t1lab"
 version = "0.0.0"
 dependencies = [
  "air8",
+ "shield_kit",
  "stark8",
  "stark_params",
 ]

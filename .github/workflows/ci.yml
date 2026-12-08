@@ -204,6 +204,9 @@ jobs:
       - run: cargo test --release -p stark8
       # The format 8 circuits against their format 7 statements, end to end.
       - run: cargo test --release -p air8
+      # The shield device API: each op and refusal, and the NSK1 golden
+      # vectors of spec/nsk1 replayed byte for byte.
+      - run: cargo test --release -p shield_kit
       # A kernel and a bootloader link it: nothing may reach for std.
       - run: cargo build --release -p stark8 --lib --target x86_64-unknown-none
 
@@ -314,6 +317,7 @@ jobs:
       - working-directory: evm/tests
         run: python3 ../../ci/cross_verify.py ../../target/release/t1_verify_dir ../../target/wasm32-unknown-unknown/wallet/nox_verify_wasm.wasm --spec ../../spec/t1-user
       - run: cargo run --release -p t1lab --bin emit_t1_user "$RUNNER_TEMP/t1-user" && diff -r "$RUNNER_TEMP/t1-user" spec/t1-user
+      - run: cargo run --release -p t1lab --bin emit_nsk1 "$RUNNER_TEMP/nsk1" && diff -r "$RUNNER_TEMP/nsk1" spec/nsk1
 
   evm:
     name: on-chain verifier on a local EVM

@@ -9,6 +9,7 @@ description = "Measurements toward one transfer in one transaction: each lever p
 [dependencies]
 stark8 = { path = "../stark8", features = ["std"] }
 air8 = { path = "../air8" }
+shield_kit = { path = "../shield_kit" }
 stark_params = { path = "../stark_params" }
 
 [features]
