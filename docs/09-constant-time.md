@@ -60,7 +60,11 @@ A probe crate exports each function with inlining stopped at its edge: the field
   trace evaluations at z and gz no longer copy each column. Proofs of 30 random and 10 wallet
   transfers and every golden vector are the same bytes; 10 proofs, 6 rounds in turn, 4.109 s
   before and 4.210 s after on average (+2.5%, rounds overlapping). Volatile stores a word cost
-  +7.3% and were dropped for the memset.
+  +7.3% and were dropped for the memset. What the prover derives from the entropy is held the
+  same way: the zero-knowledge stream (its seed and last block), the salt seed, each salt message
+  and the masks G and rho; the sponge that hashes a seed ends in `Keccak::finalize_clear`, its
+  lanes zeroed by volatile stores. The eight-way Keccak of the salt draws (`keccak256_many`) keeps
+  its lanes on the stack: it is the path every verifier shares (NKA-2026-176).
 - **The wipe.** `wipe::wipe` (also `check::wipe`) clears every secret of a witness: the key;
   each input with its blinding, seed, value, position, path and dummy flag; each output with its
   owner tag and value (before, it left the outputs, positions and paths). The witness, the trace
@@ -158,7 +162,7 @@ the same for every seed. A dash: no check in CI runs it.
 | device API ops 1 to 3 | - | `ops_paths`, 6 seeds | `ct_ops`, 4 seeds | `ct_ops`, 4 seeds |
 | the prover to the composition tree | - | `prove_paths`, 3 transfers, glibc set aside | `ct_stages`, 4 seeds | `ct_stages`, 4 seeds |
 | after the composition root (queries, FRI, grinds) | - | - | - | - |
-| the wipes (witness, trace, NPW1 bytes, prover buffers) | - | - | - | - |
+| the wipes (witness, trace, NPW1 bytes, prover buffers, seeds) | - | - | - | - |
 | the NPW1 parser on a refused input | - | - | - | - |
 
 After the composition root the prover draws from the transcript, which is public. The wipes are
