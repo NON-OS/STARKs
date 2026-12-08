@@ -10,7 +10,8 @@ randomness is a Keccak stream from the prover's entropy, under separate domain t
   composition, and at z and gz: 2q + 2 points off the trace domain. The last 2q + 2 rows of every
   column are uniform and no transition reads them; the map from those rows to the revealed values
   is a scaled Cauchy matrix, invertible, so the values are uniform. A statement has
-  n - 2q - 3 rows: at T1, 4,039 of 4,096.
+  n - 2q - 3 rows: at T1 (2^11 rows, 23 queries), 1,999 of 2,048, of which the transfer
+  uses 1,984 (62 blocks of 32).
 - **Composition.** H is cut at stride s = n - (q + 1); chunk j carries `x^s ρ_j - ρ_(j-1)` with ρ
   uniform of degree at most q. The masks cancel in `Σ_j x^(js) H'_j = H`, every chunk stays below
   degree n, and the q + 1 values a chunk reveals are uniform but for the one sum the verifier
