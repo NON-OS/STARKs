@@ -212,3 +212,20 @@ bits (2^24 Keccak calls a proof, 16 times the grind of 20 bits). Each lever alon
 
 Before any of these is taken, the chosen shape needs its verifier generated and measured on a
 chain, its Lean sum, and its prover time on the devices that prove.
+
+## 6.9 FRI, STIR and WHIR against one million gas
+
+`python3 evm/schemes.py --capacity` (a model calibrated at `spec/t1`: 100.24 bits, 2,272,032 gas
+against 2,272,383 on anvil) searches rate, radix, grind and Merkle cap for each low-degree test,
+at 100 summed bits up to the Johnson radius and a prover of at most 10 s on one thread. Best total:
+
+| statement | FRI | STIR | WHIR |
+|---|---:|---:|---:|
+| T1: 51 columns over Goldilocks, 301 constraints | 1,938,198 | 2,025,795 | 2,033,170 |
+| 16 columns, 100 constraints, a 31-bit field | 1,192,698 | 1,199,642 | 1,204,748 |
+| T1 in the capacity regime, not proven | 1,303,345 | 1,310,101 | 1,317,476 |
+
+One million is not reached. With a degree of 2^11 the test has one or two folding rounds, so STIR
+and WHIR save little; the opened rows of the trace and the composition and their two paths fill
+most of the proof, and the EIP-7623 floor (40 gas a nonzero byte) asks for a proof under about
+23,500 bytes.
