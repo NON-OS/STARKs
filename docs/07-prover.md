@@ -113,3 +113,10 @@ the user transfer proved anyway, by a prover that does not stop at its own check
 
 A note named spent is the pool refusing a recorded nullifier: its statement is true, and no
 proof of it is refused.
+
+The wasm prover on malformed NPW1 (`ci/npw_redteam.py`, under wasmtime with a capped memory): the
+counts of the bound and spent lists at their caps, past them and past 2^32, a cut at every word,
+trailing bytes, a wrong header, dummy flags other than 0 and 1: 411 cases, each refused with its
+buffer zeroed and read as the native parser reads it, at most 21 pages of memory on a refusal.
+Before `Words::n`, a count or index read as 2^32 + k was cut to k on wasm32, so five such files
+were proved in the browser and refused natively.
