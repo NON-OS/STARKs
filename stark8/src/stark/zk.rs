@@ -17,9 +17,8 @@
 //!
 //! The randomness is a Keccak stream from the entropy of the caller.
 
-use crate::fp::{Fp, P};
-use crate::fp3::Fp3;
-use crate::keccak::Keccak;
+use super::wiped::Wiped;
+use crate::{fp::{Fp, P}, fp3::Fp3, keccak::Keccak};
 use alloc::vec::Vec;
 
 /// Random trace rows for q queries: 2q + margin. Over F_p a column shows q
@@ -38,8 +37,8 @@ pub fn chunk_reveals(queries: usize) -> usize {
 
 /// A Keccak stream: block i is `H(seed ‖ i)`.
 pub struct Rng {
-    seed: [u8; 32],
-    block: [u8; 32],
+    pub(super) seed: [u8; 32],
+    pub(super) block: [u8; 32],
     counter: u64,
     used: usize,
 }
@@ -114,9 +113,7 @@ pub fn masked_chunks(
     rng: &mut Rng,
 ) -> Vec<Vec<Fp3>> {
     let n = s + reveal;
-    let rho: Vec<Vec<Fp3>> = (0..chunks.saturating_sub(1))
-        .map(|_| rng.poly3(reveal))
-        .collect();
+    let rho: Wiped<Vec<Vec<Fp3>>> = Wiped((0..chunks.saturating_sub(1)).map(|_| rng.poly3(reveal)).collect());
     (0..chunks)
         .map(|j| {
             let mut c = alloc::vec![Fp3::ZERO; n];

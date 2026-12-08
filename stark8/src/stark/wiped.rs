@@ -15,9 +15,10 @@ pub trait Scrub {
     fn scrub(&mut self);
 }
 
-/// Plain data for which all zero bytes are a value (zero): `Fp` is one
+/// Plain data for which all zero bytes are a value (zero): a byte, `Fp` one
 /// u64 below p, `Fp3` three of them.
 trait Zeroable: Copy {}
+impl Zeroable for u8 {}
 impl Zeroable for Fp {}
 impl Zeroable for Fp3 {}
 
@@ -50,6 +51,21 @@ impl Scrub for Vec<Vec<Fp3>> {
     }
 }
 
+/// The zero-knowledge stream: its seed and last block give every mask.
+impl Scrub for super::zk::Rng {
+    fn scrub(&mut self) {
+        clear(&mut self.seed);
+        clear(&mut self.block);
+    }
+}
+
+/// The salt seed: with it every unopened leaf digest is a hash of known values.
+impl Scrub for super::salt::Salts {
+    fn scrub(&mut self) {
+        clear(&mut self.seed);
+    }
+}
+
 impl Scrub for Lde {
     fn scrub(&mut self) {
         self.cosets.scrub();
@@ -78,3 +94,7 @@ impl<T: Scrub> DerefMut for Wiped<T> {
         &mut self.0
     }
 }
+
+#[cfg(test)]
+#[path = "wiped_tests.rs"]
+mod tests;

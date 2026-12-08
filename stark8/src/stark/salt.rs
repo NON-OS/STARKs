@@ -13,7 +13,7 @@ use alloc::vec::Vec;
 /// the index, so nothing stores them.
 #[derive(Clone)]
 pub struct Salts {
-    seed: [u8; 32],
+    pub(super) seed: [u8; 32],
 }
 
 /// The trees a proof salts: trace, composition, then FRI layer l at 2 + l.
