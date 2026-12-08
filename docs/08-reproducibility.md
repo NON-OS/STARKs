@@ -56,7 +56,8 @@ nk, pk, owner tag, commitment, nullifier).
 | soundness calculator | `stark_params` tests: every admitted instance clears 100 summed bits |
 | reference verifier, differential | every `ref/` check above; the T1 pin at one and four threads |
 | format 8 builds | `ci/reproduce8.py`: identical binaries, each clean build within its limit |
-| fuzz | the version 1 and compact decoders and the verifier, from committed seeds (`fuzz/corpus`) |
+| fuzz | the version 1, compact and T1 decoders, the verifier on mutants, the NPW1 parser and the device API (NSK1), a minute each from committed seeds (`fuzz/corpus`) |
+| timing | no branch on a secret in the compiled prover paths ([09-constant-time.md](09-constant-time.md) 9.6), and the same run failing on a planted branch |
 | on-chain verifier | every generator's `--check`; the EVM tests, the entry's code-hash pins included |
 | lean | every theorem builds complete, decided by the kernel, with no new axiom |
 
