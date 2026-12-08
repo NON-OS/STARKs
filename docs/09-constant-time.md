@@ -45,19 +45,20 @@ A probe crate exports each function with inlining stopped at its edge: the field
   transfers built, proved and verified on one thread of this container, 5 rounds taken in turn:
   3.782 s before and 3.829 s after on average (+1.2%), with the rounds overlapping (3.69 to
   3.86 s, 3.70 to 3.90 s): within the noise of the measurement.
-- **The wipe.** `check::wipe`, the NPW1 bytes in `shield_kit::handle` and in `np_prove_witness`
-  are cleared with volatile stores, which the compiler keeps.
+- **The wipe.** `wipe::wipe` (also `check::wipe`), the trace columns (`wipe::wipe_trace`) and the
+  NPW1 bytes in `shield_kit::handle` and in `np_prove_witness` are cleared with volatile stores,
+  which the compiler keeps.
 
 ## 9.3 What does not
 
 1. **A dummy input takes a shorter path.** For a dummy, the trace and `Witness::nf` skip `nk` and
    the commitment of that input, four permutations (nk, pk, the tag, the commitment). The time of
    a proof says whether one input is a dummy. The fix is to compute both and select.
-2. **The trace and the prover buffers are not reliably cleared.** `shield_kit` and
-   `nox_prove_wasm` zero the trace columns with plain stores just before the vector is freed; the
-   compiler may drop such stores as dead. The extended trace, the composition and the Merkle leaves
-   inside `prove_with` are freed without clearing. The fix is volatile stores on the trace and a
-   clearing pass on the prover buffers that hold trace values.
+2. **The prover buffers are not cleared.** The extended trace, the composition and the Merkle
+   leaves inside `prove_with` are freed without clearing. (The trace columns themselves are cleared
+   with volatile stores, `wipe::wipe_trace`, in `shield_kit` and `nox_prove_wasm`; before, plain
+   stores just before the free, which the compiler may drop.) The fix is a clearing pass on the
+   prover buffers that hold trace values.
 3. **`wipe` clears part of the witness.** It clears sk, each input blinding, seed and value; it
    leaves the output tags and values, the positions and the paths, which are secret too. The fix
    is to clear every field of `Witness` but the public amounts.

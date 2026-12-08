@@ -26,9 +26,7 @@ pub fn prove_npw(npw: &[u8], entropy: &[u8]) -> Result<Vec<u8>, u32> {
         let air = TransferAir::new(&t.w.words()).ok_or(PROVER_REFUSED)?;
         let mut cols = trace(&t.w);
         let proof = prove_with::<Keccak25, _>(&air, &cols, &T1, entropy);
-        cols.iter_mut()
-            .flatten()
-            .for_each(|x| *x = stark8::Fp::ZERO);
+        air8::shield::wipe::wipe_trace(&mut cols);
         encode_compact::<Keccak25, _>(&air, &T1, &proof.map_err(|_| PROVER_REFUSED)?)
             .ok_or(PROVER_REFUSED)
     })();

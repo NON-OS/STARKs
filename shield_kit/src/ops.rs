@@ -38,9 +38,7 @@ fn prove(t: &Transfer, entropy: &[u8]) -> (u32, Vec<u8>) {
     };
     let mut cols = trace(&t.w);
     let proof = prove_with::<Keccak25, _>(&air, &cols, &T1, entropy);
-    cols.iter_mut()
-        .flatten()
-        .for_each(|x| *x = stark8::Fp::ZERO);
+    air8::shield::wipe::wipe_trace(&mut cols);
     match proof
         .ok()
         .and_then(|p| encode_compact::<Keccak25, _>(&air, &T1, &p))

@@ -11,8 +11,7 @@
 use super::input::Transfer;
 use super::layout::{public, DEPTH, INSERT_DEPTH, SUB_HEIGHT, VALUE_LIMIT};
 use super::tree::walk;
-use super::witness::Witness;
-use stark8::Fp;
+pub use super::wipe::wipe;
 
 /// Why a transfer is refused. `code` is its number in the wasm export.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -100,24 +99,4 @@ fn in_range(words: &[u64]) -> bool {
     ];
     amounts.iter().all(|&i| words[i] < VALUE_LIMIT)
         && (0..3).all(|i| words[public::ASSET + i] >> public::ASSET_BITS[i] == 0)
-}
-
-fn clear(d: &mut [Fp]) {
-    for x in d.iter_mut() {
-        // SAFETY: `x` is a valid, aligned, exclusive reference; a volatile
-        // write keeps the compiler from dropping the store as dead.
-        unsafe { core::ptr::write_volatile(x, Fp::ZERO) };
-    }
-}
-
-/// Clears the spending key, each blinding and seed, and each value of `w`.
-pub fn wipe(w: &mut Witness) {
-    clear(&mut w.sk);
-    for x in w.inputs.iter_mut() {
-        clear(&mut x.r);
-        clear(&mut x.seed);
-        // SAFETY: as in `clear`, for one u64.
-        unsafe { core::ptr::write_volatile(&mut x.v, 0) };
-    }
-    core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
 }
