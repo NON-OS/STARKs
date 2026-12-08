@@ -32,21 +32,50 @@ fn each_invalid_witness_is_refused_with_its_code_and_zeroed() {
             .and_then(|c| c.parse().ok())
             .expect("a code");
         let mut npw = std::fs::read(&path).expect("read");
+        let mut entropy = ENTROPY.to_vec();
         let mut out = vec![0u8; 1 << 17];
         // SAFETY: each pointer and length comes from a live buffer here.
         let got = unsafe {
             np_prove_witness(
                 npw.as_mut_ptr(),
                 npw.len(),
-                ENTROPY.as_ptr(),
-                ENTROPY.len(),
+                entropy.as_mut_ptr(),
+                entropy.len(),
                 out.as_mut_ptr(),
                 out.len(),
             )
         };
         assert_eq!(got, -code, "{name}");
         assert!(npw.iter().all(|&b| b == 0), "{name}: the input is zeroed");
+        assert!(
+            entropy.iter().all(|&b| b == 0),
+            "{name}: the entropy is zeroed"
+        );
         seen += 1;
     }
     assert_eq!(seen, 7);
+}
+
+#[test]
+fn a_proved_witness_leaves_neither_its_bytes_nor_its_entropy() {
+    // The entropy with the public proof gives every mask, so it is wiped
+    // like the witness (NKA-2026-175).
+    let mut npw = std::fs::read(format!("{DIR}/witness.npw")).expect("witness");
+    let mut entropy = ENTROPY.to_vec();
+    let mut out = vec![0u8; 1 << 17];
+    // SAFETY: each pointer and length comes from a live buffer here.
+    let got = unsafe {
+        np_prove_witness(
+            npw.as_mut_ptr(),
+            npw.len(),
+            entropy.as_mut_ptr(),
+            entropy.len(),
+            out.as_mut_ptr(),
+            out.len(),
+        )
+    };
+    let want = std::fs::read(format!("{DIR}/proof.bin")).expect("proof");
+    assert_eq!(&out[..got as usize], &want[..]);
+    assert!(npw.iter().all(|&b| b == 0), "the input is zeroed");
+    assert!(entropy.iter().all(|&b| b == 0), "the entropy is zeroed");
 }

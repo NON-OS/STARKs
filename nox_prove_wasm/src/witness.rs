@@ -2,8 +2,10 @@
 
 //! A user transfer proved from its NPW1 bytes (`air8::shield::input`). The
 //! transfer is checked before any proving (`air8::shield::check`); the
-//! parsed witness is wiped and the caller buffer of NPW1 bytes is zeroed
-//! before the export returns, proved or refused. Nothing is logged.
+//! parsed witness is wiped and the caller buffers of NPW1 bytes and of
+//! entropy are zeroed before the export returns, proved or refused: the
+//! entropy with the public proof gives the masks, so it is as secret as the
+//! witness. Nothing is logged.
 
 use air8::shield::air::TransferAir;
 use air8::shield::check::{check, wipe};
@@ -58,18 +60,19 @@ fn zero(b: &mut [u8]) {
 /// from `crypto.getRandomValues`, fresh for each proof: the proof hides the
 /// witness only if they are secret and never reused. Returns the proof length, its
 /// bytes written to `out` if it fits in `cap`; or minus the refusal code.
-/// The `npw_len` bytes at `npw` are zeroed in every case where they lie in
-/// memory; a range past memory, for any argument, is refused before
-/// anything is proved, and `npw` past memory is left alone.
+/// The `npw_len` bytes at `npw` and the `entropy_len` bytes at `entropy`
+/// are zeroed in every case where they lie in memory; a range past memory,
+/// for any argument, is refused before anything is proved, and a buffer past
+/// memory is left alone.
 ///
 /// # Safety
 /// `npw` points to `npw_len` writable bytes, `entropy` to `entropy_len`
-/// readable bytes, and `out` is null or points to `cap` writable bytes.
+/// writable bytes, and `out` is null or points to `cap` writable bytes.
 #[no_mangle]
 pub unsafe extern "C" fn np_prove_witness(
     npw: *mut u8,
     npw_len: usize,
-    entropy: *const u8,
+    entropy: *mut u8,
     entropy_len: usize,
     out: *mut u8,
     cap: usize,
@@ -80,16 +83,22 @@ pub unsafe extern "C" fn np_prove_witness(
     // SAFETY: `npw_len` bytes at `npw` lie in memory (checked above), and
     // the caller contract gives them to this call alone.
     let input = unsafe { core::slice::from_raw_parts_mut(npw, npw_len) };
-    let seed_ok =
-        !entropy.is_null() && (16..=64).contains(&entropy_len) && inside(entropy, entropy_len);
-    if !seed_ok || (!out.is_null() && !inside(out, cap)) {
+    let in_memory = !entropy.is_null() && inside(entropy, entropy_len);
+    let seed: &mut [u8] = if in_memory {
+        // SAFETY: `entropy_len` bytes at `entropy` lie in memory (checked by
+        // `in_memory`), and the caller contract gives them to this call alone.
+        unsafe { core::slice::from_raw_parts_mut(entropy, entropy_len) }
+    } else {
+        &mut []
+    };
+    if !in_memory || !(16..=64).contains(&entropy_len) || (!out.is_null() && !inside(out, cap)) {
         zero(input);
+        zero(seed);
         return -1;
     }
-    // SAFETY: `entropy_len` bytes at `entropy` lie in memory (checked above).
-    let seed = unsafe { core::slice::from_raw_parts(entropy, entropy_len) };
     let got = prove_npw(input, seed);
     zero(input);
+    zero(seed);
     match got {
         Ok(p) => {
             if !out.is_null() && p.len() <= cap {
