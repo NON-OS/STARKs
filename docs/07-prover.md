@@ -98,3 +98,18 @@ depth 26, `spec/t1`, CI run 47983893008):
 | a foreign FRI layer spliced in | 30 | 0 |
 | a ground nonce replaced | 16,000 | 0 |
 
+
+The same families run on the user transfer (`spec/t1-user`, 52,401 bytes): 320, 2,000, 52,465,
+759, 330, 30 and 16,000 forgeries in the order above, 0 accepted. Beside them, false statements of
+the user transfer proved anyway, by a prover that does not stop at its own checks
+(`t1lab::redteam::statement`); a true statement proved the same way verifies first:
+
+| false statement | made | accepted |
+|---|---:|---:|
+| each witness under `spec/t1-user/invalid` (wrong key, wrong path, wrong insert root, position past 8n + 3, unbalanced), against its true roots, four entropies | 20 | 0 |
+| a public amount at 2^61 | 4 | 0, refused when the AIR is built from the words |
+| one Poseidon2 lane cell moved inside a round | 32 | 0 |
+| one held register moved | 19 | 0 |
+
+A note named spent is the pool refusing a recorded nullifier: its statement is true, and no
+proof of it is refused.

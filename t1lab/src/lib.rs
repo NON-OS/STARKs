@@ -4,6 +4,7 @@
 //! engine, and its bytes and soundness reported (`t1lab/table.py`).
 
 pub mod fixture;
+pub mod redteam;
 pub mod whir;
 
 use stark8::air::Air;
