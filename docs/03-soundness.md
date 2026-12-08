@@ -1,8 +1,8 @@
 # 3. Soundness
 
 What a verifier's acceptance proves. Every figure is a sum: each round's error added, each charged
-under the Johnson-radius proximity gaps of BCIKS20 with m = 64, and each is decided by the Lean
-theorem or the test named beside it.
+under the Johnson-radius proximity gaps of BCIKS20 with m = 64. Lean and the tests named below
+decide the arithmetic of the sum; that the bound applies rests on the assumptions of 3.4.
 
 ## 3.1 The rounds
 
@@ -32,7 +32,8 @@ between 14142135/10^7 and 14142136/10^7 and bounds the sum from both sides.
 | queries, (129/(1024 √2))^23 after 20 bits | 100.24 |
 | **sum (Johnson radius, BCIKS20)** | **100.24** |
 
-Lean decides it with no axioms (`lean/Shield/T1.lean`):
+The figure of each round is `stark_params::Report` of these parameters; Lean decides the sum, the
+DEEP round and the query round, with no axioms (`lean/Shield/T1.lean`):
 
 | theorem | statement |
 |---|---|

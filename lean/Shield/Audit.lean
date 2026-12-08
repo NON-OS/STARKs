@@ -185,6 +185,7 @@ being left to a reader to notice.
 #print axioms Shield.ClientData.by_note_separates_notes
 #print axioms Shield.T1.t1_clears_one_hundred
 #print axioms Shield.T1.t1_summed_bits
+#print axioms Shield.T1.t1_grinds_count_in_full
 #print axioms Shield.T1.chained_in_eight_it_would_not
 #print axioms Shield.Outsourced.credited_query_phases
 #print axioms Shield.Outsourced.credited_query_phases_miss_eighty
