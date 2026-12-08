@@ -27,6 +27,7 @@ import sys
 import tempfile
 
 GLIBC = re.compile(r"^(_int_|malloc|free|realloc|calloc|unlink_chunk|alloc_perturb|__mem(cpy|move|set)_|0x0)")
+LIBC = re.compile(r"/libc\.so")
 POS = re.compile(r"^(0x[0-9a-f]+|[+-]\d+|\*)$")
 
 
@@ -35,6 +36,7 @@ def by_address(path):
     and conditional jumps (executed, taken, target). A jump line gives its
     source on the position line after it."""
     names, cur, last, call, calls, jump = {}, None, [0, 0], None, 0, None
+    objs, ob, in_libc = {}, None, False
     counts = {}
 
     def pos(tok, i):
@@ -43,8 +45,16 @@ def by_address(path):
         return last[i] + int(tok) if tok[0] in "+-" else int(tok, 16) if tok.startswith("0x") else int(tok)
     for line in open(path):
         line = line.rstrip("\n")
+        m = re.match(r"ob=\((\d+)\)(?: (.*))?", line)
+        if m:
+            if m.group(2):
+                objs[m.group(1)] = m.group(2)
+            ob = objs.get(m.group(1), "")
+            continue
         m = re.match(r"(c?fn)=\((\d+)\)(?: (.*))?", line)
         if m:
+            if m.group(1) == "fn":
+                in_libc = LIBC.search(ob or "") is not None
             if m.group(3):
                 names[m.group(2)] = m.group(3)
             name = names.get(m.group(2), m.group(2))
@@ -61,7 +71,7 @@ def by_address(path):
         t = line.split()
         if len(t) >= 2 and POS.match(t[0]):
             last = [pos(t[0], 0), pos(t[1], 1)]
-            if GLIBC.match(cur or ""):
+            if in_libc or GLIBC.match(cur or ""):
                 call = jump = None
                 continue
             if jump is not None:
@@ -110,8 +120,8 @@ def main():
                     help="write each input with `BIN gen SEED FILE` first, then run `BIN FILE`")
     ap.add_argument("--gen-with", help="with --gen: the bin that writes the inputs, in place of BIN")
     ap.add_argument("--set-aside-heap", action="store_true",
-                    help="compare by address outside glibc malloc, free and mem*: their branches "
-                         "follow the heap the public setup leaves (calls into them still count)")
+                    help="compare by address outside glibc (libc.so, by object): its branches "
+                         "follow the heap the public setup leaves (calls into it still count)")
     a = ap.parse_args()
     with tempfile.TemporaryDirectory() as d:
         runs = [profile(a.binary, s, d, a.collect, a.gen, a.gen_with, a.set_aside_heap)
@@ -125,12 +135,17 @@ def main():
     jumps = sum(1 for k in first if k[1] == "jcnd") if a.set_aside_heap else sum(l.startswith("jcnd=") for l in first)
     if bad:
         print(f"{a.collect} differs on seeds {bad}: instructions {totals}")
+        if a.set_aside_heap:
+            other = runs[bad[0] - 1][1]
+            where = sorted({k[0] for k in set(first) ^ set(other)}
+                           | {k[0] for k in first if k in other and first[k] != other[k]})
+            print(f"  differing records lie in: {where[:8]}")
         return 1
     if a.set_aside_heap:
         first_total = sum(v for k, v in first.items() if k[1] == "ir")
     print(f"{a.collect}, {a.seeds} seeds of one public shape: the same {first_total:,} "
           f"instructions and the same counts in all {jumps} conditional jump records"
-          + (", glibc heap and mem* set aside" if a.set_aside_heap else ""))
+          + (", glibc set aside" if a.set_aside_heap else ""))
     return 0
 
 

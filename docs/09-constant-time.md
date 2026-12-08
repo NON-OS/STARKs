@@ -126,11 +126,13 @@ bytes, and makes the calls of `prove_with` in its order: `trace_stage` (the zero
 the interpolation of each column, the extension over L, the salted trace tree) and `comp_stage`
 (with alpha fixed, as it is public: the quotient, its masked chunks and mask, their extension,
 the salted composition tree). Over three transfers the Rust code runs the same instructions,
-calls and jumps: 13,238,371,323 instructions to the trace tree and 9,544,213,798 from the
-quotient to the composition tree, glibc set aside; a branch planted on one value of the quotient shows. Here glibc
-malloc, free, memcpy and memset are set aside (`--set-aside-heap`): the AIR of each transfer is
-built from its public words, so the heap the prover starts from differs, and their branches
-follow it; the calls into them still count. What follows the composition root draws from the
+calls and jumps: 13,238,310,374 instructions to the trace tree and 9,544,204,412 from the
+quotient to the composition tree, glibc set aside; a branch planted on one value of the quotient
+shows. Here the code of glibc (every function in `libc.so`, by its object, as the runner names
+its heap and copy routines otherwise than this container) is set aside (`--set-aside-heap`):
+the AIR of each transfer is built from its public words, so the heap the prover starts from
+differs, and the branches of malloc, free and the copies follow it; the calls into glibc still
+count. What follows the composition root draws from the
 transcript, which is public: the query positions and the grinds take steps that depend on it.
 
     cd ct_probe && cargo build --release && cargo build --release --target wasm32-unknown-unknown
@@ -168,8 +170,8 @@ What each method cannot see:
 - **Static** reads only the exports listed, and finds a jump on a value, not a memory index on
   one (a table read that a cache would show) nor an instruction whose latency follows its operand.
 - **Callgrind** runs the x86-64 build of this toolchain only, counts instructions and jumps but
-  not the addresses read, and covers the seeds it runs; in the prover, glibc malloc, free, memcpy
-  and memset are set aside, as the heap each transfer starts from differs.
+  not the addresses read, and covers the seeds it runs; in the prover, the code of glibc is set
+  aside (the calls into it count), as the heap each transfer starts from differs.
 - **Fuel** counts wasm operators executed (and the bytes a bulk copy moves): two paths of equal
   length cost the same, and it says nothing of the machine code an engine emits.
 - **The counters** see every branch and call the wasm takes, not the addresses it reads, nor
