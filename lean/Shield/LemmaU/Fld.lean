@@ -6,9 +6,9 @@
 Lemma U (docs/04 section 4.1) is a statement over F_p and its cubic
 extension. Core Lean has no field class, so a field is a structure of
 operations and the laws they obey, taken as a hypothesis by every theorem
-that needs it: nothing here is an axiom. One structure serves both the
-reduction step (this slice) and the CRT step that follows; the same `Fld`
-instance stands for F_p, or for any field with the laws.
+that needs it: nothing here is an axiom. One structure serves the
+reduction step and the CRT step alike; the same `Fld` instance stands for
+F_p, or for any field with the laws.
 -/
 
 namespace Shield.LemmaU
@@ -98,6 +98,16 @@ theorem add_neg_sub (a b : F) : K.add a (K.neg (K.add a (K.neg b))) = b := by
 theorem sub_add_sub (a b c : F) :
     K.add (K.add a (K.neg b)) (K.add b (K.neg c)) = K.add a (K.neg c) := by
   rw [K.add_assoc, ← K.add_assoc (K.neg b) b, K.add_comm (K.neg b) b, K.add_neg, K.zero_add]
+
+theorem add_sub_add (a b c d : F) :
+    K.add (K.add a (K.neg c)) (K.add b (K.neg d)) = K.add (K.add a b) (K.neg (K.add c d)) := by
+  rw [K.neg_add, K.add_add_add_comm]
+
+theorem neg_sub_add (x o : F) : K.add (K.neg (K.add x (K.neg o))) (K.neg o) = K.neg x := by
+  rw [K.neg_add, K.neg_neg, K.add_assoc, K.add_neg, K.add_zero]
+
+theorem add_neg_add (a y : F) : K.add a (K.neg (K.add a y)) = K.neg y := by
+  rw [K.neg_add, ← K.add_assoc, K.add_neg, K.zero_add]
 
 end Fld
 

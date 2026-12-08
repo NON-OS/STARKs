@@ -1,6 +1,6 @@
 -- NONOS Operating System (AGPL-3.0-or-later)
 import Shield.Allocation
-import Shield.LemmaU.Onto
+import Shield.LemmaU.Values
 import Shield.Balance
 import Shield.LimbBalance
 import Shield.Emit
@@ -195,3 +195,7 @@ being left to a reader to notice.
 #print axioms Shield.LemmaU.cong_unique
 #print axioms Shield.LemmaU.onto_iff
 #print axioms Shield.LemmaU.onto_reduced
+#print axioms Shield.LemmaU.crt
+#print axioms Shield.LemmaU.unit_linear
+#print axioms Shield.LemmaU.lemma_u
+#print axioms Shield.LemmaU.lemma_u_values

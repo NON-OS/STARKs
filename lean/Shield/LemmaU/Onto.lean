@@ -11,10 +11,9 @@ reaches every residue exactly when r >= d.
 
 This is the step of docs/04 section 4.1 Lemma U after the Chinese
 remainder theorem: there M is the product of the X - x_i and the minimal
-polynomials of z and gz, d = s + 3c, r = |R|, and Z = Z_(H\R). Still on
-paper, for part (a): that the residues modulo M are the product of the
-residues modulo each factor (CRT), so onto modulo M is onto the values,
-and that Z_(H\R) is a unit modulo M because no root of M lies in H.
+polynomials of z and gz, d = s + 3c, r = |R|, and Z = Z_(H\R). Crt.lean,
+Product.lean and Statement.lean carry it to the factors; Values.lean
+states it as docs/04 does.
 -/
 
 namespace Shield.LemmaU
