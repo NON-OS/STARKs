@@ -9,6 +9,7 @@ import Shield.LemmaU.Masks
 import Shield.LemmaU.Fermat
 import Shield.LemmaU.Pocklington
 import Shield.LemmaU.ZMod
+import Shield.LemmaU.Close
 import Shield.PositionBound
 import Shield.Balance
 import Shield.LimbBalance
@@ -224,5 +225,8 @@ being left to a reader to notice.
 #print axioms Shield.Prime.factor_bound
 #print axioms Shield.Prime.p_prime
 #print axioms Shield.Prime.zmod
+#print axioms Shield.LemmaU.two_no_cube
+#print axioms Shield.LemmaU.Fp3
+#print axioms Shield.LemmaU.masks_onto_T1
 #print axioms Shield.PositionBound.the_gap_fits_iff_below
 #print axioms Shield.PositionBound.an_output_of_its_own_insert_fails
