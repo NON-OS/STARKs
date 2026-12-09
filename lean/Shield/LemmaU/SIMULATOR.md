@@ -1,0 +1,62 @@
+# The T1 simulator, step by step, and what each step rests on
+
+The honest-verifier simulator of `docs/04-zero-knowledge.md` section 4.3,
+for the T1 set (q = 23 queries, |R| = 2q + 7 random trace rows), written out
+so that every step names its status: machine checked in this directory, on
+paper here, or assumed. Nothing below changes the claim of `docs/10-claims.md`
+section 10.6 or its public wording.
+
+## The four values
+
+Over F_p a trace column is seen at
+
+- the q opened rows, T(x_i) for x_i in L (q values in F_p);
+- the q next rows through the composition, T(g x_i) (q values);
+- T(z) and T(gz) in K = F_p^3, sent in the proof (3 + 3 values in F_p).
+
+That is 2q + 6 values over F_p. The count of 2q + 2 before the fix took
+T(z) and T(gz) as one value each, as if z and gz were in F_p. The four
+values it missed are the two extension coordinates of T(z) and the two of
+T(gz). A mask polynomial with F_p coefficients is fixed in F_p^3 at z only
+by three of its F_p-linear forms, so each out-of-domain point costs three
+random rows, not one (Lemma U with c = 2 cubic factors: |R| >= s + 3c).
+
+At |R| = 2q + 7 >= 2q + 6 the four are covered: the residual "short by four
+values" is the state before the fix, and the margin closes it with one row
+to spare. The smallest margin that covers the view is 6; T1 takes 7. No
+margin change is needed, so there is no byte or gas cost to state against
+the pins.
+
+## The steps
+
+| step | statement | status |
+|---|---|---|
+| 1 | Trace view: for distinct x_1..x_s in L, z and gz off H and L with coprime minimal polynomials, g uniform of degree below |R|, the values of Z_(H\R) g at the x_i and modulo m_z, m_gz are uniform exactly when |R| >= s + 3c | machine checked: `lemma_u_values` (Values.lean), on propext and Quot.sound |
+| 2 | The bound tied to the set: s = 2q, c = 2, |R| = 2q + 7 at T1 | machine checked as a count in `stark8/tests/lemma_u.rs` (Rust test, not Lean); rank measured in `stark8/tests/zk_rank.rs` |
+| 3 | X^3 - 2 has no root in F_p, p = 2^64 - 2^32 + 1: 2^((p-1)/3) mod p = 2^32 - 1, not 1 | machine checked: `two_not_a_cube` (Cube.lean), the kernel computing a square-and-multiply proved equal to b^e mod m |
+| 4 | From 3: X^3 - 2 is irreducible, K = F_p[X]/(X^3 - 2) is a field, a z in K outside F_p has a cubic minimal polynomial, two distinct ones are coprime, and none has a root in F_p (so none meets an x_i) | paper: F_p* cyclic (the cube criterion), a cubic with no root is irreducible, [K : F_p] = 3 is prime |
+| 5 | z and gz off H and L, so Z_(H\R) is a unit modulo m_z and m_gz, and the x_i are off H | code: `draw_z` redraws until z^n != 1 and (z/σ)^|L| != 1 (`stark8/src/stark/draw_z_tests.rs`); L is a coset disjoint from H |
+| 6 | Composition: each ρ_j has q + 1 coefficients in K; the q + 1 points (the x_i and z) are distinct, so ρ_j -> its values there is onto K^(q+1), and the chunk values are uniform but for the one sum per point the verifier checks | paper; it is `lemma_u_values` at F = K with no cubic factor and Z = 1, but K has no Lean `Fld` instance here, so the instance is not checked |
+| 7 | FRI: layer 0 is DEEP + G with G uniform of degree below n and independent of the witness, so layer 0 is a uniform polynomial of degree below n, and every later layer, the final polynomial and every opening are functions of it alone; G at the x_i is fixed by the public view | paper |
+| 8 | Unopened leaves: each is H(s0, s1, row) with fresh uniform salts, so its digest is uniform and independent of the row | assumed: Keccak-256 as a random oracle |
+| 9 | Fiat-Shamir: the simulator programs the oracle at the opened leaves and the transcript points | assumed: random oracle, as for soundness (`docs/03-soundness.md`) |
+| 10 | The masks and salts are uniform: Keccak in counter mode over a seed from the caller entropy; the entropy and what is drawn from it are cleared after the proof | assumed: the entropy is uniform, or a PRF output under a secret key (`docs/04-zero-knowledge.md` section 4.4) |
+
+## What is proved, what is assumed
+
+Machine checked: step 1 (the linear algebra of the trace masks, for any
+field), step 3 (2 is not a cube modulo p). Checked by test: step 2 (the
+count at T1), step 5 (z off H and L). On paper: step 4 (field theory from
+step 3), step 6 (the composition masks), step 7 (FRI). Assumed: steps 8 to
+10 (random oracle, uniform entropy). The claim of section 10.6 holds as
+stated, statistical zero knowledge for an honest verifier in the random
+oracle model; it is not a machine-checked theorem end to end, and the
+public wording does not say it is.
+
+Open, and the order to close it in: step 6 needs an `Fld` instance for K
+(the cubic extension with its inverse), after which it is a direct use of
+`lemma_u_values`; step 4 needs the cube criterion (Euler for cubes in a
+cyclic group) and irreducibility of a rootless cubic, both short over a
+field instance; step 7 is a statement about polynomial evaluation that
+needs the FRI fold in Lean (`Shield/Fold`, `FoldPoly.lean` hold the fold
+for soundness, not this uniformity).

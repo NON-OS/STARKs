@@ -1,6 +1,7 @@
 -- NONOS Operating System (AGPL-3.0-or-later)
 import Shield.Allocation
 import Shield.LemmaU.Values
+import Shield.LemmaU.Cube
 import Shield.PositionBound
 import Shield.Balance
 import Shield.LimbBalance
@@ -200,5 +201,6 @@ being left to a reader to notice.
 #print axioms Shield.LemmaU.unit_linear
 #print axioms Shield.LemmaU.lemma_u
 #print axioms Shield.LemmaU.lemma_u_values
+#print axioms Shield.LemmaU.two_not_a_cube
 #print axioms Shield.PositionBound.the_gap_fits_iff_below
 #print axioms Shield.PositionBound.an_output_of_its_own_insert_fails
