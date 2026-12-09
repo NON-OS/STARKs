@@ -372,6 +372,10 @@ jobs:
       # Lean is the source of the set: T1 and the transfer shape must equal
       # what lean/Shield/T1.lean sums its proven bits for.
       - run: cargo test --release -p t1lab --test lean_set
+      # The constants the Lemma U zero knowledge proofs take as given (field,
+      # non-residue, trace generator, margin, FRI bound, mask columns) must
+      # equal lean/Shield/LemmaU/Consts.lean, which ties each to the proofs.
+      - run: cargo test --release -p t1lab --test lean_lemma_u
       - run: cargo build --release -p t1lab --bin t1_verify_dir
       - run: cargo build --profile wallet -p nox_verify_wasm --target wasm32-unknown-unknown
       # The pinned T1 proof and 72 forgeries through the Rust verifier, the
