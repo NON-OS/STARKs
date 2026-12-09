@@ -73,6 +73,6 @@ and its theorems on propext and Quot.sound alone.
 | 4b | its inverse from a non-cube a: the product formula (Ext3Mul.lean), u adj(u) = N(u), N(u) = 0 only at u = 0, and `ext3 : Fld (E3 F)` (Ext3Inv.lean); no case on an equality in F | 291 | proved |
 | 6 | step 6 by lemma_u_values at F = K: `masks_onto` (Masks.lean), any values at distinct points of K taken by a mask with as many coefficients | 37 | proved, given a non-cube in F |
 | 1 | p prime: a Pratt certificate and Lucas from the definitions | | open |
-| 2 | Fermat for prime p | | open |
+| 2 | Fermat for any prime r: primes and Euclid, C(r, k) and r | C(r, k) (Prime.lean), the binomial theorem, (x + 1)^r = x^r + 1, x^r = x and x^(r-1) = 1 mod r (Fermat.lean); done before item 1, which uses it for the prime factors of p | 177 | proved |
 | 3 | an Fld for F_p | | open |
 | 5 | the cube criterion: a root of X^3 - 2 gives 2^((p-1)/3) = 1 | | open |
