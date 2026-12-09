@@ -58,3 +58,9 @@ The build needs nightly-2026-01-16 with `rust-src`: it rebuilds std
 `require-corp`), which `bench-threads.mjs` serves from 127.0.0.1. Each helper
 worker gets its own stack (1 MiB) and thread-local block, allocated by the
 prover worker before the helper first runs (`js/worker.js`).
+
+## Phone profile
+
+`js/phone.mjs` runs both proofs under a Pixel 7 emulation with a CPU
+throttle, and `examples/native_time.rs` runs them natively for reference;
+`PHONE.md` holds the figures, the commands and the hot functions.
