@@ -97,8 +97,9 @@ five 20-bit grinds.
 
 ## 7.6 Forged proofs
 
-`t1lab`'s `redteam bitflip` flips every bit of the pinned proof alone and verifies each forgery;
-`redteam families` makes forgeries by kind. CI runs both on every push. At pin 53a85e9 (tree
+`redteam bitflip` of `t1lab` flips every bit of the pinned proof alone and verifies each forgery;
+`redteam families` makes forgeries by kind. Both run locally before every push (GitHub Actions
+does not run in this repository). At pin 53a85e9 (tree
 depth 26, `spec/t1`, CI run 47983893008):
 
 | forgeries | made | accepted |

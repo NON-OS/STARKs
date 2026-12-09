@@ -45,8 +45,9 @@ STARK (`evm/vyper/t1_entry.vy:86-100`): the FRI queries, the Merkle paths and th
 run on chain, in the transaction that carries the proof. No SNARK, no recursion, no aggregation,
 no second proof. On a fresh anvil chain (Foundry 1.10.1, Osaka, the rules of Ethereum mainnet) one
 verify through the entry is one transaction of 2,256,628 gas (`docs/06-gas.md:3-8` at `68d5dda`),
-under the Osaka cap of 16,777,216 gas a transaction (EIP-7825). CI sends it, then 1,000 forged
-transactions, every push (`.github/workflows/ci.yml:416-417`).
+under the Osaka cap of 16,777,216 gas a transaction (EIP-7825). `evm/redteam_chain.py` sends it,
+then 1,000 forged transactions, locally before every push (the job of
+`.github/workflows/ci.yml:416-417`; GitHub Actions does not run in this repository).
 
     python3 evm/redteam_chain.py --forged 1000
 
@@ -123,7 +124,7 @@ by its relay.
 | the same through the wasm verifier | 413,008, 0 accepted | `nox_verify_wasm/README.md` at `68d5dda` (the module against the native verifier) | `node nox_verify_wasm/js/flips.mjs ...` |
 | the same through the pool verifier on revm | 417,808, 0 accepted, at the previous pin (2q + 2) | | |
 | wasm against native, fuzz corpus | 385 cases, the same verdict on each | `nox_verify_wasm/README.md` | `python3 ci/corpus_cases.py DIR` |
-| forged transactions on a chain | 1,000 a proof, 0 accepted, at the previous pin; at 2q + 7 the CI run of the push | `docs/06-gas.md:162-171` at `68d5dda` | `python3 evm/redteam_chain.py --forged 1000` |
+| forged transactions on a chain | 1,000 a proof, 0 accepted, at the previous pin; at 2q + 7 the local run before the push | `docs/06-gas.md:162-171` at `68d5dda` | `python3 evm/redteam_chain.py --forged 1000` |
 | fuzz, one hour a target | `npw1` 5,471,714 runs, `nsk1` 425,067, `decode_t1` 697,101; then `npw1` 2,535,372, `nsk1` 292,260; 0 crashes | commits `5ce8878`, `c154995` | `cargo +nightly fuzz run decode_t1 -- -max_total_time=3600` |
 | one verify on mainnet rules | 2,256,628 gas, one transaction | `docs/06-gas.md:3-8` at `68d5dda` | `python3 evm/redteam_chain.py --forged 1000` |
 | deployed on a public chain | nothing | NON-OS/shielded-pool `docs/deployment.md:3-4` | |

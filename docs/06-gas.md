@@ -3,8 +3,9 @@
 One verify of the pinned transfer `spec/t1` (depth 26, 2q + 7 random rows) through `t1_entry.vy`,
 as a transaction on Osaka rules, costs 2,256,628 gas: 858,264 for the calldata (21,000, 4 a zero
 byte and 16 a nonzero byte, 2,596 zero and 51,680 nonzero) and 1,398,364 execution.
-`python3 evm/redteam_chain.py --forged 1000` measures it on anvil; CI runs it on every push, job
-"on-chain verifier on a local EVM". The previous pin (2q + 2 rows, 52,226 bytes) cost 2,272,383
+`python3 evm/redteam_chain.py --forged 1000` measures it on anvil, run locally before every push
+(GitHub Actions does not run in this repository; `ci.yml` keeps the job "on-chain verifier on a
+local EVM"). The previous pin (2q + 2 rows, 52,226 bytes) cost 2,272,383
 on anvil (run 48036413291), as the engine note gives it. Gas does not depend on the machine.
 
 The parts below are measured on the local EVM of titanoboa (Prague rules); nothing is deployed.
@@ -161,14 +162,15 @@ salts (zero knowledge). None is taken for 0.9.4; each is a change of the wire, t
 
 `evm/redteam_chain.py` deploys the entry and the Yul verifier on a local anvil chain, sends the
 proof as a transaction, then 1,000 forged transactions (bit flips, byte replacements, truncations
-and swapped words), none equal to the proof; CI runs it on every push, on the pinned proof and on
-a user transfer. At the previous pin (2q + 2 rows, CI runs 47983893008 and 48036413291) each proof
-passed and its 1,000 forgeries all reverted. At 2q + 7, on Osaka rules (`evm/modexp_osaka.py`):
+and swapped words), none equal to the proof; it runs locally before every push, on the pinned proof
+and on a user transfer (`--spec spec/t1-user`). At the previous pin (2q + 2 rows, CI runs
+47983893008 and 48036413291) each proof passed and its 1,000 forgeries all reverted. At 2q + 7, on
+Osaka rules (`evm/modexp_osaka.py`):
 
 | proof | the proof itself | forged transactions |
 |---|---|---:|
-| `spec/t1`, 51,626 bytes | accepted, transaction gas 2,256,628 | the CI run of the push |
-| `spec/t1-user`, 52,551 bytes | accepted, transaction gas 2,282,723 | the CI run of the push |
+| `spec/t1`, 51,626 bytes | accepted, transaction gas 2,256,628 | the local run before the push |
+| `spec/t1-user`, 52,551 bytes | accepted, transaction gas 2,282,723 | the local run before the push |
 
 ## 6.8 Levers, modeled
 

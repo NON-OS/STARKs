@@ -41,11 +41,11 @@ One named assumption, on DEEP's extra challenge, is the first item to audit
 The pinned T1 proof is at tree depth 26 (`spec/t1/MANIFEST.md`): 51,626 bytes, keccak256
 `3206d969...ce03`. One verify of it through the entry, a real transaction on a fresh anvil chain,
 costs 2,256,628 gas: 858,264 calldata and 1,398,364 execution; its calldata floor is 2,114,160
-([docs/06](docs/06-gas.md); CI job "on-chain verifier on a local EVM"). It proves in 0.53 s at the
-median and 0.64 s at the 99th percentile on four threads, 1.37 s and 1.72 s on one, on a 4-vCPU
-Xeon at 2.1 GHz with AVX-512, peak RSS 220 MB ([docs/07](docs/07-prover.md) section 7.1). The
-figures below are those of the depth 32 proof of pin 04dacbb, the Yul rows as measured after
-7ca771c.
+([docs/06](docs/06-gas.md); `python3 evm/redteam_chain.py --forged 1000`, run locally before a
+push). It proves in 0.53 s at the median and 0.64 s at the 99th percentile on four threads, 1.37 s
+and 1.72 s on one, on a 4-vCPU Xeon at 2.1 GHz with AVX-512, peak RSS 220 MB
+([docs/07](docs/07-prover.md) section 7.1). The figures below are those of the depth 32 proof of
+pin 04dacbb, the Yul rows as measured after 7ca771c.
 
 | depth 32, pin 04dacbb | |
 |---|---:|
@@ -75,7 +75,9 @@ container, AVX-512), five runs each.
 ## Red team
 
 `redteam bitflip` flips every bit of the pinned proof alone and verifies each forgery;
-`redteam families` runs each forgery family. CI runs both on every push to main.
+`redteam families` runs each forgery family. GitHub Actions does not run in this repository; both
+run locally before every push to main (`target/release/redteam bitflip spec/t1/proof.bin
+spec/t1/words.json`, `target/release/redteam families`).
 
 | | single-bit forgeries | family forgeries (7 families) |
 |---|---:|---:|
@@ -83,9 +85,10 @@ container, AVX-512), five runs each.
 | pin 53a85e9, depth 26 proof (52,226 B), CI run 47983893008 | 417,808, 0 accepted | 71,729, 0 accepted |
 
 At pin 04dacbb, `redteam chain` also sent 200 forged proofs to the verifier on a local anvil chain,
-and every one reverted. Since 696c81f CI runs it on every push, through the entry and the Yul
-verifier, on the pinned proof and on a user transfer (`spec/t1-user`): at 53a85e9 (CI run
-47983893008), 1,000 forged transactions for each, all reverted, 0 accepted.
+and every one reverted. From 696c81f CI ran it on every push, and now it runs locally before every
+push, through the entry and the Yul verifier, on the pinned proof and on a user transfer
+(`spec/t1-user`): at 53a85e9 (CI run 47983893008), 1,000 forged transactions for each, all
+reverted, 0 accepted.
 
 ## Build, test, reproduce
 

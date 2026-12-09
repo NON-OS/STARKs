@@ -21,8 +21,9 @@ no pairing curve.
 `python3 ref/transfer8.py` (119 draws), `python3 ref/verify8.py` (the attestations).
 `python3 ref/differential.py target/release/verify8_cases` runs the gate and the reference on
 the pinned proofs and their mutants (flipped bytes, cut proofs, moved words, a fee at 2^61, an
-asset limb past its width): 86 cases by default, 158 as CI runs it, and any difference in
-acceptance or refusal class fails CI.
+asset limb past its width): 86 cases by default, 158 as `.github/workflows/ci.yml` runs it, and any
+difference in acceptance or refusal class fails it. GitHub Actions does not run in this
+repository; the command runs locally before a push.
 
 ## 5.2 On chain
 
