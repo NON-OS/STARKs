@@ -143,4 +143,16 @@ Three checks on the statement:
   tree, committed with salts like every other column (prove.rs:75,
   `rows::commit(.., &salts, COMP)`), so its unopened leaves are step 8.
 
+- 7c, read off the code. The stark prover calls FRI once, with layer 0,
+  the fixed shift, the parameters, the transcript and the salts
+  (stark/prove.rs:99); `fri::prove_with` (fri/prove.rs:46-51) takes
+  nothing else, so no witness value reaches it except through layer 0.
+  Its messages: each root (fri/prove.rs:75) is a hash of salted leaves of
+  the current layer; each nonce (77, 95) and each β (78) and query index
+  (96) is drawn from the transcript after those roots; the last layer
+  (92-94) is the interpolation of the final fold; each opening (109-111)
+  is a salt, eight layer values and a path. Every fold is a function of
+  the layer before and β. So the FRI part of the view is a function of
+  layer 0, the transcript and the salts, and the salts are step 8.
+
 7a and 7b are the Lean; 7c stays a statement about the code.
