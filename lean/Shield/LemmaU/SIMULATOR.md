@@ -74,3 +74,37 @@ and its theorems on propext and Quot.sound alone.
 | 3 | `zmod q : Fld (Fin q)` for any prime q, the inverse x^(q-2) by Fermat (ZMod.lean) | 62 | proved |
 | m | the minimal polynomial step: 1, z, z^2 independent (MinPoly.lean), evK (EvalK.lean), identities in K by reflection (E3Check.lean), the cubic of z (CubicZ.lean, CubicUnit.lean), step 1 at T1 (TraceT1.lean) | 561 | proved |
 | 5 | the cube criterion: a root of X^3 - 2 in F_p gives 2^((p-1)/3) = 1 by Fermat, against `two_not_a_cube`: `two_no_cube`; then `Fp3` and `masks_onto_T1` (Close.lean) | 53 | proved |
+
+## Step 7, stated before its proof
+
+Where the code puts the mask: `deep::at` returns D(x) + G(x), where D is
+the DEEP polynomial (the trace and chunk quotients by x - z and x - gz,
+with γ, γ'' and δ) and G is the mask, n coefficients in K drawn by
+`zk::Rng::poly3(n)` after the trace rows and the chunk masks, committed as
+the last three base columns of the composition tree. Layer 0 of FRI is
+D + G on L; every later layer, every opening and the final polynomial are
+computed by `fri::prove_with` from layer 0 and the transcript challenges
+alone.
+
+The randomness: G uniform on K^n (its n coefficients), independent of the
+trace masks and the chunk masks; this is assumption 10 (a uniform stream),
+nothing more. The masks: none but G; the trace and chunk masks are steps 1
+and 6. For an honest prover D has fewer than n coefficients.
+
+The lemma, in three parts:
+
+- (7a) `mask_translate`: for any field K, any n and any D with at most n
+  coefficients, G -> D + G is a bijection of the lists of n coefficients
+  onto themselves, with inverse G' -> G' - D. So for G uniform, D + G is
+  uniform on K^n whatever D is, and its law does not depend on the
+  witness.
+- (7b) `mask_eval`: at every point x, (D + G)(x) = D(x) + G(x). So the
+  values of G the composition tree opens at the queries are layer 0 there
+  less D there, and D there is fixed by the other opened values and the
+  claims at z and gz: they add nothing to the view.
+- (7c) on paper, by reading `fri::prove_with`: every FRI message is a
+  function of layer 0 and the public challenges. With (7a), the FRI part of
+  the view is a function of a uniform polynomial of n coefficients that is
+  independent of the witness and of the rest of the view.
+
+7a and 7b are the Lean; 7c stays a statement about the code.
