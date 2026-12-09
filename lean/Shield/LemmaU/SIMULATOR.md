@@ -120,4 +120,24 @@ The lemma, in three parts:
   the view is a function of a uniform polynomial of n coefficients that is
   independent of the witness and of the rest of the view.
 
+Three checks on the statement:
+
+- The degree bound. FRI tests degree below |L| ρ = 2^(log_l - log_blowup)
+  = 2^log_rows = n (`Params::fri`, stark8/src/stark/mod.rs:76-86: log_n =
+  log_l, rate_bits = log_blowup); at T1, n = 2^11, |L| = 2^18, ρ = 2^-7.
+  D: each trace column has n coefficients (n rows, inverse NTT) and each
+  chunk n (`masked_chunks`, s + reveal = n), so every quotient by x - z or
+  x - gz has at most n - 1, and deg D ≤ n - 2 < n. G: n coefficients
+  (prove.rs:71, `rng.poly3(d.n())`). D + G has at most n coefficients.
+- G out of domain: never evaluated at z or gz. The chunk values at z are
+  computed from the chunks alone (prove.rs:82, `chunks.iter().map(|c|
+  eval3(c, z))`; the mask is a separate list appended to the columns at
+  prove.rs:73), and `deep::at` splits the mask columns off before using
+  `comp_z` (deep.rs:71 and deep.rs:117, `coords.split_at(coords.len() - 1)`).
+  So 7a needs no conditioning on G(z) or G(gz).
+- Openings and salts: 7b covers every query opening (the composition row at
+  a query carries G there). The G columns are columns of the composition
+  tree, committed with salts like every other column (prove.rs:75,
+  `rows::commit(.., &salts, COMP)`), so its unopened leaves are step 8.
+
 7a and 7b are the Lean; 7c stays a statement about the code.
