@@ -69,11 +69,22 @@ refused (with the code above) or cancelled; `cancel()` terminates the
 Worker at once and the next proof starts a fresh one. Without entropy from
 the page, the Worker draws 32 bytes from `crypto.getRandomValues` itself.
 
-    node nox_prove_wasm/js/worker-check.mjs target/wasm32-unknown-unknown/wallet/nox_prove_wasm.wasm
+Given the threaded build too (`{ threaded, helper: "worker.js" }`), the
+Prover runs it only where the page is cross-origin isolated and has
+`SharedArrayBuffer`: the prover Worker makes the shared memory and starts
+its helpers, so `cancel()` ends them all. Anywhere else it runs the one
+thread build. Isolation needs, on the page and on every worker script:
 
-checks it in Chromium under the Pixel 7 emulation at a 4x throttle: the
-pinned bytes, the stages, every refusal code, no stall of the page thread
-of 200 ms or more, and a cancel followed by a proof equal to the pin.
+    Cross-Origin-Opener-Policy: same-origin
+    Cross-Origin-Embedder-Policy: require-corp
+
+    node nox_prove_wasm/js/worker-check.mjs <one thread .wasm> [threaded .wasm]
+
+checks it in Chromium under the Pixel 7 emulation at a 4x throttle, without
+the headers (the one thread build must run) and with them (the threaded
+one must): the pinned bytes, the stages, every refusal code, no stall of
+the page thread of 200 ms or more, and a cancel followed by a proof equal
+to the pin.
 
 ## Phone profile
 
