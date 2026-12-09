@@ -44,7 +44,8 @@ Format 8 and its verifiers. Git holds the detail.
 - `nox_verify_wasm`: every export refuses a range past the module memory instead of trapping.
 - Tree depth 26 for the T1 transfer: 2^11 rows, a 2^18 domain, 301 constraints; 100.24 summed bits
   in Lean, which now names the set and holds the Rust set to it (`the_constants_are_the_set`,
-  `t1lab/tests/lean_set.rs`). `spec/t1` 52,226 bytes, `4ac01ff9…7b4f`.
+  `t1lab/tests/lean_set.rs`). `spec/t1` 52,226 bytes, `4ac01ff9…7b4f`, at 2q + 2 rows; 51,626
+  bytes, `3206d969…ce03`, after the NKA-2026-168 re-make.
 - NPW1, a user transfer as the prover takes it (`air8/src/shield/input.rs`), checked before proving
   and wiped after; `spec/t1-user` holds a user transfer, its proof and one invalid witness per
   refusal. The four verifiers and the chain red team run on it in CI.
@@ -55,7 +56,7 @@ Format 8 and its verifiers. Git holds the detail.
 - The chain red team never counts the valid proof as a forgery.
 - Gas is measured as a transaction pays it, every account cold (EIP-2929): through the entry E
   1,364,599 to 1,402,099. The headline verify figure is the anvil transaction, 2,272,383 gas; the
-  calldata floor 2,137,490, not 2,137,370.
+  calldata floor 2,137,490, not 2,137,370 (at 2q + 2 rows; at 2q + 7, 2,256,628 and 2,114,160).
 - The 2,688 gas anvil executes above titanoboa is Osaka: EIP-7883 prices the four MODEXP
   inversions at 1,008 each, not 336 (`evm/modexp_osaka.py`).
 

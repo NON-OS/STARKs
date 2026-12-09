@@ -38,9 +38,9 @@ One named assumption, on DEEP's extra challenge, is the first item to audit
 
 ## Cost
 
-The pinned T1 proof is at tree depth 26 (`spec/t1/MANIFEST.md`): 52,226 bytes, keccak256
-`4ac01ff9...7b4f`. One verify of it through the entry, a real transaction on a fresh anvil chain,
-costs 2,272,383 gas: 867,596 calldata and 1,404,787 execution; its calldata floor is 2,137,490
+The pinned T1 proof is at tree depth 26 (`spec/t1/MANIFEST.md`): 51,626 bytes, keccak256
+`3206d969...ce03`. One verify of it through the entry, a real transaction on a fresh anvil chain,
+costs 2,256,628 gas: 858,264 calldata and 1,398,364 execution; its calldata floor is 2,114,160
 ([docs/06](docs/06-gas.md); CI job "on-chain verifier on a local EVM"). It proves in 0.53 s at the
 median and 0.64 s at the 99th percentile on four threads, 1.37 s and 1.72 s on one, on a 4-vCPU
 Xeon at 2.1 GHz with AVX-512, peak RSS 220 MB ([docs/07](docs/07-prover.md) section 7.1). The
