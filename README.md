@@ -98,8 +98,10 @@ verifier, on the pinned proof and on a user transfer (`spec/t1-user`): at 53a85e
 
 The local gate, `tools/check.sh`, runs the Lean build, the axiom check of
 every Lemma U theorem, the Lean to Rust constant tests, the prover wipe
-scan and the documentation standard. The pre-push hook runs it once a
-clone sets `git config core.hooksPath .githooks`.
+scan, 1,018 cases of the verifier fuzz through the Rust verifier, the chain
+entry and the wasm module (titanoboa from `evm/requirements.txt`, in the
+Python `NONOS_EVM_PYTHON` names) and the documentation standard. The
+pre-push hook runs it once a clone sets `git config core.hooksPath .githooks`.
 
 [docs/08](docs/08-reproducibility.md) lists every pin, its hash and the command that rebuilds it.
 
