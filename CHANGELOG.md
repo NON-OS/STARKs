@@ -2,6 +2,29 @@
 
 Format 8 and its verifiers. Git holds the detail.
 
+## 2026-12-09
+
+- The zero-knowledge argument for T1 (NKA-2026-168) machine checked in Lean where it is algebra
+  (`lean/Shield/LemmaU/SIMULATOR.md`): the trace masks at T1 with every hypothesis discharged,
+  p = 2^64 - 2^32 + 1 prime by Pocklington, 2 not a cube modulo p, F_p and F_p[t]/(t^3 - 2)
+  fields, the composition masks, and the FRI mask (layer 0 uniform, nothing added at the
+  queries). On propext and Quot.sound at most. Checked by Rust test: the count at T1 and z off
+  H and L. Assumed: Keccak-256 as a random oracle and uniform prover entropy.
+- The Lemma U constants (p, the non-residue, g and its order, the bound, the margin 7, the mask
+  columns) bound to the stark8 code by `t1lab/tests/lean_lemma_u.rs`.
+- `stark8`: `prove_with_progress`, a hook between the six phases of a proof that can stop it,
+  every buffer cleared on that return; the proof bytes are the same with and without it.
+  `tests/wipe_scan.rs` scans every block the prover frees for seed and stream words.
+- `nox_prove_wasm`: the page prover runs in a dedicated Worker, threaded where the page is
+  cross-origin isolated; progress per phase and a cancel that clears its buffers. Under a 4x
+  phone emulation the T1 proof takes 24.26 s median at about 204 MiB (`PHONE.md`).
+- `ci/verifier_fuzz.py`: mutated T1 and user proofs and replays at other margins through the
+  Rust verifier and the chain entry, with the wasm module and the Vyper verifier as further
+  judges; seed 20261209, 100,414 cases through the first two, every mutant refused by both and
+  no disagreement. A fixed-seed slice of
+  1,018 cases runs in `tools/check.sh`, the local gate the pre-push hook runs.
+- `ci/line_ratchet.py`: no Rust source over 125 lines grows and no new one appears.
+
 ## 2026-12-08
 
 - **NKA-2026-168 (medium).** The T1 prover masked 2q + 2 trace rows, but over the base field a
