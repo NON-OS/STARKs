@@ -26,7 +26,7 @@ struct Scan;
 // the block it is handed, which is live until `System.dealloc` returns.
 unsafe impl GlobalAlloc for Scan {
     unsafe fn alloc(&self, l: Layout) -> *mut u8 {
-        // SAFETY: the caller's contract for `alloc` is passed on as is.
+        // SAFETY: the contract of the caller for `alloc` is passed on as is.
         unsafe { System.alloc(l) }
     }
     unsafe fn dealloc(&self, ptr: *mut u8, l: Layout) {
@@ -43,7 +43,7 @@ unsafe impl GlobalAlloc for Scan {
                 }
             }
         }
-        // SAFETY: the caller's contract for `dealloc` is passed on as is.
+        // SAFETY: the contract of the caller for `dealloc` is passed on as is.
         unsafe { System.dealloc(ptr, l) }
     }
 }
