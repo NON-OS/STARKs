@@ -75,6 +75,19 @@ and its theorems on propext and Quot.sound alone.
 | m | the minimal polynomial step: 1, z, z^2 independent (MinPoly.lean), evK (EvalK.lean), identities in K by reflection (E3Check.lean), the cubic of z (CubicZ.lean, CubicUnit.lean), step 1 at T1 (TraceT1.lean) | 561 | proved |
 | 5 | the cube criterion: a root of X^3 - 2 in F_p gives 2^((p-1)/3) = 1 by Fermat, against `two_not_a_cube`: `two_no_cube`; then `Fp3` and `masks_onto_T1` (Close.lean) | 53 | proved |
 
+## The pair z, g z
+
+`trace_masks_T1` asks z and g z to have different cubics. They always do
+(`Conj.lean`): the constant term of the cubic is -N, N(c z) = c^3 N(z),
+and g = 7^((p-1)/2^11) has g^3 ≠ 1 (decided), so a shared cubic would give
+c^3 = 1. In other words g z is never a Frobenius conjugate of z (that
+would force N(g) = g^3 = 1). `trace_masks_T1_gz` is step 1 at T1 for the
+pair the prover uses with that hypothesis gone. For z in F_p, which
+`draw_z` does not refuse (one draw in about p^2), z and g z are two more
+points of F_p and `trace_masks_T1_base` (Lemma U with no cubic) gives the
+bound s + 2. The remaining hypotheses, distinct points and Z nonzero at
+them, are step 5. No protocol change is needed.
+
 ## Step 7, stated before its proof
 
 Where the code puts the mask: `deep::at` returns D(x) + G(x), where D is
