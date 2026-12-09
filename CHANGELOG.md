@@ -20,8 +20,9 @@ Format 8 and its verifiers. Git holds the detail.
   phone emulation the T1 proof takes 24.26 s median at about 204 MiB (`PHONE.md`).
 - `ci/verifier_fuzz.py`: mutated T1 and user proofs and replays at other margins through the
   Rust verifier and the chain entry, with the wasm module and the Vyper verifier as further
-  judges; seed 20261209, 100,414 cases through the first two, every mutant refused by both and
-  no disagreement. A fixed-seed slice of
+  judges; seed 20261209, 100,414 cases through the first two, and seed 20261210, 100,414 cases
+  through all four: every mutant refused by every judge, both valid proofs accepted by every
+  judge, no disagreement. A fixed-seed slice of
   1,018 cases runs in `tools/check.sh`, the local gate the pre-push hook runs.
 - `ci/line_ratchet.py`: no Rust source over 125 lines grows and no new one appears.
 
