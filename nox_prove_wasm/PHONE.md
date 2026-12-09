@@ -92,10 +92,20 @@ Measured after: win 2 does not pay here. Both parts were built and kept
 off the tree. Four 32-bit products in place of `__multi3`: t1 median 24.74 s
 at 4x (24.26 s before). Adding a SIMD128 butterfly (it equalled the scalar
 one on about a million butterflies, and the proofs equalled the pins): t1
-median 24.57 s, user 22.39 s. The profile shows why: `__multi3` fell from
-7.0% to 3.8%, but `coset_rows` stayed at 24.5%; that transform walks rows
-of about 100 MB, so memory, not arithmetic, sets its time. The 20% above
-was wrong. A real ARM phone lowers the 64-bit lanes differently and was not
+median 24.57 s, user 22.39 s: `__multi3` fell from 7.0% to 3.8%, but
+`coset_rows` stayed at 24.5%. The 20% above was wrong.
+
+Cache layout of the extension, also measured and kept off the tree (gate:
+pins equal and a median gain over five runs at 4x larger than the min to
+max spread). Each coset is 2^11 rows of 51 columns, about 835 KB.
+Depth-first blocks of 64 KiB rows for the early layers: t1 median 24.45 s
+(23.22 to 25.65), user 20.26 s (20.01 to 21.05); native one thread t1
+1.265 s against 1.314 s, within the spread. Each column transformed on its
+own (16 KB, in L1) and written into the rows once: t1 23.69 s (23.46 to
+25.37), user 20.60 s; native slower, 1.547 s, without the AVX2 rows. In
+both the extension kept about 22% of the profile, so its cost on wasm is
+the 64-bit arithmetic itself, not the memory it walks; the reading of
+"memory, not arithmetic" in an earlier version of this note was wrong. A real ARM phone lowers the 64-bit lanes differently and was not
 measured. Win 1 stands.
 
 Not proposed: Keccak is the largest single cost and already runs two
