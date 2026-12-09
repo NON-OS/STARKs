@@ -12,14 +12,22 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pinned = readFileSync(join(here, "..", "..", "spec", "t1", "proof.bin"));
-const { instance } = await WebAssembly.instantiate(readFileSync(process.argv[2]), {});
+// Each phase end as the module reports it (env.np_phase), with its time;
+// `stop` set to a phase number makes the hook stop the proof there.
+let marks = [], stop = 0;
+const np_phase = (ph) => (marks.push([ph, performance.now()]), ph === stop ? 0 : 1);
+const { instance } = await WebAssembly.instantiate(readFileSync(process.argv[2]), { env: { np_phase } });
 const x = instance.exports;
 const lanes = x.np_keccak_check(1000) === 1;
 console.log(`batched keccak-f equals the scalar one on 1000 batches: ${lanes}`);
 const cap = 1 << 17;
 const buf = x.np_alloc(cap);
 const t = performance.now();
+marks = [];
 const n = x.np_prove_example(buf, cap);
+const share = marks.map(([ph, at], i) => `${ph}:${(100 * (at - (i ? marks[i - 1][1] : t)) / (performance.now() - t)).toFixed(1)}%`);
+const phases = marks.map((m) => m[0]).join(",") === "1,2,3,4,5,6";
+console.log(`phases ${phases}, share of the wall time per phase ${share.join(" ")}`);
 const s = ((performance.now() - t) / 1000).toFixed(3);
 const proof = new Uint8Array(x.memory.buffer, buf, Math.min(n, cap));
 const same = n === pinned.length && proof.every((b, j) => b === pinned[j]);
@@ -48,4 +56,11 @@ for (const f of readdirSync(join(user, "invalid")).sort()) {
   console.log(`  ${f}: refused with ${-v.r}, input zeroed ${v.zeroed}: ${ok}`);
   good &&= ok;
 }
-process.exit(same && lanes && good ? 0 : 1);
+// Stopped by the hook at each phase: refused with 12, input zeroed.
+for (stop = 1; stop <= 6; stop++) {
+  const v = call(readFileSync(join(user, "witness.npw")));
+  const ok = v.zeroed && v.r === -12;
+  console.log(`  stopped at phase ${stop}: refused with ${-v.r}, input zeroed ${v.zeroed}: ${ok}`);
+  good &&= ok;
+}
+process.exit(same && lanes && phases && good ? 0 : 1);

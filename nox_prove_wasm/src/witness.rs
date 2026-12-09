@@ -13,7 +13,7 @@ use air8::shield::input::parse;
 use air8::shield::trace::trace;
 use alloc::vec::Vec;
 use stark8::hash::Keccak25;
-use stark8::stark::{prove_with, T1};
+use stark8::stark::{prove_with_progress, ProveError, T1};
 use stark8::wire::encode_compact;
 
 /// The prover refused a transfer the check passed.
@@ -27,9 +27,10 @@ pub fn prove_npw(npw: &[u8], entropy: &[u8]) -> Result<Vec<u8>, u32> {
         check(&t).map_err(|r| r.code())?;
         let air = TransferAir::new(&t.w.words()).ok_or(PROVER_REFUSED)?;
         let mut cols = trace(&t.w);
-        let proof = prove_with::<Keccak25, _>(&air, &cols, &T1, entropy);
+        let proof = prove_with_progress::<Keccak25, _>(&air, &cols, &T1, entropy, &mut crate::phase::at);
         air8::shield::wipe::wipe_trace(&mut cols);
-        encode_compact::<Keccak25, _>(&air, &T1, &proof.map_err(|_| PROVER_REFUSED)?)
+        let proof = proof.map_err(|e| if e == ProveError::Cancelled { crate::phase::CANCELLED } else { PROVER_REFUSED });
+        encode_compact::<Keccak25, _>(&air, &T1, &proof?)
             .ok_or(PROVER_REFUSED)
     })();
     wipe(&mut t.w);

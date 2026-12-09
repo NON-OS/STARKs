@@ -20,13 +20,14 @@ extern crate alloc;
 
 #[cfg(all(feature = "threads", target_arch = "wasm32"))]
 pub mod pool;
+pub mod phase;
 pub mod witness;
 
 use air8::shield::{air::TransferAir, fixture::example, trace::trace};
 use alloc::vec::Vec;
 use stark8::hash::Keccak25;
 use stark8::keccak::{permute, permute_many, WAYS};
-use stark8::stark::{prove_with, T1};
+use stark8::stark::{prove_with_progress, T1};
 use stark8::wire::encode_compact;
 
 /// The pinned T1 proof of `spec/t1`, in the compact wire, or None if the
@@ -34,7 +35,7 @@ use stark8::wire::encode_compact;
 pub fn prove_example() -> Option<Vec<u8>> {
     let w = example();
     let air = TransferAir::new(&w.words())?;
-    let proof = prove_with::<Keccak25, _>(&air, &trace(&w), &T1, b"t1 transfer").ok()?;
+    let proof = prove_with_progress::<Keccak25, _>(&air, &trace(&w), &T1, b"t1 transfer", &mut phase::at).ok()?;
     encode_compact::<Keccak25, _>(&air, &T1, &proof)
 }
 

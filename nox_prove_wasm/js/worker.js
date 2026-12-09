@@ -10,7 +10,7 @@ const STACK = 1 << 20;
 
 onmessage = async ({ data }) => {
   const { module, memory } = data;
-  const x = (await WebAssembly.instantiate(module, { env: { memory } })).exports;
+  const x = (await WebAssembly.instantiate(module, { env: { memory, np_phase: () => 1 } })).exports;
   const tls = () => {
     const size = x.__tls_size.value, align = Math.max(x.__tls_align.value, 8);
     return size ? x.np_alloc(size + align) + align - 1 & ~(align - 1) : 0;

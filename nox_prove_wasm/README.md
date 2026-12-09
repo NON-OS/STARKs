@@ -9,8 +9,14 @@ plain functions over its own memory, so a page loads it with
 | `np_alloc(len)` | `len` bytes of module memory, aligned to 8 |
 | `np_free(ptr, len)` | frees what `np_alloc` returned |
 | `np_prove_example(out, cap)` | proves the pinned statement of `spec/t1`; writes the proof if it fits in `cap` and returns its length, 0 if refused |
-| `np_prove_witness(npw, len, entropy, elen, out, cap)` | proves a user transfer from its NPW1 bytes (`air8/src/shield/input.rs`) with ZK salts from `elen` (16 to 64) bytes of entropy the page draws; returns the proof length or minus the refusal code (1 format, 2 or 3 a path or key, 4 the insert root, 5 or 6 a spent note, 7 or 8 a position, 9 values, 11 a public word out of range, 10 the prover); the NPW1 bytes and the entropy are zeroed in every case |
+| `np_prove_witness(npw, len, entropy, elen, out, cap)` | proves a user transfer from its NPW1 bytes (`air8/src/shield/input.rs`) with ZK salts from `elen` (16 to 64) bytes of entropy the page draws; returns the proof length or minus the refusal code (1 format, 2 or 3 a path or key, 4 the insert root, 5 or 6 a spent note, 7 or 8 a position, 9 values, 11 a public word out of range, 10 the prover, 12 stopped by `env.np_phase`); the NPW1 bytes and the entropy are zeroed in every case |
 | `np_keccak_check(rounds)` | 1 if the batched keccak-f equals the scalar one |
+
+The module imports one function, `env.np_phase(phase)`: it is called as
+each of the six phases of the prover ends (trace, compose, commit, deep,
+FRI, queries, numbered 1 to 6) with that number and nothing else, and a
+return of 0 stops the proof, refused with 12 after every prover buffer is
+cleared. A loader that wants no progress passes `() => 1`.
 
 The pinned statement is the example transfer of `air8::shield::fixture`, proved
 at the T1 set from the entropy `t1 transfer`, as `t1lab` writes `spec/t1`. The

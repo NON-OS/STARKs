@@ -24,7 +24,7 @@ const pinned = readFileSync(join(here, "..", "..", "spec", "t1", "proof.bin"));
 const browser = await chromium.launch();
 const page = await browser.newPage();
 const out = await page.evaluate(async ({ bytes, runs }) => {
-  const { instance } = await WebAssembly.instantiate(new Uint8Array(bytes), {});
+  const { instance } = await WebAssembly.instantiate(new Uint8Array(bytes), { env: { np_phase: () => 1 } });
   const x = instance.exports;
   const cap = 1 << 17;
   const buf = x.np_alloc(cap);

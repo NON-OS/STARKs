@@ -64,7 +64,7 @@ async function page(browser, mode, c) {
     const prove = eval(PROVE);
     if (mode === "worker") {
       const src = `onmessage = async (e) => { const prove = ${PROVE};
-        const { instance } = await WebAssembly.instantiate(new Uint8Array(e.data.bytes), {});
+        const { instance } = await WebAssembly.instantiate(new Uint8Array(e.data.bytes), { env: { np_phase: () => 1 } });
         postMessage(prove(instance.exports, e.data.c)); };`;
       const w = new Worker(URL.createObjectURL(new Blob([src])));
       let last = performance.now(), gap = 0;
@@ -73,7 +73,7 @@ async function page(browser, mode, c) {
       clearInterval(beat);
       return { ...res, gap };
     }
-    const { instance } = await WebAssembly.instantiate(new Uint8Array(bytes), {});
+    const { instance } = await WebAssembly.instantiate(new Uint8Array(bytes), { env: { np_phase: () => 1 } });
     let last = performance.now(), gap = 0;
     const beat = setInterval(() => { const t = performance.now(); gap = Math.max(gap, t - last); last = t; }, 16);
     await new Promise((ok) => setTimeout(ok, 50));
