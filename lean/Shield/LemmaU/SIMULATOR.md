@@ -37,7 +37,7 @@ the pins.
 | 4 | From 3: X^3 - 2 has no root in F_p and K = F_p[X]/(X^3 - 2) is a field; a z in K outside F_p has a cubic minimal polynomial, two distinct ones are coprime, and none has a root in F_p (so none meets an x_i) | machine checked: p prime (`p_prime`), F_p a field (`Fp`), no cube root of 2 (`two_no_cube`), K a field (`Fp3`); the cubic of z (`mz`) vanishes at z and has no root in F (`mz_root`, `mz_no_root`), 1, z, z^2 are a basis (`indep`, `span`), residues modulo it are values at z (`cong_iff_value`), units and coprime cubics (`unit_of_ne`, `coprime_of_ne`) |
 | 5 | z and gz off H and L, so Z_(H\R) is a unit modulo m_z and m_gz, and the x_i are off H | code: `draw_z` redraws until z^n != 1 and (z/σ)^|L| != 1 (`stark8/src/stark/draw_z_tests.rs`); L is a coset disjoint from H |
 | 6 | Composition: each ρ_j has q + 1 coefficients in K; the q + 1 points (the x_i and z) are distinct, so ρ_j -> its values there is onto K^(q+1), and the chunk values are uniform but for the one sum per point the verifier checks | machine checked: `masks_onto` (Masks.lean), `lemma_u_values` over `ext3`, the field K from a non-cube; the non-cube at p is step 3 with item 5 |
-| 7 | FRI: layer 0 is DEEP + G with G uniform of degree below n and independent of the witness, so layer 0 is a uniform polynomial of degree below n, and every later layer, the final polynomial and every opening are functions of it alone; G at the x_i is fixed by the public view | paper |
+| 7 | FRI: layer 0 is DEEP + G with G uniform of degree below n and independent of the witness, so layer 0 is a uniform polynomial of degree below n, and every later layer, the final polynomial and every opening are functions of it alone; G at the x_i is fixed by the public view | machine checked: 7a `mask_translate` and 7b `mask_eval` (FriMask.lean), over any field; 7c, every FRI message a function of layer 0 and the public challenges, is a statement about the code (section below) |
 | 8 | Unopened leaves: each is H(s0, s1, row) with fresh uniform salts, so its digest is uniform and independent of the row | assumed: Keccak-256 as a random oracle |
 | 9 | Fiat-Shamir: the simulator programs the oracle at the opened leaves and the transcript points | assumed: random oracle, as for soundness (`docs/03-soundness.md`) |
 | 10 | The masks and salts are uniform: Keccak in counter mode over a seed from the caller entropy; the entropy and what is drawn from it are cleared after the proof | assumed: the entropy is uniform, or a PRF output under a secret key (`docs/04-zero-knowledge.md` section 4.4) |
@@ -47,16 +47,19 @@ the pins.
 Machine checked in Lean: step 1 (the trace masks, at T1 with every
 hypothesis discharged: `trace_masks_T1`), step 3 (2 is not a cube modulo
 p), step 4 (p prime, F_p and K fields, the cubic of a point of K and its
-facts), step 6 (the composition masks at p: `masks_onto_T1`). Checked by
-test in Rust: step 2 (the count at T1), step 5 (z off H and L). On paper:
-step 7 (FRI). Assumed: steps 8 to 10 (random oracle, uniform entropy). The
+facts), step 6 (the composition masks at p: `masks_onto_T1`), step 7 (7a, 7b:
+the FRI mask makes layer 0 a uniform polynomial and adds nothing at the
+queries). Checked by test in Rust: step 2 (the count at T1), step 5 (z off
+H and L). A statement about the code: 7c (FRI messages are functions of
+layer 0 and the challenges). Assumed: steps 8 to 10 (random oracle,
+uniform entropy). The
 claim of section 10.6 holds as stated, statistical zero knowledge for an
 honest verifier in the random oracle model; it is not a machine-checked
 theorem end to end, and the public wording does not say it is.
 
-Open: step 7, a statement about polynomial evaluation that needs the FRI
-fold in Lean (`Shield/Fold`, `FoldPoly.lean` hold the fold for soundness,
-not this uniformity); its exact statement comes first, below.
+Open: nothing in the algebra. What is not Lean is named: steps 2 and 5
+(Rust tests), 7c (the code of `fri::prove_with`), and the assumptions 8 to
+10.
 
 ## Closing the field steps
 

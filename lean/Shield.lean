@@ -17,6 +17,7 @@ import Shield.LemmaU.EvalK
 import Shield.LemmaU.E3Check
 import Shield.LemmaU.TraceT1
 import Shield.LemmaU.Conj
+import Shield.LemmaU.FriMask
 import Shield.PositionBound
 import Shield.Balance
 import Shield.LimbBalance

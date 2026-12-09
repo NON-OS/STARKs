@@ -15,6 +15,7 @@ import Shield.LemmaU.EvalK
 import Shield.LemmaU.E3Check
 import Shield.LemmaU.TraceT1
 import Shield.LemmaU.Conj
+import Shield.LemmaU.FriMask
 import Shield.PositionBound
 import Shield.Balance
 import Shield.LimbBalance
@@ -250,5 +251,7 @@ being left to a reader to notice.
 #print axioms Shield.LemmaU.g_cube_ne_one
 #print axioms Shield.LemmaU.trace_masks_T1_gz
 #print axioms Shield.LemmaU.trace_masks_T1_base
+#print axioms Shield.LemmaU.mask_translate
+#print axioms Shield.LemmaU.mask_eval
 #print axioms Shield.PositionBound.the_gap_fits_iff_below
 #print axioms Shield.PositionBound.an_output_of_its_own_insert_fails
