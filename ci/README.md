@@ -10,6 +10,7 @@ differs.
 | `t1shape.py` | every count the generators take from `spec/t1/shape.txt` |
 | `one_home.py` | each published quantity has one home |
 | `docs_standard.py` | module headers, READMEs, NatSpec, no em dash, the recursion layer named as such; long files reported |
+| `line_ratchet.py` | no `.rs` file over 125 lines grows, no new one appears; `line_ratchet.txt` holds the frozen counts |
 | `vector_agree.py`, `emit_agree.py` | pinned vectors agree across emitters |
 | `reproduce8.py` | the format 8 binaries build byte for byte from two clean trees |
 | `bench.py` | the prover benchmark table in the README |

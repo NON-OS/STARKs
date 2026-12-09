@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # NONOS Operating System (AGPL-3.0-or-later)
 # The local gate: the Lean proofs, their axioms, the Lean to Rust bindings,
-# the prover wipe scan, a slice of the verifier fuzz and the documentation
-# standard. The pre-push hook
+# the prover wipe scan, a slice of the verifier fuzz, the line ratchet and the
+# documentation standard. The pre-push hook
 # (.githooks/pre-push) runs it; any failure stops the push.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
@@ -33,6 +33,8 @@ margins=target/verifier-fuzz-margins
   --count 500 --batch 500 --jobs 2 --seed check \
   --wasm target/wasm32-unknown-unknown/wallet/nox_verify_wasm.wasm \
   --findings target/verifier-fuzz-findings | tail -1
+echo "check: line ratchet"
+python3 ci/line_ratchet.py
 echo "check: documentation standard"
 python3 ci/docs_standard.py
 echo "check: ok"

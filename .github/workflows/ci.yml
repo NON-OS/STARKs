@@ -39,6 +39,9 @@ jobs:
       # directory a README, every Vyper contract its NatSpec, and nothing an
       # em dash.
       - run: python3 ci/docs_standard.py --root .
+      # No Rust file over 125 lines grows and no new one appears; the files
+      # already over are frozen at their counts in ci/line_ratchet.txt.
+      - run: python3 ci/line_ratchet.py
 
   build:
     name: build
