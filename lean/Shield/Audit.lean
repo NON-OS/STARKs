@@ -11,6 +11,7 @@ import Shield.LemmaU.Pocklington
 import Shield.LemmaU.ZMod
 import Shield.LemmaU.Close
 import Shield.LemmaU.MinPoly
+import Shield.LemmaU.EvalK
 import Shield.PositionBound
 import Shield.Balance
 import Shield.LimbBalance
@@ -230,5 +231,7 @@ being left to a reader to notice.
 #print axioms Shield.LemmaU.Fp3
 #print axioms Shield.LemmaU.masks_onto_T1
 #print axioms Shield.LemmaU.indep
+#print axioms Shield.LemmaU.evK_mul
+#print axioms Shield.LemmaU.cong_evK
 #print axioms Shield.PositionBound.the_gap_fits_iff_below
 #print axioms Shield.PositionBound.an_output_of_its_own_insert_fails

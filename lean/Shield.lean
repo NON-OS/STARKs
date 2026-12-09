@@ -13,6 +13,7 @@ import Shield.LemmaU.Pocklington
 import Shield.LemmaU.ZMod
 import Shield.LemmaU.Close
 import Shield.LemmaU.MinPoly
+import Shield.LemmaU.EvalK
 import Shield.PositionBound
 import Shield.Balance
 import Shield.LimbBalance
