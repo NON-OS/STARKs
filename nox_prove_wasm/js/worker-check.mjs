@@ -55,9 +55,10 @@ const input = {
 // In the page: both proofs with a heartbeat, the refusals, then a cancel.
 const PAGE = async (i) => {
   const { Prover } = await import("/prover.js");
-  const stages = [];
+  const stages = [], percents = [];
+  const note = (s, d) => (s === "phase" ? percents.push(d.percent) : stages.push(s));
   const opts = i.threaded ? { threaded: new Uint8Array(i.threaded).buffer, helper: "/worker.js", threads: 4 } : {};
-  const p = new Prover(new Uint8Array(i.wasm).buffer, "/prover-worker.js", (s) => stages.push(s), opts);
+  const p = new Prover(new Uint8Array(i.wasm).buffer, "/prover-worker.js", note, opts);
   const eq = (a, b) => a.length === b.length && a.every((v, j) => v === b[j]);
   let last = performance.now(), gap = 0;
   const beat = setInterval(() => { const t = performance.now(); gap = Math.max(gap, t - last); last = t; }, 16);
@@ -65,6 +66,7 @@ const PAGE = async (i) => {
   const user = eq(await p.proveWitness(new Uint8Array(i.npw), new TextEncoder().encode("t1 user golden vector")), i.user);
   clearInterval(beat);
   const order = stages.join(",");
+  const progress = percents.join(",");
   const threads = p.threads;
   const refused = [];
   for (const [code, name, npw] of i.invalid) {
@@ -78,7 +80,22 @@ const PAGE = async (i) => {
   const why = await running.then(() => "finished", (e) => e.message);
   const cancelMs = performance.now() - t0;
   const after = eq(await p.proveExample(), i.t1);
-  return { threads, t1, user, order, gap, refused, why, cancelMs, after, stages: stages.slice(-6).join(",") };
+  const tail = stages.slice(-7).join(",");
+  // A long grace on an isolated page: the prover stops at the next phase
+  // end with its buffers cleared, and the same Worker proves next.
+  let cleared = "no flag";
+  if (globalThis.crossOriginIsolated) {
+    const s2 = [];
+    const q = new Prover(new Uint8Array(i.wasm).buffer, "/prover-worker.js", (s) => s !== "phase" && s2.push(s), { grace: 60000 });
+    const run = q.proveExample();
+    await new Promise((ok) => setTimeout(ok, 800));
+    q.cancel();
+    await run.catch(() => 0);
+    while (!s2.includes("cleared") && !s2.includes("terminated")) await new Promise((ok) => setTimeout(ok, 50));
+    const again = eq(await q.proveExample(), i.t1);
+    cleared = `${s2.join(",")} ${again}`;
+  }
+  return { threads, t1, user, order, progress, gap, refused, why, cancelMs, after, tail, cleared };
 };
 
 const browser = await chromium.launch();
@@ -96,10 +113,12 @@ for (const iso of input.threaded ? [false, true] : [false]) {
     [`pinned t1 proof`, r.t1],
     [`spec/t1-user proof`, r.user],
     [`stages ${r.order}`, r.order === "loading,ready,proving,done,proving,done"],
+    [`progress ${r.progress}`, r.progress === "29,35,53,72,99,100,29,35,53,72,99,100"],
     [`page thread longest stall ${r.gap.toFixed(0)} ms`, r.gap < 200],
     ...r.refused.map(([n, c, g]) => [`${n} refused with ${g}`, c === g]),
     [`cancel: ${r.why} after ${r.cancelMs.toFixed(0)} ms`, r.why === "cancelled" && r.cancelMs < 100],
-    [`after cancel the pinned t1 proof, stages ${r.stages}`, r.after],
+    [`after cancel the pinned t1 proof, stages ${r.tail}`, r.after],
+    [`cancel with a long grace: ${r.cleared}`, iso ? r.cleared === "loading,ready,proving,cancelled,cleared,proving,done true" : true],
   ];
   console.log(iso ? "with COOP and COEP:" : "without isolation headers:");
   for (const [what, ok] of checks) console.log(`  ${ok ? "ok  " : "FAIL"} ${what}`);

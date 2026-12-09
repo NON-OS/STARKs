@@ -70,10 +70,16 @@ prover worker before the helper first runs (`js/worker.js`).
 A page proves through `js/prover.js`: the module runs in one dedicated
 Worker (`js/prover-worker.js`), on one thread, with no shared memory, so the
 page needs no cross-origin isolation and its own thread stays free for the
-whole proof. The page sees the stages loading, ready, proving, then done,
-refused (with the code above) or cancelled; `cancel()` terminates the
-Worker at once and the next proof starts a fresh one. Without entropy from
-the page, the Worker draws 32 bytes from `crypto.getRandomValues` itself.
+whole proof. The page sees the stages loading, ready, proving, phase (with
+the percent done: 29, 35, 53, 72, 99, 100 as the six phases end, their
+measured shares of the wall time), then done, refused (with the code above)
+or cancelled. `cancel()` rejects the proof at once. On an isolated page it
+also sets a shared flag the Worker reads as each phase ends: the prover
+stops there with every buffer cleared (stage cleared) and the Worker stays;
+if that takes longer than `grace` ms (100 by default) the Worker is
+terminated (stage terminated). Without isolation it is terminated at once,
+and the browser frees its memory with no wipe. Without entropy from the
+page, the Worker draws 32 bytes from `crypto.getRandomValues` itself.
 
 Given the threaded build too (`{ threaded, helper: "worker.js" }`), the
 Prover runs it only where the page is cross-origin isolated and has

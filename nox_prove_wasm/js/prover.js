@@ -12,12 +12,20 @@
 // The threaded build is used only when it is given and the page is
 // cross-origin isolated with SharedArrayBuffer present; otherwise the one
 // thread build runs, which needs no headers. `p.threads` says which ran.
-// Stages: loading, ready, proving, then done, refused or cancelled. A proof
-// is one call into the module, so there is no finer progress inside it.
-// cancel() terminates the Worker (and its helpers) at once and the next
-// proof starts a fresh one; the module memory of the old Worker is not
-// zeroed first (the call it held cannot be stopped to do so), and the
-// browser frees it.
+// Stages: loading, ready, proving, phase (with `percent`, as each of the
+// six phases of the prover ends), then done, refused or cancelled.
+// cancel() rejects the running proof at once. On an isolated page it also
+// sets a shared flag the Worker reads as each phase ends: the prover stops
+// there with every buffer cleared, the stage "cleared" follows and the
+// Worker stays for the next proof. If that has not happened within
+// `opts.grace` ms (100 by default) the Worker is terminated (stage
+// "terminated"). Without isolation there is no flag a running Worker can
+// read, so cancel() terminates it at once; its module memory is then freed
+// by the browser with no wipe.
+
+/// Percent of the proof done as phase 1 to 6 ends: the wall time shares of
+/// the phases, measured on the wasm prover (PHONE.md).
+const DONE = [29, 35, 53, 72, 99, 100];
 
 export class Prover {
   constructor(wasm, url, onStage = () => {}, opts = {}) {
@@ -28,6 +36,8 @@ export class Prover {
     this.onStage = onStage;
     this.worker = null;
     this.pending = null;
+    this.flag = null;
+    this.stopping = null;
   }
 
   start() {
@@ -37,6 +47,16 @@ export class Prover {
     this.ready = new Promise((ok, fail) => {
       this.worker.onerror = (e) => fail(new Error(e.message));
       this.worker.onmessage = ({ data }) => {
+        if (data.stage === "phase") {
+          if (this.pending) this.onStage("phase", { phase: data.phase, percent: DONE[data.phase - 1] });
+          return;
+        }
+        if (this.stopping && data.stage === "refused") {
+          clearTimeout(this.stopping);
+          this.stopping = null;
+          Atomics.store(this.flag, 0, 0);
+          return this.onStage("cleared");
+        }
         this.onStage(data.stage, data);
         if (data.stage === "ready") {
           this.threads = data.threads;
@@ -50,10 +70,12 @@ export class Prover {
     });
     const { threaded, helper } = this.opts;
     const iso = globalThis.crossOriginIsolated === true && typeof SharedArrayBuffer === "function";
+    const flag = iso ? new SharedArrayBuffer(4) : undefined;
+    this.flag = flag ? new Int32Array(flag) : null;
     if (threaded && iso) {
       const threads = Math.max(2, Math.min(this.opts.threads ?? navigator.hardwareConcurrency ?? 4, 8));
-      this.worker.postMessage({ init: threaded, threads, helper: new URL(helper, location.href).href });
-    } else this.worker.postMessage({ init: this.wasm });
+      this.worker.postMessage({ init: threaded, flag, threads, helper: new URL(helper, location.href).href });
+    } else this.worker.postMessage({ init: this.wasm, flag });
     return this.ready;
   }
 
@@ -64,6 +86,7 @@ export class Prover {
 
   async run(msg, transfer = []) {
     if (this.pending) throw new Error("a proof is already running");
+    if (this.stopping) this.drop();
     await this.start();
     return new Promise((ok, fail) => {
       this.pending = { ok, fail };
@@ -92,12 +115,21 @@ export class Prover {
   }
 
   cancel() {
-    if (!this.worker) return;
-    this.worker.terminate();
-    this.worker = null;
+    if (!this.worker || this.stopping) return;
     const p = this.pending;
     this.pending = null;
     this.onStage("cancelled");
     if (p) p.fail(new Error("cancelled"));
+    if (!p || !this.flag) return this.drop();
+    Atomics.store(this.flag, 0, 1);
+    this.stopping = setTimeout(() => this.drop(), this.opts.grace ?? 100);
+  }
+
+  drop() {
+    clearTimeout(this.stopping);
+    this.stopping = null;
+    this.worker?.terminate();
+    this.worker = null;
+    this.onStage("terminated");
   }
 }

@@ -4,6 +4,11 @@
 // its own thread. Messages in:
 //   { init: bytes }                       one thread, no shared memory, no
 //                                         header needs
+//   { init: bytes, flag? }                with flag, a SharedArrayBuffer of 4
+//                                         bytes (isolated pages only): set
+//                                         to 1, the proof stops at the end
+//                                         of the phase it is in, every prover
+//                                         buffer cleared, refused with 12
 //   { init: bytes, threads, helper }      the threaded build: this Worker
 //                                         makes the shared memory and starts
 //                                         threads - 1 helpers (worker.js at
@@ -14,12 +19,20 @@
 //                                         without entropy, 32 fresh bytes
 //                                         from crypto.getRandomValues
 // Messages out: { stage } as it moves (ready with its thread count,
-// proving), then { stage: "done", proof } or { stage: "refused", code }.
+// proving, phase with its number 1 to 6 as each ends), then
+// { stage: "done", proof } or { stage: "refused", code }.
 // Terminating this Worker ends its helpers with it. The inputs are zeroed
 // here once copied in, and the module zeroes its copy.
 
 const STACK = 1 << 20;
-let x = null, memory = null;
+let x = null, memory = null, flag = null, stopped = false;
+
+// The module calls this as each phase of a proof ends; 0 stops the proof.
+const np_phase = (phase) => {
+  postMessage({ stage: "phase", phase });
+  stopped = flag !== null && Atomics.load(flag, 0) === 1;
+  return stopped ? 0 : 1;
+};
 
 const put = (a) => {
   const p = x.np_alloc(a.length);
@@ -31,7 +44,7 @@ const put = (a) => {
 async function threaded(bytes, threads, helper) {
   const module = await WebAssembly.compile(bytes);
   memory = new WebAssembly.Memory({ initial: 512, maximum: 32768, shared: true });
-  x = (await WebAssembly.instantiate(module, { env: { memory } })).exports;
+  x = (await WebAssembly.instantiate(module, { env: { memory, np_phase } })).exports;
   const tls = () => {
     const size = x.__tls_size.value, align = Math.max(x.__tls_align.value, 8);
     return size ? (x.np_alloc(size + align) + align - 1) & ~(align - 1) : 0;
@@ -50,15 +63,17 @@ async function threaded(bytes, threads, helper) {
 
 onmessage = async ({ data }) => {
   if (data.init) {
+    flag = data.flag ? new Int32Array(data.flag) : null;
     if (data.threads > 1) await threaded(data.init, data.threads, data.helper);
     else {
-      x = (await WebAssembly.instantiate(data.init, {})).instance.exports;
+      x = (await WebAssembly.instantiate(data.init, { env: { np_phase } })).instance.exports;
       memory = x.memory;
     }
     postMessage({ stage: "ready", threads: data.threads > 1 ? data.threads : 1 });
     return;
   }
   postMessage({ stage: "proving" });
+  stopped = false;
   const cap = 1 << 17, out = x.np_alloc(cap);
   let n;
   if (data.prove === "example") {
@@ -80,6 +95,6 @@ onmessage = async ({ data }) => {
     postMessage({ stage: "done", proof: proof.buffer }, [proof.buffer]);
   } else {
     x.np_free(out, cap);
-    postMessage({ stage: "refused", code: n > cap ? -10 : -n });
+    postMessage({ stage: "refused", code: stopped ? 12 : n > cap ? -10 : -n });
   }
 };
