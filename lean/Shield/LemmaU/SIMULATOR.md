@@ -60,3 +60,18 @@ cyclic group) and irreducibility of a rootless cubic, both short over a
 field instance; step 7 is a statement about polynomial evaluation that
 needs the FRI fold in Lean (`Shield/Fold`, `FoldPoly.lean` hold the fold
 for soundness, not this uniformity).
+
+## Closing the field steps
+
+In order, one concern a commit; each lands with lake build green, no sorry,
+and its theorems on propext and Quot.sound alone.
+
+| item | content | lines | status |
+|---|---|---|---|
+| 4a | F[t]/(t^3 - a) as a commutative ring over any Fld (Ext3.lean) | 131 | proved |
+| 4b | its inverse from a non-cube a: the norm identity and N(u) = 0 only at u = 0, then an Fld | | open |
+| 6 | step 6 by lemma_u_values at F = K | | open |
+| 1 | p prime: a Pratt certificate and Lucas from the definitions | | open |
+| 2 | Fermat for prime p | | open |
+| 3 | an Fld for F_p | | open |
+| 5 | the cube criterion: a root of X^3 - 2 gives 2^((p-1)/3) = 1 | | open |

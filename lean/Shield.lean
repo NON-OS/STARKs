@@ -4,6 +4,7 @@ import Shield.Audit
 import Shield.Allocation
 import Shield.LemmaU.Values
 import Shield.LemmaU.Cube
+import Shield.LemmaU.Ext3
 import Shield.PositionBound
 import Shield.Balance
 import Shield.LimbBalance
