@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# NONOS Operating System (AGPL-3.0-or-later)
+# Enabled once per clone with: git config core.hooksPath .githooks
+exec tools/check.sh

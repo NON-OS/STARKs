@@ -96,6 +96,11 @@ verifier, on the pinned proof and on a user transfer (`spec/t1-user`): at 53a85e
     pip install -r evm/requirements.txt && (cd evm/tests && python -m pytest -q)
     (cd lean && lake build)
 
+The local gate, `tools/check.sh`, runs the Lean build, the axiom check of
+every Lemma U theorem, the Lean to Rust constant tests, the prover wipe
+scan and the documentation standard. The pre-push hook runs it once a
+clone sets `git config core.hooksPath .githooks`.
+
 [docs/08](docs/08-reproducibility.md) lists every pin, its hash and the command that rebuilds it.
 
 ## Documentation
