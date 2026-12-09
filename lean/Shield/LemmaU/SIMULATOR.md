@@ -36,7 +36,7 @@ the pins.
 | 3 | X^3 - 2 has no root in F_p, p = 2^64 - 2^32 + 1: 2^((p-1)/3) mod p = 2^32 - 1, not 1 | machine checked: `two_not_a_cube` (Cube.lean), the kernel computing `Shield.Field.powMod`, proved equal to b^e mod m |
 | 4 | From 3: X^3 - 2 is irreducible, K = F_p[X]/(X^3 - 2) is a field, a z in K outside F_p has a cubic minimal polynomial, two distinct ones are coprime, and none has a root in F_p (so none meets an x_i) | paper: p is prime (not proved in Lean, as `Shield.Field` states), F_p* cyclic (the cube criterion), a cubic with no root is irreducible, [K : F_p] = 3 is prime |
 | 5 | z and gz off H and L, so Z_(H\R) is a unit modulo m_z and m_gz, and the x_i are off H | code: `draw_z` redraws until z^n != 1 and (z/σ)^|L| != 1 (`stark8/src/stark/draw_z_tests.rs`); L is a coset disjoint from H |
-| 6 | Composition: each ρ_j has q + 1 coefficients in K; the q + 1 points (the x_i and z) are distinct, so ρ_j -> its values there is onto K^(q+1), and the chunk values are uniform but for the one sum per point the verifier checks | paper; it is `lemma_u_values` at F = K with no cubic factor and Z = 1, but K has no Lean `Fld` instance here, so the instance is not checked |
+| 6 | Composition: each ρ_j has q + 1 coefficients in K; the q + 1 points (the x_i and z) are distinct, so ρ_j -> its values there is onto K^(q+1), and the chunk values are uniform but for the one sum per point the verifier checks | machine checked: `masks_onto` (Masks.lean), `lemma_u_values` over `ext3`, the field K from a non-cube; the non-cube at p is step 3 with item 5 |
 | 7 | FRI: layer 0 is DEEP + G with G uniform of degree below n and independent of the witness, so layer 0 is a uniform polynomial of degree below n, and every later layer, the final polynomial and every opening are functions of it alone; G at the x_i is fixed by the public view | paper |
 | 8 | Unopened leaves: each is H(s0, s1, row) with fresh uniform salts, so its digest is uniform and independent of the row | assumed: Keccak-256 as a random oracle |
 | 9 | Fiat-Shamir: the simulator programs the oracle at the opened leaves and the transcript points | assumed: random oracle, as for soundness (`docs/03-soundness.md`) |
@@ -71,7 +71,7 @@ and its theorems on propext and Quot.sound alone.
 | 4a | F[t]/(t^3 - a) as a commutative ring over any Fld (Ext3.lean) | 131 | proved |
 | 4r | ring identities over any Fld by reflection: expand, sort, cancel (RingCheck.lean), the tool for 4b | 198 | proved |
 | 4b | its inverse from a non-cube a: the product formula (Ext3Mul.lean), u adj(u) = N(u), N(u) = 0 only at u = 0, and `ext3 : Fld (E3 F)` (Ext3Inv.lean); no case on an equality in F | 291 | proved |
-| 6 | step 6 by lemma_u_values at F = K | | open |
+| 6 | step 6 by lemma_u_values at F = K: `masks_onto` (Masks.lean), any values at distinct points of K taken by a mask with as many coefficients | 37 | proved, given a non-cube in F |
 | 1 | p prime: a Pratt certificate and Lucas from the definitions | | open |
 | 2 | Fermat for prime p | | open |
 | 3 | an Fld for F_p | | open |
