@@ -10,20 +10,9 @@ use alloc::vec::Vec;
 fn the_row_butterfly_is_the_scalar_one() {
     let mut s = 5u64;
     let mut next = |edge: bool| {
-        s = s
-            .wrapping_mul(6364136223846793005)
-            .wrapping_add(1442695040888963407);
+        s = s.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
         if edge {
-            [
-                0,
-                1,
-                2,
-                crate::fp::P - 1,
-                crate::fp::P - 2,
-                0xFFFF_FFFF,
-                1 << 32,
-                (1 << 32) + 1,
-            ][(s >> 61) as usize]
+            [0, 1, 2, crate::fp::P - 1, crate::fp::P - 2, 0xFFFF_FFFF, 1 << 32, (1 << 32) + 1][(s >> 61) as usize]
         } else {
             s % crate::fp::P
         }

@@ -224,10 +224,7 @@ mod avx2 {
     pub unsafe fn butterfly(x: &mut [Fp], y: &mut [Fp], t: Fp) {
         let n = x.len() / 4 * 4;
         let tv = _mm256_set1_epi64x(t.value() as i64);
-        let (xp, yp) = (
-            x.as_mut_ptr().cast::<__m256i>(),
-            y.as_mut_ptr().cast::<__m256i>(),
-        );
+        let (xp, yp) = (x.as_mut_ptr().cast::<__m256i>(), y.as_mut_ptr().cast::<__m256i>());
         let mut i = 0;
         while i < n / 4 {
             let a = _mm256_loadu_si256(xp.add(i));
