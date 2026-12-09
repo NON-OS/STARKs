@@ -60,36 +60,36 @@ Format 8 and its verifiers. Git holds the detail.
 
 ## 2026-12-07
 
-- The Yul parts are compiled with the optimizer tuned for call gas (`RUNS` in `evm/tests/evm.py`, one
-  million): E 1,457,422, the Yul call 2,378,982 gas. The entry calls the verifier through an
+- The Yul parts are compiled with the optimizer tuned for call gas (`RUNS` in `evm/tests/evm.py`,
+  one million): E 1,457,422, the Yul call 2,378,982 gas. The entry calls the verifier through an
   interface, GAS directly before its STATICCALL (ERC-7562, OP-012).
 - T1 moves to rate 2^-7 with 23 queries, every grind 20 bits: 100.24 summed bits, proved in Lean
   with a rational bracket on the square root of 2 (`Shield.T1.t1_summed_bits`). `spec/t1` re-pinned
-  (55,594 bytes, `ac974f6b…7d91`); the Yul call is 2,400,899 gas. The verifier generators size their
-  twiddle tables and fold offsets from the domain in `spec/t1/shape.txt`.
+  (55,594 bytes, `ac974f6b…7d91`); the Yul call is 2,400,899 gas. The verifier generators size
+  their twiddle tables and fold offsets from the domain in `spec/t1/shape.txt`.
 - The owner tag and the commitment are one truncated permutation each: t = compress(pk, [r0, r1,
   r2, 6]) with a three-lane blinding, cm = compress(t, [v, a0, a1, a2 + 2^48]); lane 7 keeps their
-  inputs apart, and the asset's top limb is refused at 2^48 or above. 75 blocks, 245 row rules in
-  38 sets, 295 constraints. `spec/t1` re-pinned (60,032 bytes, `130698d7…152f`), the Yul call
+  inputs apart, and the top limb of the asset is refused at 2^48 or above. 75 blocks, 245 row rules
+  in 38 sets, 295 constraints. `spec/t1` re-pinned (60,032 bytes, `130698d7…152f`), the Yul call
   2,593,095 gas; `spec/shield` and `spec/transfer8` re-emitted, every verifier regenerated.
-  `Poseidon2.sol`'s `commit` computes a public payment's commitment for 15,784 gas.
+  `commit` of `Poseidon2.sol` computes the commitment of a public payment for 15,784 gas.
 - The prover: one extension of each matrix shared by every stage; Keccak eight states at a time
   (AVX-512 or AVX2, chosen at run time) for grinds, salts, leaves and nodes; a row-major coset
-  transform with AVX-512 butterflies. Every step's proofs are bit-identical. The T1 transfer's 99th
-  percentile over 100 statements is 2.62 s on one thread and 0.99 s on four.
+  transform with AVX-512 butterflies. The proofs of every step are bit-identical. The 99th
+  percentile of the T1 transfer over 100 statements is 2.62 s on one thread and 0.99 s on four.
 - T1 set: 27 queries after a 20-bit query grind, every grind 20 bits, 100.69 summed bits
-  (`Shield.T1.t1_summed_bits`). The prover's 99th percentile over 100 statements is 6.99 s on
+  (`Shield.T1.t1_summed_bits`). The 99th percentile of the prover over 100 statements is 6.99 s on
   one thread and 1.96 s on four. `spec/t1` re-pinned (61,282 bytes, `878a3761…fe71`); the Yul
   call is 2,637,303 gas.
-- The transfer statement queues public payments: a payer computes a note's commitment from the
-  recipient's four-lane owner tag, and each transfer inserts up to four queued notes with its three
-  outputs as one 8-leaf subtree. 80 public words; the asset in three limbs; each input's position
-  bounded below its own outputs. `spec/transfer8` and `spec/shield` re-emitted, every verifier
-  regenerated. The previous statement is `air8::shield_v3`, a test fixture only.
+- The transfer statement queues public payments: a payer computes the commitment of a note from the
+  four-lane owner tag of the recipient, and each transfer inserts up to four queued notes with its
+  three outputs as one 8-leaf subtree. 80 public words; the asset in three limbs; the position of
+  each input bounded below its own outputs. `spec/transfer8` and `spec/shield` re-emitted, every
+  verifier regenerated. The previous statement is `air8::shield_v3`, a test fixture only.
 - `evm/vyper/t1_entry.vy`: a Vyper `verify` in front of the Yul verifier, admitting only the
   pinned code of the verifier and its parts.
 - `evm/src/Poseidon2.sol`: Poseidon2 in Yul, 16,035 gas a permutation.
-- `t1lab`'s `t1_grind_times`: the prover's time across statements.
+- `t1_grind_times` of `t1lab`: the time of the prover across statements.
 - Every count the verifiers' generators depend on is read from `spec/t1/shape.txt`.
 
 ## 2026-12-06
