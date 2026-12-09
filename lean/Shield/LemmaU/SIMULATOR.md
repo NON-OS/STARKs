@@ -69,6 +69,7 @@ and its theorems on propext and Quot.sound alone.
 | item | content | lines | status |
 |---|---|---|---|
 | 4a | F[t]/(t^3 - a) as a commutative ring over any Fld (Ext3.lean) | 131 | proved |
+| 4r | ring identities over any Fld by reflection: expand, sort, cancel (RingCheck.lean), the tool for 4b | 198 | proved |
 | 4b | its inverse from a non-cube a: the norm identity and N(u) = 0 only at u = 0, then an Fld | | open |
 | 6 | step 6 by lemma_u_values at F = K | | open |
 | 1 | p prime: a Pratt certificate and Lucas from the definitions | | open |

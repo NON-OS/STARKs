@@ -3,6 +3,7 @@ import Shield.Allocation
 import Shield.LemmaU.Values
 import Shield.LemmaU.Cube
 import Shield.LemmaU.Ext3
+import Shield.LemmaU.RingCheck
 import Shield.PositionBound
 import Shield.Balance
 import Shield.LimbBalance
@@ -206,5 +207,6 @@ being left to a reader to notice.
 #print axioms Shield.LemmaU.mul3_assoc
 #print axioms Shield.LemmaU.mul3_add
 #print axioms Shield.LemmaU.zero3_ne_one3
+#print axioms Shield.LemmaU.check_sound
 #print axioms Shield.PositionBound.the_gap_fits_iff_below
 #print axioms Shield.PositionBound.an_output_of_its_own_insert_fails
