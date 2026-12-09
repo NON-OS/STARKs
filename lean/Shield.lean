@@ -10,6 +10,7 @@ import Shield.LemmaU.Ext3Inv
 import Shield.LemmaU.Masks
 import Shield.LemmaU.Fermat
 import Shield.LemmaU.Pocklington
+import Shield.LemmaU.ZMod
 import Shield.PositionBound
 import Shield.Balance
 import Shield.LimbBalance

@@ -74,5 +74,5 @@ and its theorems on propext and Quot.sound alone.
 | 6 | step 6 by lemma_u_values at F = K: `masks_onto` (Masks.lean), any values at distinct points of K taken by a mask with as many coefficients | 37 | proved, given a non-cube in F |
 | 1 | p prime by Pocklington with F = 2^32 and the witness 7: 2^32 divides r - 1 for each prime factor r (Fermat, a^gcd = 1, the halving lemma, gcd(p - 2, p) = 1), and a divisor of p strictly between 1 and p would have a prime factor at most 2^32 (Pocklington.lean, `p_prime`) | 191 | proved |
 | 2 | Fermat for any prime r: primes and Euclid, C(r, k) and r | C(r, k) (Prime.lean), the binomial theorem, (x + 1)^r = x^r + 1, x^r = x and x^(r-1) = 1 mod r (Fermat.lean); done before item 1, which uses it for the prime factors of p | 177 | proved |
-| 3 | an Fld for F_p | | open |
+| 3 | `zmod q : Fld (Fin q)` for any prime q, the inverse x^(q-2) by Fermat (ZMod.lean) | 62 | proved |
 | 5 | the cube criterion: a root of X^3 - 2 gives 2^((p-1)/3) = 1 | | open |
