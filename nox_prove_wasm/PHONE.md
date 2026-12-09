@@ -88,6 +88,16 @@ The constraint closure of `compose::quotient` follows at 3.2% and 3.6%.
    4x); the native AVX2 path is 3.4x the scalar one at one thread (4.77 s to
    1.41 s), so 2x on wasm is a cautious figure. The two wins stack.
 
+Measured after: win 2 does not pay here. Both parts were built and kept
+off the tree. Four 32-bit products in place of `__multi3`: t1 median 24.74 s
+at 4x (24.26 s before). Adding a SIMD128 butterfly (it equalled the scalar
+one on about a million butterflies, and the proofs equalled the pins): t1
+median 24.57 s, user 22.39 s. The profile shows why: `__multi3` fell from
+7.0% to 3.8%, but `coset_rows` stayed at 24.5%; that transform walks rows
+of about 100 MB, so memory, not arithmetic, sets its time. The 20% above
+was wrong. A real ARM phone lowers the 64-bit lanes differently and was not
+measured. Win 1 stands.
+
 Not proposed: Keccak is the largest single cost and already runs two
 states per register; less of it means fewer hashes, which is a protocol
 change, not a prover one.
