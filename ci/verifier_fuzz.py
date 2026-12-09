@@ -11,6 +11,9 @@ as itself plus p; and once each, the replays at another margin
 (t1lab emit_margins). The two valid proofs go in every batch. Exit 0 only
 when both verifiers refuse every mutant, accept both valid proofs, and
 agree on every case; every other case is printed and written to --findings.
+With --wasm the nox_verify_wasm module judges too (verify_dir.mjs under
+node), and with --vyper the Vyper verifier; every judge must refuse every
+mutant and accept the valid proofs.
 Each worker runs under an address space cap (--mem, 2 GiB by default), is
 replaced after --recycle batches so titanoboa state cannot grow without
 bound, and reports its peak resident memory per batch. The gas of every
@@ -28,6 +31,7 @@ import multiprocessing as mp
 import os
 import random
 import resource
+import subprocess
 import sys
 import tempfile
 from collections import Counter
@@ -127,7 +131,9 @@ def batch(i, a):
 
 def init(a):
     global BASES, ENTRY
-    resource.setrlimit(resource.RLIMIT_AS, (a.mem, a.mem))
+    # The soft limit only: node, which reserves wide address space for
+    # wasm, lifts it again in its own process and exits after each batch.
+    resource.setrlimit(resource.RLIMIT_AS, (a.mem, resource.RLIM_INFINITY))
     BASES = {}
     for base, spec in (("t1", "t1"), ("user", "t1-user")):
         proof, words = load(spec)
@@ -137,6 +143,20 @@ def init(a):
     parts = [p.address for p in yul_parts()]
     yul = deploy_args("src/T1VerifierYul.sol", "T1VerifierYul", [parts])
     ENTRY = boa.load(os.path.join(ROOT, "evm", "vyper", "t1_entry.vy"), yul.address, parts)
+    global VYPER
+    VYPER = None
+    if a.vyper:
+        from test_t1_verifier import PARTS
+        vy = os.path.join(ROOT, "evm", "vyper")
+        VYPER = boa.load(os.path.join(vy, "t1_verifier.vy"), [boa.load(os.path.join(vy, f"{n}.vy")).address for n in PARTS])
+
+
+def node_verdicts(wasm, d):
+    def lift():
+        resource.setrlimit(resource.RLIMIT_AS, (resource.RLIM_INFINITY, resource.RLIM_INFINITY))
+    js = os.path.join(ROOT, "nox_verify_wasm", "js", "verify_dir.mjs")
+    out = subprocess.run(["node", js, wasm, d], check=True, capture_output=True, text=True, preexec_fn=lift).stdout
+    return dict(line.split() for line in out.splitlines() if line.strip())
 
 
 def run(job):
@@ -145,13 +165,22 @@ def run(job):
     with tempfile.TemporaryDirectory(dir=a.tmp) as d:
         write(d, [(n, pr, w) for n, _, pr, w in cases])
         rust = verdicts([a.rust, d])
+        wasm = node_verdicts(a.wasm, d) if a.wasm else {}
     rows = []
     for name, cls, proof, words in cases:
         try:
             ok, gas = bool(ENTRY.verify(proof, words)), ENTRY._computation.get_gas_used()
         except Exception:
             ok, gas = False, None
-        rows.append((name, cls, rust.get(name, "missing"), "accept" if ok else "refuse", proof, words, gas))
+        other = {}
+        if a.wasm:
+            other["wasm"] = wasm.get(name, "missing")
+        if VYPER is not None:
+            try:
+                other["vyper"] = "accept" if VYPER.verify(proof, words) else "refuse"
+            except Exception:
+                other["vyper"] = "refuse"
+        rows.append((name, cls, rust.get(name, "missing"), "accept" if ok else "refuse", proof, words, gas, other))
     peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024
     return i, rows, os.getpid(), peak
 
@@ -165,6 +194,8 @@ def main():
     ap.add_argument("--seed", default="1")
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--only", type=int, default=None)
+    ap.add_argument("--wasm", default=None, help="the nox_verify_wasm module, a third judge")
+    ap.add_argument("--vyper", action="store_true", help="the Vyper verifier, one more judge")
     ap.add_argument("--mem", type=int, default=2 << 30, help="address space cap of a worker, bytes")
     ap.add_argument("--recycle", type=int, default=10, help="batches before a worker is replaced")
     ap.add_argument("--tmp", default=None)
@@ -178,23 +209,23 @@ def main():
     with ctx.Pool(a.jobs, initializer=init, initargs=(a,), maxtasksperchild=a.recycle) as pool:
         for i, rows, pid, peak in pool.imap_unordered(run, jobs):
             peaks.append(peak)
-            for name, cls, rv, ev, proof, words, g in rows:
+            for name, cls, rv, ev, proof, words, g, other in rows:
                 want = "accept" if cls == "valid" else "refuse"
-                tally[(cls, rv, ev)] += 1
+                tally[(cls, rv, ev) + tuple(f"{k} {v}" for k, v in sorted(other.items()))] += 1
                 if ev == "accept":
                     gas[(name.split("_", 1)[1], g)] += 1
                     if name.endswith("_t1_valid"):
                         pinned = g
                 if ev == "accept" and pinned is not None and g > pinned:
                     above[(name.split("_", 1)[1], g)] += 1
-                if rv != want or ev != want:
+                if rv != want or ev != want or any(v != want for v in other.values()):
                     bad += 1
                     os.makedirs(a.findings, exist_ok=True)
                     write(a.findings, [(name, proof, words)])
-                    print(f"FINDING {name}: want {want}, rust {rv}, chain {ev}, gas {g}", flush=True)
+                    print(f"FINDING {name}: want {want}, rust {rv}, chain {ev}, {other}, gas {g}", flush=True)
             print(f"batch {i} done, worker {pid} peak {peak} MiB", file=sys.stderr, flush=True)
-    for (cls, rv, ev), k in sorted(tally.items()):
-        print(f"{cls:12s} rust {rv:7s} chain {ev:7s} {k}")
+    for (cls, rv, ev, *rest), k in sorted(tally.items()):
+        print(f"{cls:12s} rust {rv:7s} chain {ev:7s} {' '.join(rest)} {k}")
     for (name, g), k in sorted(gas.items()):
         print(f"accepted {name}: gas {g}, {k} times")
     for (name, g), k in sorted(above.items()):
