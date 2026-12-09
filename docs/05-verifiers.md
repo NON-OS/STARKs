@@ -71,3 +71,29 @@ against their Vyper counterparts' outputs, and both end to end on `spec/t1` and 
 and feed the extension products unreduced; DEEP's sums take each product inline, a coordinate of a
 product of canonical values below 2^131. A row set's divisor is the polynomial `Π (X - pt)`, its
 coefficients constants, evaluated at z's powers computed once.
+
+## 5.3 Differential fuzz on mutated proofs
+
+`ci/verifier_fuzz.py` mutates the pinned T1 proof (`spec/t1`) and the user proof (`spec/t1-user`)
+and judges every mutant twice: by the Rust verifier (`t1_verify_dir` of `t1lab`) and by the chain
+entry (`t1_entry.vy` in front of the Yul verifier) under titanoboa. The classes, in turn: one bit
+flipped, 2 to 16 bits flipped, truncated, extended, two opened leaves of one tree swapped, two
+multiproof digests of one tree swapped, a public word changed, a public word written as itself
+plus p; and the replays at another margin, both statements proved at margins 2 to 6, 8 and 9
+with the rest of the T1 set (`emit_margins` of `t1lab`), each valid at its own margin. The two
+valid proofs go in every batch of 500.
+
+    cargo run --release -p t1lab --bin emit_margins -- MARGINS
+    python3 ci/verifier_fuzz.py target/release/t1_verify_dir MARGINS --count 50000 --jobs 4 --seed 20261209
+
+At STARKs `8253b83` plus this script: 100,414 cases, 100,000 mutants (12,400 to 12,600 a class)
+and the 14 replays, every one refused by both; the 400 valid cases accepted by both; no case on
+which the two disagree. Each worker runs under a 2 GiB address space cap and is replaced after
+5,000 cases; the peak resident memory of a worker was 739 MiB.
+
+The script records the gas of every accepted case. It is E, the execution gas of the
+`t1_entry.verify` call frame, on the default fork of titanoboa (Prague), with the verifier parts
+warm from earlier calls in the same process, and without the 21,000 and the calldata of a
+transaction: 1,358,176 for `spec/t1` and 1,369,231 for `spec/t1-user`, 11,055 more, the same
+difference as between the two Osaka figures of [6](06-gas.md). The cold E under Prague, the Osaka E and the gas of the whole
+transaction are in [6](06-gas.md), each with its command.

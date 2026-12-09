@@ -13,3 +13,5 @@ differs.
 | `vector_agree.py`, `emit_agree.py` | pinned vectors agree across emitters |
 | `reproduce8.py` | the format 8 binaries build byte for byte from two clean trees |
 | `bench.py` | the prover benchmark table in the README |
+| `check_axioms.py` | every Lemma U theorem on propext and Quot.sound at most (`tools/check.sh`) |
+| `verifier_fuzz.py` | mutated T1 and user proofs (bit flips, truncation, swapped leaves and digests, public words, replays at another margin from `emit_margins` of `t1lab`) through the Rust verifier and the chain entry; both must refuse every mutant and agree on every case |
