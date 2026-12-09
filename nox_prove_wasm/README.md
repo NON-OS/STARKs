@@ -59,6 +59,22 @@ The build needs nightly-2026-01-16 with `rust-src`: it rebuilds std
 worker gets its own stack (1 MiB) and thread-local block, allocated by the
 prover worker before the helper first runs (`js/worker.js`).
 
+## The page prover
+
+A page proves through `js/prover.js`: the module runs in one dedicated
+Worker (`js/prover-worker.js`), on one thread, with no shared memory, so the
+page needs no cross-origin isolation and its own thread stays free for the
+whole proof. The page sees the stages loading, ready, proving, then done,
+refused (with the code above) or cancelled; `cancel()` terminates the
+Worker at once and the next proof starts a fresh one. Without entropy from
+the page, the Worker draws 32 bytes from `crypto.getRandomValues` itself.
+
+    node nox_prove_wasm/js/worker-check.mjs target/wasm32-unknown-unknown/wallet/nox_prove_wasm.wasm
+
+checks it in Chromium under the Pixel 7 emulation at a 4x throttle: the
+pinned bytes, the stages, every refusal code, no stall of the page thread
+of 200 ms or more, and a cancel followed by a proof equal to the pin.
+
 ## Phone profile
 
 `js/phone.mjs` runs both proofs under a Pixel 7 emulation with a CPU
