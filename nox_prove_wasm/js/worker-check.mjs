@@ -75,12 +75,12 @@ const PAGE = async (i) => {
   }
   const running = p.proveExample();
   await new Promise((ok) => setTimeout(ok, 800));
-  const t0 = performance.now();
+  const t0 = performance.now(), mark = stages.length;
   p.cancel();
   const why = await running.then(() => "finished", (e) => e.message);
   const cancelMs = performance.now() - t0;
   const after = eq(await p.proveExample(), i.t1);
-  const tail = stages.slice(-7).join(",");
+  const tail = stages.slice(mark).join(",");
   // A long grace on an isolated page: the prover stops at the next phase
   // end with its buffers cleared, and the same Worker proves next.
   let cleared = "no flag";
@@ -117,7 +117,8 @@ for (const iso of input.threaded ? [false, true] : [false]) {
     [`page thread longest stall ${r.gap.toFixed(0)} ms`, r.gap < 200],
     ...r.refused.map(([n, c, g]) => [`${n} refused with ${g}`, c === g]),
     [`cancel: ${r.why} after ${r.cancelMs.toFixed(0)} ms`, r.why === "cancelled" && r.cancelMs < 100],
-    [`after cancel the pinned t1 proof, stages ${r.tail}`, r.after],
+    [`after cancel the pinned t1 proof, stages ${r.tail}`, r.after && r.tail === (iso
+      ? "cancelled,cleared,proving,done" : "cancelled,terminated,loading,ready,proving,done")],
     [`cancel with a long grace: ${r.cleared}`, iso ? r.cleared === "loading,ready,proving,cancelled,cleared,proving,done true" : true],
   ];
   console.log(iso ? "with COOP and COEP:" : "without isolation headers:");

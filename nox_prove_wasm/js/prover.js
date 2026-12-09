@@ -14,18 +14,24 @@
 // thread build runs, which needs no headers. `p.threads` says which ran.
 // Stages: loading, ready, proving, phase (with `percent`, as each of the
 // six phases of the prover ends), then done, refused or cancelled.
-// cancel() rejects the running proof at once. On an isolated page it also
-// sets a shared flag the Worker reads as each phase ends: the prover stops
-// there with every buffer cleared, the stage "cleared" follows and the
-// Worker stays for the next proof. If that has not happened within
-// `opts.grace` ms (100 by default) the Worker is terminated (stage
-// "terminated"). Without isolation there is no flag a running Worker can
-// read, so cancel() terminates it at once; its module memory is then freed
-// by the browser with no wipe.
+// cancel() rejects the running proof at once, so the page shows it
+// cancelled. On an isolated page it also sets a shared flag the Worker
+// reads as each phase ends: the prover stops there with every buffer
+// cleared, the stage "cleared" follows and the Worker stays. If that has
+// not happened within `opts.grace` ms (GRACE by default) the Worker is
+// terminated (stage "terminated"). Without isolation there is no flag a
+// running Worker can read, so cancel() terminates it at once; its module
+// memory is then freed by the browser with no wipe. A new proof waits until
+// the old one is cleared or its Worker gone, so two prover heaps (about
+// 200 MB each) never coexist.
 
 /// Percent of the proof done as phase 1 to 6 ends: the wall time shares of
 /// the phases, measured on the wasm prover (PHONE.md).
 const DONE = [29, 35, 53, 72, 99, 100];
+
+/// 1.5 times the longest phase at the 4x phone emulation: trace, 29.3% of
+/// the 24.26 s t1 median (PHONE.md), 7.1 s.
+const GRACE = 10700;
 
 export class Prover {
   constructor(wasm, url, onStage = () => {}, opts = {}) {
@@ -55,7 +61,8 @@ export class Prover {
           clearTimeout(this.stopping);
           this.stopping = null;
           Atomics.store(this.flag, 0, 0);
-          return this.onStage("cleared");
+          this.onStage("cleared");
+          return this.goneOk();
         }
         this.onStage(data.stage, data);
         if (data.stage === "ready") {
@@ -86,7 +93,7 @@ export class Prover {
 
   async run(msg, transfer = []) {
     if (this.pending) throw new Error("a proof is already running");
-    if (this.stopping) this.drop();
+    if (this.stopping) await this.gone;
     await this.start();
     return new Promise((ok, fail) => {
       this.pending = { ok, fail };
@@ -122,7 +129,8 @@ export class Prover {
     if (p) p.fail(new Error("cancelled"));
     if (!p || !this.flag) return this.drop();
     Atomics.store(this.flag, 0, 1);
-    this.stopping = setTimeout(() => this.drop(), this.opts.grace ?? 100);
+    this.gone = new Promise((ok) => (this.goneOk = ok));
+    this.stopping = setTimeout(() => this.drop(), this.opts.grace ?? GRACE);
   }
 
   drop() {
@@ -131,5 +139,6 @@ export class Prover {
     this.worker?.terminate();
     this.worker = null;
     this.onStage("terminated");
+    this.goneOk?.();
   }
 }

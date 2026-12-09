@@ -76,9 +76,11 @@ measured shares of the wall time), then done, refused (with the code above)
 or cancelled. `cancel()` rejects the proof at once. On an isolated page it
 also sets a shared flag the Worker reads as each phase ends: the prover
 stops there with every buffer cleared (stage cleared) and the Worker stays;
-if that takes longer than `grace` ms (100 by default) the Worker is
-terminated (stage terminated). Without isolation it is terminated at once,
-and the browser frees its memory with no wipe. Without entropy from the
+if that takes longer than `grace` ms (10,700 by default, 1.5 times the
+longest phase at the 4x phone emulation) the Worker is terminated (stage
+terminated). Without isolation it is terminated at once, and the browser
+frees its memory with no wipe. A new proof waits until the old one is
+cleared or its Worker gone, so two prover heaps never coexist. Without entropy from the
 page, the Worker draws 32 bytes from `crypto.getRandomValues` itself.
 
 Given the threaded build too (`{ threaded, helper: "worker.js" }`), the
