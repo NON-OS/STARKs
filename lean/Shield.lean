@@ -6,6 +6,7 @@ import Shield.LemmaU.Values
 import Shield.LemmaU.Cube
 import Shield.LemmaU.Ext3
 import Shield.LemmaU.RingCheck
+import Shield.LemmaU.Ext3Inv
 import Shield.PositionBound
 import Shield.Balance
 import Shield.LimbBalance
