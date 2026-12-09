@@ -31,10 +31,10 @@ the pins.
 
 | step | statement | status |
 |---|---|---|
-| 1 | Trace view: for distinct x_1..x_s in L, z and gz off H and L with coprime minimal polynomials, g uniform of degree below |R|, the values of Z_(H\R) g at the x_i and modulo m_z, m_gz are uniform exactly when |R| >= s + 3c | machine checked: `lemma_u_values` (Values.lean), on propext and Quot.sound |
+| 1 | Trace view: for distinct x_1..x_s in L, z and gz off H and L with coprime minimal polynomials, g uniform of degree below |R|, the values of Z_(H\R) g at the x_i and modulo m_z, m_gz are uniform exactly when |R| >= s + 3c | machine checked: `lemma_u_values` (Values.lean); at T1 with its hypotheses discharged, `trace_masks_T1` (TraceT1.lean): onto exactly when the coefficients are at least s + 6, for z and gz outside F_p with different cubics and Z nonzero at every point |
 | 2 | The bound tied to the set: s = 2q, c = 2, |R| = 2q + 7 at T1 | machine checked as a count in `stark8/tests/lemma_u.rs` (Rust test, not Lean); rank measured in `stark8/tests/zk_rank.rs` |
 | 3 | X^3 - 2 has no root in F_p, p = 2^64 - 2^32 + 1: 2^((p-1)/3) mod p = 2^32 - 1, not 1 | machine checked: `two_not_a_cube` (Cube.lean), the kernel computing `Shield.Field.powMod`, proved equal to b^e mod m |
-| 4 | From 3: X^3 - 2 has no root in F_p and K = F_p[X]/(X^3 - 2) is a field; a z in K outside F_p has a cubic minimal polynomial, two distinct ones are coprime, and none has a root in F_p (so none meets an x_i) | machine checked: p prime (`p_prime`), F_p a field (`Fp`), no cube root of 2 (`two_no_cube`), K a field (`Fp3`); on paper: the minimal polynomial facts, which are the hypotheses of step 1 at T1 ([K : F_p] = 3 is prime, so a z outside F_p generates K) |
+| 4 | From 3: X^3 - 2 has no root in F_p and K = F_p[X]/(X^3 - 2) is a field; a z in K outside F_p has a cubic minimal polynomial, two distinct ones are coprime, and none has a root in F_p (so none meets an x_i) | machine checked: p prime (`p_prime`), F_p a field (`Fp`), no cube root of 2 (`two_no_cube`), K a field (`Fp3`); the cubic of z (`mz`) vanishes at z and has no root in F (`mz_root`, `mz_no_root`), 1, z, z^2 are a basis (`indep`, `span`), residues modulo it are values at z (`cong_iff_value`), units and coprime cubics (`unit_of_ne`, `coprime_of_ne`) |
 | 5 | z and gz off H and L, so Z_(H\R) is a unit modulo m_z and m_gz, and the x_i are off H | code: `draw_z` redraws until z^n != 1 and (z/σ)^|L| != 1 (`stark8/src/stark/draw_z_tests.rs`); L is a coset disjoint from H |
 | 6 | Composition: each ρ_j has q + 1 coefficients in K; the q + 1 points (the x_i and z) are distinct, so ρ_j -> its values there is onto K^(q+1), and the chunk values are uniform but for the one sum per point the verifier checks | machine checked: `masks_onto` (Masks.lean), `lemma_u_values` over `ext3`, the field K from a non-cube; the non-cube at p is step 3 with item 5 |
 | 7 | FRI: layer 0 is DEEP + G with G uniform of degree below n and independent of the witness, so layer 0 is a uniform polynomial of degree below n, and every later layer, the final polynomial and every opening are functions of it alone; G at the x_i is fixed by the public view | paper |
@@ -44,24 +44,19 @@ the pins.
 
 ## What is proved, what is assumed
 
-Machine checked in Lean: step 1 (the trace masks, over any field), step 3
-(2 is not a cube modulo p), the field part of step 4 (p prime, F_p and
-K = F_p[t]/(t^3 - 2) fields), step 6 (the composition masks, over K at p:
-`masks_onto_T1`). Checked by test in Rust: step 2 (the count at T1), step 5
-(z off H and L). On paper: the minimal polynomial part of step 4 (the
-hypotheses of step 1 at T1) and step 7 (FRI). Assumed: steps 8 to 10
-(random oracle, uniform entropy). The claim of section 10.6 holds as
-stated, statistical zero knowledge for an honest verifier in the random
-oracle model; it is not a machine-checked theorem end to end, and the
-public wording does not say it is.
+Machine checked in Lean: step 1 (the trace masks, at T1 with every
+hypothesis discharged: `trace_masks_T1`), step 3 (2 is not a cube modulo
+p), step 4 (p prime, F_p and K fields, the cubic of a point of K and its
+facts), step 6 (the composition masks at p: `masks_onto_T1`). Checked by
+test in Rust: step 2 (the count at T1), step 5 (z off H and L). On paper:
+step 7 (FRI). Assumed: steps 8 to 10 (random oracle, uniform entropy). The
+claim of section 10.6 holds as stated, statistical zero knowledge for an
+honest verifier in the random oracle model; it is not a machine-checked
+theorem end to end, and the public wording does not say it is.
 
-Open, in order: the minimal polynomial facts (a z of K outside F_p has
-1, z, z^2 independent over F_p, so its minimal polynomial is the cubic
-of its multiplication; two distinct such cubics share no factor, and none
-vanishes on F_p), which would let step 1 be stated over F_p at T1 in Lean;
-step 7, a statement about polynomial evaluation that needs the FRI fold in
-Lean (`Shield/Fold`, `FoldPoly.lean` hold the fold for soundness, not this
-uniformity).
+Open: step 7, a statement about polynomial evaluation that needs the FRI
+fold in Lean (`Shield/Fold`, `FoldPoly.lean` hold the fold for soundness,
+not this uniformity); its exact statement comes first, below.
 
 ## Closing the field steps
 
@@ -77,4 +72,5 @@ and its theorems on propext and Quot.sound alone.
 | 1 | p prime by Pocklington with F = 2^32 and the witness 7: 2^32 divides r - 1 for each prime factor r (Fermat, a^gcd = 1, the halving lemma, gcd(p - 2, p) = 1), and a divisor of p strictly between 1 and p would have a prime factor at most 2^32 (Pocklington.lean, `p_prime`) | 191 | proved |
 | 2 | Fermat for any prime r: primes and Euclid, C(r, k) and r | C(r, k) (Prime.lean), the binomial theorem, (x + 1)^r = x^r + 1, x^r = x and x^(r-1) = 1 mod r (Fermat.lean); done before item 1, which uses it for the prime factors of p | 177 | proved |
 | 3 | `zmod q : Fld (Fin q)` for any prime q, the inverse x^(q-2) by Fermat (ZMod.lean) | 62 | proved |
+| m | the minimal polynomial step: 1, z, z^2 independent (MinPoly.lean), evK (EvalK.lean), identities in K by reflection (E3Check.lean), the cubic of z (CubicZ.lean, CubicUnit.lean), step 1 at T1 (TraceT1.lean) | 561 | proved |
 | 5 | the cube criterion: a root of X^3 - 2 in F_p gives 2^((p-1)/3) = 1 by Fermat, against `two_not_a_cube`: `two_no_cube`; then `Fp3` and `masks_onto_T1` (Close.lean) | 53 | proved |

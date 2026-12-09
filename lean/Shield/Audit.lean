@@ -12,6 +12,8 @@ import Shield.LemmaU.ZMod
 import Shield.LemmaU.Close
 import Shield.LemmaU.MinPoly
 import Shield.LemmaU.EvalK
+import Shield.LemmaU.E3Check
+import Shield.LemmaU.TraceT1
 import Shield.PositionBound
 import Shield.Balance
 import Shield.LimbBalance
@@ -233,5 +235,15 @@ being left to a reader to notice.
 #print axioms Shield.LemmaU.indep
 #print axioms Shield.LemmaU.evK_mul
 #print axioms Shield.LemmaU.cong_evK
+#print axioms Shield.LemmaU.checkT_sound
+#print axioms Shield.LemmaU.mz_root
+#print axioms Shield.LemmaU.mz_no_root
+#print axioms Shield.LemmaU.span
+#print axioms Shield.LemmaU.vanish
+#print axioms Shield.LemmaU.unit_of_ne
+#print axioms Shield.LemmaU.coprime_of_ne
+#print axioms Shield.LemmaU.cong_iff_value
+#print axioms Shield.LemmaU.trace_masks
+#print axioms Shield.LemmaU.trace_masks_T1
 #print axioms Shield.PositionBound.the_gap_fits_iff_below
 #print axioms Shield.PositionBound.an_output_of_its_own_insert_fails

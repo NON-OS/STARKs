@@ -14,6 +14,8 @@ import Shield.LemmaU.ZMod
 import Shield.LemmaU.Close
 import Shield.LemmaU.MinPoly
 import Shield.LemmaU.EvalK
+import Shield.LemmaU.E3Check
+import Shield.LemmaU.TraceT1
 import Shield.PositionBound
 import Shield.Balance
 import Shield.LimbBalance
