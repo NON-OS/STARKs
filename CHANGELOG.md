@@ -2,6 +2,13 @@
 
 Format 8 and its verifiers. Git holds the detail.
 
+## 2026-12-11
+
+- `nox_prove_wasm`: the one-thread module is built with SIMD128, as the threaded one is, so
+  keccak-f runs two states to a register. In headless Chromium on 4 x86_64 cores the median T1
+  prove drops from about 5.9 s to about 5.0 s, the proof bytes unchanged
+  (`nox_prove_wasm/README.md`).
+
 ## 2026-12-09
 
 - The zero-knowledge argument for T1 (NKA-2026-168) machine checked in Lean where it is algebra

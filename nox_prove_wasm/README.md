@@ -23,12 +23,18 @@ at the T1 set from the entropy `t1 transfer`, as `t1lab` writes `spec/t1`. The
 proof must equal `spec/t1/proof.bin` byte for byte:
 
     cargo test --release -p nox_prove_wasm
-    cargo build --profile wallet -p nox_prove_wasm --target wasm32-unknown-unknown
+    RUSTFLAGS="-C target-feature=+simd128" \
+        cargo build --profile wallet -p nox_prove_wasm --target wasm32-unknown-unknown
     node nox_prove_wasm/js/check.mjs target/wasm32-unknown-unknown/wallet/nox_prove_wasm.wasm
     node nox_prove_wasm/js/bench.mjs target/wasm32-unknown-unknown/wallet/nox_prove_wasm.wasm 10
 
 `bench.mjs` runs the module in Chromium (the playwright package) and prints the
 time of each prove; nothing leaves the machine. This build runs on one thread.
+It is the module of a page without cross-origin isolation, so it is built with
+SIMD128. In headless Chromium 158 on a 4-core x86_64 host, four rounds of five
+proves each, the median prove took 4.89, 5.01, 5.04 and 5.71 s with SIMD128 and
+5.76, 5.80, 5.99 and 6.43 s without it, every proof equal to `spec/t1/proof.bin`.
+Every browser engine in current use runs SIMD128.
 
 The entropy of `np_prove_witness` must come from `crypto.getRandomValues`, fresh for
 each proof: the salts that hide the witness are drawn from it, so the proof hides the
@@ -47,7 +53,8 @@ invalid witness per refusal; `js/check.mjs` runs them all through the module.
 Built with `RUSTFLAGS="-C target-feature=+simd128"`, stark8 batches keccak-f
 two states to a register (`stark8/src/keccak_wasm.rs`); `np_keccak_check`
 compares it with the scalar keccak-f inside the module, and `js/check.mjs`
-runs that check before it proves. The threaded build always has SIMD128.
+runs that check before it proves. The one-thread build above and the threaded
+build both have it.
 
 ## Threaded
 
