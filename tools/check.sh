@@ -28,6 +28,8 @@ echo "check: verifier fuzz slice"
 # NONOS_EVM_PYTHON names a Python with titanoboa; python3 by default.
 cargo build -q --release -p t1lab --bin t1_verify_dir --bin emit_margins
 cargo build -q --profile wallet -p nox_verify_wasm --target wasm32-unknown-unknown
+# ct_probe is its own crate: build it, so a change in the engine types breaks here first.
+(cd ct_probe && cargo build -q --release)
 margins=target/verifier-fuzz-margins
 [ -f "$margins/user_m9/proof.bin" ] || target/release/emit_margins "$margins"
 "${NONOS_EVM_PYTHON:-python3}" ci/verifier_fuzz.py target/release/t1_verify_dir "$margins" \

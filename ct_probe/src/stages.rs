@@ -53,7 +53,7 @@ pub fn comp_stage(
     d: &Domains,
     rng: &mut zk::Rng,
     salts: &Salts,
-) -> [u8; 32] {
+) -> stark8::merkle::Digest {
     let count = air.constraints() + air.row_constraints().len() + air.boundaries().len();
     let a = Fp3::from_base(Fp::new(0x1234_5678_9abc));
     let alpha: Vec<Fp3> = core::iter::successors(Some(Fp3::ONE), |x| Some(*x * a))
@@ -91,7 +91,7 @@ pub fn prepare(npw: &[u8]) -> Prepared {
 }
 
 /// Both stages on a prepared transfer: the composition root.
-pub fn run(p: &Prepared) -> [u8; 32] {
+pub fn run(p: &Prepared) -> stark8::merkle::Digest {
     let (mut rng, salts) = (zk::Rng::new(&p.entropy), Salts::new(&p.entropy));
     let (coeffs, lde) = trace_stage(&p.cols, &p.d, &mut rng, &salts);
     comp_stage(&p.air, &coeffs, &lde, &p.d, &mut rng, &salts)
