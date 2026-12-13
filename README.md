@@ -12,6 +12,16 @@ Hash-based, verified directly on Ethereum: 141.4 proven bits, a 70,116-byte proo
 > [!WARNING]
 > **Pre-audit.** Nothing here has had an external audit. Do not put value you cannot lose behind it.
 
+**On Ethereum mainnet.** The T2 verifier of tag `v1.0.0` (`ab04a9d`) runs behind the NØNOS
+Shield pool [`0x5a9f8258047e7A328A11B324f7B8f990FC6249DF`](https://etherscan.io/address/0x5a9f8258047e7A328A11B324f7B8f990FC6249DF):
+the 16 Yul parts and `T2VerifierYul` at
+[`0x6D2C2E0B61232Dd9644059eB21Ce077c946c1B77`](https://etherscan.io/address/0x6D2C2E0B61232Dd9644059eB21Ce077c946c1B77),
+deployed in blocks 26,623,074 to 26,623,091. Every address and the command that rebuilds them
+from source are in [NON-OS/shielded-pool, docs/mainnet.md](https://github.com/NON-OS/shielded-pool/blob/main/docs/mainnet.md).
+Verified: Etherscan 19 of 19 source contracts, Sourcify 19 of 19 exact_match (Poseidon2 is raw
+bytecode, pinned by code hash). The check after finality passed at finalized block 26,623,112:
+DEPLOYED AND CHECKED.
+
 ## At a glance
 
 | | T2, the transfer set | T1, the previous set |
@@ -23,6 +33,19 @@ Hash-based, verified directly on Ethereum: 141.4 proven bits, a 70,116-byte proo
 | one verify on chain, the whole transaction | 3,305,132 gas | 2,256,628 gas |
 | forged proofs on a local chain | 300 sent, 0 accepted | 1,000 sent, 0 accepted |
 | every single-bit forgery of the pinned proof | 560,928, 0 accepted | 417,808 at an earlier pin, 0 accepted |
+
+Plain 32-byte Keccak caps any STARK near 128 bits, the cost of a collision. T2 widens every digest
+and the transcript to 280 bits and moves the rate and the queries, and gains 41 proven bits for
+18,490 more bytes of proof:
+
+```mermaid
+%%{init: {'theme':'neutral', 'themeVariables': {'xyChart': {'plotColorPalette': '#555555'}}}}%%
+xychart-beta
+    title "Proven bits (Lean) against proof size"
+    x-axis ["T1: 51,626 bytes", "T2: 70,116 bytes"]
+    y-axis "summed bits" 0 --> 150
+    bar [100.24, 141.4]
+```
 
 T2 is the set the shielded pool ([NON-OS/shielded-pool](https://github.com/NON-OS/shielded-pool))
 proves and verifies. T1 stays pinned and checked for the record. Each number is measured; the
@@ -37,15 +60,15 @@ work over 16 part contracts to stay under the 24,576-byte code limit
 ([docs/05](docs/05-verifiers.md), [docs/10](docs/10-claims.md) sections 10.2 to 10.4).
 
 ```mermaid
-flowchart LR
-    W["wallet prover<br/>stark8, Rust"] -->|"proof, 70,116 B<br/>and 80 public words"| X{"submitter"}
-    X -->|"settle, from any address"| P["shielded pool<br/>no owner, no admin, no upgrade"]
-    X -->|"withdrawal as a user operation"| E["ERC-4337 EntryPoint"]
+%%{init: {'theme':'neutral'}}%%
+flowchart TB
+    W["Wallet prover<br/>stark8, Rust"]
+    W -->|"settle, from any address:<br/>proof of 70,116 B, 80 public words"| P["ShieldedPool"]
+    W -->|"a withdrawal as a user operation"| E["EntryPoint v0.7"]
     E -->|"validateUserOp"| P
-    P -->|"proof bytes"| T["t2_entry.vy<br/>thin entry, code hashes pinned"]
-    T -->|"one call"| V["T2VerifierYul.sol"]
-    V -->|"17 calls, no state written"| S["16 Yul part contracts<br/>transcript, Merkle, DEEP, FRI,<br/>composition, last layer"]
-    V -.->|"one ABI bool"| T
+    P -->|"verify(proof, words)"| T["t2_entry.vy<br/>code hashes pinned"]
+    T --> V["T2VerifierYul.sol"]
+    V -->|"17 static calls"| S["16 Yul parts<br/>transcript, Merkle, DEEP,<br/>FRI, composition, last layer"]
 ```
 
 The pool lives in [NON-OS/shielded-pool](https://github.com/NON-OS/shielded-pool); this repository
@@ -71,14 +94,17 @@ Every figure below is a constant of the T2 set ([docs/01](docs/01-protocol.md) s
 [docs/02](docs/02-statements.md) section 2.2, [docs/03](docs/03-soundness.md) section 3.6).
 
 ```mermaid
-flowchart LR
-    A["trace<br/>2^11 rows, 51 columns<br/>last 2q + 7 rows random"] --> B["low-degree extension<br/>2^20 points<br/>blowup 2^9, rate 2^-9"]
-    B --> C["Merkle commitment<br/>Keccak35, 280-bit digests<br/>salted leaves"]
-    C --> D["composition<br/>301 constraints<br/>masked chunks"]
-    D --> E["out of domain and DEEP<br/>z and gz, one extra challenge δ<br/>24-bit grind"]
-    E --> F["FRI<br/>one fold, 24-bit grind<br/>27 queries, 24-bit grind"]
-    F --> G["last layer in the clear<br/>degree below 2^8"]
-    G --> H["compact wire<br/>70,116 bytes"]
+%%{init: {'theme':'neutral'}}%%
+flowchart TB
+    A["Trace: 2^11 rows, 51 columns,<br/>the last 2q + 7 rows random"]
+    B["Extension to 2^20 points, rate 2^-9"]
+    C["Merkle commitment, Keccak35, salted leaves"]
+    D["Composition of 301 constraints"]
+    E["Out of domain and DEEP: z, gz and δ, 24-bit grind"]
+    F["FRI: one fold, 24-bit grind"]
+    G["27 queries after a 24-bit grind,<br/>last layer below degree 2^8"]
+    H["Compact wire: 70,116 bytes"]
+    A --> B --> C --> D --> E --> F --> G --> H
 ```
 
 The transcript is a 280-bit Keccak35 state; every challenge is drawn from it in the order of
@@ -100,6 +126,7 @@ one nonce and credited at its bits. At T2 ([docs/03](docs/03-soundness.md) secti
 | **sum** | **141.4** |
 
 ```mermaid
+%%{init: {'theme':'neutral', 'themeVariables': {'xyChart': {'plotColorPalette': '#555555'}}}}%%
 xychart-beta
     title "T2: bits of each round and of the sum (docs/03 section 3.6)"
     x-axis ["composition", "out of domain", "DEEP", "fold", "queries", "sum"]
@@ -126,28 +153,12 @@ What carries no bit: the up-to-capacity conjecture (disproved, ePrint 2025/2046,
 
 ## What is trusted
 
-```mermaid
-flowchart TB
-    subgraph A["Assumed: named in docs/03 section 3.4"]
-        K["Keccak-256 as a random oracle<br/>Fiat-Shamir, salts, grinds"]
-        B["BCIKS20 proximity gaps<br/>up to the Johnson radius, m = 5"]
-        D["assumption D: DEEP with δ<br/>argued on paper, no external review"]
-        G["a grind of g bits costs 2^g hashes"]
-    end
-    subgraph C["Checked by machine"]
-        L["Lean: the arithmetic of the sum<br/>no axioms"]
-        R["Rust constants held to Lean<br/>t1lab/tests/lean_set.rs"]
-        H["contract code hashes<br/>pinned in the entry"]
-    end
-    subgraph N["Absent"]
-        N1["trusted setup or ceremony"]
-        N2["pairing curve"]
-        N3["admin, owner, upgrade or pause key"]
-        N4["operator or required relayer"]
-    end
-    classDef flag fill:#fde2e1,stroke:#c0392b,color:#000
-    class D flag
-```
+| Assumed (docs/03 section 3.4) | Checked by machine | Absent |
+|---|---|---|
+| Keccak-256 as a random oracle: Fiat-Shamir, salts, grinds | the arithmetic of the sum, in Lean, with no axioms | trusted setup or ceremony |
+| proximity gaps up to the Johnson radius (BCIKS20), m = 5 | the Rust constants held to Lean (`t1lab/tests/lean_set.rs`) | pairing curve |
+| assumption D, DEEP with δ: argued in section 3.4, no external review | the contract code hashes, pinned in the entry | admin, owner, upgrade or pause key |
+| a grind of g bits costs 2^g hashes | | operator or required relayer |
 
 Assumptions, to audit first ([docs/03](docs/03-soundness.md) section 3.4):
 
