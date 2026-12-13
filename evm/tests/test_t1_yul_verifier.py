@@ -1,14 +1,14 @@
 # NONOS Operating System (AGPL-3.0-or-later)
-"""The Yul verifier end to end (src/T1VerifierYul.sol over its parts) on the
+"""The Yul verifier end to end (src/T1VerifierYul.sol over its parts, T2 with NONOS_SET=t2) on the
 pinned T1 proof: accepted, its gas and EIP-7623 total reported, and a flipped byte refused."""
 
 import os
 import boa
 import pytest
-from evm import ROOT, deploy, gas
+from evm import ROOT, X, deploy, gas
 from t1shape import AT_LAST, HEAD, WORDS, regions
 
-SPEC = os.path.join(ROOT, "..", "spec", "t1")
+SPEC = os.path.join(ROOT, "..", "spec", X.lower())
 
 
 def proof():
@@ -20,7 +20,7 @@ def proof():
 def yul_verifier():
     from evm import deploy_args
     from evm import yul_parts
-    return deploy_args("src/T1VerifierYul.sol", "T1VerifierYul", [[p.address for p in yul_parts()]])
+    return deploy_args(f"src/{X}VerifierYul.sol", f"{X}VerifierYul", [[p.address for p in yul_parts()]])
 
 
 def test_the_yul_verifier_accepts_and_costs(yul_verifier):
@@ -34,7 +34,7 @@ def test_the_yul_verifier_accepts_and_costs(yul_verifier):
     data = keccak(f"verify(bytes,uint256[{WORDS}])".encode())[:4] + encode(["bytes", f"uint256[{WORDS}]"], [pr, words])
     z = data.count(0)
     total = 21000 + max(4 * z + 16 * (len(data) - z) + e, 10 * z + 40 * (len(data) - z))
-    print(f"\nT1 verify, Yul: E {e}, EIP-7623 total {total}")
+    print(f"\n{X} verify, Yul: E {e}, EIP-7623 total {total}")
 
 
 @pytest.mark.parametrize("at", [5, 100, 2000, 2700, 2900, HEAD - 3, 20000, 45000, -1])

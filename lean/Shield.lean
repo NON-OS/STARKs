@@ -40,6 +40,7 @@ import Shield.FoldPoly
 import Shield.Gas
 import Shield.Grind
 import Shield.T1
+import Shield.T2
 import Shield.Hash
 import Shield.Header
 import Shield.Horner

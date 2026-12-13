@@ -8,6 +8,11 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# The transfer set the T1 generators write: t1 (25-byte Keccak digests) by
+# default, t2 (35-byte Keccak35 digests and transcript) with NONOS_SET=t2,
+# whose contracts and files are named T2 in place of T1.
+SET = os.environ.get("NONOS_SET", "t1")
+WIDE = SET == "t2"
 SRC = os.path.join(ROOT, "evm", "vyper", "transfer_rules.vy")
 P = 18446744069414584321
 MASK = 2**64 - 1
@@ -43,8 +48,19 @@ def batch_inverse(ks, store):
     return out
 
 
+def renamed(path, text):
+    """A T1 file and its text as the current set names them."""
+    if SET == "t1":
+        return path, text
+    d, b = os.path.split(path)
+    b = re.sub(r"T1(?=[A-Z])", "T2", b).replace("t1_", "t2_")
+    text = re.sub(r"\bT1(?=[A-Z_ ])", "T2", text).replace("t1_consts", "t2_consts").replace("spec/t1", "spec/t2")
+    return os.path.join(d, b), text
+
+
 def emit(pairs):
     """Writes each (path, text), or with --check exits 1 if any differs."""
+    pairs = [renamed(p, t) for p, t in pairs]
     if "--check" in sys.argv:
         sys.exit(0 if all(os.path.exists(p) and open(p).read() == t for p, t in pairs) else 1)
     for p, t in pairs:

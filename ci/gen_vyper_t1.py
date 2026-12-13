@@ -11,41 +11,40 @@ Writes evm/vyper/t1_consts.vy; with --check, exits 1 if it differs."""
 import os
 import sys
 
-from t1shape import LOG_N, N
-from vygen import ROOT, emit
+from t1shape import DIG, LOG_N, N
+from vygen import ROOT, SET, WIDE, emit
 
 sys.path.insert(0, os.path.join(ROOT, "ref"))
 from field import GENERATOR, inv  # noqa: E402
 from keccak import keccak256  # noqa: E402
 from shape import row_constraints, row_sets  # noqa: E402
 from transcript import Transcript, be64  # noqa: E402
+from transcript_wide import WideTranscript  # noqa: E402
 from transfer_air import TransferAir  # noqa: E402
 
 OUT = os.path.join(ROOT, "evm", "vyper", "t1_consts.vy")
 KEYS = ("log_blowup", "queries", "query_grind", "commit_grind", "deep_grind", "final_log", "log_arity")
 # The set, as spec/t1/shape.txt records it.
-SET = {k: int(v) for k, v in (ln.split() for ln in open(os.path.join(ROOT, "spec", "t1", "shape.txt"))) if k in KEYS}
-DIG = 25
+SPEC = os.path.join(ROOT, "spec", SET, "shape.txt")
+PARAMS = {k: int(v) for k, v in (ln.split() for ln in open(SPEC)) if k in KEYS}
 
 
 def shape_margin():
     """The random-row margin of the set, which its identity names."""
-    path = os.path.join(ROOT, "spec", "t1", "shape.txt")
-    return int(dict(ln.split() for ln in open(path))["zk_margin"])
+    return int(dict(ln.split() for ln in open(SPEC))["zk_margin"])
 
 
 def shape():
-    """The counts the encoding depends on; the set's own values are SET."""
-    path = os.path.join(ROOT, "spec", "t1", "shape.txt")
-    return {k: int(v) for k, v in (ln.split() for ln in open(path)) if k not in SET or k in ("queries", "log_arity")}
+    """The counts the encoding depends on; the values of the set itself are PARAMS."""
+    return {k: int(v) for k, v in (ln.split() for ln in open(SPEC)) if k not in PARAMS or k in ("queries", "log_arity")}
 
 
 def text():
     s = shape()
     air = TransferAir([0] * s["words"])
-    t = Transcript(b"NONOS-STARK8")
+    t = WideTranscript(b"NONOS-STARK8") if WIDE else Transcript(b"NONOS-STARK8")
     margin = shape_margin()  # named only when it is not 2, the margin of format 8
-    t.absorb(b"".join(SET[k].to_bytes(4, "big") for k in KEYS) + (margin.to_bytes(4, "big") if margin != 2 else b""))
+    t.absorb(b"".join(PARAMS[k].to_bytes(4, "big") for k in KEYS) + (margin.to_bytes(4, "big") if margin != 2 else b""))
     t.absorb(b"".join(be64(v) for v in (air.width, air.log_rows, air.max_degree, air.constraints)))
     per = keccak256(b"".join(be64(len(c)) + b"".join(be64(v) for v in c) for c in air.periodic()))
     sets, rc = row_sets(air), row_constraints(air)
@@ -68,21 +67,24 @@ def text():
         "        the statement; the shape of spec/t1 and its head's offsets.",
         '"""',
         "",
-        f"PREFIX: constant(bytes32) = 0x{t.state.hex()}",
+        f"PREFIX: constant(bytes32) = 0x{t.state[:32].hex()}",
         f"PERIODIC_DIGEST: constant(bytes32) = 0x{per.hex()}",
         f"ROWSETS_DIGEST: constant(bytes32) = 0x{rows.hex()}",
         f"SHIFT_INV: constant(uint256) = {inv(GENERATOR)}",
         f"DIG: constant(uint256) = {DIG}",
     ]
     lines += [f"{key.upper()}: constant(uint256) = {v}" for key, v in s.items()]
-    lines += [f"{key}_GRIND: constant(uint256) = {SET[key.lower() + '_grind']}" for key in ("QUERY", "COMMIT", "DEEP")]
+    if WIDE:
+        # The last three bytes of the state, at the top of a word.
+        lines.append(f"PREFIX3: constant(uint256) = {int.from_bytes(t.state[32:], 'big') << 232}")
+    lines += [f"{key}_GRIND: constant(uint256) = {PARAMS[key.lower() + '_grind']}" for key in ("QUERY", "COMMIT", "DEEP")]
     lines += [f"GAMMAS: constant(uint256) = {w + k + 1}"]
     # The composition's divisors (z^n - 1, z - 1, then each row set's) are
     # inverted in two halves, three coordinates each.
     half = (s["sets"] + 2) // 2
     lines += [f"INV1: constant(uint256) = {3 * half}", f"INV2: constant(uint256) = {3 * (s['sets'] + 2 - half)}"]
     # A composition chunk's stride, n - (Q + 1) (stark8::stark::domain).
-    lines += [f"LOG_N: constant(uint256) = {LOG_N}", f"STRIDE: constant(uint256) = {N - (SET['queries'] + 1)}"]
+    lines += [f"LOG_N: constant(uint256) = {LOG_N}", f"STRIDE: constant(uint256) = {N - (PARAMS['queries'] + 1)}"]
     lines += [f"AT_{name}: constant(uint256) = {v}" for name, v in offs.items()]
     return "\n".join(lines) + "\n"
 

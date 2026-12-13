@@ -19,7 +19,7 @@ def head(r, s, dig):
     """Magic, version, and everything before the openings."""
     if r.take(4) != MAGIC or r.take(1)[0] != COMPACT:
         raise ValueError("header")
-    d = lambda: r.take(dig) + bytes(32 - dig)  # noqa: E731
+    d = lambda: r.take(dig) + bytes(max(0, 32 - dig))  # noqa: E731
     w, k = s["width"], s["chunks"]
     pr = {"trace_root": d(), "comp_root": d(),
           "trace_z": r.fp3s(w), "trace_gz": r.fp3s(w), "comp_z": r.fp3s(k),
@@ -96,7 +96,7 @@ def decode(data, air, p, s, dig):
             salt, vals = r.fps(2), r.fps(width)
             opened[i] = (salt, vals, merkle.leaf(salt, vals, dig))
         n = multiproof_len(sorted(opened), depth)
-        proof = [r.take(dig) + bytes(32 - dig) for _ in range(n)]
+        proof = [r.take(dig) + bytes(max(0, 32 - dig)) for _ in range(n)]
         paths = expand([(i, opened[i][2]) for i in sorted(opened)], proof, depth, dig)
         trees.append((idx, opened, paths))
     if r.at != len(data):

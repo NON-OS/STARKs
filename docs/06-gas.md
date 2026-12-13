@@ -250,3 +250,23 @@ each needs a new statement, its Lean sum and its verifier: not taken for 2.6% to
 Wire only and proven, soundness unchanged: the verifier derives the FRI leaf slot of the previous fold (24 bytes a query a
 layer, 1,104 bytes, about -17,700 gas on `spec/t1`) and composition chunk 0 at z (24 bytes). Dropped: a Goldilocks^2 field
 (BCHKS25 Theorems 4.2 and 4.5 set m = ceil(sqrt(rho)/eta): 25 queries at rate 2^-7, not 23). Open: leaves without salts.
+
+## 6.11 The T2 verifier
+
+The T2 set (140 bits, [03-soundness.md](03-soundness.md) section 3.6) on chain: the same
+generators with `NONOS_SET=t2` write `evm/src/T2*.sol` and `evm/vyper/t2_entry.vy`. Each Merkle
+node and leaf is two Keccak-256 calls (35-byte digests), and the transcript state is 35 bytes.
+The last layer has 256 coefficients: written out in the FRI part it passes the 24,576-byte code
+limit, and a loop over them cost 874,045 against 622,553 written out, so it is summed in two parts
+of its own (`T2Last1`, `T2Last2`, `ci/gen_yul_last.py`), FRI returning the point and the last fold of
+each query and the verifier adding the halves. Measured on a 4-vCPU Intel Xeon 2.10 GHz cloud container:
+
+| | gas | command |
+|---|---:|---|
+| E, the Yul verifier, every account cold | 2,034,507 | `NONOS_SET=t2 pytest -s evm/tests/test_t1_yul_verifier.py` |
+| E, through `t2_entry.vy` | 2,149,094 | `NONOS_SET=t2 pytest -s evm/tests/test_t1_entry.py` |
+| the transaction to the entry, local anvil (Foundry 1.10.1) | 3,305,118 | `NONOS_SET=t2 python evm/redteam_chain.py --forged 300` |
+| forged transactions | 300 sent, 300 reverted, 0 accepted | same |
+
+The 70,116-byte proof sets an EIP-7623 floor near 2.8 million by itself, before any execution; a
+T2 transfer cannot cost less than its bytes at 40 gas each.

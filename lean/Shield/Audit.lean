@@ -41,6 +41,7 @@ import Shield.Tie
 import Shield.Gas
 import Shield.Grind
 import Shield.T1
+import Shield.T2
 import Shield.Outsourced
 import Shield.Hash
 import Shield.Header
@@ -209,6 +210,16 @@ being left to a reader to notice.
 #print axioms Shield.Outsourced.credited_query_phases_miss_eighty
 #print axioms Shield.T1.the_query_round_binds
 #print axioms Shield.T1.delta_deep_round
+#print axioms Shield.T2.t2_clears_one_hundred_forty
+#print axioms Shield.T2.t2_summed_bits
+#print axioms Shield.T2.t2_grinds_count_in_full
+#print axioms Shield.T2.the_query_round_binds
+#print axioms Shield.T2.the_line_rounds
+#print axioms Shield.T2.without_the_query_grind_it_would_not
+#print axioms Shield.T2.the_hash_is_as_wide_as_the_rounds
+#print axioms Shield.T2.keccak_alone_caps_at_128
+#print axioms Shield.T2.birthday
+#print axioms Shield.T2.the_constants_are_the_set
 #print axioms Shield.LemmaU.cong_unique
 #print axioms Shield.LemmaU.onto_iff
 #print axioms Shield.LemmaU.onto_reduced

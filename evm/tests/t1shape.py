@@ -6,9 +6,10 @@ import os
 import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SPEC = os.path.join(ROOT, "..", "spec", "t1")
+SET = os.environ.get("NONOS_SET", "t1")
+SPEC = os.path.join(ROOT, "..", "spec", SET)
 _C = {k: int(v) for k, v in re.findall(r"^(\w+): constant\(uint256\) = (\d+)$",
-                                        open(os.path.join(ROOT, "vyper", "t1_consts.vy")).read(), re.M)}
+                                        open(os.path.join(ROOT, "vyper", f"{SET}_consts.vy")).read(), re.M)}
 HEAD, Q, FOLDS, LAST = _C["AT_OPENINGS"], _C["QUERIES"], _C["FOLDS"], _C["LAST"]
 # The statement: its words, the row sets, the asset's first limb.
 WORDS, SETS, ASSET_AT = _C["WORDS"], _C["SETS"], _C["ASSET_AT"]

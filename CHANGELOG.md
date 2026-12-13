@@ -2,6 +2,23 @@
 
 Format 8 and its verifiers. Git holds the detail.
 
+## 2026-12-13
+
+- The T2 set: 140 proven bits. Rate 2^-9, 27 queries, every grind 24 bits, one fold to a last
+  layer of degree below 2^8. The summed error lies between 2^-141.5 and 2^-141.4 (Johnson
+  radius, BCIKS20, m = 5), decided in Lean with no axioms (`lean/Shield/T2.lean`) and bound to
+  `stark8::stark::T2` by `t1lab/tests/lean_set.rs`.
+- `stark8`: `Keccak35`, digests and transcript state of 280 bits, two Keccak-256 calls each on
+  inputs whose last bytes differ, so a collision costs about 2^140 calls; Keccak-256 alone caps
+  a set at 128 (`Shield.T2.the_hash_is_as_wide_as_the_rounds`). The T1 proof is byte for byte
+  as before.
+- `spec/t2`: the pinned T2 transfer, 70,116 bytes, emitted twice to the same bytes; the reference
+  verifier accepts it with every draw equal to `kat.txt` (`NONOS_SET=t2 python3 ref/t1.py`).
+- The T2 verifier on chain (`NONOS_SET=t2`, [docs/06-gas.md](docs/06-gas.md) section 6.11): on
+  local anvil the honest proof passes at 3,305,118 gas and 300 forged transactions revert, 0
+  accepted. The generators now read every claim offset from the shape; the T1 contracts are
+  unchanged.
+
 ## 2026-12-11
 
 - `nox_prove_wasm`: the one-thread module is built with SIMD128, as the threaded one is, so

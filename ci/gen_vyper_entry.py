@@ -23,13 +23,16 @@ import solcx
 from eth_utils import keccak
 
 from t1shape import WORDS
-from vygen import ROOT, emit
+from vygen import ROOT, WIDE, emit
 
 sys.path.insert(0, os.path.join(ROOT, "evm", "tests"))
-from evm import RUNS, SHARED, SOLC, YUL_PARTS  # noqa: E402
+from evm import RUNS, SHARED, SOLC, X, YUL_PARTS  # noqa: E402
 
 EVM = os.path.join(ROOT, "evm")
 OUT = os.path.join(EVM, "vyper", "t1_entry.vy")
+# The longest proof the entry takes: past any T1 proof, and for T2 (35-byte
+# digests, 27 queries) past its longest, every multiproof sibling distinct.
+MAX_PROOF = 100000 if WIDE else 70000
 
 
 def runtime(name, via_ir, optimize):
@@ -54,7 +57,7 @@ def text():
         code, refs = runtime(SHARED.get(name, name), ir, opt)
         assert not refs, name
         parts.append((name, keccak(code).hex()))
-    top, refs = runtime("T1VerifierYul", True, True)
+    top, refs = runtime(f"{X}VerifierYul", True, True)
     assert len(refs) == len(YUL_PARTS) and all(n == 32 for _, n in refs)
     zeroed = bytearray(top)
     for at, _ in refs:
@@ -101,7 +104,7 @@ VERIFIER: public(immutable(address))
 
 
 interface Yul:
-    def verify(proof: Bytes[70000], words: uint256[{WORDS}]) -> bool: view
+    def verify(proof: Bytes[{MAX_PROOF}], words: uint256[{WORDS}]) -> bool: view
 
 
 @deploy
@@ -117,7 +120,7 @@ def __init__(verifier: address, parts: address[{n}]):
 
 @external
 @view
-def verify(proof: Bytes[70000], words: uint256[{WORDS}]) -> bool:
+def verify(proof: Bytes[{MAX_PROOF}], words: uint256[{WORDS}]) -> bool:
     # One calldata for one proof: the canonical encoding only, the proof at
     # offset {32 + 32 * WORDS}, padded with zeros to a word, nothing after it.
     # The decoder alone ignores the padding and any trailing bytes.

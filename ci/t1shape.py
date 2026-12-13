@@ -6,9 +6,9 @@ query's leaf per tree, then each tree's first leaf)."""
 
 import os
 
-from vygen import ROOT
+from vygen import ROOT, SET, WIDE
 
-_S = {k: int(v) for k, v in (ln.split() for ln in open(os.path.join(ROOT, "spec", "t1", "shape.txt")))}
+_S = {k: int(v) for k, v in (ln.split() for ln in open(os.path.join(ROOT, "spec", SET, "shape.txt")))}
 W, K, Q, LOG_L, FOLDS, LAST = (_S[k] for k in ("width", "chunks", "queries", "log_l", "folds", "last"))
 # The trace: 2^LOG_N rows, the evaluation domain 2^log_blowup times larger.
 LOG_N = LOG_L - _S["log_blowup"]
@@ -21,7 +21,7 @@ WORDS, SETS, RULES = _S["words"], _S["sets"], _S["rules"]
 # the transfer asset's three limbs, below 2^56, 2^56 and 2^48.
 FEE_AT, ASSET_AT = _S["fee_at"], _S["asset_at"]
 ASSET_BITS = (56, 56, 48)
-DIG = 25
+DIG = 35 if WIDE else 25
 TREES = 2 + FOLDS
 # The head: magic and version, then each part in order.
 AT = {}
@@ -44,3 +44,7 @@ REGION = [Q * w + 8 for w in WIDTHS]
 LAST_BYTES = 24 * LAST + 8
 # DEEP's coefficients: gamma a column, gamma'' a chunk, then delta.
 GAMMAS = W + K + 1
+# A last layer longer than this is evaluated in two parts of its own
+# (ci/gen_yul_last.py): 256 coefficients written out pass the 24,576-byte
+# code limit in one contract, and a loop over them costs a third more.
+SPLIT = LAST > 64

@@ -22,11 +22,11 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tes
 import solcx  # noqa: E402
 from eth_abi import encode  # noqa: E402
 from eth_utils import keccak  # noqa: E402
-from evm import RUNS, SHARED, SOLC, YUL_PARTS  # noqa: E402
+from evm import RUNS, SHARED, SOLC, X, YUL_PARTS  # noqa: E402
 from t1shape import WORDS  # noqa: E402
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-SPEC = os.path.join(ROOT, "..", "spec", "t1")
+SPEC = os.path.join(ROOT, "..", "spec", X.lower())
 PORT = 8546
 URL = f"http://127.0.0.1:{PORT}"
 
@@ -89,10 +89,10 @@ def main():
         solcx.install_solc(SOLC)
         made = {n: deploy(sender, creation(f"src/{n}.sol", n, ir, opt)) for n, ir, opt in YUL_PARTS if n not in SHARED}
         parts = [made[SHARED.get(n, n)] for n, _, _ in YUL_PARTS]
-        vcode = creation("src/T1VerifierYul.sol", "T1VerifierYul", True, True)
+        vcode = creation(f"src/{X}VerifierYul.sol", f"{X}VerifierYul", True, True)
         verifier = deploy(sender, vcode + encode([f"address[{len(parts)}]"], [parts]))
         entry_code = bytes.fromhex(subprocess.check_output(
-            [sys.executable, "-m", "vyper", "-f", "bytecode", os.path.join(ROOT, "vyper", "t1_entry.vy")],
+            [sys.executable, "-m", "vyper", "-f", "bytecode", os.path.join(ROOT, "vyper", f"{X.lower()}_entry.vy")],
             text=True).strip()[2:])
         entry = deploy(sender, entry_code + encode(["address", f"address[{len(parts)}]"], [verifier, parts]))
         deployed = f"deployed: {len(set(parts))} parts, the verifier {verifier}, the entry {entry}"

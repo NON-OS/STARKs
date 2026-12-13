@@ -69,7 +69,7 @@ def claims():
     pad, out = " " * 16, []
     for acc, first, gfirst, n in ((("a0", "a1", "a2"), 0, 0, W), (("a0", "a1", "a2"), 2 * W, W, K),
                                   (("b0", "b1", "b2"), W, 0, W)):
-        out.append(f"{pad}for {{ let at := add(base, {55 + 24 * first}) let g := {GAM + 96 * gfirst} }} "
+        out.append(f"{pad}for {{ let at := add(base, {t1shape.AT['TRACE_Z'] + 24 * first}) let g := {GAM + 96 * gfirst} }} "
                    f"lt(g, {GAM + 96 * (gfirst + n)}) {{ at := add(at, 24) g := add(g, 96) }} {{")
         out.append(f"{pad}    let c0 := shr(192, calldataload(at)) let c1 := shr(192, calldataload(add(at, 8))) "
                    f"let c2 := shr(192, calldataload(add(at, 16)))")

@@ -1,6 +1,7 @@
 # NONOS Operating System (AGPL-3.0-or-later)
 """Verify the pinned T1 transfer proof (spec/t1) with the reference verifier:
-compact wire, 25-byte Keccak digests, the T1 set. The proof is accepted,
+compact wire, 25-byte Keccak digests, the T1 set; with NONOS_SET=t2 the T2
+proof (spec/t2), 35-byte Keccak35 digests and transcript. The proof is accepted,
 every challenge drawn equals kat.txt, and a byte flipped in each part of it
 (head, openings, multiproofs, the end) is refused; exits 1 otherwise.
 
@@ -17,15 +18,16 @@ import stark  # noqa: E402
 from transfer_air import TransferAir  # noqa: E402
 from verify8 import params  # noqa: E402
 
-SPEC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "spec", "t1")
+SET = os.environ.get("NONOS_SET", "t1")
+SPEC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "spec", SET)
 
 
 def shape():
     return {k: int(v) for k, v in (ln.split() for ln in open(os.path.join(SPEC, "shape.txt")))}
 
 
-# The set, as spec/t1/shape.txt records it, with 25-byte digests.
-T1 = {k: shape()[k] for k in ("log_blowup", "queries", "query_grind", "commit_grind", "deep_grind", "final_log", "log_arity", "zk_margin")} | {"digest_bytes": 25}
+# The set, as its shape.txt records it, with its digest width.
+T1 = {k: shape()[k] for k in ("log_blowup", "queries", "query_grind", "commit_grind", "deep_grind", "final_log", "log_arity", "zk_margin")} | {"digest_bytes": 35 if SET == "t2" else 25}
 
 
 def check(proof, words, rec=lambda name, v: None):

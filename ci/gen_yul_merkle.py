@@ -17,7 +17,8 @@ import os
 
 from gen_vyper_sort import network
 from t1shape import DEPTHS, FIRST, HEAD, OFFS, Q, ROOTS, TREES, WIDTHS
-from vygen import ROOT, emit
+import yul_merkle_wide
+from vygen import ROOT, WIDE, emit
 from yul_merkle import BODY, KEYS, TREE
 
 OUT = os.path.join(ROOT, "evm", "src", "T1Merkle.sol")
@@ -54,11 +55,19 @@ def text():
                      f"if gt(a, b) {{ mstore({KEYS_AT + 32 * i}, b) mstore({KEYS_AT + 32 * j}, a) }} }}"
                      for i, j in cmp)
     common = dict(keys=hex(KEYS_AT), leaf=hex(LEAF), queue=hex(QUEUE), queue1=hex(QUEUE + 32), m=M, q=Q)
+    tree = TREE
+    if WIDE:
+        # The 71 bytes of a node and the tag byte of a leaf fit the leaf scratch.
+        assert max(WIDTHS) + 1 <= QUEUE - LEAF and 99 <= QUEUE - LEAF
+        tree = yul_merkle_wide.TREE
+        common |= dict(hi=hex(((1 << 24) - 1) << 232), idx="0xFFFFFFFF", leaf32=hex(LEAF + 32), leaf35=hex(LEAF + 35),
+                       leaf67=hex(LEAF + 67), leaf70=hex(LEAF + 70))
     trees = []
     for tr in range(TREES):
         d = DEPTHS[tr]
         keys = KEYS.substitute(common, dmask=(1 << d) - 1, sort=sort) if tr == 0 or d != DEPTHS[tr - 1] else ""
-        trees.append("            {\n" + TREE.substitute(common, ft=FIRST + tr, qt=Q * tr, dtop=1 << d, r=ROOTS[tr],
+        trees.append("            {\n" + tree.substitute(common, ft=FIRST + tr, qt=Q * tr, dtop=1 << d, r=ROOTS[tr],
+                                                         r32=ROOTS[tr] + 32, lw1=WIDTHS[tr] + 1,
                                                          lw=WIDTHS[tr], keysblock=keys) + "            }")
     return BODY.substitute(outb=32 * OFFS, keys=hex(KEYS_AT), treesbody="\n".join(trees), leaf=hex(LEAF),
                            queue=hex(QUEUE), trees=TREES, ncmp=len(cmp), q=Q, noffs=OFFS, head=HEAD)

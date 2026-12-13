@@ -5,6 +5,7 @@ absorbs (stark8/src/stark/domain.rs, caps.rs, rowsets.rs, mod.rs)."""
 
 from keccak import keccak256
 from transcript import Transcript, be64
+from transcript_wide import WideTranscript
 
 # The random-row margin of format 8, which its identity leaves unnamed
 # (stark8 caps::FORMAT8); a set with another margin states it.
@@ -51,7 +52,10 @@ def row_constraints(air):
 
 
 def start(air, p):
-    t = Transcript(b"NONOS-STARK8")
+    # Keccak35 proofs: the 35-byte transcript, every digest absorbed as 35 bytes.
+    wide = p.get("digest_bytes") == 35
+    t = WideTranscript(b"NONOS-STARK8") if wide else Transcript(b"NONOS-STARK8")
+    dg = (lambda h: h + bytes(3)) if wide else (lambda h: h)
     keys = ("log_blowup", "queries", "query_grind", "commit_grind", "deep_grind",
             "final_log", "log_arity")
     margin = p.get("zk_margin", FORMAT8_MARGIN)
@@ -60,12 +64,12 @@ def start(air, p):
     t.absorb(b"".join(be64(v) for v in (air.width, air.log_rows, air.max_degree,
                                         air.constraints)))
     t.absorb(air.statement())
-    t.absorb(keccak256(b"".join(be64(len(c)) + b"".join(be64(v) for v in c)
-                                for c in air.periodic())))
+    t.absorb(dg(keccak256(b"".join(be64(len(c)) + b"".join(be64(v) for v in c)
+                                   for c in air.periodic()))))
     rc = row_constraints(air)
     if rc:
         sets = row_sets(air)
-        t.absorb(keccak256(be64(len(sets)) + b"".join(be64(len(s)) + b"".join(be64(r) for r in s)
-                                                      for s in sets)
-                           + be64(len(rc)) + b"".join(be64(k) for k in rc)))
+        t.absorb(dg(keccak256(be64(len(sets)) + b"".join(be64(len(s)) + b"".join(be64(r) for r in s)
+                                                         for s in sets)
+                              + be64(len(rc)) + b"".join(be64(k) for k in rc))))
     return t

@@ -13,7 +13,7 @@ import os
 import sys
 
 from vygen import ROOT, emit
-from t1shape import FOLDS, GAMMAS, OFFS, Q, SETS, WORDS
+from t1shape import AT, FOLDS, GAMMAS, OFFS, Q, SETS, SPLIT, WORDS
 from gen_vyper_divisors import N as N_ROWS
 from gen_yul_rules import PARTS as RULES
 from yul_verifier import BODY
@@ -36,10 +36,12 @@ SIGS = {
     "part": f"part(uint256[153],uint256[153],uint256[{WORDS}],uint256[3],uint256[3],uint256[{3 * SETS}])",
     "inverses": "inverses(uint256[3])",
     "rest": f"rest(uint256[3],uint256[153],uint256[3],uint256[{3 * SETS}],uint256[3],uint256[{INV1}],uint256[{INV2}])",
+    "last": f"last(bytes,uint256[{Q}])",
 }
 # The parts: transcript, multiproofs, DEEP, FRI, periodic, two lanes,
-# transitions, the row rules' parts, two inverses and the rest.
-N = 11 + RULES
+# transitions, the row rules' parts, two inverses and the rest; a split last
+# layer in two halves after them.
+N = 11 + RULES + 2 * SPLIT
 
 
 def text():
@@ -59,15 +61,17 @@ def text():
     r1 = r0 + nout
     r2 = r1 + 32 * OFFS
     r3 = r2 + 96 * Q
-    big = -(-(r3 + 32) // 256) * 256
-    assert big >= r3 + 32, "the buffer starts past the outputs it is built from"
+    # A split last layer: 4 words a query from FRI, then 3 from each half.
+    end = r3 + (128 * Q + 2 * 96 * Q if SPLIT else 32)
+    big = -(-end // 256) * 256
+    assert big >= end and end <= 0x6000, "the buffer starts past the outputs it is built from"
     lay = dict(ptr=ptr, len=ptr + 4, data=ptr + 36, nout=nout, r0=hex(r0), rz=hex(r0 + 96), rz1=hex(r0 + 128),
                rz2=hex(r0 + 160), rg=hex(r0 + 192), r1=hex(r1), r2=hex(r2), r3=hex(r3), big=hex(big),
                posm=hex(r0 + 32 * (6 + 3 * GAMMAS + 3 * FOLDS)), betm=hex(r0 + 32 * (6 + 3 * GAMMAS)), qb=32 * Q, offb=32 * OFFS, hpos=hpos, hz=hz,
                hgam=hz + 96, gamb=96 * GAMMAS, esb=96 * Q, hbet=hz + 96 * Q, betb=96 * FOLDS)
     # The claims at z and gz, straight-line: 153 of each, 8 bytes apart.
-    claims = "\n".join(f"                mstore({0x6000 + 32 * i}, shr(192, calldataload(add(po, {55 + 8 * i})))) "
-                       f"mstore({0x7400 + 32 * i}, shr(192, calldataload(add(po, {1279 + 8 * i}))))" for i in range(153))
+    claims = "\n".join(f"                mstore({0x6000 + 32 * i}, shr(192, calldataload(add(po, {AT["TRACE_Z"] + 8 * i})))) "
+                       f"mstore({0x7400 + 32 * i}, shr(192, calldataload(add(po, {AT["TRACE_GZ"] + 8 * i}))))" for i in range(153))
     # z^stride by its bits, high first, then Horner over the 8 chunks from the
     # last, straight-line; a chunk's stride is n - (Q + 1) (stark8::stark::domain).
     stride = N_ROWS - (Q + 1)
@@ -78,7 +82,7 @@ def text():
             hz.append("            w0, w1, w2 := mul3(w0, w1, w2, z0, z1, z2)")
     hz.append("            let c0 := 0 let c1 := 0 let c2 := 0")
     for j in range(8, 0, -1):
-        at_ = 2503 + 24 * (j - 1)
+        at_ = AT["COMP_Z"] + 24 * (j - 1)
         if j < 8:
             hz.append("            c0, c1, c2 := mul3(c0, c1, c2, w0, w1, w2)")
         hz.append(f"            c0 := addmod(c0, shr(192, calldataload(add(proof.offset, {at_}))), 0xFFFFFFFF00000001) "
@@ -96,7 +100,36 @@ def text():
                rpw=5092 + sb, rinv=5188 + sb, risz=5188 + sb + 32 * (INV1 + INV2), rout=hex(0xa600 + 32 * (INV1 + INV2) + 32),
                rout1=hex(0xa600 + 32 * (INV1 + INV2) + 64), rout2=hex(0xa600 + 32 * (INV1 + INV2) + 96))
     assert 0x9500 + sb + 96 <= 0xa600 and 0xa600 + 32 * (INV1 + INV2) + 128 <= 0xc000
-    return BODY.substitute(claims=claims, imm=imm, init=init, load=load, n=N, nwords=WORDS, **lay, **{f"s_{k}": v for k, v in sel.items()})
+    src = BODY.substitute(claims=claims, imm=imm, init=init, load=load, n=N, nwords=WORDS, **lay, **{f"s_{k}": v for k, v in sel.items()})
+    return last(src, r3, sel["last"], ptr) if SPLIT else src
+
+
+def last(src, r3, sel, ptr):
+    """FRI returns the point y and the last fold of each query (ci/gen_yul_fri.py);
+    the two halves of the last layer are summed at y, and the sum must be
+    the fold, coordinate by coordinate."""
+    r4, r5, px = r3 + 128 * Q, r3 + 224 * Q, "0xFFFFFFFF00000001"
+    old = (f"            part(mload(add(at, 96)), big, isz, {hex(r3)}, 32)\n"
+           f"            if iszero(eq(mload({hex(r3)}), 1)) {{ revert(0, 0) }}\n")
+    assert old in src
+    eq = " ".join(f"ok := and(ok, eq(addmod(mload(add(a, {32 * d})), mload(add(b, {32 * d})), {px}), mload(add(f, {32 + 32 * d}))))"
+                  for d in range(3))
+    new = "\n".join([
+        f"            part(mload(add(at, 96)), big, isz, {hex(r3)}, {128 * Q})",
+        "            // The last layer, in two halves at the point y of each query.",
+        f"            mstore(big, shl(224, {sel})) mstore(add(big, 4), {ptr})",
+        f"            for {{ let k := 0 }} lt(k, {Q}) {{ k := add(k, 1) }} {{ mstore(add(big, add(36, shl(5, k))), mload(add({hex(r3)}, shl(7, k)))) }}",
+        f"            part(mload(add(at, {32 * (N - 2)})), big, isz, {hex(r4)}, {96 * Q})",
+        f"            part(mload(add(at, {32 * (N - 1)})), big, isz, {hex(r5)}, {96 * Q})",
+        "            {",
+        "                let ok := 1",
+        f"                for {{ let k := 0 }} lt(k, {Q}) {{ k := add(k, 1) }} {{",
+        f"                    let f := add({hex(r3)}, shl(7, k)) let a := add({hex(r4)}, mul(96, k)) let b := add({hex(r5)}, mul(96, k))",
+        "                    " + eq,
+        "                }",
+        "                if iszero(ok) { revert(0, 0) }",
+        "            }", ""])
+    return src.replace(old, new)
 
 
 if __name__ == "__main__":

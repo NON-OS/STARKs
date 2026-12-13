@@ -8,9 +8,9 @@ import json
 import os
 
 import boa
-from evm import ROOT, deploy_args, gas, yul_parts
+from evm import ROOT, X, deploy_args, gas, yul_parts
 
-SPEC = os.path.join(ROOT, "..", "spec", "t1")
+SPEC = os.path.join(ROOT, "..", "spec", X.lower())
 
 
 def twice(contract, *args):
@@ -25,10 +25,10 @@ def test_a_verify_costs_the_same_twice():
     pr = open(os.path.join(SPEC, "proof.bin"), "rb").read()
     words = json.load(open(os.path.join(SPEC, "words.json")))["words"]
     parts = [p.address for p in yul_parts()]
-    verifier = deploy_args("src/T1VerifierYul.sol", "T1VerifierYul", [parts])
+    verifier = deploy_args(f"src/{X}VerifierYul.sol", f"{X}VerifierYul", [parts])
     alone = twice(verifier, pr, words)
-    entry = boa.load(os.path.join(ROOT, "vyper", "t1_entry.vy"), verifier.address, parts)
+    entry = boa.load(os.path.join(ROOT, "vyper", f"{X.lower()}_entry.vy"), verifier.address, parts)
     through = twice(entry, pr, words)
-    print(f"\nT1 verify twice, Yul alone: {alone}; through the entry: {through}")
+    print(f"\n{X} verify twice, Yul alone: {alone}; through the entry: {through}")
     assert alone[0] == alone[1]
     assert through[0] == through[1]

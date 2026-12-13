@@ -10,15 +10,21 @@ Writes evm/src/T1Replay.sol; with --check, exits 1 if it differs."""
 import os
 import re
 
-from vygen import ROOT, emit
+from vygen import ROOT, SET, WIDE, emit
 from t1shape import ASSET_AT, ASSET_BITS, AT, FEE_AT, FOLDS, GAMMAS, HEAD, K, LAST, LOG_L, LOG_N, Q, W, WORDS
-from yul_replay import BODY
+import yul_replay
+import yul_replay_wide
 
 OUT = os.path.join(ROOT, "evm", "src", "T1Replay.sol")
 
 
 # The statement's label, absorbed before its words.
 LABEL = b"NONOS-TRANSFER-8-V4"
+# Where the data of an absorb starts: after the 32-byte state and the tag, or
+# after the 35-byte state of the T2 set (its tag follows the data).
+DATA = 0x1c23 if WIDE else 0x1c21
+BODY = yul_replay_wide.BODY if WIDE else yul_replay.BODY
+HI = ((1 << 24) - 1) << 232
 
 
 def words():
@@ -30,18 +36,24 @@ def words():
     for i in range(WORDS):
         cap = f" bad := or(bad, shr({width[i]}, w))" if i in width else ""
         out.append(f"{pad}{{ let w := calldataload({36 + 32 * i}) bad := or(bad, gt(w, 0xFFFFFFFF00000000)){cap} "
-                   f"mstore({0x1c21 + len(LABEL) + 8 * i}, shl(192, w)) }}")
+                   f"mstore({DATA + len(LABEL) + 8 * i}, shl(192, w)) }}")
     out.append(pad + "if bad { revert(0, 0) }")
     return "\n".join(out)
 
 
 def text():
     assert 0x80 + 32 * (6 + 3 * GAMMAS + 3 * FOLDS + Q) <= 0x1c00, "the scratch starts past the output array"
-    src = open(os.path.join(ROOT, "evm", "vyper", "t1_consts.vy")).read()
+    src = open(os.path.join(ROOT, "evm", "vyper", f"{SET}_consts.vy")).read()
     c = dict(re.findall(r"^(\w+): constant\(\w+\) = (\w+)$", src, re.M))
-    qpos = "\n".join(f"            mstore(0x1d21, {hex(k << 192)}) mstore(add(out, {32 * (6 + 3 * GAMMAS + 3 * FOLDS + k)}), "
-                      f"and(shr(192, keccak256(0x1d00, 41)), {(1 << LOG_L) - 1}))" for k in range(Q))
-    return BODY.substitute(logn=LOG_N, logl=LOG_L, nwords=WORDS, label=LABEL.ljust(32, b"\0").hex(), slen=len(LABEL) + 8 * WORDS, qpos=qpos, outb=32 * (6 + 3 * GAMMAS + 3 * FOLDS + Q), words=words(), prefix=c["PREFIX"], per=c["PERIODIC_DIGEST"], rows=c["ROWSETS_DIGEST"],
+    at = lambda k: 32 * (6 + 3 * GAMMAS + 3 * FOLDS + k)  # noqa: E731
+    if WIDE:
+        qpos = "\n".join(f"            mstore(0x1d20, or(s3, {hex(k << 168 | 2 << 160)})) mstore(add(out, {at(k)}), "
+                          f"and(shr(192, keccak256(0x1d00, 44)), {(1 << LOG_L) - 1}))" for k in range(Q))
+    else:
+        qpos = "\n".join(f"            mstore(0x1d21, {hex(k << 192)}) mstore(add(out, {at(k)}), "
+                          f"and(shr(192, keccak256(0x1d00, 41)), {(1 << LOG_L) - 1}))" for k in range(Q))
+    wide = dict(prefix3=c["PREFIX3"], hi=hex(HI), tag2=hex(2 << 160), tag3=hex(3 << 160)) if WIDE else {}
+    return BODY.substitute(**wide, logn=LOG_N, logl=LOG_L, nwords=WORDS, label=LABEL.ljust(32, b"\0").hex(), slen=len(LABEL) + 8 * WORDS, qpos=qpos, outb=32 * (6 + 3 * GAMMAS + 3 * FOLDS + Q), words=words(), prefix=c["PREFIX"], per=c["PERIODIC_DIGEST"], rows=c["ROWSETS_DIGEST"],
                            sinv=c["SHIFT_INV"], nout=6 + 3 * GAMMAS + 3 * FOLDS + Q, head1=HEAD + 1,
                            at_tz=AT["TRACE_Z"], at_tgz=AT["TRACE_GZ"], at_cz=AT["COMP_Z"], tw=24 * W, cw=24 * K,
                            at_dn=AT["DEEP_NONCE"], at_fr=AT["FRI_ROOTS"], at_cn=AT["COMMIT_NONCES"],

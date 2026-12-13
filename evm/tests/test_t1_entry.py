@@ -14,10 +14,10 @@ import boa
 import pytest
 from eth_abi import encode as abi_encode
 from eth_utils import keccak
-from evm import ROOT, deploy_args, gas, yul_parts
+from evm import ROOT, X, deploy_args, gas, yul_parts
 
-SPEC = os.path.join(ROOT, "..", "spec", "t1")
-ENTRY = os.path.join(ROOT, "vyper", "t1_entry.vy")
+SPEC = os.path.join(ROOT, "..", "spec", X.lower())
+ENTRY = os.path.join(ROOT, "vyper", f"{X.lower()}_entry.vy")
 # Runtime code that returns the word 1 to any call.
 YES = bytes.fromhex("600160005260206000f3")
 
@@ -35,7 +35,7 @@ def words():
 @pytest.fixture(scope="module")
 def honest():
     parts = [p.address for p in yul_parts()]
-    verifier = deploy_args("src/T1VerifierYul.sol", "T1VerifierYul", [parts])
+    verifier = deploy_args(f"src/{X}VerifierYul.sol", f"{X}VerifierYul", [parts])
     return verifier, parts
 
 
@@ -44,7 +44,7 @@ def test_the_entry_accepts_the_proof_and_refuses_a_flip(honest):
     entry = boa.load(ENTRY, verifier.address, parts)
     pr = open(os.path.join(SPEC, "proof.bin"), "rb").read()
     assert entry.verify(pr, words())
-    print(f"\nT1 verify through the entry: E {gas(entry)}")
+    print(f"\n{X} verify through the entry: E {gas(entry)}")
     bad = bytearray(pr)
     bad[-1] ^= 1
     with boa.reverts():
@@ -70,7 +70,7 @@ def test_a_verifier_wired_to_another_part_is_refused(honest):
     _, parts = honest
     swapped = list(parts)
     swapped[3] = yes()
-    rewired = deploy_args("src/T1VerifierYul.sol", "T1VerifierYul", [swapped])
+    rewired = deploy_args(f"src/{X}VerifierYul.sol", f"{X}VerifierYul", [swapped])
     with boa.reverts():
         boa.load(ENTRY, rewired.address, parts)
     with boa.reverts():
@@ -106,7 +106,7 @@ def raw(entry, data):
 def test_one_calldata_for_one_proof(honest):
     verifier, parts = honest
     entry = boa.load(ENTRY, verifier.address, parts)
-    user = os.path.join(ROOT, "..", "spec", "t1-user")
+    user = os.path.join(ROOT, "..", "spec", "t1-user") if X == "T1" else SPEC
     pr = open(os.path.join(user, "proof.bin"), "rb").read()
     ws = json.load(open(os.path.join(user, "words.json")))["words"]
     assert len(pr) % 32 != 0, "the user proof leaves padding to test"

@@ -89,3 +89,42 @@ with the extensions at 410 MB; 2^-8 at 21 saves 1.3 kB more for twice the memory
 query grind trades queries against the tail of the prover: a grind of g bits has a geometric
 least nonce of mean 2^g, so its 99th percentile is about 4.6 times its mean, and T1 keeps 20 bits
 so that one core without AVX-512 stays well within 10 s ([07-prover.md](07-prover.md) section 7.3).
+
+## 3.6 The T2 set
+
+The transfer at 140 bits (`spec/t2`, `stark8::stark::T2`): 2^11 rows at rate 2^-9, a 2^20 domain,
+27 queries, every grind 24 bits, one fold to a last layer of degree below 2^8. At proximity
+`m = 5`, `√ρ (1 + 1/(2m)) = 11/(160 √2)`; BCIKS20 holds for every fixed `m ≥ 3`, and 5 gives the
+largest sum (`stark_params` picks `m` by its weakest round, 6, and prints 141.19).
+
+| round | bits |
+|---|---:|
+| composition, 301 constraints | 183.8 |
+| out of domain, degree 8 · 2^11 | 178.0 |
+| DEEP, two lines after 24 bits | 145.9 |
+| the fold, a degree-7 curve after 24 bits | 144.1 |
+| queries, (11/(160 √2))^27 after 24 bits | 141.8 |
+| **sum (Johnson radius, BCIKS20)** | **141.4** |
+
+A Merkle root or a transcript state binds only while the hash has no collision, about `2^(b/2)`
+calls for `b` output bits, so Keccak-256 caps any set at 128 bits. T2 hashes with
+`W(x) = K(x ‖ 0x00) ‖ K(x ‖ 0x01)[0..3]`, 280 bits from two Keccak-256 calls whose inputs never
+coincide (their last bytes differ), for leaves, nodes and the transcript state
+(`stark8::hash::wide`, `stark8::transcript_wide`); squeezes and grinds end in 0x02 and 0x03.
+Lean decides, with no axioms beyond propext (`lean/Shield/T2.lean`):
+
+| theorem | statement |
+|---|---|
+| `Shield.T2.t2_clears_one_hundred_forty` | the summed error is below 2^-140 |
+| `Shield.T2.t2_summed_bits` | it lies between 2^-141.5 and 2^-141.4 |
+| `Shield.T2.the_query_round_binds` | the query round alone is above 2^-141.8 |
+| `Shield.T2.the_line_rounds` | DEEP and the fold together, after 24 bits: below 2^-143 |
+| `Shield.T2.without_the_query_grind_it_would_not` | without its query grind the set is below 2^-140 |
+| `Shield.T2.the_hash_is_as_wide_as_the_rounds` | digest and state are 280 bits, twice 140 |
+| `Shield.T2.keccak_alone_caps_at_128` | 256 bits give way at 2^128 calls |
+| `Shield.T2.birthday` | for t ≤ 2^140 calls, t · 2^140 ≤ 2^280 |
+| `Shield.T2.the_constants_are_the_set` | every constant above follows from the set |
+
+`t1lab/tests/lean_set.rs` holds `stark8::stark::T2`, the shape of the transfer and the Keccak35 width
+to the Lean definitions. `target/release/redteam_t2` flips every bit of the pinned proof through
+the full verifier.

@@ -13,7 +13,7 @@ Writes evm/src/T1Fri.sol; with --check, exits 1 if it differs."""
 import os
 
 import vyq_fold
-from t1shape import AT, FOLDS, LAST, LOG_L, OFFS, Q
+from t1shape import AT, FOLDS, LAST, LOG_L, OFFS, Q, SPLIT
 from vyq import S3, SINV, TBL
 from vygen import P, ROOT, emit
 from yul_fri import HEAD
@@ -188,11 +188,42 @@ def text():
     # straight-line.
     lastload = "\n".join(f"                {{ let v := shr(192, calldataload(add(la, {8 * j}))) bad := or(bad, gt(v, {P - 1})) "
                          f"mstore({last + 32 * j}, v) }}" for j in range(3 * LAST))
+    if SPLIT:
+        lastload = ""
     return HEAD.substitute(lastload=lastload, offs=offs, pos=pos, es=es, betas=betas, tbl=tbl, tbl0=hex(TBL0), buf=hex(BUF), lastp=hex(last),
                            s3=S3, noffs=OFFS, q=Q, nes=3 * Q, nbetas=3 * FOLDS,
                            nlast=3 * LAST, at_last=AT["LAST"], folds=FOLDS, eysh=3 * FOLDS,
                            eymask=(1 << (LOG_L - 3 * FOLDS)) - 1, horner=horner, nlast_c=LAST, lastb=LAST_BLOCK,
                            layers="\n".join(layers))
 
+def split(src):
+    """FRI without the last layer: per query its point y and its last fold,
+    four words at OUT + 128 k, returned for the two last-layer parts
+    (ci/gen_yul_last.py); the coefficients are range-checked there."""
+    head, rest = src.split("                // The last layer at its point", 1)
+    rest = rest.split("                bad := or(bad, iszero(and(and(eq(h0, e0), eq(h1, e1)), eq(h2, e2))))\n", 1)[1]
+    ylines = [ln for ln in src.split("\n") if ln.startswith("                let ey :=") or
+              ln.startswith("                let y :=") or ln.startswith("                y := mulmod(y,")]
+    out = BUF + 32 * fold()[1]
+    # The address of the next output in a word past the outputs: k itself sits
+    # too deep in the stack this late in the loop.
+    at = out + 128 * Q
+    keep = (["                // The last layer at its point y: y and the last fold returned.",
+             "                {", "                    let y := 0"] + ["    " + ln.replace("let y :=", "y :=") for ln in ylines] + [
+            f"                    let o := mload({at}) mstore({at}, add(o, 128))",
+            "                    mstore(o, y) mstore(add(o, 32), e0) mstore(add(o, 64), e1) mstore(add(o, 96), e2)",
+            "                }\n"])
+    src = head + "\n".join(keep) + rest
+    src = src.replace("            let bad := 0\n", f"            let bad := 0\n            mstore({at}, {out})\n", 1)
+    # The words leave by return() alone: a declared memory array would take
+    # the stack slots the folds need.
+    src = src.replace(" external pure returns (bool ok) {", " external pure {")
+    src = src.replace("            if bad { revert(0, 0) }\n            ok := 1",
+                      f"            if bad {{ revert(0, 0) }}\n            return({out}, {128 * Q})")
+    src = src.replace("each\n/// radix-8 fold the next layer's, the last fold the last layer at its point.",
+                      "each\n/// radix-8 fold equal to the next layer; per query its point y and last\n/// fold returned, 4 words, not declared to the ABI.")
+    return src
+
+
 if __name__ == "__main__":
-    emit([(OUT, text())])
+    emit([(OUT, split(text()) if SPLIT else text())])

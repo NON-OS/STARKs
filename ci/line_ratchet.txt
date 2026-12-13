@@ -129,7 +129,7 @@
 163 stark8/src/stark/mod.rs
 153 stark8/src/stark/verify.rs
 136 stark8/src/stark/zk.rs
-204 stark8/src/transcript.rs
+203 stark8/src/transcript.rs
 128 stark8/src/wire/compact.rs
 128 stark8/src/wire/decode.rs
 132 stark8/tests/rowsets.rs

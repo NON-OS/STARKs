@@ -13,6 +13,9 @@ SOLC = "0.8.28"
 # part stays under the 24,576-byte limit, and each verify costs about 22,000 less.
 RUNS = 1_000_000
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# The transfer set: T1 by default, T2 (Keccak35) with NONOS_SET=t2.
+X = "T2" if os.environ.get("NONOS_SET") == "t2" else "T1"
+from t1shape import LAST  # noqa: E402
 
 
 def deploy(path, name, via_ir=True, optimize=True):
@@ -54,16 +57,21 @@ def deploy_args(path, name, args):
 
 
 # The row rules' parts, as many as ci/gen_yul_rules.py writes.
-RULES = len(glob.glob(os.path.join(ROOT, "src", "T1Rules*.sol")))
+RULES = len(glob.glob(os.path.join(ROOT, "src", f"{X}Rules*.sol")))
 # The Yul verifier's parts, in its order: each contract, whether by
 # the IR pipeline, whether optimized. T1Deep carries the transcript's replay
 # too (it inherits T1Replay), so the two share one address and the second
 # call is warm.
-YUL_PARTS = ([("T1Replay", False, True), ("T1Merkle", True, True), ("T1Deep", False, True), ("T1Fri", False, True),
-              ("T1Periodic", False, False), ("T1Lane0", False, False), ("T1Lane1", False, False),
-              ("T1Transitions", False, False)] + [(f"T1Rules{k}", False, False) for k in range(1, RULES + 1)]
-             + [("T1Inverses1", False, False), ("T1Inverses2", False, False), ("T1Rest", False, False)])
-SHARED = {"T1Replay": "T1Deep"}
+# A set whose last layer is split (ci/t1shape.py SPLIT) checks it in two
+# parts after the others, and its FRI part, which returns the last fold of each
+# query, is not optimized: the optimizer runs it out of stack slots.
+SPLIT = LAST > 64
+YUL_PARTS = ([(f"{X}Replay", False, True), (f"{X}Merkle", True, True), (f"{X}Deep", False, True), (f"{X}Fri", False, not SPLIT),
+              (f"{X}Periodic", False, False), (f"{X}Lane0", False, False), (f"{X}Lane1", False, False),
+              (f"{X}Transitions", False, False)] + [(f"{X}Rules{k}", False, False) for k in range(1, RULES + 1)]
+             + [(f"{X}Inverses1", False, False), (f"{X}Inverses2", False, False), (f"{X}Rest", False, False)]
+             + ([(f"{X}Last1", False, True), (f"{X}Last2", False, True)] if SPLIT else []))
+SHARED = {f"{X}Replay": f"{X}Deep"}
 
 
 def yul_parts():
