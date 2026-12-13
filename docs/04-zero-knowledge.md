@@ -18,13 +18,14 @@ masks (`NONOS-STARK8-ZK`) and the salts (`NONOS-STARK8-SALT`).
   `stark8/src/stark/mod.rs:153-161`, and gz follows: g^n = 1 and |L| is a multiple of n, so z off H
   and L puts gz off them; a z in F_p only lowers the view). Columns are independent. With s = 2q and
   c = 2 the values are uniform once |R| >= 2q + 6. `stark8/tests/zk_rank.rs` measures the rank: 2q +
-  6 of 2q + 6 at the T1 margin, 2q + 2 at the format 8 margin.
+  6 of 2q + 6 at the T1 and T2 margin (52 of 52 at T1, 60 of 60 at T2 with 27 queries), 2q + 2 at the
+  format 8 margin.
   Lemma U is machine checked in `lean/Shield/LemmaU` (`lemma_u_values`, on propext and
   Quot.sound alone), from the field laws through the CRT; `stark8/tests/lemma_u.rs` ties its
   bound to the T1 margin. The one step on paper is field theory: X^3 - 2 being irreducible, a z
   outside F_p has an irreducible cubic minimal polynomial with no root in F_p, two distinct
   ones are coprime, and Z_(H\R)(z) ≠ 0 makes Z_(H\R) invertible modulo m_z.
-- **The margin.** T1 takes |R| = 2q + 7 (`Params::zk_margin`, `zk::rows`): 2q + 6, and one row
+- **The margin.** T1 and T2 take |R| = 2q + 7 (`Params::zk_margin`, `zk::rows`): 2q + 6, and one row
   more so that leaves without salts need no change of row count. A statement has n - 2q - 8 rows:
   at T1 (2^11 rows, 23 queries), 1,994 of 2,048, of which the transfer uses 1,984 (62 blocks of
   32). Format 8 keeps 2q + 2 for its pinned statements: four values a column lie outside the

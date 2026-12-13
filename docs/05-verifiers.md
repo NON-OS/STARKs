@@ -12,7 +12,7 @@ no pairing curve.
 | the reference | Python, standard library | the format 8 set, the T1 set and the T2 set (`NONOS_SET=t2`), written from the protocol rather than ported | `ref/` |
 | on chain | Vyper 0.4.3 | the transfer at the T1 set, compact wire | `evm/vyper/t1_verifier.vy` |
 | on chain | Yul in Solidity 0.8.28 | the same | `evm/src/T1VerifierYul.sol`, behind `evm/vyper/t1_entry.vy` |
-| on chain, the pool verifier | Yul in Solidity 0.8.28 | the transfer at the T2 set, compact wire, 35-byte digests | `evm/src/T2VerifierYul.sol` and its 16 parts, behind `evm/vyper/t2_entry.vy` |
+| on chain, the pool verifier | Yul in Solidity 0.8.28 | the transfer at the T2 set, compact wire, 35-byte digests | `evm/src/T2VerifierYul.sol` and its 16 parts (17 calls: `T2Deep` carries the transcript), behind `evm/vyper/t2_entry.vy` |
 | on chain, a measurement | Solidity with Yul | the attestation at rate 2^-12, 13 queries after a 28-bit grind, four-ary trees, 105.5 summed bits (`stark_params::points::EVM8_ATTEST`, `spec/evm8/attest`): 866,019 execution gas (`evm/tests/test_attest8.py`) | `evm/src/Attest8Verifier.sol` |
 
 ## 5.1 The reference

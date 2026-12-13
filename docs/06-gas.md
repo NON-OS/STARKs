@@ -1,5 +1,8 @@
 # 6. Gas
 
+The T2 verifier, the one the pool calls, is measured in section 6.11. Sections 6.1 to 6.10 are the
+T1 record and the studies made on it.
+
 One verify of the pinned transfer `spec/t1` (depth 26, 2q + 7 random rows) through `t1_entry.vy`,
 as a transaction on Osaka rules, costs 2,256,628 gas: 858,264 for the calldata (21,000, 4 a zero
 byte and 16 a nonzero byte, 2,596 zero and 51,680 nonzero) and 1,398,364 execution.

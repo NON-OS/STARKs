@@ -28,6 +28,30 @@ T2 is the set the shielded pool ([NON-OS/shielded-pool](https://github.com/NON-O
 proves and verifies. T1 stays pinned and checked for the record. Each number is measured; the
 machine and the command for each are in the sections below.
 
+## How it fits together
+
+A wallet proves a transfer off chain. The proof goes to the pool in one transaction, either by
+`settle` from any address or, for a withdrawal, as an ERC-4337 user operation. The pool hands the
+bytes to a thin Vyper entry, which calls the Yul verifier of the STARK; the verifier spreads its
+work over 16 part contracts to stay under the 24,576-byte code limit
+([docs/05](docs/05-verifiers.md), [docs/10](docs/10-claims.md) sections 10.2 to 10.4).
+
+```mermaid
+flowchart LR
+    W["wallet prover<br/>stark8, Rust"] -->|"proof, 70,116 B<br/>and 80 public words"| X{"submitter"}
+    X -->|"settle, from any address"| P["shielded pool<br/>no owner, no admin, no upgrade"]
+    X -->|"withdrawal as a user operation"| E["ERC-4337 EntryPoint"]
+    E -->|"validateUserOp"| P
+    P -->|"proof bytes"| T["t2_entry.vy<br/>thin entry, code hashes pinned"]
+    T -->|"one call"| V["T2VerifierYul.sol"]
+    V -->|"17 calls, no state written"| S["16 Yul part contracts<br/>transcript, Merkle, DEEP, FRI,<br/>composition, last layer"]
+    V -.->|"one ABI bool"| T
+```
+
+The pool lives in [NON-OS/shielded-pool](https://github.com/NON-OS/shielded-pool); this repository
+holds the proof system, the statement and the verifiers. `T2Deep` carries the transcript too, so
+the verifier makes 17 calls to 16 contracts (`evm/tests/evm.py`, `evm/vyper/t2_entry.vy`).
+
 ## What it proves
 
 A transfer proves that the spender owns two notes in the tree of the pool, that their nullifiers are
@@ -40,6 +64,25 @@ Goldilocks with challenges in F_p^3; a composition in masked chunks; DEEP with o
 query; FRI to a last layer sent in the clear; Merkle trees with salted leaves. The engine,
 `stark8`, is `no_std`, has no dependencies, proves on every core, and writes the same bytes at
 any thread count.
+
+## The proof pipeline at T2
+
+Every figure below is a constant of the T2 set ([docs/01](docs/01-protocol.md) section 1.6,
+[docs/02](docs/02-statements.md) section 2.2, [docs/03](docs/03-soundness.md) section 3.6).
+
+```mermaid
+flowchart LR
+    A["trace<br/>2^11 rows, 51 columns<br/>last 2q + 7 rows random"] --> B["low-degree extension<br/>2^20 points<br/>blowup 2^9, rate 2^-9"]
+    B --> C["Merkle commitment<br/>Keccak35, 280-bit digests<br/>salted leaves"]
+    C --> D["composition<br/>301 constraints<br/>masked chunks"]
+    D --> E["out of domain and DEEP<br/>z and gz, one extra challenge δ<br/>24-bit grind"]
+    E --> F["FRI<br/>one fold, 24-bit grind<br/>27 queries, 24-bit grind"]
+    F --> G["last layer in the clear<br/>degree below 2^8"]
+    G --> H["compact wire<br/>70,116 bytes"]
+```
+
+The transcript is a 280-bit Keccak35 state; every challenge is drawn from it in the order of
+[docs/01](docs/01-protocol.md) section 1.2, and the `kat.txt` beside each pin lists every draw.
 
 ## Soundness
 
@@ -56,6 +99,17 @@ one nonce and credited at its bits. At T2 ([docs/03](docs/03-soundness.md) secti
 | 27 queries at proximity m = 5, after a 24-bit grind | 141.8 |
 | **sum** | **141.4** |
 
+```mermaid
+xychart-beta
+    title "T2: bits of each round and of the sum (docs/03 section 3.6)"
+    x-axis ["composition", "out of domain", "DEEP", "fold", "queries", "sum"]
+    y-axis "bits" 130 --> 190
+    bar [183.8, 178.0, 145.9, 144.1, 141.8, 141.4]
+```
+
+The sum sits below its weakest round because the errors add: the query round binds, and the
+others take the last few tenths of a bit.
+
 Lean decides each line of the argument from the constants of the set (`lean/Shield/T2.lean`):
 the sum is below 2^-140 (`t2_clears_one_hundred_forty`) and between 2^-141.5 and 2^-141.4
 (`t2_summed_bits`), both with no axioms. The
@@ -70,6 +124,31 @@ as the rounds (`the_hash_is_as_wide_as_the_rounds`, `birthday`).
 What carries no bit: the up-to-capacity conjecture (disproved, ePrint 2025/2046, 2026/782), which
 `stark_params` prints beside each sum for comparison only.
 
+## What is trusted
+
+```mermaid
+flowchart TB
+    subgraph A["Assumed: named in docs/03 section 3.4"]
+        K["Keccak-256 as a random oracle<br/>Fiat-Shamir, salts, grinds"]
+        B["BCIKS20 proximity gaps<br/>up to the Johnson radius, m = 5"]
+        D["assumption D: DEEP with δ<br/>argued on paper, no external review"]
+        G["a grind of g bits costs 2^g hashes"]
+    end
+    subgraph C["Checked by machine"]
+        L["Lean: the arithmetic of the sum<br/>no axioms"]
+        R["Rust constants held to Lean<br/>t1lab/tests/lean_set.rs"]
+        H["contract code hashes<br/>pinned in the entry"]
+    end
+    subgraph N["Absent"]
+        N1["trusted setup or ceremony"]
+        N2["pairing curve"]
+        N3["admin, owner, upgrade or pause key"]
+        N4["operator or required relayer"]
+    end
+    classDef flag fill:#fde2e1,stroke:#c0392b,color:#000
+    class D flag
+```
+
 **Assumptions, to audit first** ([docs/03](docs/03-soundness.md) section 3.4):
 
 1. Keccak-256 is a random oracle for Fiat-Shamir, the salts and the grinds.
@@ -77,6 +156,94 @@ What carries no bit: the up-to-capacity conjecture (disproved, ePrint 2025/2046,
    and charges two lines. The bound is derived from BCIKS20 Theorem 1.6 over the 2-interleaved
    code; the derivation is written out in section 3.4 and has had no external review. It is the
    first item to audit.
+
+The absence of an admin key, an operator and a required relayer is a property of the pool and its
+contracts, each held by a test ([docs/10](docs/10-claims.md) sections 10.3 and 10.4).
+
+## Privacy
+
+**Anonymity set.** A spend proves that each input sits somewhere under a root of the note tree: a
+binary Poseidon2 tree of depth 26, so up to 2^26 leaves, and a membership path of exactly 26
+levels ([docs/02](docs/02-statements.md) section 2.2). The position is a private witness. The set
+a spend hides in is every note in the tree under the root it names, so it grows with use of the
+pool, not with its capacity.
+
+**What the chain sees, and what it does not** ([docs/02](docs/02-statements.md) section 2.2,
+[docs/10](docs/10-claims.md) section 10.4):
+
+| public | hidden |
+|---|---|
+| the sender of the transaction: the user, a third party paid by the relay, or an ERC-4337 bundler | which notes are spent, and their positions in the tree |
+| the two nullifiers and the three output commitments | the values of the spent and created notes |
+| the roots, the insert index and the queue leaves | the owners and recipients of the notes |
+| fee, tip, and any public amount in (deposit) or out (withdrawal) | the spending key and every key derived from it |
+| the asset of the transfer, as three limbs | the link between a deposit and the spend of its note |
+
+A withdrawal through ERC-4337 is paid from the note, so no account of the user appears on chain;
+against the network, the privacy of the user rests on how the operation reaches a bundler.
+
+**Zero knowledge, and its evidence** ([docs/04](docs/04-zero-knowledge.md),
+[docs/10](docs/10-claims.md) section 10.6):
+
+- The last 2q + 7 rows of every trace column are random. Lemma U, checked in Lean
+  (`lean/Shield/LemmaU`), shows the values a column reveals are uniform once the map from those
+  rows has full rank. `zk_rank` computes it: 60 of 60 at T2 (27 queries), 52 of 52 at T1.
+- The composition and FRI carry their own masks; every Merkle leaf carries two fresh salts, so an
+  unopened digest says nothing of its row.
+- At 2q + 2 on the T1 AIR, `zk_leak` finds no linear form of the witness fixed by what a proof
+  shows; that bound is a test, not part of the claim.
+- The prover clears its entropy and everything derived from it after a proof, and CI holds the
+  compiled prover paths to no branch on a secret ([docs/09](docs/09-constant-time.md)).
+
+```
+cargo test --release -p stark8 --test zk_rank
+cargo test --release -p t1lab --test zk_leak
+```
+
+## Security standards
+
+Each line is a fact recorded in the documents, with the place it is recorded.
+
+| standard | how it is met | where |
+|---|---|---|
+| proven soundness | 141.4 summed bits from published bounds (BCIKS20, Johnson radius), every round added | [docs/03](docs/03-soundness.md) section 3.6 |
+| machine-checked arithmetic | Lean decides the sum, no axioms; any axiom beyond propext and Quot.sound fails CI | `lean/Shield/T2.lean`, `ci/check_axioms.py` |
+| no conjecture carries a bit | the capacity heuristic is printed for comparison only | [docs/03](docs/03-soundness.md) section 3.4 |
+| hash as wide as the rounds | 280-bit digests and transcript, a collision at about 2^140 calls | [docs/03](docs/03-soundness.md) section 3.6 |
+| red team | 560,928 single-bit forgeries and 300 forged transactions, 0 accepted | [docs/10](docs/10-claims.md) section 10.5 |
+| ERC-4337 validation (ERC-7562) | no GAS opcode in the verifier calls (OP-012); calls ask for `not(0)` gas under EIP-150 | [docs/06](docs/06-gas.md) section 6.11, `evm/tests/test_gas_opcode.py` |
+| calldata floor (EIP-7623) | the floor of the 70,116-byte proof, near 2.8 million gas, counted in every figure | [docs/06](docs/06-gas.md) section 6.11 |
+| transaction gas cap (EIP-7825) | one verify, 3,305,132 gas, under the cap of 16,777,216 | [docs/10](docs/10-claims.md) section 10.2 |
+| no privilege | no storage write, caller check or non-static call in any verifier contract | `evm/tests/test_no_privilege.py` |
+| reproducible bytes | the T2 pin re-proved byte for byte at one and four threads; every contract the output of its generator, its code hash pinned | [docs/08](docs/08-reproducibility.md) |
+| timing on secrets | no branch on a secret in the compiled prover paths, checked in CI | [docs/09](docs/09-constant-time.md) |
+| audit | none yet | [Open](#open) |
+
+## Compared with other systems
+
+| system | trusted setup | proof system | hardness assumption | proof size | on-chain verify gas | admin or upgrade keys | relayer needed |
+|---|---|---|---|---|---|---|---|
+| Groth16 pool on Ethereum, Tornado Cash style | circuit-specific (Groth16) | Groth16 on BN254 | pairing, discrete log | 3 group elements: 256 B uncompressed, 128 B compressed | about 200k to 300k, computed below | - | optional, to pay gas for a fresh address |
+| Zcash Sapling | MPC ceremony (Powers of Tau and a Sapling phase) | Groth16 on BLS12-381 | pairing, discrete log | 192 B a spend or output proof | not on Ethereum | not a contract: network upgrades | not a contract |
+| Zcash Orchard | none | Halo 2, inner product argument on Pallas and Vesta | discrete log | grows with the number of actions ([protocol specification](https://zips.z.cash/protocol/protocol.pdf)) | not on Ethereum | not a contract: network upgrades | not a contract |
+| Aztec | universal (KZG, Aztec Ignition ceremony) | PLONK family on BN254, a rollup | pairing, discrete log | - | one proof for a batch, published by the project ([aztec.network](https://aztec.network)) | - | - |
+| Railgun | circuit-specific (Groth16) | Groth16 on BN254 | pairing, discrete log | 256 B uncompressed | about 200k to 300k, computed below | - | - |
+| **this system, measured** | **none** | **STARK, FRI over Goldilocks, Keccak-256** | **hash only** | **70,116 B** | **3,305,132, the whole transaction** | **none** ([docs/10](docs/10-claims.md) section 10.3) | **no** ([docs/10](docs/10-claims.md) section 10.4) |
+
+The last row is measured here: `NONOS_SET=t2 python3 evm/redteam_chain.py --forged 300` for the
+gas, `spec/t2/proof.bin` for the size ([Cost on chain](#cost-on-chain)). The other rows are not
+measured here; they state published properties of each proof system, and a dash marks a figure
+that is not a published constant.
+
+The Groth16 gas is computed, not measured. A Groth16 verify on the EVM is one check of a product
+of four pairings: 45,000 + 4 × 34,000 = 181,000 gas at the prices of EIP-1108, plus one ECMUL
+(6,000) and one ECADD (150) a public input, before the calldata and the 21,000 of the transaction.
+
+The trade is plain: a pairing-based proof is two orders of magnitude smaller and its verify
+costs less than a tenth of the gas, but it rests on a setup and on discrete log over a pairing
+curve. This system rests on a hash alone, with no setup and no curve, and pays for it in bytes:
+the EIP-7623 floor of the proof alone is near 2.8 million gas. Hash-only assumptions are not broken by the known quantum
+algorithms for discrete log; no quantum security level is claimed here.
 
 ## Cost on chain
 
@@ -104,7 +271,7 @@ less than its bytes. The last FRI layer (256 coefficients) is summed in two part
 Measured on a 4-vCPU Intel Xeon at 2.10 GHz with
 `NONOS_PROVER_THREADS=n target/release/emit_t2_transfer <dir>` (release build, wall clock
 around the process; RSS from `getrusage` of the child). The proof does not depend on the thread
-count.
+count ([docs/07](docs/07-prover.md)).
 
 ## Red team
 
@@ -127,7 +294,7 @@ on a local EVM and both red teams. `tools/check.sh` runs before every push (`.gi
 
 - the Lean build, nothing admitted, and the axioms of every Lemma U, T1 and T2 theorem;
 - the Lean to Rust constant tests, the T2 hash width included;
-- the prover wipe scan;
+- the prover wipe scan, and the build of `ct_probe`, the timing probe;
 - 1,018 cases of the verifier fuzz through the Rust verifier, the chain entry and the wasm module;
 - every contract generator, at T1 and at T2, rewriting nothing;
 - the T2 pin re-proved byte for byte, the Python reference at T2, the T2 chain verifier, and a
@@ -149,6 +316,8 @@ on a local EVM and both red teams. `tools/check.sh` runs before every push (`.gi
 [docs/08](docs/08-reproducibility.md) lists every pin, its hash and the command that rebuilds it.
 
 ## Documentation
+
+[docs/README.md](docs/README.md) maps the documents and how they depend on each other.
 
 1. [Protocol](docs/01-protocol.md): fields, transcript, constraints, DEEP, grinds, parameter sets, wire
 2. [Statements](docs/02-statements.md): the attestation and the transfer, their words and notes
@@ -186,6 +355,54 @@ proof system behind the Sepolia pools and the kernel gates, being retired; its r
 - A Vyper reference verifier at T2 (T1 has one; T2 is checked by the Yul verifier, the Rust
   verifier and the Python reference).
 - The wasm verifier and the browser prover at T2.
+
+## References
+
+Proof systems and soundness:
+
+- E. Ben-Sasson, D. Carmon, Y. Ishai, S. Kopparty, S. Saraf. *Proximity Gaps for Reed-Solomon
+  Codes.* FOCS 2020. [ePrint 2020/654](https://eprint.iacr.org/2020/654). Cited as BCIKS20.
+- E. Ben-Sasson, I. Bentov, Y. Horesh, M. Riabzev. *Fast Reed-Solomon Interactive Oracle Proofs of
+  Proximity.* ICALP 2018. [doi:10.4230/LIPIcs.ICALP.2018.14](https://doi.org/10.4230/LIPIcs.ICALP.2018.14). FRI.
+- E. Ben-Sasson, I. Bentov, Y. Horesh, M. Riabzev. *Scalable, transparent, and post-quantum
+  secure computational integrity.* [ePrint 2018/046](https://eprint.iacr.org/2018/046). STARK.
+- E. Ben-Sasson, L. Goldberg, S. Kopparty, S. Saraf. *DEEP-FRI: Sampling Outside the Box Improves
+  Soundness.* ITCS 2020. [ePrint 2019/336](https://eprint.iacr.org/2019/336).
+- StarkWare. *ethSTARK Documentation.* [ePrint 2021/582](https://eprint.iacr.org/2021/582).
+- U. Haböck. *A summary on the FRI low degree test.* [ePrint 2022/1216](https://eprint.iacr.org/2022/1216).
+- The up-to-capacity conjecture, disproved: [ePrint 2025/2046](https://eprint.iacr.org/2025/2046),
+  [ePrint 2026/782](https://eprint.iacr.org/2026/782).
+
+Random oracles and Fiat-Shamir:
+
+- A. Fiat, A. Shamir. *How to Prove Yourself: Practical Solutions to Identification and Signature
+  Problems.* CRYPTO 1986. [doi:10.1007/3-540-47721-7_12](https://doi.org/10.1007/3-540-47721-7_12).
+- M. Bellare, P. Rogaway. *Random Oracles are Practical: A Paradigm for Designing Efficient
+  Protocols.* ACM CCS 1993. [doi:10.1145/168588.168596](https://doi.org/10.1145/168588.168596).
+
+Hashes in the circuit:
+
+- L. Grassi, D. Khovratovich, M. Schofnegger. *Poseidon2: A Faster Version of the Poseidon Hash
+  Function.* AFRICACRYPT 2023. [ePrint 2023/323](https://eprint.iacr.org/2023/323).
+
+Systems compared:
+
+- J. Groth. *On the Size of Pairing-Based Non-interactive Arguments.* EUROCRYPT 2016.
+  [ePrint 2016/260](https://eprint.iacr.org/2016/260).
+- S. Bowe, J. Grigg, D. Hopwood. *Recursive Proof Composition without a Trusted Setup.*
+  [ePrint 2019/1021](https://eprint.iacr.org/2019/1021). Halo.
+- Zcash Protocol Specification. [zips.z.cash/protocol/protocol.pdf](https://zips.z.cash/protocol/protocol.pdf).
+
+Ethereum standards:
+
+- [ERC-4337](https://eips.ethereum.org/EIPS/eip-4337): account abstraction through an alternative mempool.
+- [ERC-7562](https://eips.ethereum.org/EIPS/eip-7562): validation scope rules for account abstraction.
+- [EIP-150](https://eips.ethereum.org/EIPS/eip-150): gas cost changes for IO-heavy operations, the 63/64 rule.
+- [EIP-197](https://eips.ethereum.org/EIPS/eip-197) and [EIP-1108](https://eips.ethereum.org/EIPS/eip-1108): the BN254 pairing precompile and its repricing.
+- [EIP-2929](https://eips.ethereum.org/EIPS/eip-2929): cold and warm access costs.
+- [EIP-7623](https://eips.ethereum.org/EIPS/eip-7623): the calldata floor.
+- [EIP-7825](https://eips.ethereum.org/EIPS/eip-7825): the transaction gas limit cap.
+- [EIP-7883](https://eips.ethereum.org/EIPS/eip-7883): the MODEXP repricing.
 
 The changes are in [CHANGELOG.md](CHANGELOG.md). Report a vulnerability privately through the
 **Security** tab of this repository. License: AGPL-3.0-or-later.

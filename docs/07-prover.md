@@ -6,6 +6,7 @@ reproduces section 7.1, `target/release/t1_grind_times spec/t1/shape.txt 100` se
 The times and memory of sections 7.1 to 7.3 were measured on the depth 32 set of an earlier pin,
 before the public history, but for the depth 26 rows below. The proof bytes of 7.3 are of the depth
 26 code (they do not depend on the machine).
+The T2 transfer, the set the pool verifies, is in section 7.7.
 
 ## 7.1 The pinned transfer
 
@@ -135,3 +136,18 @@ trailing bytes, a wrong header, dummy flags other than 0 and 1: 411 cases, each 
 buffer zeroed and read as the native parser reads it, at most 21 pages of memory on a refusal.
 Before `Words::n`, a count or index read as 2^32 + k was cut to k on wasm32, so five such files
 were proved in the browser and refused natively.
+
+## 7.7 The T2 transfer
+
+The T2 set ([03-soundness.md](03-soundness.md) section 3.6): rate 2^-9, a 2^20 domain, 27 queries,
+every grind 24 bits. On a 4-vCPU Intel Xeon at 2.10 GHz,
+`NONOS_PROVER_THREADS=n target/release/emit_t2_transfer <dir>` (release build, wall clock around
+the process, RSS from `getrusage` of the child):
+
+| threads | wall time | peak RSS | proof |
+|---:|---:|---:|---|
+| 1 | 12.2 s | | byte for byte `spec/t2` |
+| 4 | 3.6 s | 823 MiB | byte for byte `spec/t2` |
+
+The proof is 70,116 bytes at either thread count. `target/release/redteam_t2` flips each of its
+560,928 bits alone through the full verifier: 0 accepted (850 s on 4 threads).
