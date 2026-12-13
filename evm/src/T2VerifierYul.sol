@@ -67,7 +67,7 @@ contract T2VerifierYul {
         at[16] = P16;
         assembly ("memory-safe") {
             function part(a, i, isz, o, osz) {
-                if iszero(staticcall(gas(), a, i, isz, o, osz)) {
+                if iszero(staticcall(not(0), a, i, isz, o, osz)) {
                     returndatacopy(0, 0, returndatasize())
                     revert(0, returndatasize())
                 }

@@ -50,8 +50,8 @@ PART_HASH: constant(bytes32[17]) = [
     0xcfbc234586853b022caddab57fc1254c493e18222784687e565383742e895a6c,
 ]
 # The verifier's runtime code hash with its 17 part addresses zeroed.
-VERIFIER_HASH: constant(bytes32) = 0xaa1e776c9fcc2597bb69a7a1b2a6c55d73e93b0b86cce431e54d3d9463ce3876
-SIZE: constant(uint256) = 7627
+VERIFIER_HASH: constant(bytes32) = 0x83cc334d4897edb8b879c1780d2dfc8e65508d233ad4c08e83c1e5aeb1a5d705
+SIZE: constant(uint256) = 8074
 
 VERIFIER: public(immutable(address))
 
@@ -83,7 +83,7 @@ def __init__(verifier: address, parts: address[17]):
     assert extract32(code, 1056) == convert(parts[14], bytes32), "part 14"
     assert extract32(code, 1119) == convert(parts[15], bytes32), "part 15"
     assert extract32(code, 1182) == convert(parts[16], bytes32), "part 16"
-    assert keccak256(concat(slice(code, 0, 191), empty(bytes32), slice(code, 223, 29), empty(bytes32), slice(code, 284, 30), empty(bytes32), slice(code, 346, 30), empty(bytes32), slice(code, 408, 29), empty(bytes32), slice(code, 469, 29), empty(bytes32), slice(code, 530, 30), empty(bytes32), slice(code, 592, 31), empty(bytes32), slice(code, 655, 25), empty(bytes32), slice(code, 712, 29), empty(bytes32), slice(code, 773, 29), empty(bytes32), slice(code, 834, 29), empty(bytes32), slice(code, 895, 35), empty(bytes32), slice(code, 962, 31), empty(bytes32), slice(code, 1025, 31), empty(bytes32), slice(code, 1088, 31), empty(bytes32), slice(code, 1151, 31), empty(bytes32), slice(code, 1214, 6413))) == VERIFIER_HASH, "verifier code"
+    assert keccak256(concat(slice(code, 0, 191), empty(bytes32), slice(code, 223, 29), empty(bytes32), slice(code, 284, 30), empty(bytes32), slice(code, 346, 30), empty(bytes32), slice(code, 408, 29), empty(bytes32), slice(code, 469, 29), empty(bytes32), slice(code, 530, 30), empty(bytes32), slice(code, 592, 31), empty(bytes32), slice(code, 655, 25), empty(bytes32), slice(code, 712, 29), empty(bytes32), slice(code, 773, 29), empty(bytes32), slice(code, 834, 29), empty(bytes32), slice(code, 895, 35), empty(bytes32), slice(code, 962, 31), empty(bytes32), slice(code, 1025, 31), empty(bytes32), slice(code, 1088, 31), empty(bytes32), slice(code, 1151, 31), empty(bytes32), slice(code, 1214, 6860))) == VERIFIER_HASH, "verifier code"
     VERIFIER = verifier
 
 

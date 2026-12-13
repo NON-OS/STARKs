@@ -101,7 +101,14 @@ def text():
                rout1=hex(0xa600 + 32 * (INV1 + INV2) + 64), rout2=hex(0xa600 + 32 * (INV1 + INV2) + 96))
     assert 0x9500 + sb + 96 <= 0xa600 and 0xa600 + 32 * (INV1 + INV2) + 128 <= 0xc000
     src = BODY.substitute(claims=claims, imm=imm, init=init, load=load, n=N, nwords=WORDS, **lay, **{f"s_{k}": v for k, v in sel.items()})
-    return last(src, r3, sel["last"], ptr) if SPLIT else src
+    if not SPLIT:
+        return src
+    # ERC-7562 (OP-012) lets validation read GAS only as the argument of the
+    # call right after it; at T2 the compiler schedules stack moves between
+    # the two. Asking for all gas, not(0), forwards the same (all but 1/64,
+    # EIP-150) with no GAS opcode at all. T1 keeps its pinned bytes.
+    src = src.replace("staticcall(gas(), a, i, isz, o, osz)", "staticcall(not(0), a, i, isz, o, osz)")
+    return last(src, r3, sel["last"], ptr)
 
 
 def last(src, r3, sel, ptr):

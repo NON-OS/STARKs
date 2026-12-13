@@ -65,7 +65,9 @@ def join(head, w):
 def run(engine, module, npw, entropy=b"\x11" * 32, cap=1 << 17, out=True, abi=None):
     store = wasmtime.Store(engine)
     store.set_limits(memory_size=CAP)
-    ex = wasmtime.Instance(store, module, []).exports(store)
+    # env.np_phase, the progress hook: 1 at every phase, so no proof stops early.
+    phase = wasmtime.Func(store, wasmtime.FuncType([wasmtime.ValType.i32()], [wasmtime.ValType.i32()]), lambda ph: 1)
+    ex = wasmtime.Instance(store, module, [phase]).exports(store)
     mem = ex["memory"]
     if abi:
         return abi(store, ex), mem.size(store)
@@ -91,7 +93,9 @@ def abi(engine, module, b, npw_p=None, npw_len=None, ent_p=None, ent_len=32, out
     out kept its sentinel, and whether the npw buffer (in memory) is zero."""
     store = wasmtime.Store(engine)
     store.set_limits(memory_size=CAP)
-    ex = wasmtime.Instance(store, module, []).exports(store)
+    # env.np_phase, the progress hook: 1 at every phase, so no proof stops early.
+    phase = wasmtime.Func(store, wasmtime.FuncType([wasmtime.ValType.i32()], [wasmtime.ValType.i32()]), lambda ph: 1)
+    ex = wasmtime.Instance(store, module, [phase]).exports(store)
     mem = ex["memory"]
     p = ex["np_alloc"](store, len(b))
     mem.write(store, b, p)

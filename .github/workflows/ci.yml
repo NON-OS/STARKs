@@ -289,7 +289,7 @@ jobs:
         with:
           python-version: "3.13"
       - run: rustup target add wasm32-unknown-unknown
-      - run: sudo apt-get install -y wabt valgrind
+      - run: sudo apt-get update && sudo apt-get install -y wabt valgrind
       # The field operations, the swap by a position bit and the walk up a
       # spent path, built for x86-64 and wasm32 and read instruction by
       # instruction (docs/09-constant-time.md).
@@ -425,3 +425,34 @@ jobs:
           version: stable
       - run: python3 evm/redteam_chain.py --forged 1000
       - run: python3 evm/redteam_chain.py --forged 1000 --spec spec/t1-user
+
+  t2:
+    name: the T2 set, pin, reference, chain verifier and red team
+    needs: hygiene
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r evm/requirements.txt
+      # Every T2 contract is the output of its generator (the Vyper divisors,
+      # queries and sort are T1 only: T2 has no Vyper reference).
+      - run: |
+          for g in ci/gen_*.py; do
+            case "$(basename "$g")" in gen_vyper_divisors.py|gen_vyper_queries.py|gen_vyper_sort.py) ;; *) NONOS_SET=t2 python3 "$g" --check ;; esac
+          done
+      # The T2 pin, re-proved at one and four threads, byte for byte.
+      - run: cargo build --release -p t1lab --bin emit_t2_transfer --bin redteam_t2
+      - run: for n in 1 4; do NONOS_PROVER_THREADS=$n target/release/emit_t2_transfer t2-$n && diff -r spec/t2 t2-$n; done
+      - run: NONOS_SET=t2 python3 ref/t1.py
+      - working-directory: evm/tests
+        run: NONOS_SET=t2 python -m pytest -q test_t1_yul_verifier.py test_t1_entry.py test_cold_calls.py test_gas_opcode.py
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+      - run: NONOS_SET=t2 python3 evm/redteam_chain.py --forged 300
+      # Every one of the 560,928 bits of spec/t2/proof.bin flipped alone and
+      # verified: the job fails on any forgery accepted.
+      - run: target/release/redteam_t2

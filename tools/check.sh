@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # NONOS Operating System (AGPL-3.0-or-later)
 # The local gate: the Lean proofs, their axioms, the Lean to Rust bindings,
-# the prover wipe scan, a slice of the verifier fuzz, the line ratchet and the
+# the prover wipe scan, a slice of the verifier fuzz, the T1 and T2 generators,
+# the T2 pin, reference, chain verifier and red team, the line ratchet and the
 # documentation standard. The pre-push hook
 # (.githooks/pre-push) runs it; any failure stops the push.
 set -euo pipefail
@@ -33,6 +34,26 @@ margins=target/verifier-fuzz-margins
   --count 500 --batch 500 --jobs 2 --seed check \
   --wasm target/wasm32-unknown-unknown/wallet/nox_verify_wasm.wasm \
   --findings target/verifier-fuzz-findings | tail -1
+echo "check: generators, T1 and T2"
+# Every generator rewrites nothing: evm/src and evm/vyper are its output at
+# each set. gen_yul_last is T2 only (a last layer above 64 coefficients); the
+# Vyper divisors, queries and sort are T1 only (no T2 Vyper reference).
+py="${NONOS_EVM_PYTHON:-python3}"
+for g in ci/gen_*.py; do
+  n=$(basename "$g")
+  [ "$n" = gen_yul_last.py ] || NONOS_SET=t1 "$py" "$g" --check
+  case "$n" in gen_vyper_divisors.py|gen_vyper_queries.py|gen_vyper_sort.py) ;; *) NONOS_SET=t2 "$py" "$g" --check ;; esac
+done
+echo "check: T2 pin, reference, chain verifier, red team"
+cargo build -q --release -p t1lab --bin emit_t2_transfer --bin redteam_t2
+t2=target/check-t2
+rm -rf "$t2"
+NONOS_PROVER_THREADS=4 target/release/emit_t2_transfer "$t2" >/dev/null
+diff -r spec/t2 "$t2"
+NONOS_SET=t2 python3 ref/t1.py | tail -1
+(cd evm/tests && NONOS_SET=t2 "$py" -m pytest -q -p no:cacheprovider test_t1_yul_verifier.py test_gas_opcode.py | tail -1)
+# Every 64th bit of the pinned T2 proof flipped alone: 8,765 forgeries, each refused.
+target/release/redteam_t2 64 | tail -1
 echo "check: line ratchet"
 python3 ci/line_ratchet.py
 echo "check: documentation standard"

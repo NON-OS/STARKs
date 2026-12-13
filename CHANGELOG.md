@@ -15,9 +15,20 @@ Format 8 and its verifiers. Git holds the detail.
 - `spec/t2`: the pinned T2 transfer, 70,116 bytes, emitted twice to the same bytes; the reference
   verifier accepts it with every draw equal to `kat.txt` (`NONOS_SET=t2 python3 ref/t1.py`).
 - The T2 verifier on chain (`NONOS_SET=t2`, [docs/06-gas.md](docs/06-gas.md) section 6.11): on
-  local anvil the honest proof passes at 3,305,118 gas and 300 forged transactions revert, 0
+  local anvil the honest proof passes at 3,305,132 gas and 300 forged transactions revert, 0
   accepted. The generators now read every claim offset from the shape; the T1 contracts are
   unchanged.
+- The gate (`tools/check.sh`) holds T2: every generator at T1 and T2, the T2 pin re-proved and
+  compared, the reference and the chain verifier at T2, and every 64th bit of the T2 proof
+  flipped and refused. `redteam_t2` flips all 560,928 bits of the pinned proof: 0 accepted.
+- The T2 verifier reads no GAS: at T2 the compiler put stack moves between `gas()` and its call,
+  which ERC-7562 (OP-012) forbids in ERC-4337 validation, so a bundler would drop every T2
+  withdrawal. Its calls ask for `not(0)`, the same gas forwarded under EIP-150;
+  `evm/tests/test_gas_opcode.py` holds every verifier contract to the rule at both sets. On
+  anvil the honest proof passes at 3,305,132 gas; 300 forged, 0 accepted.
+- `zk_rank`: the T2 masks cover the view of a column, rank 60 of 60 at 27 queries.
+- The README and the documents name T2 as the set of the pool, state each figure with its
+  machine and command, and cite only commits and tests that exist in this history.
 
 ## 2026-12-11
 

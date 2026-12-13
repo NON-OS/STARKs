@@ -3,15 +3,15 @@
 `stark8::stark::prove_with` over any admitted AIR. Measured on a 4-core 2.1 GHz Xeon with AVX-512
 (eight threads oversubscribe it); `python3 evm/measure_t1.py target/release/emit_t1_transfer`
 reproduces section 7.1, `target/release/t1_grind_times spec/t1/shape.txt 100` section 7.2.
-The times and memory of sections 7.1 to 7.3 were measured on the depth 32 set of pin 04dacbb, but
-for the depth 26 rows below. The proof bytes of 7.3 are of the depth 26 code (they do not depend on
-the machine).
+The times and memory of sections 7.1 to 7.3 were measured on the depth 32 set of an earlier pin,
+before the public history, but for the depth 26 rows below. The proof bytes of 7.3 are of the depth
+26 code (they do not depend on the machine).
 
 ## 7.1 The pinned transfer
 
-At depth 26 (`spec/t1`, STARKs `35296b2`), on a 4-vCPU Xeon at 2.1 GHz with AVX-512 (a cloud
-container, load average about 1.5), `target/release/t1_grind_times spec/t1/shape.txt N` with
-`NONOS_PROVER_THREADS` set, the release profile and `--features parallel`:
+At depth 26 (`spec/t1`, at a commit before the public history), on a 4-vCPU Xeon at 2.1 GHz with
+AVX-512 (a cloud container, load average about 1.5), `target/release/t1_grind_times
+spec/t1/shape.txt N` with `NONOS_PROVER_THREADS` set, the release profile and `--features parallel`:
 
 | threads | proofs | p50 | p90 | p99 | max |
 |---:|---:|---:|---:|---:|---:|
@@ -21,7 +21,7 @@ container, load average about 1.5), `target/release/t1_grind_times spec/t1/shape
 The same machine runs NON-OS/shielded-pool `cargo run --release --example prove_bench -- 20`
 (prove and self-verify, 4 threads) at a median of 0.53 s to 0.59 s and a 99th percentile of 0.63 s
 to 0.71 s over three runs of 20, peak RSS 220 MB. These are the release figures. The rows below
-are depth 32, pin 04dacbb.
+are depth 32, at that earlier pin.
 
 | threads | time | peak memory |
 |---:|---:|---:|
@@ -35,9 +35,9 @@ extensions of the trace and the composition on L, kept for every stage (section 
 
 ## 7.2 Across statements
 
-A proof's time is partly its statement's luck: each grind's least nonce is geometric with mean
-2^20, about a million Keccak calls, four grinds in all. `t1_grind_times` proves the example
-transfer under 100 entropies (`t1 grind 0` to `t1 grind 99`):
+The time of a proof is partly the luck of its statement: the least nonce of each grind is geometric
+with mean 2^20, about a million Keccak calls, four grinds in all. `t1_grind_times` proves the
+example transfer under 100 entropies (`t1 grind 0` to `t1 grind 99`):
 
 | threads | p50 | p90 | p99 | mean | max |
 |---:|---:|---:|---:|---:|---:|
@@ -50,7 +50,7 @@ The AVX2 rows run on the same processor with `NONOS_PROVER_SIMD=avx2` (section 7
 
 ## 7.3 The query grind against the tail
 
-The query grind sets the tail: a g-bit grind's 99th percentile is about 4.6 times its mean of
+The query grind sets the tail: the 99th percentile of a g-bit grind is about 4.6 times its mean of
 2^g calls. Each point below holds at least 100 summed bits with the fewest queries for its grind
 (commit and DEEP grinds 20), measured over the same 100 entropies; bytes are the example
 statement with grinds aside (`t1_row 7 <queries> 0 0 0 6 k25 compact transfer`), times from
@@ -72,9 +72,9 @@ AVX-512 a 24-bit grind costs about 3.4 times as much and its 99th percentile on 
 
 Each committed matrix is extended to L once (`stark8::stark::rows::extend`), coset by coset in one
 row-major transform per coset (`stark8::ntt::coset_rows`), and the extension serves the
-commitment, the quotient on E (E's cosets are cosets of L) and DEEP. Keccak runs eight states at
-a time (`stark8::keccak::permute_many`: AVX-512, AVX2, or eight scalar passes, chosen at run
-time) for every grind, salt, leaf and node; the transform's butterflies run eight Goldilocks
+commitment, the quotient on E (the cosets of E are cosets of L) and DEEP. Keccak runs eight states
+at a time (`stark8::keccak::permute_many`: AVX-512, AVX2, or eight scalar passes, chosen at run
+time) for every grind, salt, leaf and node; the butterflies of the transform run eight Goldilocks
 elements an instruction with AVX-512 (`stark8::simd`). Every lane computes what the scalar code
 computes, so the proof is the same bytes on every processor. `NONOS_PROVER_SIMD` set to `avx2` or
 `scalar` caps the path below what the processor has (`stark8::simd::level`), to measure or test
@@ -83,10 +83,10 @@ it; `spec/t1` re-emitted at each level is the same bytes.
 With the `std` feature (or its alias `parallel`) the prover runs on every core: cosets, quotient,
 DEEP, leaves and every Merkle level are cut into runs on separate threads and joined in order
 (`stark8::par`). A grind (`stark8::grind`) gives each thread its own run of 2^14 nonces a round,
-stops at the first round with a hit and keeps that round's least, which is the nonce a sequential
-search finds. So a proof's bytes do not depend on the thread count; CI re-emits `spec/t1` at one
-thread and at four and compares them byte for byte. `NONOS_PROVER_THREADS` sets the count; by
-default, every core. Without `std` the prover is one thread with scalar Keccak.
+stops at the first round with a hit and keeps the least of that round, which is the nonce a
+sequential search finds. So the bytes of a proof do not depend on the thread count; CI re-emits
+`spec/t1` at one thread and at four and compares them byte for byte. `NONOS_PROVER_THREADS` sets the
+count; by default, every core. Without `std` the prover is one thread with scalar Keccak.
 
 ## 7.5 The attestation
 
@@ -98,9 +98,9 @@ five 20-bit grinds.
 ## 7.6 Forged proofs
 
 `redteam bitflip` of `t1lab` flips every bit of the pinned proof alone and verifies each forgery;
-`redteam families` makes forgeries by kind. Both run locally before every push (GitHub Actions
-does not run in this repository). At pin 53a85e9 (tree
-depth 26, `spec/t1`, CI run 47983893008):
+`redteam families` makes forgeries by kind. CI runs both on every push to main (`.github/workflows/ci.yml`, job
+"the red team against the pinned T1 proof"). At an earlier pin, before the
+public history (tree depth 26, `spec/t1`):
 
 | forgeries | made | accepted |
 |---|---:|---:|

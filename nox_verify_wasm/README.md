@@ -14,9 +14,9 @@ against; `js/nox-verify.mjs` calls it as `verifyT1(proof, words)`.
 ## The module against the native verifier
 
 At the T1 set with 2q + 7 random rows the module built by the command above has SHA-256
-`ef41693f4f8f5dc8f5955abc846e47f8076600bf65d3b85d9dde3ed17df85479`. The module of STARKs
-`2448b03` (2q + 2 rows, `069705aa...df06`) is the one the web page of the wallet loads until it
-moves. Run on Node v22.23.5 against `t1_verify_dir`, the native verifier:
+`ef41693f4f8f5dc8f5955abc846e47f8076600bf65d3b85d9dde3ed17df85479`. The module of an earlier
+commit, before the public history (2q + 2 rows, `069705aa...df06`), is the one the web page of the
+wallet loads until it moves. Run on Node v22.23.5 against `t1_verify_dir`, the native verifier:
 
 | cases | native | wasm |
 |---|---|---|

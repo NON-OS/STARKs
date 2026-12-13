@@ -1,8 +1,8 @@
 # 4. Zero knowledge
 
 A proof reveals values and digests; both are masked (`stark8/src/stark/zk.rs`, `salt.rs`). The
-randomness is a Keccak stream from the prover's entropy, under separate domain tags for the masks
-(`NONOS-STARK8-ZK`) and the salts (`NONOS-STARK8-SALT`).
+randomness is a Keccak stream from the entropy of the prover, under separate domain tags for the
+masks (`NONOS-STARK8-ZK`) and the salts (`NONOS-STARK8-SALT`).
 
 ## 4.1 Values
 
@@ -50,19 +50,19 @@ uniform digest, independent of its row. The salts cost 16 bytes an opening.
 
 ## 4.3 Simulator
 
-Draw every revealed value uniformly subject to the verifier's identities, build FRI honestly from a
-polynomial chosen to match, draw each unopened leaf digest uniformly, and program the oracle at the
-opened leaves. `stark8/tests/stark.rs` checks that two proofs of one statement share no digest,
-and `stark8/tests/zk.rs` that the masked chunks sum to H and fit below n.
+Draw every revealed value uniformly subject to the identities of the verifier, build FRI honestly
+from a polynomial chosen to match, draw each unopened leaf digest uniformly, and program the oracle
+at the opened leaves. `stark8/tests/stark.rs` checks that two proofs of one statement share no
+digest, and `stark8/tests/zk.rs` that the masked chunks sum to H and fit below n.
 
 ## 4.4 The entropy
 
-The prover takes its entropy from the caller. The masks' and salts' streams are Keccak in counter
-mode over a seed hashed from it; a caller may pass fresh randomness or the output of a PRF keyed
-by a secret it alone holds. With a PRF, the proof stays zero knowledge up to the PRF's advantage
-while the key is secret, provided the PRF's input covers the whole statement and witness (two
-witnesses must never share a mask); equal inputs then give identical proofs, revealing only their
-equality, and the key's disclosure unmasks every proof made under it.
+The prover takes its entropy from the caller. The streams of the masks and salts are Keccak in
+counter mode over a seed hashed from it; a caller may pass fresh randomness or the output of a PRF
+keyed by a secret it alone holds. With a PRF, the proof stays zero knowledge up to the advantage of
+the PRF while the key is secret, provided the input of the PRF covers the whole statement and
+witness (two witnesses must never share a mask); equal inputs then give identical proofs, revealing
+only their equality, and disclosure of the key unmasks every proof made under it.
 
 The same holds for the entropy and what is drawn from it, so the prover leaves neither behind:
 the wallet prover and the device API zero the entropy buffer the caller passed, and the prover

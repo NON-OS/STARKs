@@ -1,13 +1,14 @@
 # 3. Soundness
 
-What a verifier's acceptance proves. Every figure is a sum: each round's error added, each charged
-under the Johnson-radius proximity gaps of BCIKS20 with m = 64. Lean and the tests named below
+What acceptance by a verifier proves. Every figure is a sum: the error of each round added, each
+charged under the Johnson-radius proximity gaps of BCIKS20, with m = 64 at T1 and the format 8 set
+and m = 5 at T2 (section 3.6). Lean and the tests named below
 decide the arithmetic of the sum; that the bound applies rests on the assumptions of 3.4.
 
 ## 3.1 The rounds
 
 Over K = F_p^3 on a domain of N points at rate ρ, with `ε = (m + 1/2)^7 N^2 / (3 ρ^(3/2) |K|)`,
-BCIKS20's correlated-agreement error for a line (`stark_params::rounds`):
+the correlated-agreement error of BCIKS20 for a line (`stark_params::rounds`):
 
 | round | error |
 |---|---|
@@ -44,7 +45,7 @@ DEEP round and the query round, with no axioms (`lean/Shield/T1.lean`):
 | `Shield.T1.t1_grinds_count_in_full` | each grind is one nonce, credited at its bits |
 | `Shield.T1.chained_in_eight_it_would_not` | a query grind chained in eight pieces would leave the set below 2^-100 |
 
-`lake build Shield.T1 Shield.Audit` rebuilds them; `Shield.Audit` prints each one's axioms.
+`lake build Shield.T1 Shield.Audit` rebuilds them; `Shield.Audit` prints the axioms of each.
 
 ## 3.3 The format 8 set
 
@@ -52,22 +53,25 @@ The attestation and the rate 2^-3 transfer (`spec/format8/params.txt`), at its c
 degree 16, 1024 constraints): composition 182.0, out of domain 169.0, DEEP 122.0, each of six
 folds 120.2, queries (54 after 20 bits) 100.4; summed **100.39**. Every admitted trace length
 clears 100 summed bits (`stark_params/tests/format8.rs`). `cargo run -p stark_params --bin
-soundness` prints every set's rounds.
+soundness` prints the rounds of every set.
 
 ## 3.4 Assumptions
 
-- **D, DEEP with δ** (check first). BCIKS20's correlated agreement for lines and affine spaces
+- **D, DEEP with δ** (check first). The correlated agreement of BCIKS20 for lines and affine spaces
   (their Theorem 1.6) is a count of bad challenges, so it holds for challenges drawn from any
-  subset of the code's field. f = A_γ + δ B_γ is a line in δ: unless A_γ and B_γ have correlated
-  agreement, at most a values of δ make f close, error ε. The pair (A_γ, B_γ) is the
+  subset of the field of the code. f = A_γ + δ B_γ is a line in δ: unless A_γ and B_γ have
+  correlated agreement, at most a values of δ make f close, error ε. The pair (A_γ, B_γ) is the
   γ-combination of the pairs (q_i^z, q_i^gz) and (h_j, 0) in the 2-interleaved Reed-Solomon code,
   which over K' = K[Y]/(Y^2 - r), r a non-residue, is the Reed-Solomon code on the same domain,
   agreeing position by position; coefficients from K lie in K', so the affine-space bound applies,
   error ε. When both hold, every quotient agrees with a codeword on one common set and the DEEP
   argument proceeds as with independent coefficients. So DEEP charges two lines, 2ε / 2^g.
 - Keccak-256 is a random oracle for Fiat-Shamir, the leaf salts and the grinds; a 25-byte
-  digest binds while no collision is found, about 2^100 evaluations.
-- Proximity gaps up to the Johnson radius (BCIKS20) with m = 64. The capacity heuristic that
+  digest binds while no collision is found, about 2^100 evaluations. At T2 each digest and the
+  transcript state are W(x) = K(x ‖ 0x00) ‖ K(x ‖ 0x01)[0..3]: the two inputs differ in their
+  last byte, so under the same model W is a random oracle with 280-bit output, and a collision
+  takes about 2^140 evaluations (section 3.6).
+- Proximity gaps up to the Johnson radius (BCIKS20), with m = 64 at T1 and format 8, m = 5 at T2. The capacity heuristic that
   `stark_params` prints beside each sum assumes the up-to-capacity conjecture, which is disproved
   (ePrint 2025/2046, 2026/782); it is not a security level.
 - A grind credits its bits against a prover who re-draws after it. Every format 8 grind is one
@@ -111,7 +115,8 @@ calls for `b` output bits, so Keccak-256 caps any set at 128 bits. T2 hashes wit
 `W(x) = K(x ‖ 0x00) ‖ K(x ‖ 0x01)[0..3]`, 280 bits from two Keccak-256 calls whose inputs never
 coincide (their last bytes differ), for leaves, nodes and the transcript state
 (`stark8::hash::wide`, `stark8::transcript_wide`); squeezes and grinds end in 0x02 and 0x03.
-Lean decides, with no axioms beyond propext (`lean/Shield/T2.lean`):
+Lean decides (`lean/Shield/T2.lean`; the sum theorems use no axiom, `birthday` uses only
+propext, as `lean/Shield/Audit.lean` prints and `ci/check_axioms.py` holds):
 
 | theorem | statement |
 |---|---|

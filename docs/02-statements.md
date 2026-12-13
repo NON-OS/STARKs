@@ -9,8 +9,8 @@ Under root R, the leaf of context digest D with kind K is one of 256 slots.
 
 | words | content |
 |---|---|
-| 0 to 3 | R, the tree's root |
-| 4 to 7 | D, the digest's four little-endian words, each reduced |
+| 0 to 3 | R, the root of the tree |
+| 4 to 7 | D, the four little-endian words of the digest, each reduced |
 | 8 | K: 0 kernel, 1 capsule, 3 bootloader |
 
 The leaf is `compress([NONOSLV3, d0, d1, d2], [d3, K, 0, 0])` and each of the 8 levels
@@ -36,17 +36,17 @@ lanes 0 to 3. The owner tag and the commitment are one truncated permutation eac
 | owner tag t | `compress(pk, [r_0, r_1, r_2, 6])`, r three lanes, fresh a note | lane 7 | 1 |
 | cm | `compress(t, [v, a_0, a_1, a_2 + 2^48])` | lane 7 | 1 |
 | nf | `H(nk, cm, pos)` | 2 | 3 |
-| a dummy's nf | `H(seed, 0, 0, 0, 0, 0)` | 3 | 3 |
+| the nf of a dummy | `H(seed, 0, 0, 0, 0, 0)` | 3 | 3 |
 
 The asset is three limbs of its address, below 2^56, 2^56 and 2^48, low first, all zero for ETH;
-the AIR refuses a wider limb, so an address has one encoding and a commitment's input reads back
-as one value and one asset. Lane 7 keeps the two apart: the owner tag's is 6, a commitment's
-`a_2 + 2^48` lies in [2^48, 2^49). A tree node is untagged, and a membership path is exactly 26
-levels, so no node is read as a leaf. All three rest on one assumption: two inputs with the same
-first four output lanes cost about 2^128 to find. So does the owner tag's binding: opening one
-note under two keys, whose nullifiers would differ, is such a collision. A payer who knows a
-recipient's t computes cm for a public payment without a proof; the pool computes it on chain
-(`evm/src/Poseidon2.sol`'s `commit`, 15,784 gas).
+the AIR refuses a wider limb, so an address has one encoding and the input of a commitment reads
+back as one value and one asset. Lane 7 keeps the two apart: in the owner tag it is 6, in a
+commitment `a_2 + 2^48` lies in [2^48, 2^49). A tree node is untagged, and a membership path is
+exactly 26 levels, so no node is read as a leaf. All three rest on one assumption: two inputs with
+the same first four output lanes cost about 2^128 to find. So does the binding of the owner tag:
+opening one note under two keys, whose nullifiers would differ, is such a collision. A payer who
+knows the t of a recipient computes cm for a public payment without a proof; the pool computes it on
+chain (`commit` in `evm/src/Poseidon2.sol`, 15,784 gas).
 
 **The tree.** Binary over four-lane digests, depth 26, `node(l, r)` the first four lanes of
 `perm(l ‖ r)`, the zero leaf [0, 0, 0, 0] (`spec/poseidon2/vectors.json` holds the empty tree at
@@ -60,34 +60,34 @@ the four queue leaves the pool hands it (zero past the count k it takes), then t
 
 | words | content | in the circuit |
 |---|---|---|
-| 0 to 10 | the pool's binding words | bound by the transcript only |
-| 11, 15, 19 | R_old, R_mem, R′ (four each) | R_old: the empty slot's root; R_mem: each input's path; R′: the subtree's |
-| 23 | n | the insert's index, from its path bits |
+| 0 to 10 | the binding words of the pool | bound by the transcript only |
+| 11, 15, 19 | R_old, R_mem, R′ (four each) | R_old: the root of the empty slot; R_mem: the path of each input; R′: that of the subtree |
+| 23 | n | the index of the insert, from its path bits |
 | 24, 28 | the two nullifiers | constrained |
-| 32, 36, 40 | the three outputs' commitments | constrained |
+| 32, 36, 40 | the commitments of the three outputs | constrained |
 | 44 to 47 | fee, tip, public amount in, public amount out | below 2^61, in the balance |
-| 48 to 50 | the transfer asset's limbs | in input 0's and outputs 0 and 1's commitments |
-| 51 to 63 | binding words (the ciphertext's hash and the rest) | bound by the transcript only |
-| 64, 68, 72, 76 | the four queue leaves | the subtree's first four leaves |
+| 48 to 50 | the limbs of the transfer asset | in the commitments of input 0 and outputs 0 and 1 |
+| 51 to 63 | binding words (the hash of the ciphertext and the rest) | bound by the transcript only |
+| 64, 68, 72, 76 | the four queue leaves | the first four leaves of the subtree |
 
 The statement absorbed is `NONOS-TRANSFER-8-V4` followed by the 80 words, eight bytes each,
 big-endian.
 
 **What it proves.**
 
-- Input i is a note of the spender's (nk, pk, t from r, cm) at a position whose 26-level path
+- Input i is a note of the spender (nk, pk, t from r, cm) at a position whose 26-level path
   reaches R_mem, and its nullifier is published; a dummy input skips the path, has value zero and
   publishes `H_NF_DUMMY(seed, 0^5)`.
-- Each output's commitment is cm of its owner tag, value and asset.
+- The commitment of each output is cm of its owner tag, value and asset.
 - The empty 8-leaf slot at n walks to R_old, and the subtree walks the same siblings to R′.
 - Every value is below 2^61, so six of them sum below p and conservation in the field is
   conservation in the integers. Input 0 and the deposit pay outputs 0 and 1 and the payout in the
   transfer asset; input 1 pays output 2, the fee and the tip in ETH; when the transfer asset is
   ETH the two balance as one.
-- Each input's position is below 8n + 4: a transfer may spend a queue leaf it inserts, against
+- The position of each input is below 8n + 4: a transfer may spend a queue leaf it inserts, against
   R_mem = R′, but never one of its own outputs.
 
-**The pool's side.** It accepts R_old as its current root and R_mem in its root history or equal
+**The pool side.** It accepts R_old as its current root and R_mem in its root history or equal
 to R′; fills the queue words from `queue[head .. head + k]` (so a payment landing after the proof
 is made cannot change them) and advances head by k; records both nullifiers; advances n.
 

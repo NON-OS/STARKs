@@ -2,109 +2,149 @@
 
 # NØNOS Shield · STARK
 
-**A transparent STARK over Goldilocks, the shielded-transfer and attestation statements it proves,
-and their verifiers: in Rust, in Python and on chain, with the soundness decided in Lean.**
+**A transparent STARK over Goldilocks, the shielded transfer it proves, and its verifiers in Rust,
+in Python and on Ethereum, with every bit of soundness decided in Lean.**
 
-No trusted setup · No pairing curve · No wrap · One field
+No trusted setup · No pairing curve · No wrap · One field · 141.4 proven bits
 
 </div>
 
 > [!WARNING]
 > **Pre-audit.** Nothing here has had an external audit. Do not put value you cannot lose behind it.
 
-## What it is
+## At a glance
 
-A transfer proves that the spender owns two notes in the pool's tree, that their nullifiers are the
-ones published, that its outputs and up to four queued public payments enter the tree, and that
-value is conserved; an attestation proves that a measured image is enrolled. Each statement is an
-AIR, proved by a hash-based STARK (format 8) and checked by a verifier that builds the AIR from the
-public words. Soundness rests on Keccak and on proximity gaps for Reed-Solomon codes.
-Goldilocks with challenges in F_p^3, a composition in masked chunks, DEEP with one row sum a
-query, FRI at radix 8, Keccak-256 Merkle trees with salted leaves; the engine, `stark8`, is
-`no_std` with no dependencies and proves on every core.
-
-## Security
-
-Every round's error is summed, each under the Johnson-radius proximity gaps of BCIKS20, every grind
-one nonce and credited at its bits ([docs/03](docs/03-soundness.md)).
-
-| set | rate | queries | summed bits | decided by |
-|---|---|---:|---:|---|
-| T1, the transfer on chain | 2^-7 | 23 | **100.24** | `Shield.T1.t1_summed_bits` (`lean/Shield/T1.lean`), no axioms |
-| format 8, every AIR within its caps | 2^-3 | 54 | **100.39** | `stark_params/tests/format8.rs`; FORMAL `format8_sum_100` |
-
-One named assumption, on DEEP's extra challenge, is the first item to audit
-([docs/03](docs/03-soundness.md) section 3.4).
-
-## Cost
-
-The pinned T1 proof is at tree depth 26 (`spec/t1/MANIFEST.md`): 51,626 bytes, keccak256
-`3206d969...ce03`. One verify of it through the entry, a real transaction on a fresh anvil chain,
-costs 2,256,628 gas: 858,264 calldata and 1,398,364 execution; its calldata floor is 2,114,160
-([docs/06](docs/06-gas.md); `python3 evm/redteam_chain.py --forged 1000`, run locally before a
-push). It proves in 0.53 s at the median and 0.64 s at the 99th percentile on four threads, 1.37 s
-and 1.72 s on one, on a 4-vCPU Xeon at 2.1 GHz with AVX-512, peak RSS 220 MB
-([docs/07](docs/07-prover.md) section 7.1). The figures below are those of the depth 32 proof of
-pin 04dacbb, the Yul rows as measured after 7ca771c.
-
-| depth 32, pin 04dacbb | |
-|---|---:|
-| verify one transfer on chain, Yul (E 1,455,882) | 2,377,442 gas |
-| the same in Vyper (E 2,951,009) | 3,872,569 gas |
-| the calldata floor of any verifier of this proof | 2,272,400 gas |
-| proof | 55,594 bytes |
-| prover over 100 statements, median and 99th percentile: one thread; four (`t1_grind_times`, 4-core 2.1 GHz Xeon with AVX-512) | 1.83 s, 2.62 s; 0.71 s, 0.99 s |
-| one proof of the example transfer: one thread; four (`redteam prove`, one run each, 4 vCPU Xeon at 2.10 GHz with AVX2) | 2.95 s; 1.23 s |
-
-`python3 evm/measure_t1.py target/release/emit_t1_transfer` and `target/release/t1_grind_times
-spec/t1/shape.txt 100` reproduce them at that pin ([docs/06](docs/06-gas.md), [docs/07](docs/07-prover.md)).
-
-In a browser, at the depth 26 pin (`nox_prove_wasm`, the proof equal to `spec/t1/proof.bin` on every
-run): one prove of the example transfer in HeadlessChrome 158 on a 4-core Xeon at 2.30 GHz (a cloud
-container, AVX-512), five runs each.
-
-| depth 26, `nox_prove_wasm`, Chromium | median | p90 |
+| | T2, the transfer set | T1, the previous set |
 |---|---:|---:|
-| one thread | 8.858 s | 10.539 s |
-| one thread, SIMD128 | 8.183 s | 8.715 s |
-| Web Workers with SIMD128: one; two; four | 6.946 s; 4.609 s; 3.449 s | 7.469 s; 4.858 s; 3.490 s |
+| summed soundness, Johnson radius (BCIKS20), Lean | **141.4 bits** | 100.24 bits |
+| digest and transcript state | 280 bits (Keccak35) | 200 bits (Keccak25) |
+| rate, queries, grinds | 2^-9, 27, 24/24/24 | 2^-7, 23, 20/20/20 |
+| pinned proof | 70,116 bytes | 51,626 bytes |
+| one verify on chain, the whole transaction | 3,305,132 gas | 2,256,628 gas |
+| forged proofs on a local chain | 300 sent, 0 accepted | 1,000 sent, 0 accepted |
+| every single-bit forgery of the pinned proof | 560,928, 0 accepted | 417,808 at an earlier pin, 0 accepted |
 
-`node nox_prove_wasm/js/bench.mjs` and `js/bench-threads.mjs` reproduce them
-([nox_prove_wasm](nox_prove_wasm/README.md)).
+T2 is the set the shielded pool ([NON-OS/shielded-pool](https://github.com/NON-OS/shielded-pool))
+proves and verifies. T1 stays pinned and checked for the record. Each number is measured; the
+machine and the command for each are in the sections below.
+
+## What it proves
+
+A transfer proves that the spender owns two notes in the tree of the pool, that their nullifiers are
+the ones published, that its three outputs and up to four queued public payments enter the tree,
+and that value is conserved, in 80 public words ([docs/02](docs/02-statements.md)). An attestation
+proves that a measured image is enrolled. Each statement is an AIR, proved by a hash-based STARK
+(format 8) and checked by a verifier that builds the AIR from the public words.
+
+Goldilocks with challenges in F_p^3; a composition in masked chunks; DEEP with one row sum a
+query; FRI to a last layer sent in the clear; Merkle trees with salted leaves. The engine,
+`stark8`, is `no_std`, has no dependencies, proves on every core, and writes the same bytes at
+any thread count.
+
+## Soundness
+
+Every round is charged, summed, never maximised: composition, out of domain, DEEP, each fold,
+the queries. Each is bounded under the Johnson-radius proximity gaps of BCIKS20, and each grind is
+one nonce and credited at its bits. At T2 ([docs/03](docs/03-soundness.md) section 3.6):
+
+| round | bits |
+|---|---:|
+| composition, 301 constraints | 183.8 |
+| out of domain | 178.0 |
+| DEEP, two lines, after a 24-bit grind | 145.9 |
+| the fold, after a 24-bit grind | 144.1 |
+| 27 queries at proximity m = 5, after a 24-bit grind | 141.8 |
+| **sum** | **141.4** |
+
+Lean decides each line of the argument from the constants of the set (`lean/Shield/T2.lean`):
+the sum is below 2^-140 (`t2_clears_one_hundred_forty`) and between 2^-141.5 and 2^-141.4
+(`t2_summed_bits`), both with no axioms. The
+constants Lean uses are held to the Rust ones by `t1lab/tests/lean_set.rs`, so the theorem and
+the prover cannot name different sets.
+
+A hash with b output bits binds only while no collision is found, about 2^(b/2) calls, so plain
+Keccak-256 caps any STARK at 128 bits. T2 hashes leaves, nodes and the transcript with
+W(x) = K(x ‖ 0x00) ‖ K(x ‖ 0x01)[0..3], 280 bits from two Keccak-256 calls, so the hash is as wide
+as the rounds (`the_hash_is_as_wide_as_the_rounds`, `birthday`).
+
+What carries no bit: the up-to-capacity conjecture (disproved, ePrint 2025/2046, 2026/782), which
+`stark_params` prints beside each sum for comparison only.
+
+**Assumptions, to audit first** ([docs/03](docs/03-soundness.md) section 3.4):
+
+1. Keccak-256 is a random oracle for Fiat-Shamir, the salts and the grinds.
+2. **D, DEEP with δ.** The DEEP round folds the z and gz quotient pairs with one extra challenge δ
+   and charges two lines. The bound is derived from BCIKS20 Theorem 1.6 over the 2-interleaved
+   code; the derivation is written out in section 3.4 and has had no external review. It is the
+   first item to audit.
+
+## Cost on chain
+
+Measured on a 4-vCPU Intel Xeon at 2.10 GHz (a cloud container), Foundry anvil 1.10.1 on
+127.0.0.1, titanoboa from `evm/requirements.txt`:
+
+| T2, `spec/t2/proof.bin` (70,116 bytes) | gas | command |
+|---|---:|---|
+| execution of the Yul verifier | 2,034,521 | `NONOS_SET=t2 pytest -s evm/tests/test_t1_yul_verifier.py` |
+| execution through the entry | 2,149,108 | `NONOS_SET=t2 pytest -s evm/tests/test_t1_entry.py` |
+| the whole transaction to the entry, anvil | 3,305,132 | `NONOS_SET=t2 python3 evm/redteam_chain.py --forged 300` |
+
+The proof alone sets an EIP-7623 calldata floor near 2.8 million gas: a T2 transfer cannot cost
+less than its bytes. The last FRI layer (256 coefficients) is summed in two parts of its own,
+`T2Last1` and `T2Last2`; the unsplit verifier cost 3,470,550 for the same transaction
+([docs/06](docs/06-gas.md) section 6.11).
+
+## Prover
+
+| threads | wall time | peak RSS | proof |
+|---|---|---|---|
+| 1 | 12.2 s | | byte for byte `spec/t2` |
+| 4 | 3.6 s | 823 MiB | byte for byte `spec/t2` |
+
+Measured on a 4-vCPU Intel Xeon at 2.10 GHz with
+`NONOS_PROVER_THREADS=n target/release/emit_t2_transfer <dir>` (release build, wall clock
+around the process; RSS from `getrusage` of the child). The proof does not depend on the thread
+count.
 
 ## Red team
 
-`redteam bitflip` flips every bit of the pinned proof alone and verifies each forgery;
-`redteam families` runs each forgery family. GitHub Actions does not run in this repository; both
-run locally before every push to main (`target/release/redteam bitflip spec/t1/proof.bin
-spec/t1/words.json`, `target/release/redteam families`).
+| | T2 | command |
+|---|---:|---|
+| every single bit of the pinned proof flipped alone, the full verifier | 560,928 refused, 0 accepted (850 s, 4 threads) | `target/release/redteam_t2` |
+| forged proofs sent to the entry on a local anvil | 300 reverted, 0 accepted | `NONOS_SET=t2 python3 evm/redteam_chain.py --forged 300` |
 
-| | single-bit forgeries | family forgeries (7 families) |
-|---|---:|---:|
-| pin 04dacbb, depth 32 proof (55,594 B) | 444,752, 0 accepted | 75,097, 0 accepted |
-| pin 53a85e9, depth 26 proof (52,226 B), CI run 47983893008 | 417,808, 0 accepted | 71,729, 0 accepted |
+At T1, `redteam bitflip` and `redteam families` gave 417,808 and 71,729 forgeries at an earlier
+pin (52,226 bytes), 0 accepted, and `redteam chain` 1,000 forged transactions each on the pinned
+and a user proof, all reverted. CI (`.github/workflows/ci.yml`) runs every red team above on
+every push to main, the full T2 bit flip included, and `tools/check.sh` runs before each push.
 
-At pin 04dacbb, `redteam chain` also sent 200 forged proofs to the verifier on a local anvil chain,
-and every one reverted. From 696c81f CI ran it on every push, and now it runs locally before every
-push, through the entry and the Yul verifier, on the pinned proof and on a user transfer
-(`spec/t1-user`): at 53a85e9 (CI run 47983893008), 1,000 forged transactions for each, all
-reverted, 0 accepted.
+## The gate and CI
+
+CI (`.github/workflows/ci.yml`, GitHub Actions) runs every job on every push to main: the
+engine, the Lean build, the reference, the fuzzers, the timing check, the T1 and T2 verifiers
+on a local EVM and both red teams. `tools/check.sh` runs before every push (`.githooks/pre-push` once a clone sets
+`git config core.hooksPath .githooks`):
+
+- the Lean build, nothing admitted, and the axioms of every Lemma U, T1 and T2 theorem;
+- the Lean to Rust constant tests, the T2 hash width included;
+- the prover wipe scan;
+- 1,018 cases of the verifier fuzz through the Rust verifier, the chain entry and the wasm module;
+- every contract generator, at T1 and at T2, rewriting nothing;
+- the T2 pin re-proved byte for byte, the Python reference at T2, the T2 chain verifier, and a
+  strided T2 bit-flip red team;
+- the 125-line ratchet on Rust files and the documentation standard.
+
+`NONOS_EVM_PYTHON` names a Python with titanoboa (`evm/requirements.txt`).
 
 ## Build, test, reproduce
 
     cargo build --release --workspace
-    cargo test --release -p stark8 -p air8 -p nox_verify
-    NONOS_PROVER_THREADS=4 target/release/emit_t1_transfer t1 && diff -r spec/t1 t1
-    python3 ref/t1.py
-    pip install -r evm/requirements.txt && (cd evm/tests && python -m pytest -q)
+    cargo test --release -p stark8 -p air8 -p t1lab
+    NONOS_PROVER_THREADS=4 target/release/emit_t2_transfer t2 && diff -r spec/t2 t2
+    NONOS_SET=t2 python3 ref/t1.py
+    pip install -r evm/requirements.txt && (cd evm/tests && NONOS_SET=t2 python -m pytest -q)
     (cd lean && lake build)
-
-The local gate, `tools/check.sh`, runs the Lean build, the axiom check of
-every Lemma U theorem, the Lean to Rust constant tests, the prover wipe
-scan, 1,018 cases of the verifier fuzz through the Rust verifier, the chain
-entry and the wasm module (titanoboa from `evm/requirements.txt`, in the
-Python `NONOS_EVM_PYTHON` names) and the documentation standard. The
-pre-push hook runs it once a clone sets `git config core.hooksPath .githooks`.
+    tools/check.sh
 
 [docs/08](docs/08-reproducibility.md) lists every pin, its hash and the command that rebuilds it.
 
@@ -117,18 +157,35 @@ pre-push hook runs it once a clone sets `git config core.hooksPath .githooks`.
 5. [Verifiers](docs/05-verifiers.md): Rust, Python, Vyper and Yul, the entry, generation
 6. [Gas](docs/06-gas.md): the measured record
 7. [Prover](docs/07-prover.md): time, memory, parallelism, the grinds
-8. [Reproducibility](docs/08-reproducibility.md): pins, commands, CI
+8. [Reproducibility](docs/08-reproducibility.md): pins, commands, the gate
 9. [Timing on secret values](docs/09-constant-time.md): the secret paths in Rust and wasm, what holds and what does not
 10. [Claims](docs/10-claims.md): each public claim, its verdict, its file and line, its command
 
 ## Repository
 
-`stark8/` the engine, `air8/` the statements, `nox_verify/` the gate (native and wasm), `ref/` the
-reference verifier, `evm/` the on-chain verifiers, `lean/` the soundness theorems, `stark_params/`
-the calculator, `t1lab/` the T1 emitter and measurements, `spec/` the pins, `ci/` the generators
-and checks; each has a README. `nonos-stark/`, `stark_proofs/`, `nox_prover/` and `ocean/` are
-format 7, the proof system behind the Sepolia pools and the kernel's gates, being replaced by
-format 8; its reference is [stark_proofs/docs](stark_proofs/docs/00-what-is-proven.md).
+| directory | what it holds |
+|---|---|
+| `stark8/` | the engine: field, FFT, Merkle, FRI, the Keccak25 and Keccak35 transcripts, the sets |
+| `air8/` | the statements: the transfer (`shield`) and the attestation |
+| `lean/` | the soundness theorems, Lemma U, T1 and T2 |
+| `stark_params/` | the soundness calculator |
+| `t1lab/` | the T1 and T2 emitters, red teams and measurements |
+| `ref/` | the reference verifier in Python, every set |
+| `evm/` | the on-chain verifiers: generated Yul and Vyper, the entries, the tests |
+| `ci/` | the contract generators and the checks |
+| `spec/` | the pins: proofs, words, known answers |
+| `nox_verify/`, `nox_verify_wasm/`, `nox_prove_wasm/` | the gate natively and in wasm, the browser prover |
 
-The changes are in [CHANGELOG.md](CHANGELOG.md). Report a vulnerability privately through this
-repository's **Security** tab. License: AGPL-3.0-or-later.
+Each has a README. `nonos-stark/`, `stark_proofs/`, `nox_prover/` and `ocean/` are format 7, the
+proof system behind the Sepolia pools and the kernel gates, being retired; its reference is
+[stark_proofs/docs](stark_proofs/docs/00-what-is-proven.md).
+
+## Open
+
+- External audit of the whole system, assumption D first.
+- A Vyper reference verifier at T2 (T1 has one; T2 is checked by the Yul verifier, the Rust
+  verifier and the Python reference).
+- The wasm verifier and the browser prover at T2.
+
+The changes are in [CHANGELOG.md](CHANGELOG.md). Report a vulnerability privately through the
+**Security** tab of this repository. License: AGPL-3.0-or-later.

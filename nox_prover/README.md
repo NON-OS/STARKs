@@ -1,9 +1,9 @@
 # nox_prover
 
-A NOX Shield spend, proved on the spender's own device. The library takes the pool's request and
-the owner's seed file and returns the proof the chain verifies directly. The proof is checked
-before it is returned. Nothing in it touches a file, a clock or the network, and every refusal
-comes back as an error that names the problem.
+A NOX Shield spend, proved on a device the spender owns. The library takes the request of the pool
+and the seed file of the owner and returns the proof the chain verifies directly. The proof is
+checked before it is returned. Nothing in it touches a file, a clock or the network, and every
+refusal comes back as an error that names the problem.
 
 One call:
 
@@ -13,10 +13,10 @@ prove(request, seed, entropy) -> proof JSON
 
 - `request` is the pool state the spend is proved against: leaves, roots, input positions,
   output values, public amount, fee, and the recipient and `fee_recipient` addresses.
-- `seed` holds the owner's notes and secrets.
-- `entropy` is 512 random bytes (`ENTROPY_BYTES`) from the platform's CSPRNG. It seeds the
-  created notes' secrets and blindings and the proof's blinding. Never reuse it.
-- The returned JSON holds the spender's new note secrets. Treat all of it as a secret.
+- `seed` holds the notes and secrets of the owner.
+- `entropy` is 512 random bytes (`ENTROPY_BYTES`) from the CSPRNG of the platform. It seeds
+  the secrets and blindings of the created notes and the blinding of the proof. Never reuse it.
+- The returned JSON holds the new note secrets of the spender. Treat all of it as a secret.
 
 A fee is paid to `fee_recipient`, the submitter the spender chose, and the proof binds it. A
 request with a fee and no `fee_recipient`, or a `fee_recipient` beside a zero fee, is refused.
@@ -24,7 +24,7 @@ request with a fee and no `fee_recipient`, or a `fee_recipient` beside a zero fe
 ## Anonymous by default
 
 `prove` refuses a request that breaks an anonymity default, and says which one (`src/policy.rs`,
-the wallet's own anonymity rules):
+the anonymity rules of the wallet itself):
 
 - **A submitter.** A spend pays a nonzero fee to a named `fee_recipient`, so your own address never
   sends it. `"self_submit": true` opts out.
@@ -32,8 +32,8 @@ the wallet's own anonymity rules):
   `unit * {1, 2, 5} * 10^k`, with `unit` = 0.001 of an 18-decimal token unless the request sets
   `"unit"`. `"any_amount": true` opts out.
 
-Each opt-out is listed in the proof JSON's `"weakened"`. Timing and fresh withdrawal addresses are
-the calling wallet's job.
+Each opt-out is listed in `"weakened"` of the proof JSON. Timing and fresh withdrawal addresses are
+the job of the calling wallet.
 
 ## The periodic cache
 
@@ -57,8 +57,8 @@ cache on first use or ship it.
 
 ### In a browser
 
-- **Prove in a Web Worker, never on the page's main thread.** The thread pool blocks on atomics,
-  which a browser forbids on the main thread, and a proof would freeze the page anyway.
+- **Prove in a Web Worker, never on the main thread of the page.** The thread pool blocks on
+  atomics, which a browser forbids on the main thread, and a proof would freeze the page anyway.
 - **The threaded build needs a cross-origin isolated page,** served with:
 
   ```text
@@ -78,8 +78,8 @@ const prover = await Prover.start({ cacheUrl: "./periodic.top" });
 const proof = await prover.prove(request, seed);   // parsed JSON; holds new note secrets
 ```
 
-A proof needs about 2.3 GB of wasm memory with the cache and 2.8 GB without it, within wasm32's
-4 GB.
+A proof needs about 2.3 GB of wasm memory with the cache and 2.8 GB without it, within the
+4 GB of wasm32.
 
 ## What costs what
 
@@ -91,4 +91,4 @@ On one core, most of a proof is:
 
 Both parallelize, so a device should use every core it has. The grind hashes a fixed 41-byte block
 in place and allocates nothing: in a threaded wasm build, an allocation per attempt put every core
-behind the allocator's one lock.
+behind the one lock of the allocator.
