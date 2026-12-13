@@ -15,6 +15,42 @@ no pairing curve.
 | on chain, the pool verifier | Yul in Solidity 0.8.28 | the transfer at the T2 set, compact wire, 35-byte digests | `evm/src/T2VerifierYul.sol` and its 16 parts (17 calls: `T2Deep` carries the transcript), behind `evm/vyper/t2_entry.vy` |
 | on chain, a measurement | Solidity with Yul | the attestation at rate 2^-12, 13 queries after a 28-bit grind, four-ary trees, 105.5 summed bits (`stark_params::points::EVM8_ATTEST`, `spec/evm8/attest`): 866,019 execution gas (`evm/tests/test_attest8.py`) | `evm/src/Attest8Verifier.sol` |
 
+The family, what each checks, and the CI jobs (`.github/workflows/ci.yml`) that run them against
+each other on every push:
+
+```mermaid
+flowchart LR
+    subgraph RUST["Rust"]
+        GATE["the gate, nox_verify::format8<br/>no_std, format 8 set, version 1 wire"]
+        ENG["the engine, stark8::stark::verify_with<br/>any admitted AIR and set, either wire"]
+        T1V["t1_verify_dir of t1lab<br/>the T1 transfer"]
+    end
+    WASM["nox_verify_wasm<br/>nox_verify as a wasm module,<br/>nv_verify_t1 for the T1 transfer"]
+    REF["the reference, ref/<br/>Python standard library<br/>format 8, T1 and T2 sets"]
+    subgraph CHAIN["on chain"]
+        VY["Vyper 0.4.3<br/>evm/vyper/t1_verifier.vy, T1"]
+        Y1["Yul, T1VerifierYul.sol<br/>behind t1_entry.vy, T1"]
+        Y2["Yul, T2VerifierYul.sol and 16 parts<br/>behind t2_entry.vy, T2"]
+    end
+    GEN["ci/gen_vyper_*.py, ci/gen_yul_*.py<br/>from transfer_rules.vy and shape.txt"] --> VY
+    GEN --> Y1
+    GEN --> Y2
+    J1{{"reference verifier, differential<br/>ref/differential.py, 158 cases"}}
+    J2{{"every T1 verifier on the same cases<br/>ci/cross_verify.py, ci/diff_fuzz.py"}}
+    J3{{"on-chain verifier on a local EVM<br/>every generator --check, EVM tests"}}
+    J4{{"the T2 set<br/>T2 generators --check, ref at T2,<br/>T2 EVM tests, redteam_t2"}}
+    GATE --- J1
+    REF --- J1
+    T1V --- J2
+    WASM --- J2
+    VY --- J2
+    Y1 --- J2
+    VY --- J3
+    Y1 --- J3
+    REF --- J4
+    Y2 --- J4
+```
+
 ## 5.1 The reference
 
 `ref/` verifies every pinned proof and reproduces every challenge its `kat.txt` lists:
@@ -48,6 +84,17 @@ The T1 verifier checks, in order (the T2 verifier is the same generated code at 
 5. **The composition identity at z**: H(z) from the two Poseidon2 lanes and the other transitions,
    the 251 row rules in four parts, the 14 periodic columns in barycentric form and the divisors in
    two batch inversions equals the chunks at z^(n - q - 1).
+
+```mermaid
+flowchart TD
+    IN["proof bytes and 80 public words"] --> ENTRY["t1_entry.vy or t2_entry.vy in front of the Yul verifier<br/>constructed only on the pinned code hashes"]
+    ENTRY --> S1["1. the transcript, T1Replay<br/>every word below p, amounts and limbs in range,<br/>three grinds, α, z, DEEP coefficients, β, positions"]
+    S1 --> S2["2. the multiproofs, T1Merkle<br/>each of the four trees reaches its root"]
+    S2 --> S3["3. DEEP, T1Deep<br/>one row sum a query serves z and gz"]
+    S3 --> S4["4. FRI, T1Fri<br/>each fold, the last fold against the last layer"]
+    S4 --> S5["5. the composition identity at z<br/>H(z) against the chunks at z^(n - q - 1)"]
+    S5 --> OK["one ABI bool"]
+```
 
 The work is split into part contracts for the 24,576-byte code limit: 17 in Vyper, 15 calls to 14
 contracts in Yul (`T1Deep` carries the transcript too, so its second call is warm). The top

@@ -48,6 +48,20 @@ opening one note under two keys, whose nullifiers would differ, is such a collis
 knows the t of a recipient computes cm for a public payment without a proof; the pool computes it on
 chain (`commit` in `evm/src/Poseidon2.sol`, 15,784 gas).
 
+```mermaid
+flowchart LR
+    SK["sk"] -->|"H, tag 4"| NK["nk"]
+    NK -->|"H, tag 5"| PK["pk"]
+    PK --> T["owner tag t<br/>compress(pk, [r_0, r_1, r_2, 6])"]
+    R["r, three lanes,<br/>fresh a note"] --> T
+    T --> CM["cm<br/>compress(t, [v, a_0, a_1, a_2 + 2^48])"]
+    VA["value v, asset limbs a_0, a_1, a_2"] --> CM
+    NK --> NF["nf = H(nk, cm, pos), tag 2"]
+    CM --> NF
+    POS["pos, the leaf index"] --> NF
+    SEED["seed of a dummy"] -->|"H, tag 3"| NFD["nf of a dummy<br/>H(seed, 0, 0, 0, 0, 0)"]
+```
+
 **The tree.** Binary over four-lane digests, depth 26, `node(l, r)` the first four lanes of
 `perm(l ‖ r)`, the zero leaf [0, 0, 0, 0] (`spec/poseidon2/vectors.json` holds the empty tree at
 every height). Each transfer inserts one 8-leaf subtree at index n, its first leaf 8n:
@@ -72,6 +86,50 @@ the four queue leaves the pool hands it (zero past the count k it takes), then t
 
 The statement absorbed is `NONOS-TRANSFER-8-V4` followed by the 80 words, eight bytes each,
 big-endian.
+
+```mermaid
+flowchart LR
+    subgraph IN["two notes in"]
+        I0["input 0<br/>transfer asset"]
+        I1["input 1<br/>ETH"]
+    end
+    subgraph OUT["three notes out"]
+        O0["output 0<br/>transfer asset"]
+        O1["output 1<br/>transfer asset"]
+        O2["output 2<br/>ETH"]
+    end
+    RMEM["R_mem, words 15 to 18"]
+    I0 -->|"26-level path, or none for a dummy"| RMEM
+    I1 -->|"26-level path, or none for a dummy"| RMEM
+    I0 --> N0["nullifier, word 24"]
+    I1 --> N1["nullifier, word 28"]
+    O0 --> C0["cm, word 32"]
+    O1 --> C1["cm, word 36"]
+    O2 --> C2["cm, word 40"]
+    I0 -. "with the deposit, pays outputs 0 and 1 and the payout" .-> O0
+    I1 -. "pays output 2, the fee and the tip" .-> O2
+    AM["fee, tip, public amount in and out<br/>words 44 to 47, each below 2^61"]
+    AS["transfer asset limbs, words 48 to 50"]
+    AM --> BAL["balance per asset"]
+    AS --> BAL
+    Q["queue leaves q0 to q3<br/>words 64, 68, 72, 76"] --> SUB["8-leaf subtree at index n, word 23<br/>[q0, q1, q2, q3, o0, o1, o2, 0]"]
+    C0 --> SUB
+    C1 --> SUB
+    C2 --> SUB
+    SLOT["the empty slot at n"] -->|"walks to"| ROLD["R_old, words 11 to 14"]
+    SUB -->|"walks the same siblings to"| RNEW["R′, words 19 to 22"]
+    BIND["binding words 0 to 10 and 51 to 63<br/>bound by the transcript only"]
+    ST["NONOS-TRANSFER-8-V4 and the 80 words<br/>absorbed into the transcript"]
+    RMEM --> ST
+    ROLD --> ST
+    RNEW --> ST
+    N0 --> ST
+    N1 --> ST
+    AM --> ST
+    AS --> ST
+    Q --> ST
+    BIND --> ST
+```
 
 **What it proves.**
 

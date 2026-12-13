@@ -4,6 +4,20 @@ A proof reveals values and digests; both are masked (`stark8/src/stark/zk.rs`, `
 randomness is a Keccak stream from the entropy of the prover, under separate domain tags for the
 masks (`NONOS-STARK8-ZK`) and the salts (`NONOS-STARK8-SALT`).
 
+```mermaid
+flowchart LR
+    E["entropy of the caller"] --> ZK["Keccak in counter mode<br/>NONOS-STARK8-ZK"]
+    E --> SL["Keccak in counter mode<br/>NONOS-STARK8-SALT"]
+    ZK --> RR["last |R| rows of every trace column<br/>uniform, read by no transition"]
+    ZK --> RHO["ρ_j of degree at most q<br/>chunk j carries x^s ρ_j - ρ_(j-1)"]
+    ZK --> G["G, uniform of degree below n<br/>committed beside the chunks"]
+    SL --> SA["(s0, s1) uniform in F_p^2<br/>fresh a leaf of every tree"]
+    RR --> V1["2q + 6 trace values a column:<br/>uniform once |R| at least 2q + 6 (Lemma U)"]
+    RHO --> V2["q + 1 values a chunk:<br/>uniform but for the one sum checked"]
+    G --> V3["every FRI opening: an opening of<br/>a uniform polynomial of degree below n"]
+    SA --> V4["unopened leaf digests:<br/>uniform in the random-oracle model"]
+```
+
 ## 4.1 Values
 
 - **Trace.** Over F_p a column is revealed at the q query points, at the q points after them through
@@ -55,6 +69,17 @@ Draw every revealed value uniformly subject to the identities of the verifier, b
 from a polynomial chosen to match, draw each unopened leaf digest uniformly, and program the oracle
 at the opened leaves. `stark8/tests/stark.rs` checks that two proofs of one statement share no
 digest, and `stark8/tests/zk.rs` that the masked chunks sum to H and fit below n.
+
+```mermaid
+flowchart TD
+    A["draw every revealed value uniformly,<br/>subject to the identities of the verifier"] --> B["build FRI honestly from<br/>a polynomial chosen to match"]
+    B --> C["draw each unopened leaf digest uniformly"]
+    C --> D["program the oracle at the opened leaves"]
+    D --> VIEW["the simulated view: values, digests, openings"]
+    REAL["a real proof at 2q + 7 random rows (T1, T2)"] --> RVIEW["the real view"]
+    VIEW -. "uniform in both: Lemma U for the trace,<br/>masks for chunks and FRI, salts for digests" .- RVIEW
+    F8["format 8 at 2q + 2 rows:<br/>four values a column outside the masks,<br/>not zero knowledge"]
+```
 
 ## 4.4 The entropy
 

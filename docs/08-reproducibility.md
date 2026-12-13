@@ -22,6 +22,33 @@ encoding and statement depend on. Known answers for the hashes: `spec/poseidon2/
 (permutation, compression, the empty tree at every height) and `spec/shield/vectors.json` (notes:
 nk, pk, owner tag, commitment, nullifier).
 
+```mermaid
+flowchart LR
+    subgraph EMIT["emitter, fixed entropy"]
+        E2["emit_t2_transfer"]
+        E1["emit_t1_transfer"]
+        E8["emit_transfer8"]
+        EA["emit_attest8"]
+    end
+    subgraph PIN["pinned in spec/"]
+        P2["spec/t2/proof.bin<br/>70,116 bytes"]
+        P1["spec/t1/proof.bin<br/>51,626 bytes"]
+        P8["spec/transfer8/proof.bin<br/>170,653 bytes"]
+        PA["spec/attest8/{kernel, capsule, bootloader}<br/>112,677 bytes each"]
+    end
+    E2 --> P2
+    E1 --> P1
+    E8 --> P8
+    EA --> PA
+    P2 --> H2["keccak256 41dc7685..."]
+    P1 --> H1["keccak256 3206d969..."]
+    P8 --> H8["keccak256 84a25567..."]
+    PA --> HA["keccak256 1117ae61...,<br/>6321c437..., d8d05c42..."]
+    P2 --- B["beside each proof: words.json,<br/>kat.txt, a manifest with its set and hash"]
+    RE["re-emit at NONOS_PROVER_THREADS 1 and 4,<br/>then diff -r against the pin"] -.-> P2
+    RE -.-> P1
+```
+
 ## 8.2 Commands
 
     # the T2 pin, byte for byte, the reference and the chain verifier at T2
@@ -64,6 +91,30 @@ T2 job included. `tools/check.sh` runs before every push, through
 the wipe scan, a fixed slice of the verifier fuzz, every generator at T1 and T2, the T2 pin
 re-proved and compared, the reference and the chain verifier at T2, a strided T2 bit-flip red
 team, the line ratchet and the documentation standard. Each CI job is runnable locally by its commands:
+
+```mermaid
+flowchart LR
+    DEV["a push"] --> HOOK[".githooks/pre-push"]
+    HOOK --> GATE["tools/check.sh"]
+    GATE --> G1["the Lean build, nothing admitted, the axioms,<br/>the Lean to Rust bindings"]
+    GATE --> G2["the wipe scan, a fixed slice of the verifier fuzz"]
+    GATE --> G3["every generator at T1 and T2"]
+    GATE --> G4["the T2 pin re-proved and compared,<br/>the reference and the chain verifier at T2,<br/>a strided T2 bit-flip red team"]
+    GATE --> G5["the line ratchet"]
+    GATE --> G6["the documentation standard"]
+    DEV --> MAIN["main"]
+    MAIN --> CI[".github/workflows/ci.yml, every push to main"]
+    CI --> C1["hygiene, format 8 engine, soundness calculator"]
+    CI --> C2["reference verifier, differential; format 8 builds"]
+    CI --> C3["fuzz, timing"]
+    CI --> C4["on-chain verifier, lean"]
+    CI --> C5["T2: every T2 generator --check, the pin at 1 and 4 threads,<br/>the reference, EVM tests, 300 forged transactions,<br/>all 560,928 single-bit forgeries"]
+    G1 -. "also in CI" .- C4
+    G3 -. "also in CI" .- C4
+    G3 -. "also in CI" .- C5
+    G4 -. "strided here, every bit in CI" .- C5
+    G6 -. "also in CI" .- C1
+```
 
 | job | checks |
 |---|---|

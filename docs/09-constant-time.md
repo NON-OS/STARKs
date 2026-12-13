@@ -166,6 +166,52 @@ the same for every seed. A dash: no check in CI runs it.
 | the wipes (witness, trace, NPW1 bytes, prover buffers, seeds) | - | - | - | - |
 | the NPW1 parser on a refused input | - | - | - | - |
 
+The same table as a map, each secret path to the checks that hold it; the dashed paths have no
+timing check in CI and are held as the text below says:
+
+```mermaid
+flowchart LR
+    subgraph PATHS["secret paths"]
+        FP["field add, sub, mul, reduction"]
+        HS["Poseidon2, nk, pk, tag, cm, nf"]
+        SP["the spent path<br/>cswap, walk, level"]
+        DU["a dummy input<br/>pick, pick_u64, gap"]
+        TF["the trace fill"]
+        OPS["device API ops 1 to 3"]
+        PR["the prover to the composition tree"]
+        AFT["after the composition root<br/>queries, FRI, grinds"]
+        WI["the wipes"]
+        NP["the NPW1 parser on a refused input"]
+    end
+    subgraph CHECKS["checks in CI, job timing"]
+        ST["static, ct_check.py<br/>x86-64 and wasm32 exports"]
+        CG["callgrind, ct_trace.py<br/>x86-64, trace_paths, ops_paths, prove_paths"]
+        FU["fuel and counters, ct_wasm.py --branches<br/>ct_fill, ct_ops, ct_stages"]
+    end
+    FP --> ST
+    FP --> CG
+    FP --> FU
+    HS --> CG
+    HS --> FU
+    SP --> ST
+    SP --> CG
+    SP --> FU
+    DU --> ST
+    DU --> CG
+    DU --> FU
+    TF --> CG
+    TF --> FU
+    OPS --> CG
+    OPS --> FU
+    PR --> CG
+    PR --> FU
+    AFT -.-> PUB["the transcript is public"]
+    WI -.-> REV["review, and the proofs and vectors<br/>the same bytes (9.2)"]
+    NP -.-> CW["bytes the caller wrote (9.3)"]
+    classDef none stroke-dasharray: 5 4
+    class AFT,WI,NP none
+```
+
 After the composition root the prover draws from the transcript, which is public. The wipes are
 held by review and by the proofs and vectors being the same bytes (9.2), not by a timing check.
 The parser stops at the first bad word of bytes the caller wrote (9.3).

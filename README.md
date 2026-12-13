@@ -2,10 +2,10 @@
 
 # NØNOS Shield · STARK
 
-**A transparent STARK over Goldilocks, the shielded transfer it proves, and its verifiers in Rust,
-in Python and on Ethereum, with every bit of soundness decided in Lean.**
+A transparent STARK over Goldilocks, the shielded transfer it proves, and its verifiers in Rust,
+in Python and on Ethereum. The soundness bound is checked in Lean.
 
-No trusted setup · No pairing curve · No wrap · One field · 141.4 proven bits
+Hash-based, verified directly on Ethereum: 141.4 proven bits, a 70,116-byte proof, 3,305,132 gas.
 
 </div>
 
@@ -149,7 +149,7 @@ flowchart TB
     class D flag
 ```
 
-**Assumptions, to audit first** ([docs/03](docs/03-soundness.md) section 3.4):
+Assumptions, to audit first ([docs/03](docs/03-soundness.md) section 3.4):
 
 1. Keccak-256 is a random oracle for Fiat-Shamir, the salts and the grinds.
 2. **D, DEEP with δ.** The DEEP round folds the z and gz quotient pairs with one extra challenge δ
@@ -162,13 +162,13 @@ contracts, each held by a test ([docs/10](docs/10-claims.md) sections 10.3 and 1
 
 ## Privacy
 
-**Anonymity set.** A spend proves that each input sits somewhere under a root of the note tree: a
+Anonymity set. A spend proves that each input sits somewhere under a root of the note tree: a
 binary Poseidon2 tree of depth 26, so up to 2^26 leaves, and a membership path of exactly 26
 levels ([docs/02](docs/02-statements.md) section 2.2). The position is a private witness. The set
 a spend hides in is every note in the tree under the root it names, so it grows with use of the
 pool, not with its capacity.
 
-**What the chain sees, and what it does not** ([docs/02](docs/02-statements.md) section 2.2,
+What the chain sees, and what it does not ([docs/02](docs/02-statements.md) section 2.2,
 [docs/10](docs/10-claims.md) section 10.4):
 
 | public | hidden |
@@ -182,7 +182,7 @@ pool, not with its capacity.
 A withdrawal through ERC-4337 is paid from the note, so no account of the user appears on chain;
 against the network, the privacy of the user rests on how the operation reaches a bundler.
 
-**Zero knowledge, and its evidence** ([docs/04](docs/04-zero-knowledge.md),
+Zero knowledge, and its evidence ([docs/04](docs/04-zero-knowledge.md),
 [docs/10](docs/10-claims.md) section 10.6):
 
 - The last 2q + 7 rows of every trace column are random. Lemma U, checked in Lean
@@ -228,7 +228,7 @@ Each line is a fact recorded in the documents, with the place it is recorded.
 | Zcash Orchard | none | Halo 2, inner product argument on Pallas and Vesta | discrete log | grows with the number of actions ([protocol specification](https://zips.z.cash/protocol/protocol.pdf)) | not on Ethereum | not a contract: network upgrades | not a contract |
 | Aztec | universal (KZG, Aztec Ignition ceremony) | PLONK family on BN254, a rollup | pairing, discrete log | - | one proof for a batch, published by the project ([aztec.network](https://aztec.network)) | - | - |
 | Railgun | circuit-specific (Groth16) | Groth16 on BN254 | pairing, discrete log | 256 B uncompressed | about 200k to 300k, computed below | - | - |
-| **this system, measured** | **none** | **STARK, FRI over Goldilocks, Keccak-256** | **hash only** | **70,116 B** | **3,305,132, the whole transaction** | **none** ([docs/10](docs/10-claims.md) section 10.3) | **no** ([docs/10](docs/10-claims.md) section 10.4) |
+| this system, measured | none | STARK, FRI over Goldilocks, Keccak-256 | hash only | 70,116 B | 3,305,132, the whole transaction | none ([docs/10](docs/10-claims.md) section 10.3) | no ([docs/10](docs/10-claims.md) section 10.4) |
 
 The last row is measured here: `NONOS_SET=t2 python3 evm/redteam_chain.py --forged 300` for the
 gas, `spec/t2/proof.bin` for the size ([Cost on chain](#cost-on-chain)). The other rows are not

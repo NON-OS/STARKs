@@ -15,6 +15,27 @@ function, which a line number would not survive. Nothing here is deployed on a p
 | 5. What exists today | as listed in 10.5 |
 | 6. A T2 proof is zero knowledge | holds at 2q + 7 random rows, with the entropy of 10.6 |
 
+Each claim, the evidence that carries it and the command that checks it (claim 5 is the table of
+10.5, one row a command):
+
+```mermaid
+flowchart LR
+    C1["1. No trusted setup"] --> E1["lean/Shield/T2.lean, lean/Shield/Audit.lean<br/>ci/check_axioms.py, stark_params"]
+    E1 --> K1["(cd lean && lake build)<br/>cargo run -p stark_params --bin soundness"]
+    C2["2. One transaction verifies<br/>the STARK itself"] --> E2["evm/vyper/t2_entry.vy, evm/src/T2VerifierYul.sol<br/>3,305,132 gas, 300 forged reverted"]
+    E2 --> K2["NONOS_SET=t2 python3 evm/redteam_chain.py --forged 300"]
+    C3["3. No operator in the pool"] --> E3["test_privilege.py, test_trust.py<br/>of NON-OS/shielded-pool"]
+    E3 --> K3["cd contracts/test && python3 -m pytest -q<br/>test_privilege.py test_trust.py"]
+    C4["4. No relayer needed"] --> E4["test_trust.py::test_one_user_alone<br/>settle from any address, ERC-4337 withdrawals"]
+    E4 --> K4["cd contracts/test && python3 -m pytest -q<br/>test_trust.py test_account_real.py"]
+    C5["5. What exists today"] --> E5["the rows of 10.5: Lean sums, redteam_t2,<br/>redteam_chain.py, ci/corpus_cases.py"]
+    E5 --> K5["the command of each row"]
+    C6["6. A T2 proof is zero knowledge"] --> E6["Lemma U, 60 of 60 at T2, 52 of 52 at T1<br/>stark8/tests/zk_rank.rs, t1lab/tests/zk_leak"]
+    E6 --> K6["cargo test --release -p stark8 --test zk_rank<br/>cargo test --release -p t1lab --test zk_leak"]
+    A["assumptions of 03-soundness.md 3.4,<br/>DEEP with δ the first item to audit"] -.-> C1
+    EN["the entropy of the caller, cleared after use"] -.-> C6
+```
+
 ## 10.1 No trusted setup
 
 Holds, with these assumptions. The proof system is a hash-based STARK over the Goldilocks field:
@@ -43,8 +64,8 @@ That the bound applies rests on the four items above. The capacity conjecture ca
 
 Holds. The pool forwards the proof bytes to the T2 entry (`evm/vyper/t2_entry.vy`), which calls the
 Yul verifier of the STARK (`evm/src/T2VerifierYul.sol` and its parts): the FRI queries, the Merkle
-paths and the constraint check run on chain, in the transaction that carries the proof. No SNARK,
-no recursion, no aggregation, no second proof. On a local anvil (Foundry 1.10.1, 127.0.0.1) one
+paths and the constraint check run on chain, in the transaction that carries the proof, with nothing
+between the proof and the verifier. On a local anvil (Foundry 1.10.1, 127.0.0.1) one
 verify of the pinned T2 proof through the entry is one transaction of 3,305,132 gas, under the
 cap of 16,777,216 gas a transaction (EIP-7825); the same script then sends 300 forged
 transactions, all reverted ([06-gas.md](06-gas.md) section 6.11).

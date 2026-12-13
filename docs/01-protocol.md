@@ -37,6 +37,34 @@ FRI. `ref/transcript.py` states every absorb, draw and grind; the `kat.txt` of e
 lists every challenge it draws, and the tests of the engine and the reference reproduce it draw by
 draw.
 
+The same order as a sequence of rounds (`ref/stark.py`, `ref/fri.py`); the verifier replays the
+transcript from the proof and draws every challenge itself:
+
+```mermaid
+sequenceDiagram
+    participant P as Prover
+    participant T as Transcript
+    participant V as Verifier
+    P->>T: absorb NONOS-STARK8, the parameter set, the AIR shape,<br/>the statement, the periodic and row-set digests
+    P->>T: trace root, last 2q + margin rows random
+    T-->>P: α
+    P->>T: composition root, masked chunks beside the mask G
+    T-->>P: z, off the trace domain and the evaluation coset
+    P->>T: trace at z and gz, every chunk at z
+    P->>T: DEEP grind nonce
+    T-->>P: γ for each column, γ'' for each chunk, then δ
+    loop each FRI fold, radix 8
+        P->>T: FRI layer root
+        P->>T: commit grind nonce
+        T-->>P: folding challenge β
+    end
+    P->>T: last layer as coefficients
+    P->>T: query grind nonce
+    T-->>P: query positions
+    P->>V: openings at every query: trace row, composition row, the leaf of each FRI layer
+    Note over V: Σ_j z^(js) H'_j(z) = H(z), H(z) from the claims,<br/>then FRI, then the DEEP value of each query<br/>against the first layer of FRI
+```
+
 ## 1.3 Constraints
 
 An AIR states transitions over a two-row window, row constraints and boundaries, all batched by
@@ -97,3 +125,24 @@ proof has one encoding.
 The head, in order: magic and version, the trace and composition roots, the trace at z and gz,
 the chunks at z, the DEEP nonce, each FRI root, each commit nonce, the last layer, the query nonce;
 then the openings. `spec/t1/shape.txt` and `spec/t2/shape.txt` record every count the encoding depends on.
+
+```mermaid
+flowchart TD
+    subgraph HEAD["the head, version 1 and version 2"]
+        direction TB
+        H1["magic and version"] --> H2["trace root, composition root"]
+        H2 --> H3["trace at z and gz"]
+        H3 --> H4["chunks at z"]
+        H4 --> H5["DEEP nonce"]
+        H5 --> H6["each FRI root"]
+        H6 --> H7["each commit nonce"]
+        H7 --> H8["last layer"]
+        H8 --> H9["query nonce"]
+    end
+    HEAD --> V1["version 1: every opening<br/>with its own authentication path"]
+    HEAD --> R["replay the transcript of the head<br/>(stark8/src/stark/replay.rs):<br/>every position and count known"]
+    R --> V2["version 2, compact: per tree<br/>(trace, composition, each FRI layer)<br/>every distinct opened leaf once, ascending,<br/>and one multiproof of the paths"]
+    V2 --> D["decoding rebuilds the full proof"]
+    V1 --> VER["the same verifier"]
+    D --> VER
+```

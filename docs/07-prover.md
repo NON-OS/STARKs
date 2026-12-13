@@ -89,6 +89,51 @@ sequential search finds. So the bytes of a proof do not depend on the thread cou
 `spec/t1` at one thread and at four and compares them byte for byte. `NONOS_PROVER_THREADS` sets the
 count; by default, every core. Without `std` the prover is one thread with scalar Keccak.
 
+The stages of `prove_with` in their order (the stage names of `trace_stage` and `comp_stage` are
+those of [09-constant-time.md](09-constant-time.md) section 9.5); the shaded stages are cut into
+runs on separate threads by `stark8::par` and joined in order:
+
+```mermaid
+flowchart TD
+    W["the trace, filled from the witness"] --> TS
+    subgraph TS["trace_stage"]
+        T1["the zero-knowledge rows"] --> T2["the interpolation of each column"]
+        T2 --> T3["the extension over L, coset by coset<br/>stark8::ntt::coset_rows"]
+        T3 --> T4["the salted trace tree: leaves, every Merkle level"]
+    end
+    TS --> A["draw α"]
+    A --> CS
+    subgraph CS["comp_stage"]
+        C1["the quotient on E, cosets of L"] --> C2["its masked chunks and the mask G"]
+        C2 --> C3["their extension"]
+        C3 --> C4["the salted composition tree"]
+    end
+    CS --> Z["draw z, the values at z and gz"]
+    Z --> DG["DEEP grind"]
+    DG --> D["the DEEP polynomial plus G"]
+    D --> F["FRI at radix 8: per fold a layer tree,<br/>a commit grind and β"]
+    F --> QG["the last layer, the query grind"]
+    QG --> O["openings at every query position"]
+    K["stark8::keccak::permute_many<br/>eight Keccak states at a time:<br/>AVX-512, AVX2 or eight scalar passes,<br/>for every grind, salt, leaf and node"] -.-> T4
+    K -.-> C4
+    K -.-> DG
+    K -.-> F
+    K -.-> QG
+    classDef par fill:#e8eef8,stroke:#4a6fa5
+    class T3,T4,C1,C3,C4,D,F par
+```
+
+Each grind, on any number of threads, finds the nonce a sequential search finds:
+
+```mermaid
+flowchart LR
+    R["a round"] --> S["each thread searches its own run<br/>of 2^14 nonces"]
+    S --> H{"a hit in this round?"}
+    H -- "no" --> R
+    H -- "yes" --> L["keep the least hit of the round"]
+    L --> N["the same nonce at every thread count,<br/>so the proof is the same bytes"]
+```
+
 ## 7.5 The attestation
 
 At the format 8 set, 2^9 rows, one slot of a 256-slot tree, with `std`: 0.35 to 0.41 s on one

@@ -78,6 +78,40 @@ soundness` prints the rounds of every set.
   nonce with the draw squeezed from the state that absorbed it, so a fresh draw costs 2^g; a grind
   searched as 2^c chained nonces would be credited at g - c (`Shield.T1.Grind.credit`).
 
+How the summed bound of sections 3.2 and 3.6 is put together, each round with its bits at T1 and
+T2 and the assumptions it rests on; the dashed node is the argument to check first:
+
+```mermaid
+flowchart TD
+    COMP["composition, C / |K|<br/>301 constraints<br/>T1 183.8 bits, T2 183.8 bits"]
+    OOD["out of domain, d · n / |K|<br/>degree 8 · 2^11<br/>T1 178.0 bits, T2 178.0 bits"]
+    DEEP["DEEP, 2 ε / 2^g_DEEP<br/>T1 124.0 bits after 20, T2 145.9 bits after 24"]
+    FOLD["each FRI fold, 7 ε / 2^g_commit<br/>T1 two folds of 122.2 bits after 20<br/>T2 one fold of 144.1 bits after 24"]
+    QRY["queries, (√ρ (1 + 1/(2m)))^q / 2^g_query<br/>T1 (129/(1024 √2))^23, 100.24 bits after 20<br/>T2 (11/(160 √2))^27, 141.8 bits after 24"]
+    SUM["summed error, Johnson radius, BCIKS20<br/>T1 100.24 bits, T2 141.4 bits"]
+    COMP --> SUM
+    OOD --> SUM
+    DEEP --> SUM
+    FOLD --> SUM
+    QRY --> SUM
+    AD["assumption D, DEEP with δ<br/>check first: an argument written out<br/>in this section, not a Lean theorem"]
+    AJ["proximity gaps up to the Johnson radius<br/>BCIKS20, m = 64 at T1, m = 5 at T2"]
+    AG["a grind is one nonce,<br/>credited at its bits"]
+    AH["Keccak-256 as a random oracle;<br/>at T2 W, 280 bits, a collision about 2^140"]
+    AD -.-> DEEP
+    AJ -.-> DEEP
+    AJ -.-> FOLD
+    AJ -.-> QRY
+    AG -.-> DEEP
+    AG -.-> FOLD
+    AG -.-> QRY
+    AH -.-> SUM
+    LEAN["Lean, no axioms in the sum theorems<br/>Shield.T1.t1_summed_bits<br/>Shield.T2.t2_summed_bits"]
+    SUM --- LEAN
+    classDef open stroke-dasharray: 6 4,stroke-width:2px
+    class AD open
+```
+
 Row constraints add no term: C counts them with the transitions, a quotient by Z_S(x) is a
 polynomial exactly when the constraint vanishes on S, and z is drawn off the trace domain so
 Z_S(z) ≠ 0.

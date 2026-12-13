@@ -80,6 +80,19 @@ under Osaka, EIP-7883) are the field inversions.
 "memory" `MLOAD`, `MSTORE`, `MCOPY` and return data; "calls" `STATICCALL`, cold at 2,600 for
 each part contract and warm at 100 for the second call to `T1Deep` and for MODEXP.
 
+The row "all" of the table, by kind of opcode:
+
+```mermaid
+pie showData
+    title T1 Yul verifier, depth 32 pin, E 1,455,882 gas by kind
+    "Keccak" : 61542
+    "field" : 180426
+    "calldata" : 93966
+    "memory" : 154254
+    "stack, ALU, control" : 927450
+    "calls, MODEXP" : 38244
+```
+
 The work itself is the hashing (61,542), the field arithmetic (180,426), the calls (36,900) and
 MODEXP (1,344): 280,212 gas, 19% of E. The rest is the stack, memory and calldata traffic
 straight-line Yul needs around each field operation and each hash.
@@ -269,6 +282,18 @@ each query and the verifier adding the halves. Measured on a 4-vCPU Intel Xeon 2
 | E, through `t2_entry.vy` | 2,149,108 | `NONOS_SET=t2 pytest -s evm/tests/test_t1_entry.py` |
 | the transaction to the entry, local anvil (Foundry 1.10.1) | 3,305,132 | `NONOS_SET=t2 python evm/redteam_chain.py --forged 300` |
 | forged transactions | 300 sent, 300 reverted, 0 accepted | same |
+
+No split by part is measured at T2; the three figures above nest as below.
+
+```mermaid
+flowchart TD
+    TX["the transaction to the entry, local anvil<br/>3,305,132 gas"] --> EN["E through t2_entry.vy<br/>2,149,108 gas"]
+    EN --> YUL["E of the Yul verifier, every account cold<br/>2,034,521 gas"]
+    YUL --> PARTS["T2VerifierYul.sol and its 16 parts, 17 calls<br/>T2Deep carries the transcript"]
+    PARTS --> LAST["T2Last1, T2Last2: the 256 coefficients<br/>of the last layer, summed in two halves"]
+    PROOF["the 70,116-byte proof"] --> FLOOR["EIP-7623 floor near 2.8 million,<br/>before any execution"]
+    FLOOR -.-> TX
+```
 
 Every call to a part asks for `not(0)` gas rather than reading `gas()`: the same gas forwarded
 (EIP-150), and no GAS opcode for ERC-7562 to refuse in ERC-4337 validation
