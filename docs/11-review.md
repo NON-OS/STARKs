@@ -116,7 +116,40 @@ it. It rests on the published security of Poseidon2.
 - The algebraic security of Poseidon2 was assumed; its implementation was checked.
 - Side channels beyond [09-constant-time.md](09-constant-time.md) were not examined.
 
-## 11.7 How to check
+## 11.7 The second review
+
+A second review in December 2026 tried nine targets against the live contracts on a local fork
+of mainnet, by `eth_call` only: calldata and ABI differentials, the binding of every value the
+pool reads, the Poseidon2 bytecode against the reference (205,120 cases, 0 mismatches), the
+ERC-4337 path, accounting with hostile tokens, exhaustion, the transcript of the deployed
+verifier, the spec against the code, and the wallet and its supply chain. Its verdict: the funds
+in the pool cannot be taken, minted or frozen, and the pool accepts no false statement, on the
+soundness of the verifier. It found five new issues, none of them a loss for a holder of ETH,
+NOX or any well behaved token:
+
+| ID | What | Where | Severity | Status |
+|---|---|---|---|---|
+| P2-01 | The verifier ignores bytes after the proof | STARKs | Info | By design; the entry and the pool bind the exact size |
+| P2-02 | The raw Poseidon2 `commit` hashes a note of value 0 | STARKs | Info | The pool refuses value 0 before the call |
+| P2-03 | Gasless withdrawals proved at one count cannot share a bundle | pool | Low | Liveness only; the face of NS-19 in ERC-4337 |
+| P2-04 | A token that moves value yet returns false is paid twice | pool | Low | Only holders of that one hostile token |
+| P2-05 | The exit reserve is finite | pool | Low | About 2^20 valid proofs and 3,700 ETH of gas to reach |
+
+**P2-01.** `verify(bytes,uint256[80])` reads the proof at its offset and length and the 80 words,
+and nothing else; bytes after the proof are never read, so they cannot change the statement. A
+contract cannot refuse them: Vyper sends the whole buffer of a `Bytes[100000]` argument, 102,628
+bytes of calldata for any proof (measured with titanoboa), so the entry and the pool call the
+verifier with bytes after the proof every time. Both bind the exact calldata themselves: the
+entry asserts `len(msg.data) == 2628 + n + pad` and the zero padding, and the pool hashes the
+exact call and asserts its size (`check.vy`, `shape`). One calldata stands for one proof at the
+entry and at the pool, which are the only doors to the verifier that move value.
+
+**P2-02.** The Poseidon2 contract checks each input against its width (`v` below 2^61, limbs below
+2^56, 2^56 and 2^48, lanes below p) but not `v > 0`. A commitment is a pure hash; the pool
+refuses a value of 0 before it calls it (`pay.vy`, `assert units > 0`), so no note of value 0 is
+made through the pool.
+
+## 11.8 How to check
 
 ```bash
 tools/check.sh
