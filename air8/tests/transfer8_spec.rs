@@ -20,14 +20,18 @@ fn the_pinned_transfer_proof_regenerates() {
 }
 
 /// Rules are gathered on stand-ins, so equal words never merge two of them:
-/// a statement whose two nullifiers, three commitments and roots coincide
-/// has the same rules and row sets as any other.
+/// a statement whose commitments and roots coincide has the same rules and
+/// row sets as any other. Two equal nullifiers are refused outright.
 #[test]
 fn equal_words_keep_the_rules_shape() {
     use air8::shield::air::TransferAir;
+    use air8::shield::layout::public::{NF, WORDS};
     use stark8::air::Air;
     let generic = TransferAir::new(&air8::shield::fixture::example().words()).unwrap();
-    let flat = TransferAir::new(&[0u64; air8::shield::layout::public::WORDS]).unwrap();
+    assert!(TransferAir::new(&[0u64; WORDS]).is_none());
+    let mut words = [0u64; WORDS];
+    words[NF[0]] = 1;
+    let flat = TransferAir::new(&words).unwrap();
     assert_eq!(flat.row_sets(), generic.row_sets());
     assert_eq!(flat.row_constraints(), generic.row_constraints());
 }

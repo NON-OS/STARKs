@@ -1,15 +1,13 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! The transfer AIR's row rules and periodic columns as a Vyper module, for
-//! the on-chain verifier: every rule a short program for a stack machine,
-//! every row set its points g^r, every periodic column its nonzero values in
-//! barycentric form.
+//! The transfer AIR's row rules as a Vyper module for the on-chain verifier:
+//! every rule a short program for a stack machine, every row set its points
+//! g^r, every periodic column its nonzero values in barycentric form.
 //!
 //!     emit_vyper_transfer > evm/vyper/transfer_rules.vy
 //!
-//! Rules are built with stand-ins for the 80 words and the token flag, so a
-//! constant that comes from a word, or the flag, stays a reference the
-//! verifier fills from the statement. Ops are 16 bits, sixteen to a word:
-//! the high four bits the op, the low twelve its operand.
+//! Rules use stand-ins for the 80 words and the token flag, so a word or the
+//! flag stays a reference the verifier fills from the statement. Ops are 16
+//! bits, sixteen to a word: the high four bits the op, the low twelve its operand.
 //!
 //! | op | operand | effect |
 //! |---|---|---|
@@ -93,7 +91,9 @@ fn main() {
         pts.extend(s.iter().map(|&row| g.pow(row as u64).value().to_string()));
         starts.push(pts.len().to_string());
     }
-    let air = air8::shield::air::TransferAir::new(&[0u64; WORDS]).expect("words");
+    let mut words = [0u64; WORDS]; // two equal nullifiers are refused
+    words[air8::shield::layout::public::NF[0]] = 1;
+    let air = air8::shield::air::TransferAir::new(&words).expect("words");
     let (slots, terms) = barycentric(&air.periodic());
     let consts_s: Vec<String> = consts.iter().map(u64::to_string).collect();
     println!("# pragma version 0.4.3\n# SPDX-License-Identifier: AGPL-3.0-or-later\n# NONOS Operating System");
