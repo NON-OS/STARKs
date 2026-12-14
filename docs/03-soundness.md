@@ -109,7 +109,7 @@ T2 and the assumptions it rests on; every one is a published bound:
 ```mermaid
 flowchart TD
     COMP["composition, C / |K|<br/>301 constraints<br/>T1 183.8 bits, T2 183.8 bits"]
-    OOD["out of domain, d · n / |K|<br/>degree 8 · 2^11<br/>T1 178.0 bits, T2 178.0 bits"]
+    OOD["out of domain, degree / |K|<br/>d (n - 1) + zk rows + 1<br/>T1 178.0 bits, T2 178.0 bits"]
     DEEP["DEEP, 2 ε / 2^g_DEEP<br/>T1 124.0 bits after 20, T2 145.9 bits after 24"]
     FOLD["each FRI fold, 7 ε / 2^g_commit<br/>T1 two folds of 122.2 bits after 20<br/>T2 one fold of 144.1 bits after 24"]
     QRY["queries, (√ρ (1 + 1/(2m)))^q / 2^g_query<br/>T1 (129/(1024 √2))^23, 100.24 bits after 20<br/>T2 (11/(160 √2))^27, 141.8 bits after 24"]
@@ -139,6 +139,15 @@ Row constraints add no term: C counts them with the transitions, a quotient by Z
 polynomial exactly when the constraint vanishes on S, and z is drawn off the trace domain so
 Z_S(z) ≠ 0.
 
+**The note layer is the floor, at 128 bits.** Every figure above is the soundness of the proof:
+the chance that a false statement passes. The notes themselves are held by Poseidon2 over
+Goldilocks (width 8, x^7, 8 full and 22 partial rounds, the Plonky3 reference parameters), whose
+commitments, nullifiers and tree nodes are four limbs, about 256 bits. Two notes with the same
+commitment, or two inputs with the same nullifier, cost about 2^128 by the birthday bound
+([02-statements.md](02-statements.md)). That is the security of the whole system: 128 bits, set
+by the note layer and not by the proof. This level assumes the published security of Poseidon2;
+its round numbers were not derived again here.
+
 ## 3.5 Why the T1 set
 
 Every rate from 2^-3 to 2^-8, query grind from 20 to 32 bits, final degree 2^3 and 2^6 and digest
@@ -156,19 +165,25 @@ so that one core without AVX-512 stays well within 10 s ([07-prover.md](07-prove
 The transfer at 140 bits (`spec/t2`, `stark8::stark::T2`): 2^11 rows at rate 2^-9, a 2^20 domain,
 27 queries, every grind 24 bits, one fold to a last layer of degree below 2^8. At proximity
 `m = 5`, `√ρ (1 + 1/(2m)) = 11/(160 √2)`; BCIKS20 holds for every fixed `m ≥ 3`, and 5 gives the
-largest sum (`stark_params` picks `m` by its weakest round, 6, and prints 141.19).
+largest sum; `stark_params` fixes the same `m = 5` and prints 141.45.
 
 | round | bits |
 |---|---:|
 | composition, 301 constraints | 183.8 |
-| out of domain, degree 8 · 2^11 | 178.0 |
+| out of domain, degree 8 (2^11 - 1) + 61 + 1 = 16,438 | 178.0 |
 | DEEP, two lines after 24 bits | 145.9 |
 | the fold, a degree-7 curve after 24 bits | 144.1 |
 | queries, (11/(160 √2))^27 after 24 bits | 141.8 |
 | **sum (Johnson radius, BCIKS20)** | **141.4** |
 
-A digest of 280 bits binds while no collision is found, about 2^140 calls; with that term the
-set gives about 140.2 bits. The figure 141.4 is the sum of the protocol rounds.
+A digest of 280 bits binds while no collision is found, about 2^140 calls. Added to the rounds as
+a chance of `2^-140` per unit of work, the set gives between 139.5 and 139.6 bits
+(`Shield.T2.t2_with_the_hash`). The figure 141.4 is the sum of the protocol rounds alone.
+
+The out-of-domain identity has degree `d (n - 1) + zk_rows + 1`: at T2, 16,438 with its 61
+random rows (`stark8::stark::domain`), the degree `Shield.T2` uses. `stark_params` charges
+`d · n`, 16,384; the difference is 0.005 bits in a round 36 bits above the binding one, so no
+printed figure moves.
 
 A Merkle root or a transcript state binds only while the hash has no collision, about `2^(b/2)`
 calls for `b` output bits, so Keccak-256 caps any set at 128 bits. T2 hashes with

@@ -4,6 +4,29 @@ Format 8 and its verifiers. Git holds the detail.
 
 ## 2026-12-14
 
+- The generated verifiers refuse a statement whose two nullifiers are equal, one note spent as
+  both inputs: the T1 and T2 Yul replays (`ci/gen_yul_replay.py`), the T1 Vyper replay
+  (`evm/vyper/t1_replay.vy`) and the reference (`ref/transfer_air.py`), as `TransferAir::new`
+  already did. Before, only the native constructor refused it: the AIR does not constrain it, so
+  the Yul, Vyper and Python verifiers accepted a valid proof of it. The entries are regenerated
+  with the new code hashes. The T2 verifier on mainnet, generated at `875988c`, predates the
+  check; the pool refuses such a statement (`transfer.vy`, `"spent"`) and cannot be changed.
+- `spec/t2-same-note`: a valid T2 proof of one ETH note of 500 spent twice, emitted by
+  `emit_t2_same_note` (feature `forge` of `air8` and `t1lab`, never in a default build), byte for
+  byte from fixed entropy. `stark8` verifies it against the AIR without the word check; the Yul
+  verifier refuses it (`evm/tests/test_t1_yul_verifier.py`), and passed it before this change.
+- Lean: the out-of-domain degree of T2 is the degree of the identity, 16,438
+  (`8 (2^11 - 1) + 61 + 1`), derived in `the_constants_are_the_set`; it was charged as 16,384. No
+  figure moves. `Shield.T2.t2_with_the_hash` proves the rounds and the 280-bit hash together, at
+  `2^-140` per unit of work, between 139.5 and 139.6 bits; the text said about 140.2, which was
+  wrong.
+- Corrections: the pinned T2 proof has 564,288 bits, all flipped and refused (560,928 was the
+  count of an earlier, shorter proof); T2 DEEP draws 111 coefficients, not 110; `stark_params`
+  fixes `m = 5` and prints 141.45 (the text said `m = 6`, 141.19); the README names the live
+  deployment.
+- `docs/11-review.md`: an adversarial review of this repository, the pool and the wallet, 23
+  findings, each with its status and the test that holds it.
+
 - Format 8, T1 and the on-chain measurement set draw a second DEEP coefficient for each column at
   gz, as T2 does (`Params::pair_gammas` in every named set, `pair_gammas = 1` in
   `spec/format8/params.txt`): the batch is one affine space and BCIKS20 Theorem 1.6 applies as
@@ -19,14 +42,16 @@ Format 8 and its verifiers. Git holds the detail.
   coefficients T2 draws. On a local anvil the T1 pin passes at 2,387,945 gas and the user transfer
   at 2,406,173; 1,000 forged each, 0 accepted.
 - `emit_evm8` writes the 32 bytes of the periodic digest the transcript absorbs.
-- T2 DEEP draws a second coefficient for each column at gz (`Params::pair_gammas`), 110
+- T2 DEEP draws a second coefficient for each column at gz (`Params::pair_gammas`), 111
   coefficients in all, so the batch is one affine space and BCIKS20 Theorem 1.6 applies as
   stated; assumption D now bears on T1 and format 8 only. `spec/t2` is emitted again: 70,536
   bytes. On a local anvil the honest proof passes at 3,466,782 gas; 300 forged, 0 accepted.
 - The wide Merkle part refuses a leaf salt at or above p, as the native decoder does.
-- The shielded transfer AIR refuses two equal nullifiers (`air8/tests/same_note.rs`).
+- `TransferAir::new` refuses two equal nullifiers (`air8/tests/same_note.rs`). This is a check of
+  the public words, not a constraint of the AIR; the generated verifiers make it from the entry
+  above.
 - `stark_params` prints the T1 and T2 rows (`tests/transfer_sets.rs`).
-- Wording: 141.4 is the sum of the protocol rounds; with the 280-bit hash, about 140.2.
+- Wording: 141.4 is the sum of the protocol rounds; with the 280-bit hash, 139.5 to 139.6 (see above).
 
 ## 2026-12-13
 

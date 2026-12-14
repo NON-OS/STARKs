@@ -287,12 +287,17 @@ limit, and a loop over them cost 874,045 against 622,553 written out, so it is s
 of its own (`T2Last1`, `T2Last2`, `ci/gen_yul_last.py`), FRI returning the point and the last fold of
 each query and the verifier adding the halves. Measured on a 4-vCPU Intel Xeon 2.10 GHz cloud container:
 
-| | gas | command |
-|---|---:|---|
-| E, the Yul verifier, every account cold | 2,189,365 | `NONOS_SET=t2 pytest -s evm/tests/test_t1_yul_verifier.py` |
-| E, through `t2_entry.vy` | 2,304,030 | `NONOS_SET=t2 pytest -s evm/tests/test_t1_entry.py` |
-| the transaction to the entry, local anvil (Foundry 1.10.1) | 3,466,782 | `NONOS_SET=t2 python evm/redteam_chain.py --forged 300` |
-| forged transactions | 300 sent, 300 reverted, 0 accepted | same |
+| | deployed (`875988c`) | this repository | command |
+|---|---:|---:|---|
+| E, the Yul verifier, every account cold | 2,189,365 | 2,189,445 | `NONOS_SET=t2 pytest -s evm/tests/test_t1_yul_verifier.py` |
+| E, through `t2_entry.vy` | 2,304,030 | 2,304,110 | `NONOS_SET=t2 pytest -s evm/tests/test_t1_entry.py` |
+| the transaction to the entry, local anvil (Foundry 1.10.1) | 3,466,782 | 3,466,862 | `NONOS_SET=t2 python evm/redteam_chain.py --forged 300` |
+| forged transactions | 300 sent, 300 reverted, 0 accepted | 300 sent, 300 reverted, 0 accepted | same |
+
+The deployed column is the verifier on mainnet, generated from `875988c`. This repository adds
+one check, that the two nullifiers differ (NS-01 in [11-review.md](11-review.md)): 80 gas. The
+same transaction measured 3,464,094 on anvil 1.5.1 and 3,466,782 on Foundry 1.10.1: the two
+versions price it differently, so each figure names its version (NS-09).
 
 No split by part is measured at T2; the three figures above nest as below.
 

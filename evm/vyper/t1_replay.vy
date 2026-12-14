@@ -5,8 +5,9 @@
 @title The T1 transfer verifier's transcript
 @notice Replays a compact proof's Keccak transcript (stark8/src/transcript.rs)
         from its head, as ref/transcript.py describes it, the grinds checked.
-        Refuses words at or above p, amounts at or above 2^61 and asset
-        limbs past their widths, as TransferAir::new does.
+        Refuses words at or above p, amounts at or above 2^61, asset
+        limbs past their widths and two equal nullifiers, as
+        TransferAir::new does.
 """
 
 import f3
@@ -66,6 +67,8 @@ def statement(words: uint256[C.WORDS]) -> Bytes[659]:
         assert words[i] < LIMIT, "amount"
     # The asset's limbs: an address has one encoding.
     assert words[C.ASSET_AT] < 1 << 56 and words[C.ASSET_AT + 1] < 1 << 56 and words[C.ASSET_AT + 2] < 1 << 48, "asset"
+    # The two nullifiers apart: one note spent twice is no transfer.
+    assert words[24] != words[28] or words[25] != words[29] or words[26] != words[30] or words[27] != words[31], "spent"
     c: uint256[20] = empty(uint256[20])
     for i: uint256 in range(C.WORDS):
         c[i // 4] |= words[i] << (192 - 64 * (i % 4))

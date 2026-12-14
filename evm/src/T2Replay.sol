@@ -135,6 +135,7 @@ contract T2Replay {
             { let w := calldataload(2500) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12958, shl(192, w)) }
             { let w := calldataload(2532) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12966, shl(192, w)) }
             { let w := calldataload(2564) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12974, shl(192, w)) }
+            bad := or(bad, and(and(eq(calldataload(804), calldataload(932)), eq(calldataload(836), calldataload(964))), and(eq(calldataload(868), calldataload(996)), eq(calldataload(900), calldataload(1028)))))
             if bad { revert(0, 0) }
             let s, s3 := absorb(0x4e52a2b312a26ae40737865003403bd2551ac882e12421d13b5563c09bbfa18b, 59525181138578969922118104321366858953609719252374185254915240359411717242880, 659)
             // The periodic columns' and row sets' digests, 32 bytes and three zero.

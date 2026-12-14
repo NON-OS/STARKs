@@ -10,6 +10,7 @@ generator at T1 and T2; each command below runs from the repository root.
 | pin | bytes | keccak256 | written by |
 |---|---:|---|---|
 | `spec/t2/proof.bin`, the transfer at T2, tree depth 26 | 70,536 | `2902338bff3c9d7ca9019374b2abfbf89a4dd11d2cc7e390a3e929689f339538` | `emit_t2_transfer` of `t1lab` |
+| `spec/t2-same-note/proof.bin`, one note spent twice at T2, the vector every verifier refuses | 70,536 | `03d1258b920c32b69230d0b7a2c06c0327a0e9474bd4589df62c50717f300ee0` | `emit_t2_same_note` of `t1lab`, feature `forge` |
 | `spec/t1/proof.bin`, the transfer at T1, tree depth 26 | 51,826 | `16f0ab0fde41d8a5a505ca7550bf1cbc071c50a948afcfca90e0db69fe1808da` | `emit_t1_transfer` of `t1lab` |
 | `spec/transfer8/proof.bin`, the transfer at the format 8 set | 170,653 | `95fb5b4d57d34c7f1127c2c87323f2b23eb8b7c3eaa4ad342e0a4e68ce60ca8d` | `emit_transfer8` of `air8` |
 | `spec/attest8/kernel/proof.bin` | 112,677 | `1d166f8e49f47a7b54c59d5dd5665742c1023f2dee330ce9a3e3ba6e3c499d55` | `emit_attest8` of `air8` |
@@ -108,7 +109,7 @@ flowchart LR
     CI --> C2["reference verifier, differential; format 8 builds"]
     CI --> C3["fuzz, timing"]
     CI --> C4["on-chain verifier, lean"]
-    CI --> C5["T2: every T2 generator --check, the pin at 1 and 4 threads,<br/>the reference, EVM tests, 300 forged transactions,<br/>all 560,928 single-bit forgeries"]
+    CI --> C5["T2: every T2 generator --check, the pin at 1 and 4 threads,<br/>the reference, EVM tests, 300 forged transactions,<br/>every 64th single-bit forgery, 8,817"]
     G1 -. "also in CI" .- C4
     G3 -. "also in CI" .- C4
     G3 -. "also in CI" .- C5
@@ -127,7 +128,7 @@ flowchart LR
 | timing | no branch on a secret in the compiled prover paths ([09-constant-time.md](09-constant-time.md) 9.6), and the same run failing on a planted branch |
 | on-chain verifier | the `--check` of every generator; the EVM tests, the code-hash pins of the entry included |
 | lean | every theorem builds complete, decided by the kernel, with no new axiom |
-| T2 | every T2 generator `--check`; the T2 pin re-proved at one and four threads; the reference at T2; the T2 EVM tests; 300 forged transactions on anvil; all 560,928 single-bit forgeries of the T2 proof refused |
+| T2 | every T2 generator `--check`; the T2 pin re-proved at one and four threads; the reference at T2; the T2 EVM tests; 300 forged transactions on anvil; every 64th single-bit forgery of the T2 proof, 8,817, refused (all 564,288 are run by `target/release/redteam_t2 1`) |
 
 `ci/gen_vyper_entry.py --check` compiles the Yul verifier and its parts with solc 0.8.28 under the
 settings the tests deploy them with and compares their code hashes with those `t1_entry.vy` (and, at `NONOS_SET=t2`, `t2_entry.vy`) pins:

@@ -20,12 +20,13 @@ proximity parameter `m = 5`, so `√ρ (1 + 1/(2m)) = 11 / (160 √2)`:
 * DEEP, two lines after its grind (z, and gz by `δ γ'`, `γ'` drawn apart): `2 ε / 2^gd`;
 * the one radix-8 fold, a degree-7 curve: `7 ε / 2^gc`;
 * composition, 301 constraints (49 transitions, 251 row rules, one
-  boundary; `air8::shield`): `301 / p^3`; out of domain, degree
-  `8 * 2^11`: `2^14 / p^3`.
+  boundary; `air8::shield`): `301 / p^3`; out of domain, the degree of
+  the identity, `8 (2^11 - 1) + 61 + 1 = 16438` with its 61 random rows
+  (`2q + 7`; `stark8::stark::domain`): `16438 / p^3`.
 
 The bound holds for every `m ≥ 3`; `m = 5` is fixed here, before any proof
-is drawn, and gives the largest sum (`stark_params` picks `m` by its
-weakest round instead, `m = 6`, 141.19 bits). `√2` is bracketed as in
+is drawn, and gives the largest sum; `stark_params` fixes the same `m = 5` and
+prints 141.45. `√2` is bracketed as in
 `Shield.T1`.
 
 **The hash.** The rounds above treat Keccak as a random oracle. A Merkle
@@ -57,17 +58,21 @@ def sHi : Nat := 14142136
 
 theorem sqrt_two_bracket : sLo ^ 2 < 2 * S ^ 2 ∧ 2 * S ^ 2 < sHi ^ 2 := by decide
 
+/-- The degree of the out-of-domain identity: `8 (n - 1)` and the 61 random
+rows plus one (`the_constants_are_the_set` derives it). -/
+def oodDegree : Nat := 16438
+
 /-- The summed error at 27 queries and credits `q`, `c`, `d`, with `a / S` for `√2` in the
 query term and `b / S` in the lines, as `num a b q c d / den a q c d`: the query term
 `11^27 S / (160^27 2^(13 + q) a)`, the fold and DEEP
 `(7 · 2^d + 2 · 2^c) 11^7 2^46 b / (S 3 p^3 2^(c + d))`, composition and out of domain
-`3 (301 + 2^14) / (3 p^3)`. -/
+`3 (301 + 16438) / (3 p^3)`. -/
 def den (a q c d : Nat) : Nat := 160 ^ 27 * 2 ^ (13 + q) * a * (S * 3 * p ^ 3 * 2 ^ (c + d))
 
 def num (a b q c d : Nat) : Nat :=
   11 ^ 27 * S * (S * 3 * p ^ 3 * 2 ^ (c + d))
     + (7 * 2 ^ d + 2 * 2 ^ c) * 11 ^ 7 * 2 ^ 46 * b * (160 ^ 27 * 2 ^ (13 + q) * a)
-    + 3 * (301 + 2 ^ 14) * S * 2 ^ (c + d) * (160 ^ 27 * 2 ^ (13 + q) * a)
+    + 3 * (301 + oodDegree) * S * 2 ^ (c + d) * (160 ^ 27 * 2 ^ (13 + q) * a)
 
 /-- The summed error from above (`√2` low in the query term, high in the lines) and from below. -/
 def numUp : Nat := num sLo sHi query.credit commit.credit deep.credit
@@ -85,6 +90,14 @@ theorem t2_clears_one_hundred_forty : numUp * 2 ^ 140 < denUp := by decide
 stated on tenth powers so it stays in `Nat`. -/
 theorem t2_summed_bits :
     numUp ^ 10 * 2 ^ 1414 < denUp ^ 10 ∧ denLo ^ 10 < numLo ^ 10 * 2 ^ 1415 := by decide
+
+/-- **With the hash, 139.5 to 139.6 bits**: the rounds and the birthday term
+of the 280-bit hash at one unit of work (`birthday`: `2^-140`), summed, lie
+between 2^-139.6 and 2^-139.5. Of the two, the hash and the query round, the
+hash is the larger. -/
+theorem t2_with_the_hash :
+    (numUp * 2 ^ 140 + denUp) ^ 10 * 2 ^ 1395 < (denUp * 2 ^ 140) ^ 10 ∧
+      (denLo * 2 ^ 140) ^ 10 < (numLo * 2 ^ 140 + denLo) ^ 10 * 2 ^ 1396 := by decide
 
 /-- The query round is the weakest: its term alone is above 2^-141.8. -/
 theorem the_query_round_binds :
@@ -141,7 +154,8 @@ def boundaries : Nat := 1
 /-- Each constant of the summed error comes from the set: the domain is the
 rows at the rate; `160 √2` is `2m · 2^(9/2)`, `(2m + 1) / 2m` the proximity
 factor and `2^(9/2) = 16 √2` that of the rate; `2^13 √2` is `(√2)^27`; the line term
-`2^46 √2` is `N^2 ρ^(-3/2) / 2^7`; out of domain is degree `8 · 2^11`;
+`2^46 √2` is `N^2 ρ^(-3/2) / 2^7`; out of domain is degree `8 (n - 1)` and the
+`2q + 7` random rows and one;
 composition counts every rule; and the one fold carries `7 ε`. -/
 theorem the_constants_are_the_set :
     logDomain = logRows + logBlowup ∧
@@ -150,7 +164,7 @@ theorem the_constants_are_the_set :
       2 * proximity + 1 = 11 ∧
       queries / 2 = 13 ∧
       2 * logDomain + (3 * logBlowup - 1) / 2 - 7 = 46 ∧
-      maxDegree * 2 ^ logRows = 2 ^ 14 ∧
+      maxDegree * (2 ^ logRows - 1) + (2 * queries + 7) + 1 = oodDegree ∧
       transitions + rowRules + boundaries = 301 ∧
       logRows - 3 * folds = finalLog ∧
       7 * folds = 7 := by

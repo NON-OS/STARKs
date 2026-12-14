@@ -11,6 +11,8 @@ pub mod encode;
 pub mod expr;
 mod fill;
 pub mod fixture;
+#[cfg(feature = "forge")]
+mod forge;
 pub mod hash;
 pub mod input;
 pub mod insert;

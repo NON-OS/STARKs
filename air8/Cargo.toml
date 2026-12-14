@@ -11,6 +11,11 @@ name = "air8"
 [dependencies]
 stark8 = { path = "../stark8" }
 
+[features]
+# A statement with two equal nullifiers, which every verifier refuses: only to
+# emit spec/t2-same-note, the proof that shows the verifiers refuse it.
+forge = []
+
 [dev-dependencies]
 # The format 7 statement, to hold the format 8 circuit to the same leaf,
 # compression and root.

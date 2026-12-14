@@ -52,9 +52,16 @@ t2=target/check-t2
 rm -rf "$t2"
 NONOS_PROVER_THREADS=4 target/release/emit_t2_transfer "$t2" >/dev/null
 diff -r spec/t2 "$t2"
+# One note spent twice, proved with the nullifier check left out (feature
+# forge): the vector the verifiers must refuse, rebuilt byte for byte.
+cargo build -q --release -p t1lab --features forge --bin emit_t2_same_note
+same=target/check-t2-same-note
+rm -rf "$same"
+NONOS_PROVER_THREADS=4 target/release/emit_t2_same_note "$same" >/dev/null
+diff -r spec/t2-same-note "$same"
 NONOS_SET=t2 python3 ref/t1.py | tail -1
 (cd evm/tests && NONOS_SET=t2 "$py" -m pytest -q -p no:cacheprovider test_t1_yul_verifier.py test_gas_opcode.py | tail -1)
-# Every 64th bit of the pinned T2 proof flipped alone: 8,765 forgeries, each refused.
+# Every 64th bit of the pinned T2 proof flipped alone: 8,817 forgeries, each refused.
 target/release/redteam_t2 64 | tail -1
 echo "check: line ratchet"
 python3 ci/line_ratchet.py

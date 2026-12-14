@@ -11,7 +11,7 @@ import os
 import re
 
 from vygen import ROOT, SET, WIDE, emit
-from t1shape import ASSET_AT, ASSET_BITS, AT, FEE_AT, FOLDS, GAMMAS, HEAD, K, LAST, LOG_L, LOG_N, Q, W, WORDS
+from t1shape import ASSET_AT, ASSET_BITS, AT, FEE_AT, NF_AT, FOLDS, GAMMAS, HEAD, K, LAST, LOG_L, LOG_N, Q, W, WORDS
 import yul_replay
 import yul_replay_wide
 
@@ -32,14 +32,17 @@ HI = ((1 << 24) - 1) << 232
 
 def words():
     """The statement's words, straight-line: each below p, the four amounts
-    below 2^61, the limbs of the asset below their widths, each written as 8
-    bytes in order after the label."""
+    below 2^61, the limbs of the asset below their widths, the two nullifiers
+    apart (one note spent twice is refused here, as TransferAir::new refuses
+    it), each written as 8 bytes in order after the label."""
     pad, out = " " * 12, [" " * 12 + "let bad := 0"]
     width = {FEE_AT + j: 61 for j in range(4)} | {ASSET_AT + j: b for j, b in enumerate(ASSET_BITS)}
     for i in range(WORDS):
         cap = f" bad := or(bad, shr({width[i]}, w))" if i in width else ""
         out.append(f"{pad}{{ let w := calldataload({36 + 32 * i}) bad := or(bad, gt(w, 0xFFFFFFFF00000000)){cap} "
                    f"mstore({DATA + len(LABEL) + 8 * i}, shl(192, w)) }}")
+    eqs = [f"eq(calldataload({36 + 32 * (NF_AT + j)}), calldataload({36 + 32 * (NF_AT + 4 + j)}))" for j in range(4)]
+    out.append(f"{pad}bad := or(bad, and(and({eqs[0]}, {eqs[1]}), and({eqs[2]}, {eqs[3]})))")
     out.append(pad + "if bad { revert(0, 0) }")
     return "\n".join(out)
 

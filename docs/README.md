@@ -1,6 +1,6 @@
 # The documents
 
-Ten documents, each with one subject. Each cites the others by file and section.
+Eleven documents, each with one subject. Each cites the others by file and section.
 
 ```mermaid
 flowchart TB
@@ -36,6 +36,7 @@ and 10 for what is claimed and how to check it.
 | [08 Reproducibility](08-reproducibility.md) | every pin and its hash, the commands that rebuild it, the gate and the CI jobs |
 | [09 Timing on secret values](09-constant-time.md) | the secret paths in Rust and wasm, what holds, what does not, the CI check |
 | [10 Claims](10-claims.md) | six public claims, each with its verdict, its evidence and its command |
+| [11 Review](11-review.md) | the adversarial review of December 2026: 23 findings, what was done, what holds each |
 
 The project front page is the [README](../README.md); the changes are in the
 [CHANGELOG](../CHANGELOG.md).

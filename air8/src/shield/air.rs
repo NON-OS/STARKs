@@ -42,17 +42,17 @@ impl TransferAir {
     /// limb is not below its width (so the limbs of the address are unique), or
     /// the two nullifiers are equal: one note spent as both inputs.
     pub fn new(words: &[u64]) -> Option<TransferAir> {
+        let apart = words.get(public::NF[0]..public::NF[1]) != words.get(public::NF[1]..public::CM[0]);
+        Self::build(words).filter(|_| apart)
+    }
+
+    pub(super) fn build(words: &[u64]) -> Option<TransferAir> {
         let amounts = [public::FEE, public::TIP, public::AMOUNT_IN, public::AMOUNT_OUT];
-        let limbs = (0..3).all(|i| {
-            words
-                .get(public::ASSET + i)
-                .is_some_and(|&x| x >> public::ASSET_BITS[i] == 0)
-        });
+        let limbs = (0..3).all(|i| words.get(public::ASSET + i).is_some_and(|&x| x >> public::ASSET_BITS[i] == 0));
         let ok = words.len() == public::WORDS
             && words.iter().all(|&w| w < stark8::fp::P)
             && amounts.iter().all(|&i| words[i] < VALUE_LIMIT)
-            && limbs
-            && words.get(public::NF[0]..public::NF[1]) != words.get(public::NF[1]..public::CM[0]);
+            && limbs;
         if !ok {
             return None;
         }

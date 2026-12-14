@@ -45,3 +45,16 @@ def test_the_yul_verifier_refuses_a_flipped_byte(yul_verifier, at):
     bad[at] ^= 1
     with boa.reverts():
         yul_verifier.verify(bytes(bad), words)
+
+
+def test_the_yul_verifier_refuses_one_note_spent_twice(yul_verifier):
+    """spec/t2-same-note: a valid proof of two equal nullifiers, refused by its words."""
+    import json
+    if X != "T2":
+        pytest.skip("pinned at T2")
+    same = os.path.join(SPEC + "-same-note")
+    pr = open(os.path.join(same, "proof.bin"), "rb").read()
+    words = json.load(open(os.path.join(same, "words.json")))["words"]
+    assert words[24:28] == words[28:32]
+    with boa.reverts():
+        yul_verifier.verify(pr, words)

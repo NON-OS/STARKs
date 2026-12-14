@@ -1,7 +1,7 @@
 # NONOS Operating System (AGPL-3.0-or-later)
 """The transfer AIR (air8/src/shield/air.rs) over F_p^3, for the reference
 verifier: each lane's Poseidon2 step, registers held, accumulators held off
-load rows, bits boolean, a dummy's value zero, the range check's doubling,
+load rows, bits boolean, a dummy's value zero, the range check's doubling, the two nullifiers apart,
 and the row rules of transfer_rules.py."""
 
 import poseidon2 as p2
@@ -12,6 +12,8 @@ from transfer_inst import instantiate
 
 AMOUNTS = (44, 45, 46, 47)
 VALUE_LIMIT = 1 << 61
+# The two nullifiers, four words each: equal, one note is spent twice.
+NF = 24
 ONE, ZERO = (1, 0, 0), (0, 0, 0)
 
 
@@ -90,7 +92,8 @@ class TransferAir:
         self.log_rows = log_rows
         if len(words) != WORDS or any(w >= P for w in words) \
                 or any(words[i] >= VALUE_LIMIT for i in AMOUNTS) \
-                or any(words[ASSET + i] >> b for i, b in enumerate(ASSET_BITS)):
+                or any(words[ASSET + i] >> b for i, b in enumerate(ASSET_BITS)) \
+                or words[NF:NF + 4] == words[NF + 4:NF + 8]:
             raise ValueError("words")
         self.words = list(words)
         self.exprs, self.sets, self.which = instantiate(words)

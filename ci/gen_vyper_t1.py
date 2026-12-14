@@ -41,7 +41,8 @@ def shape():
 
 def text():
     s = shape()
-    air = TransferAir([0] * s["words"])
+    # Any statement shapes the constants; its nullifiers must differ.
+    air = TransferAir([int(i == 28) for i in range(s["words"])])
     t = WideTranscript(b"NONOS-STARK8") if WIDE else Transcript(b"NONOS-STARK8")
     margin = shape_margin()  # named when it is not 2, the margin of format 8, or DEEP pairs
     pairs = int(dict(ln.split() for ln in open(SPEC)).get("pair_gammas", 0))

@@ -20,6 +20,8 @@ WORDS, SETS, RULES = _S["words"], _S["sets"], _S["rules"]
 # The four amounts below 2^61 (fee, tip, the public amounts in and out) and
 # the transfer asset's three limbs, below 2^56, 2^56 and 2^48.
 FEE_AT, ASSET_AT = _S["fee_at"], _S["asset_at"]
+# The two nullifiers, four words each (air8 shield layout NF).
+NF_AT = 24
 ASSET_BITS = (56, 56, 48)
 DIG = 35 if WIDE else 25
 TREES = 2 + FOLDS

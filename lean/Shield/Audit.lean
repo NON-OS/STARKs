@@ -213,6 +213,7 @@ being left to a reader to notice.
 #print axioms Shield.T1.delta_deep_round
 #print axioms Shield.T2.t2_clears_one_hundred_forty
 #print axioms Shield.T2.t2_summed_bits
+#print axioms Shield.T2.t2_with_the_hash
 #print axioms Shield.T2.t2_grinds_count_in_full
 #print axioms Shield.T2.the_query_round_binds
 #print axioms Shield.T2.the_line_rounds

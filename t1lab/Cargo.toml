@@ -15,3 +15,9 @@ stark_params = { path = "../stark_params" }
 [features]
 # The prover on every core (NONOS_PROVER_THREADS to cap it); same bytes.
 parallel = ["stark8/parallel"]
+# The statement every verifier refuses (air8 `forge`), for emit_t2_same_note.
+forge = ["air8/forge"]
+
+[[bin]]
+name = "emit_t2_same_note"
+required-features = ["forge"]

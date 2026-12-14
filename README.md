@@ -5,22 +5,33 @@
 A transparent STARK over Goldilocks, the shielded transfer it proves, and its verifiers in Rust,
 in Python and on Ethereum. The soundness bound is checked in Lean.
 
-Hash-based, verified directly on Ethereum: 141.4 summed bits (about 140.2 with the hash), a 70,536-byte proof, 3,466,782 gas.
+Hash-based, verified directly on Ethereum: 141.4 summed bits over the protocol rounds, 139.5 with the hash, both in Lean; a 70,536-byte proof; 3,466,782 gas.
 
 </div>
 
 > [!WARNING]
-> **Pre-audit.** Nothing here has had an external audit. Do not put value you cannot lose behind it.
+> **No external audit firm yet.** An adversarial review of this repository, the pool and the
+> wallet found no way to steal, mint or freeze funds; its 23 findings, each with its status and the
+> test that holds it, are in [docs/11-review.md](docs/11-review.md). Start with amounts you can lose.
+> A forged proof is worth [the 8,000,000 NOX challenge](https://github.com/NON-OS/shielded-pool/blob/main/CHALLENGE.md): the pool holds a note that
+> whoever breaks the proof system may take.
 
-**On Ethereum mainnet.** The T2 verifier of tag `v1.0.0` (`ab04a9d`) runs behind the NØNOS
-Shield pool [`0x5a9f8258047e7A328A11B324f7B8f990FC6249DF`](https://etherscan.io/address/0x5a9f8258047e7A328A11B324f7B8f990FC6249DF):
-the 16 Yul parts and `T2VerifierYul` at
-[`0x6D2C2E0B61232Dd9644059eB21Ce077c946c1B77`](https://etherscan.io/address/0x6D2C2E0B61232Dd9644059eB21Ce077c946c1B77),
-deployed in blocks 26,623,074 to 26,623,091. Every address and the command that rebuilds them
-from source are in [NON-OS/shielded-pool, docs/mainnet.md](https://github.com/NON-OS/shielded-pool/blob/main/docs/mainnet.md).
-Verified: Etherscan 19 of 19 source contracts, Sourcify 19 of 19 exact_match (Poseidon2 is raw
-bytecode, pinned by code hash). The check after finality passed at finalized block 26,623,112:
-DEPLOYED AND CHECKED.
+**On Ethereum mainnet.** The T2 verifier generated at `875988c` runs behind the NØNOS Shield pool
+[`0xaFd32F7b0E40844257853473602F8Cb6570E21E2`](https://etherscan.io/address/0xaFd32F7b0E40844257853473602F8Cb6570E21E2):
+`T2VerifierYul` at
+[`0x1917056E12E6864B514f40D82d3c653c537A652A`](https://etherscan.io/address/0x1917056E12E6864B514f40D82d3c653c537A652A)
+over its 16 Yul parts, the entry at
+[`0x171be851f1652eCC627DB861daB590aA8a140b4A`](https://etherscan.io/address/0x171be851f1652eCC627DB861daB590aA8a140b4A),
+deployed in blocks 26,627,829 to 26,627,896. Every address and the command that rebuilds them from
+source are in [NON-OS/shielded-pool, docs/mainnet.md](https://github.com/NON-OS/shielded-pool/blob/main/docs/mainnet.md).
+Verified: Etherscan 19 of 19 source contracts, Sourcify 19 of 19 (Poseidon2 is raw bytecode, pinned
+by code hash).
+
+The verifier generated here now also refuses a statement whose two nullifiers are equal, one note
+spent twice ([`spec/t2-same-note`](spec/t2-same-note/MANIFEST.md)). The deployed verifier predates
+that check; the pool refuses such a statement itself (`contracts/src/transfer.vy`, `"spent"`), and
+it cannot be changed, so no deployed path accepts it. A new caller of the deployed verifier must
+make the same check.
 
 ## At a glance
 
@@ -32,11 +43,14 @@ DEPLOYED AND CHECKED.
 | pinned proof | 70,536 bytes | 51,826 bytes |
 | one verify on chain, the whole transaction | 3,466,782 gas | 2,387,945 gas |
 | forged proofs on a local chain | 300 sent, 0 accepted | 1,000 sent, 0 accepted |
-| every single-bit forgery of the pinned proof | 560,928, 0 accepted | 414,608, 0 accepted |
+| every single-bit forgery of the pinned proof | 564,288, 0 accepted | 414,608, 0 accepted |
 
 The 100.24 bits of T1 count no hash term. Its 200-bit digests put a collision near 2^100 hash
 calls, so with that term T1 may fall just under 100 bits; this is not computed in Lean. T1 is
-not a deployment set: the pool verifies T2 only, whose figure counts the hash term (about 140.2).
+not a deployment set: the pool verifies T2 only. With the 280-bit hash at one unit of work
+(`2^-140`), T2 gives 139.5 to 139.6 bits (`Shield.T2.t2_with_the_hash`). The notes themselves are
+Poseidon2 digests of four Goldilocks words, about 256 bits, so their collision resistance is about
+128 bits: that, not the proof, is the floor of the whole system.
 
 Plain 32-byte Keccak caps any STARK near 128 bits, the cost of a collision. T2 widens every digest
 and the transcript to 280 bits and moves the rate and the queries, and gains 41 summed bits for
@@ -226,7 +240,7 @@ Each line is a fact recorded in the documents, with the place it is recorded.
 | machine-checked arithmetic | Lean decides the sum, no axioms; any axiom beyond propext and Quot.sound fails CI | `lean/Shield/T2.lean`, `ci/check_axioms.py` |
 | no conjecture carries a bit | the capacity heuristic is printed for comparison only | [docs/03](docs/03-soundness.md) section 3.4 |
 | hash as wide as the rounds | 280-bit digests and transcript, a collision at about 2^140 calls | [docs/03](docs/03-soundness.md) section 3.6 |
-| red team | 560,928 single-bit forgeries and 300 forged transactions, 0 accepted | [docs/10](docs/10-claims.md) section 10.5 |
+| red team | 564,288 single-bit forgeries and 300 forged transactions, 0 accepted | [docs/10](docs/10-claims.md) section 10.5 |
 | ERC-4337 validation (ERC-7562) | no GAS opcode in the verifier calls (OP-012); calls ask for `not(0)` gas under EIP-150 | [docs/06](docs/06-gas.md) section 6.11, `evm/tests/test_gas_opcode.py` |
 | calldata floor (EIP-7623) | the floor of the 70,536-byte proof, near 2.8 million gas, counted in every figure | [docs/06](docs/06-gas.md) section 6.11 |
 | transaction gas cap (EIP-7825) | one verify, 3,466,782 gas, under the cap of 16,777,216 | [docs/10](docs/10-claims.md) section 10.2 |
@@ -272,6 +286,10 @@ Measured on a 4-vCPU Intel Xeon at 2.10 GHz (a cloud container), Foundry anvil 1
 | execution through the entry | 2,304,030 | `NONOS_SET=t2 pytest -s evm/tests/test_t1_entry.py` |
 | the whole transaction to the entry, anvil | 3,466,782 | `NONOS_SET=t2 python3 evm/redteam_chain.py --forged 300` |
 
+These are the figures of the verifier on mainnet. The verifier this repository generates also
+refuses two equal nullifiers, for 80 gas more: 2,189,445, 2,304,110 and 3,466,862
+([docs/06](docs/06-gas.md) section 6.11).
+
 The proof alone sets an EIP-7623 calldata floor near 2.8 million gas: a T2 transfer cannot cost
 less than its bytes. The last FRI layer (256 coefficients) is summed in two parts of its own,
 `T2Last1` and `T2Last2`; the unsplit verifier cost 3,470,550 for the same transaction
@@ -293,7 +311,7 @@ count ([docs/07](docs/07-prover.md)).
 
 | | T2 | command |
 |---|---:|---|
-| every single bit of the pinned proof flipped alone, the full verifier | 560,928 refused, 0 accepted (850 s, 4 threads) | `target/release/redteam_t2` |
+| every single bit of the pinned proof flipped alone, the full verifier | 564,288 refused, 0 accepted (421 s, 4 threads) | `target/release/redteam_t2` |
 | forged proofs sent to the entry on a local anvil | 300 reverted, 0 accepted | `NONOS_SET=t2 python3 evm/redteam_chain.py --forged 300` |
 
 At T1, `redteam bitflip` and `redteam families` gave 417,808 and 71,729 forgeries at an earlier

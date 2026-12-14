@@ -130,6 +130,7 @@ contract T1Replay {
             { let w := calldataload(2500) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12956, shl(192, w)) }
             { let w := calldataload(2532) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12964, shl(192, w)) }
             { let w := calldataload(2564) bad := or(bad, gt(w, 0xFFFFFFFF00000000)) mstore(12972, shl(192, w)) }
+            bad := or(bad, and(and(eq(calldataload(804), calldataload(932)), eq(calldataload(836), calldataload(964))), and(eq(calldataload(868), calldataload(996)), eq(calldataload(900), calldataload(1028)))))
             if bad { revert(0, 0) }
             let s := absorb(0xf9eae8fb69557c00ad1007dff6a203835dbc053d97526fb91efb2ff53c1f66f5, 659)
             mstore(0x3021, 0xa79c920ecced3373c6505326ad64388ac6849ebb20717de96778ea72348760f2) s := absorb(s, 32)
