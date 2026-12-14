@@ -6,6 +6,7 @@
 pub mod fixture;
 pub mod lean_air;
 pub mod redteam;
+pub mod sym;
 pub mod whir;
 
 use stark8::air::Air;

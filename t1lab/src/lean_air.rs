@@ -1,12 +1,13 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
 //! The transfer AIR as Lean data: the v4 row rules as `E` trees over the
-//! two-row window, each with the row set it holds on, then the periodic
-//! columns, the boundary and the shape. The rules are gathered on stand-ins,
-//! so each public word is a symbolic leaf (`E.word i`) and the shape does not
-//! depend on the 80 words of any one transfer. Lean proves about these exact
-//! trees, and tools/check.sh regenerates and diffs the file, so a change to
-//! the circuit that is not mirrored in Lean breaks the gate.
+//! two-row window, each with the row set it holds on, then the transition
+//! constraints (from `crate::sym`, the Poseidon2 lane steps among them), the
+//! periodic columns, the boundary and the shape. The rules are gathered on
+//! stand-ins, so each public word is a symbolic leaf (`E.word i`) and the
+//! shape does not depend on the 80 words of any one transfer. Lean proves
+//! about these exact trees, and tools/check.sh regenerates and diffs the file,
+//! so a change to the circuit that is not mirrored in Lean breaks the gate.
 
 use air8::shield::air::{boundaries, periodic, TRANSITIONS};
 use air8::shield::expr::E;
@@ -90,6 +91,13 @@ pub fn generate() -> String {
         .collect();
     writeln!(s, "  [{}]\n", per_lines.join(",\n ").trim_start()).unwrap();
 
+    writeln!(s, "def transitionExprs : List E :=").unwrap();
+    let t_lines: Vec<String> = crate::sym::lean_transition_exprs()
+        .iter()
+        .map(|e| format!("  {e}"))
+        .collect();
+    writeln!(s, "  [{}]\n", t_lines.join(",\n ").trim_start()).unwrap();
+
     writeln!(s, "def bounds : List Boundary :=").unwrap();
     let b_lines: Vec<String> = boundaries()
         .iter()
@@ -105,6 +113,7 @@ pub fn generate() -> String {
     .unwrap();
     writeln!(s, "    words := {},", public::WORDS).unwrap();
     writeln!(s, "    rowSets := rowSets, rules := ruleList,").unwrap();
+    writeln!(s, "    transitionExprs := transitionExprs,").unwrap();
     writeln!(s, "    periodic := periodicCols, boundaries := bounds }}").unwrap();
     writeln!(s, "\nend Shield.Air").unwrap();
     s
