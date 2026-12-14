@@ -6,6 +6,7 @@
 //!     soundness search <p> <k> <log_trace> <max_degree> <fold_log> <grind>
 
 use stark_params::points::{meets_targets, FORMAT8, NAMED};
+use stark_params::transfer::SETS;
 use stark_params::{Params, Report};
 
 fn row(name: &str, p: &Params) {
@@ -34,6 +35,9 @@ fn main() {
             row(name, &p);
         }
         row("format 8, at its caps", &FORMAT8);
+        for (name, p) in SETS {
+            row(name, &p);
+        }
         return;
     }
     let (modulus, k, lt, d, fl, g) = (
