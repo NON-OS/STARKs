@@ -44,7 +44,9 @@ def text():
     air = TransferAir([0] * s["words"])
     t = WideTranscript(b"NONOS-STARK8") if WIDE else Transcript(b"NONOS-STARK8")
     margin = shape_margin()  # named only when it is not 2, the margin of format 8
-    t.absorb(b"".join(PARAMS[k].to_bytes(4, "big") for k in KEYS) + (margin.to_bytes(4, "big") if margin != 2 else b""))
+    pairs = int(dict(ln.split() for ln in open(SPEC)).get("pair_gammas", 0))
+    t.absorb(b"".join(PARAMS[k].to_bytes(4, "big") for k in KEYS) + (margin.to_bytes(4, "big") if margin != 2 or pairs else b"")
+             + ((1).to_bytes(4, "big") if pairs else b""))
     t.absorb(b"".join(be64(v) for v in (air.width, air.log_rows, air.max_degree, air.constraints)))
     per = keccak256(b"".join(be64(len(c)) + b"".join(be64(v) for v in c) for c in air.periodic()))
     sets, rc = row_sets(air), row_constraints(air)

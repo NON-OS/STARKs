@@ -22,7 +22,9 @@ OUT = os.path.join(ROOT, "evm", "src", "T1Replay.sol")
 LABEL = b"NONOS-TRANSFER-8-V4"
 # Where the data of an absorb starts: after the 32-byte state and the tag, or
 # after the 35-byte state of the T2 set (its tag follows the data).
-DATA = 0x1c23 if WIDE else 0x1c21
+DATA = 0x3023 if WIDE else 0x1c21
+# Where the scratch starts: past the output array, which T2 makes longer.
+SCRATCH = 0x3000 if WIDE else 0x1c00
 BODY = yul_replay_wide.BODY if WIDE else yul_replay.BODY
 HI = ((1 << 24) - 1) << 232
 
@@ -42,13 +44,13 @@ def words():
 
 
 def text():
-    assert 0x80 + 32 * (6 + 3 * GAMMAS + 3 * FOLDS + Q) <= 0x1c00, "the scratch starts past the output array"
+    assert 0x80 + 32 * (6 + 3 * GAMMAS + 3 * FOLDS + Q) <= SCRATCH, "the scratch starts past the output array"
     src = open(os.path.join(ROOT, "evm", "vyper", f"{SET}_consts.vy")).read()
     c = dict(re.findall(r"^(\w+): constant\(\w+\) = (\w+)$", src, re.M))
     at = lambda k: 32 * (6 + 3 * GAMMAS + 3 * FOLDS + k)  # noqa: E731
     if WIDE:
-        qpos = "\n".join(f"            mstore(0x1d20, or(s3, {hex(k << 168 | 2 << 160)})) mstore(add(out, {at(k)}), "
-                          f"and(shr(192, keccak256(0x1d00, 44)), {(1 << LOG_L) - 1}))" for k in range(Q))
+        qpos = "\n".join(f"            mstore(0x3120, or(s3, {hex(k << 168 | 2 << 160)})) mstore(add(out, {at(k)}), "
+                          f"and(shr(192, keccak256(0x3100, 44)), {(1 << LOG_L) - 1}))" for k in range(Q))
     else:
         qpos = "\n".join(f"            mstore(0x1d21, {hex(k << 192)}) mstore(add(out, {at(k)}), "
                           f"and(shr(192, keccak256(0x1d00, 41)), {(1 << LOG_L) - 1}))" for k in range(Q))

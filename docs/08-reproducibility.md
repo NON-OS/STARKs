@@ -9,7 +9,7 @@ generator at T1 and T2; each command below runs from the repository root.
 
 | pin | bytes | keccak256 | written by |
 |---|---:|---|---|
-| `spec/t2/proof.bin`, the transfer at T2, tree depth 26 | 70,116 | `41dc7685315d7e0c89dd6721c3ae040fbafc475656725625841f77886f2fdf81` | `emit_t2_transfer` of `t1lab` |
+| `spec/t2/proof.bin`, the transfer at T2, tree depth 26 | 70,536 | `2902338bff3c9d7ca9019374b2abfbf89a4dd11d2cc7e390a3e929689f339538` | `emit_t2_transfer` of `t1lab` |
 | `spec/t1/proof.bin`, the transfer at T1, tree depth 26 | 51,626 | `3206d96955764e3882da27d5cc33db7abec4ab84a3281f5b75672ab95e38ce03` | `emit_t1_transfer` of `t1lab` |
 | `spec/transfer8/proof.bin`, the transfer at the format 8 set | 170,653 | `84a25567f3ed27aa77fca0253d1ae2c1e0e1d0fb6dd3d457f7f8958807af32eb` | `emit_transfer8` of `air8` |
 | `spec/attest8/kernel/proof.bin` | 112,677 | `1117ae613050dacc1fca2bdb10363d5fa170c8a511c059a085d8a317f0060319` | `emit_attest8` of `air8` |
@@ -31,7 +31,7 @@ flowchart LR
         EA["emit_attest8"]
     end
     subgraph PIN["pinned in spec/"]
-        P2["spec/t2/proof.bin<br/>70,116 bytes"]
+        P2["spec/t2/proof.bin<br/>70,536 bytes"]
         P1["spec/t1/proof.bin<br/>51,626 bytes"]
         P8["spec/transfer8/proof.bin<br/>170,653 bytes"]
         PA["spec/attest8/{kernel, capsule, bootloader}<br/>112,677 bytes each"]
@@ -40,7 +40,7 @@ flowchart LR
     E1 --> P1
     E8 --> P8
     EA --> PA
-    P2 --> H2["keccak256 41dc7685..."]
+    P2 --> H2["keccak256 2902338b..."]
     P1 --> H1["keccak256 3206d969..."]
     P8 --> H8["keccak256 84a25567..."]
     PA --> HA["keccak256 1117ae61...,<br/>6321c437..., d8d05c42..."]
@@ -75,7 +75,7 @@ flowchart LR
     tools/check.sh    # the generator block runs each at both sets
 
     # the verifiers on a local EVM
-    pip install -r evm/requirements.txt && (cd evm/tests && python -m pytest -q)
+    pip install --require-hashes -r evm/requirements.lock && (cd evm/tests && python -m pytest -q)
 
     # the soundness theorems
     (cd lean && lake build)

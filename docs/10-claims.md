@@ -22,7 +22,7 @@ Each claim, the evidence that carries it and the command that checks it (claim 5
 flowchart LR
     C1["1. No trusted setup"] --> E1["lean/Shield/T2.lean, lean/Shield/Audit.lean<br/>ci/check_axioms.py, stark_params"]
     E1 --> K1["(cd lean && lake build)<br/>cargo run -p stark_params --bin soundness"]
-    C2["2. One transaction verifies<br/>the STARK itself"] --> E2["evm/vyper/t2_entry.vy, evm/src/T2VerifierYul.sol<br/>3,305,132 gas, 300 forged reverted"]
+    C2["2. One transaction verifies<br/>the STARK itself"] --> E2["evm/vyper/t2_entry.vy, evm/src/T2VerifierYul.sol<br/>3,466,782 gas, 300 forged reverted"]
     E2 --> K2["NONOS_SET=t2 python3 evm/redteam_chain.py --forged 300"]
     C3["3. No operator in the pool"] --> E3["test_privilege.py, test_trust.py<br/>of NON-OS/shielded-pool"]
     E3 --> K3["cd contracts/test && python3 -m pytest -q<br/>test_privilege.py test_trust.py"]
@@ -32,7 +32,7 @@ flowchart LR
     E5 --> K5["the command of each row"]
     C6["6. A T2 proof is zero knowledge"] --> E6["Lemma U, 60 of 60 at T2, 52 of 52 at T1<br/>stark8/tests/zk_rank.rs, t1lab/tests/zk_leak"]
     E6 --> K6["cargo test --release -p stark8 --test zk_rank<br/>cargo test --release -p t1lab --test zk_leak"]
-    A["assumptions of 03-soundness.md 3.4,<br/>DEEP with δ the first item to audit"] -.-> C1
+    A["assumptions of 03-soundness.md 3.4,<br/>at T1 DEEP with δ the first item to audit"] -.-> C1
     EN["the entropy of the caller, cleared after use"] -.-> C6
 ```
 
@@ -47,12 +47,13 @@ for the T2 transfer (100.24 for T1), rests on the assumptions of
   digest and the transcript state are 280 bits wide, so a collision takes about 2^140
   evaluations;
 - proximity gaps up to the Johnson radius (BCIKS20), with m = 5 at T2;
-- DEEP with its extra challenge δ, charged as two lines under BCIKS20 correlated agreement: an
-  argument written out in section 3.4, not a Lean theorem, and the first item to audit;
+- at T1 only, DEEP with its extra challenge δ, charged as two lines under BCIKS20 correlated
+  agreement: an argument written out in section 3.4, not a Lean theorem, and the first item to
+  audit; T2 draws a separate coefficient for each column at gz and needs no such argument;
 - a grind credits its bits against a prover who draws again after it (`Shield.T1.Grind.credit`).
 
-Lean decides the arithmetic of the sum with no axiom (`Shield.T2.t2_clears_one_hundred_forty`,
-`Shield.T2.t2_summed_bits` in `lean/Shield/T2.lean`; `lean/Shield/Audit.lean` prints the axioms
+Lean decides the arithmetic of the sum with no axiom; with the 280-bit hash counted, T2 gives
+about 140.2 bits (`Shield.T2.t2_clears_one_hundred_forty`, `Shield.T2.t2_summed_bits` in `lean/Shield/T2.lean`; `lean/Shield/Audit.lean` prints the axioms
 of each into the build log and `ci/check_axioms.py` refuses any beyond propext and Quot.sound).
 That the bound applies rests on the four items above. The capacity conjecture carries no bit.
 
@@ -66,7 +67,7 @@ Holds. The pool forwards the proof bytes to the T2 entry (`evm/vyper/t2_entry.vy
 Yul verifier of the STARK (`evm/src/T2VerifierYul.sol` and its parts): the FRI queries, the Merkle
 paths and the constraint check run on chain, in the transaction that carries the proof, with nothing
 between the proof and the verifier. On a local anvil (Foundry 1.10.1, 127.0.0.1) one
-verify of the pinned T2 proof through the entry is one transaction of 3,305,132 gas, under the
+verify of the pinned T2 proof through the entry is one transaction of 3,466,782 gas, under the
 cap of 16,777,216 gas a transaction (EIP-7825); the same script then sends 300 forged
 transactions, all reverted ([06-gas.md](06-gas.md) section 6.11).
 
@@ -133,7 +134,7 @@ the user or of a third party paid by its relay.
 | proven soundness of T2 | 141.4 summed bits, no axiom | `lean/Shield/T2.lean`, `t2_summed_bits` | `(cd lean && lake build)` |
 | every single-bit flip of the pinned T2 proof, native | 560,928, 0 accepted (850 s on 4 threads, a 4-vCPU Xeon at 2.10 GHz) | `t1lab/src/bin/redteam_t2.rs` | `target/release/redteam_t2` |
 | forged T2 transactions on a local chain | 300, 0 accepted | `evm/redteam_chain.py` | `NONOS_SET=t2 python3 evm/redteam_chain.py --forged 300` |
-| one T2 verify through the entry, local anvil | 3,305,132 gas, one transaction | [06-gas.md](06-gas.md) section 6.11 | the same |
+| one T2 verify through the entry, local anvil | 3,466,782 gas, one transaction | [06-gas.md](06-gas.md) section 6.11 | the same |
 | proven soundness of T1, the previous set | 100.24 summed bits | `lean/Shield/T1.lean`, `t1_summed_bits` | `(cd lean && lake build)` |
 | wasm against native on the T1 fuzz corpus | 387 cases, the same verdict on each | `nox_verify_wasm/README.md` | `python3 ci/corpus_cases.py DIR` |
 | deployed on a public chain | nothing | NON-OS/shielded-pool `docs/deployment.md` | |

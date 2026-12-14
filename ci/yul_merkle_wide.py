@@ -53,6 +53,9 @@ $keysblock                // The queue at $queue, cleared of the nodes of the la
                     let v := shr(5, key)
                     if iszero(eq(v, prev)) {
                         calldatacopy($leaf, add(base, at), $lw)
+                        // The salt, two words below p, as the native decoder refuses any other.
+                        if or(gt(shr(192, mload($leaf)), 0xFFFFFFFF00000000),
+                              gt(and(shr(128, mload($leaf)), 0xFFFFFFFFFFFFFFFF), 0xFFFFFFFF00000000)) { revert(0, 0) }
                         mstore8(add($leaf, $lw), 0)
                         mstore(qw, keccak256($leaf, $lw1))
                         mstore8(add($leaf, $lw), 1)

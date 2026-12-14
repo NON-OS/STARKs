@@ -60,15 +60,20 @@ def acc3(acc, a, b):
             f"{acc[2]} := add({acc[2]}, add(add(mul({a0}, {b2}), mul({a1}, {b1})), mul({a2}, {b0})))")
 
 
+# Where the gammas at gz start: after delta when the set pairs them (T2), else
+# the gammas at z serve both points.
+GZ = W + K + 1 if t1shape.PAIRS else 0
+
+
 def claims():
     """The claims, canonical: A = sum gamma_i tz_i + sum gamma_(w+j) cz_j and
-    B = sum gamma_i tgz_i (z and gz share the columns' gammas), unreduced (110
+    B = sum gamma_(GZ+i) tgz_i, unreduced (110
     terms below 2^138), stored reduced at AB. Three loops, tz's and cz's
     into A and tgz's into B, each stepping a claim pointer and a gamma
     pointer, so none branches or indexes."""
     pad, out = " " * 16, []
     for acc, first, gfirst, n in ((("a0", "a1", "a2"), 0, 0, W), (("a0", "a1", "a2"), 2 * W, W, K),
-                                  (("b0", "b1", "b2"), W, 0, W)):
+                                  (("b0", "b1", "b2"), W, GZ, W)):
         out.append(f"{pad}for {{ let at := add(base, {t1shape.AT['TRACE_Z'] + 24 * first}) let g := {GAM + 96 * gfirst} }} "
                    f"lt(g, {GAM + 96 * (gfirst + n)}) {{ at := add(at, 24) g := add(g, 96) }} {{")
         out.append(f"{pad}    let c0 := shr(192, calldataload(at)) let c1 := shr(192, calldataload(add(at, 8))) "
@@ -87,19 +92,25 @@ def rows():
     pad, out = " " * 16, []
     # BLOCK values a block: one assignment a coordinate and one range check
     # a block, not one a value. More than five runs out of stack slots.
-    for b0 in range(0, W, BLOCK):
-        ix = list(range(b0, min(b0 + BLOCK, W)))
-        out.append(f"{pad}{{ " + " ".join(f"let v{n} := shr(192, calldataload(add(o, {16 + 8 * i})))"
-                                          for n, i in enumerate(ix)))
-        out.append(f"{pad}  bad := or(bad, {tree('or', [f'gt(v{n}, {P - 1})' for n in range(len(ix))])})")
-        for c in range(3):
-            s = f"mul({gam(ix[-1], c)}, v{len(ix) - 1})"
-            for n in reversed(range(len(ix) - 1)):
-                s = f"add(mul({gam(ix[n], c)}, v{n}), {s})"
-            out.append(f"{pad}  x{c} := add(x{c}, {s})")
-        out[-1] += " }"
-    # The row's sum serves both points (docs/01, section 1.4): y is x before the chunks.
-    out.append(f"{pad}x0 := mod(x0, {PX}) x1 := mod(x1, {PX}) x2 := mod(x2, {PX}) y0 := x0 y1 := x1 y2 := x2")
+    for acc, g0 in ((("x0", "x1", "x2"), 0),) + (((("y0", "y1", "y2"), GZ),) if GZ else ()):
+        for b0 in range(0, W, BLOCK):
+            ix = list(range(b0, min(b0 + BLOCK, W)))
+            out.append(f"{pad}{{ " + " ".join(f"let v{n} := shr(192, calldataload(add(o, {16 + 8 * i})))"
+                                              for n, i in enumerate(ix)))
+            out.append(f"{pad}  bad := or(bad, {tree('or', [f'gt(v{n}, {P - 1})' for n in range(len(ix))])})")
+            for c in range(3):
+                s = f"mul({gam(g0 + ix[-1], c)}, v{len(ix) - 1})"
+                for n in reversed(range(len(ix) - 1)):
+                    s = f"add(mul({gam(g0 + ix[n], c)}, v{n}), {s})"
+                out.append(f"{pad}  {acc[c]} := add({acc[c]}, {s})")
+            out[-1] += " }"
+    if GZ:
+        # The gammas at gz are their own: y is the row summed against them.
+        out.append(f"{pad}x0 := mod(x0, {PX}) x1 := mod(x1, {PX}) x2 := mod(x2, {PX}) "
+                   f"y0 := mod(y0, {PX}) y1 := mod(y1, {PX}) y2 := mod(y2, {PX})")
+    else:
+        # The sum of a row serves both points (docs/01, section 1.4): y is x before the chunks.
+        out.append(f"{pad}x0 := mod(x0, {PX}) x1 := mod(x1, {PX}) x2 := mod(x2, {PX}) y0 := x0 y1 := x1 y2 := x2")
     for j in range(K):
         out.append(f"{pad}{{ let h0 := shr(192, calldataload(add(oc, {16 + 24 * j}))) "
                    f"let h1 := shr(192, calldataload(add(oc, {24 + 24 * j}))) "
@@ -153,7 +164,7 @@ def text():
                      f"mstore({NORM + 32 * i}, mulmod(mload({RUN + 32 * i}), inv, {PX})) inv := mulmod(inv, n, {PX}) }}"
                      for i in reversed(range(2 * Q)))
     return HEAD.substitute(**lay, nes=3 * Q, esb=96 * Q, back=back, tbl=tbl, inv="\n".join(inv()), rows="\n".join(rows()), claims="\n".join(claims()), offs=OFFS, pos=POS, z=Z, gam=GAM, noffs=t1shape.OFFS,
-                           shift=SHIFT, delta=GAM + 96 * (W + K), ngam=3 * (W + K + 1), gtrace=pow(7, (P - 1) >> t1shape.LOG_N, P), q=Q, w=W, w2=2 * W,
+                           shift=SHIFT, delta=GAM + 96 * (W + K), ngam=3 * t1shape.GAMMAS, gtrace=pow(7, (P - 1) >> t1shape.LOG_N, P), q=Q, w=W, w2=2 * W,
                            n=2 * W + K, qq=2 * Q)
 
 

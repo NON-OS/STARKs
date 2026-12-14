@@ -64,7 +64,9 @@ def text():
     # A split last layer: 4 words a query from FRI, then 3 from each half.
     end = r3 + (128 * Q + 2 * 96 * Q if SPLIT else 32)
     big = -(-end // 256) * 256
-    assert big >= end and end <= 0x6000, "the buffer starts past the outputs it is built from"
+    # After FRI only alpha and z (the first 192 bytes at r0) are read again;
+    # the claims at 0x6000 may then cover the rest of the outputs and the buffer.
+    assert big >= end and r0 + 192 <= 0x6000, "the buffer starts past the outputs it is built from"
     lay = dict(ptr=ptr, len=ptr + 4, data=ptr + 36, nout=nout, r0=hex(r0), rz=hex(r0 + 96), rz1=hex(r0 + 128),
                rz2=hex(r0 + 160), rg=hex(r0 + 192), r1=hex(r1), r2=hex(r2), r3=hex(r3), big=hex(big),
                posm=hex(r0 + 32 * (6 + 3 * GAMMAS + 3 * FOLDS)), betm=hex(r0 + 32 * (6 + 3 * GAMMAS)), qb=32 * Q, offb=32 * OFFS, hpos=hpos, hz=hz,

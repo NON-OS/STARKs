@@ -194,5 +194,5 @@ the process, RSS from `getrusage` of the child):
 | 1 | 12.2 s | | byte for byte `spec/t2` |
 | 4 | 3.6 s | 823 MiB | byte for byte `spec/t2` |
 
-The proof is 70,116 bytes at either thread count. `target/release/redteam_t2` flips each of its
+The proof is 70,536 bytes at either thread count. `target/release/redteam_t2` flips each of its
 560,928 bits alone through the full verifier: 0 accepted (850 s on 4 threads).

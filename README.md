@@ -5,7 +5,7 @@
 A transparent STARK over Goldilocks, the shielded transfer it proves, and its verifiers in Rust,
 in Python and on Ethereum. The soundness bound is checked in Lean.
 
-Hash-based, verified directly on Ethereum: 141.4 proven bits, a 70,116-byte proof, 3,305,132 gas.
+Hash-based, verified directly on Ethereum: 141.4 summed bits (about 140.2 with the hash), a 70,536-byte proof, 3,466,782 gas.
 
 </div>
 
@@ -29,20 +29,20 @@ DEPLOYED AND CHECKED.
 | summed soundness, Johnson radius (BCIKS20), Lean | **141.4 bits** | 100.24 bits |
 | digest and transcript state | 280 bits (Keccak35) | 200 bits (Keccak25) |
 | rate, queries, grinds | 2^-9, 27, 24/24/24 | 2^-7, 23, 20/20/20 |
-| pinned proof | 70,116 bytes | 51,626 bytes |
-| one verify on chain, the whole transaction | 3,305,132 gas | 2,256,628 gas |
+| pinned proof | 70,536 bytes | 51,626 bytes |
+| one verify on chain, the whole transaction | 3,466,782 gas | 2,256,628 gas |
 | forged proofs on a local chain | 300 sent, 0 accepted | 1,000 sent, 0 accepted |
 | every single-bit forgery of the pinned proof | 560,928, 0 accepted | 417,808 at an earlier pin, 0 accepted |
 
 Plain 32-byte Keccak caps any STARK near 128 bits, the cost of a collision. T2 widens every digest
-and the transcript to 280 bits and moves the rate and the queries, and gains 41 proven bits for
-18,490 more bytes of proof:
+and the transcript to 280 bits and moves the rate and the queries, and gains 41 summed bits for
+18,910 more bytes of proof:
 
 ```mermaid
 %%{init: {'theme':'neutral', 'themeVariables': {'xyChart': {'plotColorPalette': '#555555'}}}}%%
 xychart-beta
-    title "Proven bits (Lean) against proof size"
-    x-axis ["T1: 51,626 bytes", "T2: 70,116 bytes"]
+    title "Summed bits (Lean) against proof size"
+    x-axis ["T1: 51,626 bytes", "T2: 70,536 bytes"]
     y-axis "summed bits" 0 --> 150
     bar [100.24, 141.4]
 ```
@@ -63,7 +63,7 @@ work over 16 part contracts to stay under the 24,576-byte code limit
 %%{init: {'theme':'neutral'}}%%
 flowchart TB
     W["Wallet prover<br/>stark8, Rust"]
-    W -->|"settle, from any address:<br/>proof of 70,116 B, 80 public words"| P["ShieldedPool"]
+    W -->|"settle, from any address:<br/>proof of 70,536 B, 80 public words"| P["ShieldedPool"]
     W -->|"a withdrawal as a user operation"| E["EntryPoint v0.7"]
     E -->|"validateUserOp"| P
     P -->|"verify(proof, words)"| T["t2_entry.vy<br/>code hashes pinned"]
@@ -103,7 +103,7 @@ flowchart TB
     E["Out of domain and DEEP: z, gz and δ, 24-bit grind"]
     F["FRI: one fold, 24-bit grind"]
     G["27 queries after a 24-bit grind,<br/>last layer below degree 2^8"]
-    H["Compact wire: 70,116 bytes"]
+    H["Compact wire: 70,536 bytes"]
     A --> B --> C --> D --> E --> F --> G --> H
 ```
 
@@ -157,16 +157,17 @@ What carries no bit: the up-to-capacity conjecture (disproved, ePrint 2025/2046,
 |---|---|---|
 | Keccak-256 as a random oracle: Fiat-Shamir, salts, grinds | the arithmetic of the sum, in Lean, with no axioms | trusted setup or ceremony |
 | proximity gaps up to the Johnson radius (BCIKS20), m = 5 | the Rust constants held to Lean (`t1lab/tests/lean_set.rs`) | pairing curve |
-| assumption D, DEEP with δ: argued in section 3.4, no external review | the contract code hashes, pinned in the entry | admin, owner, upgrade or pause key |
+| at T1 only, assumption D, DEEP with δ: argued in section 3.4; T2 draws γ' apart and needs none | the contract code hashes, pinned in the entry | admin, owner, upgrade or pause key |
 | a grind of g bits costs 2^g hashes | | operator or required relayer |
 
 Assumptions, to audit first ([docs/03](docs/03-soundness.md) section 3.4):
 
 1. Keccak-256 is a random oracle for Fiat-Shamir, the salts and the grinds.
-2. **D, DEEP with δ.** The DEEP round folds the z and gz quotient pairs with one extra challenge δ
-   and charges two lines. The bound is derived from BCIKS20 Theorem 1.6 over the 2-interleaved
-   code; the derivation is written out in section 3.4 and has had no external review. It is the
-   first item to audit.
+2. **D, DEEP with δ, T1 only.** At T1 the DEEP round reuses one coefficient a column at z and
+   gz, joined by one extra challenge δ, and charges two lines; the bound is derived from BCIKS20
+   Theorem 1.6 over the 2-interleaved code in section 3.4 and has had no external review. At T2,
+   the set the pool verifies, each column draws a second coefficient for gz, the coefficients
+   are uniform on an affine space, and Theorem 1.6 applies as stated.
 
 The absence of an admin key, an operator and a required relayer is a property of the pool and its
 contracts, each held by a test ([docs/10](docs/10-claims.md) sections 10.3 and 10.4).
@@ -223,8 +224,8 @@ Each line is a fact recorded in the documents, with the place it is recorded.
 | hash as wide as the rounds | 280-bit digests and transcript, a collision at about 2^140 calls | [docs/03](docs/03-soundness.md) section 3.6 |
 | red team | 560,928 single-bit forgeries and 300 forged transactions, 0 accepted | [docs/10](docs/10-claims.md) section 10.5 |
 | ERC-4337 validation (ERC-7562) | no GAS opcode in the verifier calls (OP-012); calls ask for `not(0)` gas under EIP-150 | [docs/06](docs/06-gas.md) section 6.11, `evm/tests/test_gas_opcode.py` |
-| calldata floor (EIP-7623) | the floor of the 70,116-byte proof, near 2.8 million gas, counted in every figure | [docs/06](docs/06-gas.md) section 6.11 |
-| transaction gas cap (EIP-7825) | one verify, 3,305,132 gas, under the cap of 16,777,216 | [docs/10](docs/10-claims.md) section 10.2 |
+| calldata floor (EIP-7623) | the floor of the 70,536-byte proof, near 2.8 million gas, counted in every figure | [docs/06](docs/06-gas.md) section 6.11 |
+| transaction gas cap (EIP-7825) | one verify, 3,466,782 gas, under the cap of 16,777,216 | [docs/10](docs/10-claims.md) section 10.2 |
 | no privilege | no storage write, caller check or non-static call in any verifier contract | `evm/tests/test_no_privilege.py` |
 | reproducible bytes | the T2 pin re-proved byte for byte at one and four threads; every contract the output of its generator, its code hash pinned | [docs/08](docs/08-reproducibility.md) |
 | timing on secrets | no branch on a secret in the compiled prover paths, checked in CI | [docs/09](docs/09-constant-time.md) |
@@ -239,7 +240,7 @@ Each line is a fact recorded in the documents, with the place it is recorded.
 | Zcash Orchard | none | Halo 2, inner product argument on Pallas and Vesta | discrete log | grows with the number of actions ([protocol specification](https://zips.z.cash/protocol/protocol.pdf)) | not on Ethereum | not a contract: network upgrades | not a contract |
 | Aztec | universal (KZG, Aztec Ignition ceremony) | PLONK family on BN254, a rollup | pairing, discrete log | - | one proof for a batch, published by the project ([aztec.network](https://aztec.network)) | - | - |
 | Railgun | circuit-specific (Groth16) | Groth16 on BN254 | pairing, discrete log | 256 B uncompressed | about 200k to 300k, computed below | - | - |
-| this system, measured | none | STARK, FRI over Goldilocks, Keccak-256 | hash only | 70,116 B | 3,305,132, the whole transaction | none ([docs/10](docs/10-claims.md) section 10.3) | no ([docs/10](docs/10-claims.md) section 10.4) |
+| this system, measured | none | STARK, FRI over Goldilocks, Keccak-256 | hash only | 70,536 B | 3,466,782, the whole transaction | none ([docs/10](docs/10-claims.md) section 10.3) | no ([docs/10](docs/10-claims.md) section 10.4) |
 
 The last row is measured here: `NONOS_SET=t2 python3 evm/redteam_chain.py --forged 300` for the
 gas, `spec/t2/proof.bin` for the size ([Cost on chain](#cost-on-chain)). The other rows are not
@@ -259,13 +260,13 @@ algorithms for discrete log; no quantum security level is claimed here.
 ## Cost on chain
 
 Measured on a 4-vCPU Intel Xeon at 2.10 GHz (a cloud container), Foundry anvil 1.10.1 on
-127.0.0.1, titanoboa from `evm/requirements.txt`:
+127.0.0.1, titanoboa from `evm/requirements.lock`:
 
-| T2, `spec/t2/proof.bin` (70,116 bytes) | gas | command |
+| T2, `spec/t2/proof.bin` (70,536 bytes) | gas | command |
 |---|---:|---|
-| execution of the Yul verifier | 2,034,521 | `NONOS_SET=t2 pytest -s evm/tests/test_t1_yul_verifier.py` |
-| execution through the entry | 2,149,108 | `NONOS_SET=t2 pytest -s evm/tests/test_t1_entry.py` |
-| the whole transaction to the entry, anvil | 3,305,132 | `NONOS_SET=t2 python3 evm/redteam_chain.py --forged 300` |
+| execution of the Yul verifier | 2,189,365 | `NONOS_SET=t2 pytest -s evm/tests/test_t1_yul_verifier.py` |
+| execution through the entry | 2,304,030 | `NONOS_SET=t2 pytest -s evm/tests/test_t1_entry.py` |
+| the whole transaction to the entry, anvil | 3,466,782 | `NONOS_SET=t2 python3 evm/redteam_chain.py --forged 300` |
 
 The proof alone sets an EIP-7623 calldata floor near 2.8 million gas: a T2 transfer cannot cost
 less than its bytes. The last FRI layer (256 coefficients) is summed in two parts of its own,
@@ -312,7 +313,7 @@ on a local EVM and both red teams. `tools/check.sh` runs before every push (`.gi
   strided T2 bit-flip red team;
 - the 125-line ratchet on Rust files and the documentation standard.
 
-`NONOS_EVM_PYTHON` names a Python with titanoboa (`evm/requirements.txt`).
+`NONOS_EVM_PYTHON` names a Python with titanoboa (`evm/requirements.lock`).
 
 ## Build, test, reproduce
 
@@ -320,7 +321,7 @@ on a local EVM and both red teams. `tools/check.sh` runs before every push (`.gi
     cargo test --release -p stark8 -p air8 -p t1lab
     NONOS_PROVER_THREADS=4 target/release/emit_t2_transfer t2 && diff -r spec/t2 t2
     NONOS_SET=t2 python3 ref/t1.py
-    pip install -r evm/requirements.txt && (cd evm/tests && NONOS_SET=t2 python -m pytest -q)
+    pip install --require-hashes -r evm/requirements.lock && (cd evm/tests && NONOS_SET=t2 python -m pytest -q)
     (cd lean && lake build)
     tools/check.sh
 

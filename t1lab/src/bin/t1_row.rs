@@ -56,6 +56,7 @@ fn main() {
         final_log: n(5),
         log_arity: 1,
         zk_margin: T1.zk_margin,
+        pair_gammas: false,
     };
     let compact = a[7] == "compact";
     let (bytes, ps, vs, calc) = if circuit == "transfer" {

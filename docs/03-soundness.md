@@ -57,7 +57,15 @@ soundness` prints the rounds of every set.
 
 ## 3.4 Assumptions
 
-- **D, DEEP with δ** (check first). The correlated agreement of BCIKS20 for lines and affine spaces
+- **DEEP at T2, no assumption.** T2 draws a coefficient for each column at z (γ_c), one for each
+  quotient chunk (γ''_j), δ, and a separate coefficient for each column at gz (γ'_c), so
+  D = Σ γ_c (t_c - t_c(z))/(x - z) + Σ γ''_j (H_j - H_j(z))/(x - z) + δ Σ γ'_c (t_c - t_c(gz))/(x - gz).
+  Unless δ = 0, the vector (γ, γ'', δγ') is uniform over K^(2w+k), so D is a uniform point of the
+  affine span of the quotients: BCIKS20 Theorem 1.6 applies as stated, error ε + 1/|K| ≤ 2ε. The
+  round keeps its charge of 2ε / 2^g. The Python reference (`ref/stark.py`) and the Yul verifier
+  draw the same 110 coefficients (`spec/t2/kat.txt`).
+- **D, DEEP with δ, at T1 and format 8 only** (check first). These sets reuse γ_c at gz. The
+  correlated agreement of BCIKS20 for lines and affine spaces
   (their Theorem 1.6) is a count of bad challenges, so it holds for challenges drawn from any
   subset of the field of the code. f = A_γ + δ B_γ is a line in δ: unless A_γ and B_γ have
   correlated agreement, at most a values of δ make f close, error ε. The pair (A_γ, B_γ) is the
@@ -65,7 +73,9 @@ soundness` prints the rounds of every set.
   which over K' = K[Y]/(Y^2 - r), r a non-residue, is the Reed-Solomon code on the same domain,
   agreeing position by position; coefficients from K lie in K', so the affine-space bound applies,
   error ε. When both hold, every quotient agrees with a codeword on one common set and the DEEP
-  argument proceeds as with independent coefficients. So DEEP charges two lines, 2ε / 2^g.
+  argument proceeds as with independent coefficients. So DEEP charges two lines, 2ε / 2^g. The
+  ε of K' is not the ε of K (|K'| = |K|^2, the list size grows with the interleaving); the
+  argument uses only the count over K, and an external check of that step comes first.
 - Keccak-256 is a random oracle for Fiat-Shamir, the leaf salts and the grinds; a 25-byte
   digest binds while no collision is found, about 2^100 evaluations. At T2 each digest and the
   transcript state are W(x) = K(x ‖ 0x00) ‖ K(x ‖ 0x01)[0..3]: the two inputs differ in their
@@ -79,7 +89,7 @@ soundness` prints the rounds of every set.
   searched as 2^c chained nonces would be credited at g - c (`Shield.T1.Grind.credit`).
 
 How the summed bound of sections 3.2 and 3.6 is put together, each round with its bits at T1 and
-T2 and the assumptions it rests on; the dashed node is the argument to check first:
+T2 and the assumptions it rests on; the dashed node is the argument to check first, and it bears on T1 only:
 
 ```mermaid
 flowchart TD
@@ -94,7 +104,7 @@ flowchart TD
     DEEP --> SUM
     FOLD --> SUM
     QRY --> SUM
-    AD["assumption D, DEEP with δ<br/>check first: an argument written out<br/>in this section, not a Lean theorem"]
+    AD["assumption D, DEEP with δ, T1 only<br/>check first: an argument written out<br/>in this section, not a Lean theorem<br/>T2 draws γ' apart: Theorem 1.6 as stated"]
     AJ["proximity gaps up to the Johnson radius<br/>BCIKS20, m = 64 at T1, m = 5 at T2"]
     AG["a grind is one nonce,<br/>credited at its bits"]
     AH["Keccak-256 as a random oracle;<br/>at T2 W, 280 bits, a collision about 2^140"]
@@ -143,6 +153,9 @@ largest sum (`stark_params` picks `m` by its weakest round, 6, and prints 141.19
 | the fold, a degree-7 curve after 24 bits | 144.1 |
 | queries, (11/(160 √2))^27 after 24 bits | 141.8 |
 | **sum (Johnson radius, BCIKS20)** | **141.4** |
+
+A digest of 280 bits binds while no collision is found, about 2^140 calls; with that term the
+set gives about 140.2 bits. The figure 141.4 is the sum of the protocol rounds.
 
 A Merkle root or a transcript state binds only while the hash has no collision, about `2^(b/2)`
 calls for `b` output bits, so Keccak-256 caps any set at 128 bits. T2 hashes with

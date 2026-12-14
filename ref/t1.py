@@ -27,7 +27,7 @@ def shape():
 
 
 # The set, as its shape.txt records it, with its digest width.
-T1 = {k: shape()[k] for k in ("log_blowup", "queries", "query_grind", "commit_grind", "deep_grind", "final_log", "log_arity", "zk_margin")} | {"digest_bytes": 35 if SET == "t2" else 25}
+T1 = {k: shape()[k] for k in ("log_blowup", "queries", "query_grind", "commit_grind", "deep_grind", "final_log", "log_arity", "zk_margin")} | {"digest_bytes": 35 if SET == "t2" else 25, "pair_gammas": shape().get("pair_gammas", 0)}
 
 
 def check(proof, words, rec=lambda name, v: None):

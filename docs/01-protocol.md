@@ -79,11 +79,14 @@ on about d · n points.
 
 The DEEP polynomial batches the trace quotients at z and gz and the quotients of the chunks at z:
 
-    f = Σ_i γ_i q_i^z + δ Σ_i γ_i q_i^gz + Σ_j γ''_j h_j
+    f = Σ_i γ_i q_i^z + δ Σ_i γ'_i q_i^gz + Σ_j γ''_j h_j
 
-W + K + 1 coefficients for W columns and K chunks. One row sum a query, `Σ_i γ_i v_i`, serves
-both points. Its soundness, the error of two lines under one named assumption, is in
-[03-soundness.md](03-soundness.md) section 3.4.
+T2 draws W + K + 1 + W coefficients for W columns and K chunks, in the order γ, γ'', δ, γ'
+(`Params::pair_gammas`); a query takes two row sums, `Σ_i γ_i v_i` and `Σ_i γ'_i v_i`. The
+coefficients are then uniform on an affine space and BCIKS20 Theorem 1.6 applies as stated.
+T1 and format 8 set γ' = γ, W + K + 1 coefficients and one row sum a query; their soundness,
+the error of two lines under one named assumption, is in [03-soundness.md](03-soundness.md)
+section 3.4.
 
 ## 1.5 Grinds
 

@@ -35,7 +35,7 @@ fn main() {
     let shape = format!(
         "width {}\nchunks {}\nqueries {}\nlog_l {}\nfolds {}\nlast {}\nlog_arity {}\n\
          log_blowup {}\nzk_margin {}\nquery_grind {}\ncommit_grind {}\ndeep_grind {}\nfinal_log {}\n\
-         words {}\nsets {}\nrules {}\nfee_at {}\nasset_at {}\ndepth {}\n",
+         words {}\nsets {}\nrules {}\nfee_at {}\nasset_at {}\ndepth {}\npair_gammas {}\n",
         s.width,
         s.chunks,
         s.queries,
@@ -54,7 +54,8 @@ fn main() {
         air.row_constraints().len(),
         public::FEE,
         public::ASSET,
-        air8::shield::layout::DEPTH
+        air8::shield::layout::DEPTH,
+        u8::from(T2.pair_gammas)
     );
     let ws: Vec<String> = words.iter().map(u64::to_string).collect();
     let kat = checkpoints::<Keccak35, _>(&air, &proof, &T2).expect("a shape");
@@ -63,7 +64,7 @@ fn main() {
         .map(|b| format!("{b:02x}"))
         .collect();
     let manifest = format!(
-        "# Transfer at the T2 set, pinned proof\n\nThe example transfer (`air8::shield::fixture`) proved at rate 2^-{}, {} queries, grinds {} (query), {} (commit) and {} (DEEP), final degree 2^{}, binary trees, from the entropy `t2 transfer`; 35-byte digests and transcript of two Keccak-256 calls each (`stark8::hash::Keccak35`), compact wire (version 2). `words.json` holds its {} public words, `kat.txt` every challenge its transcript draws, `shape.txt` the set and the counts its encoding depends on. Written by `emit_t2_transfer` of `t1lab`.\n\nSoundness: 141.4 summed bits (Johnson radius, BCIKS20, proximity m = 5), every grind one nonce and credited in full, and 280-bit digests and transcript state, so a collision costs about 2^140 Keccak calls; the sum is proved in Lean with no axioms (`lean/Shield/T2.lean`).\n\n| bytes | keccak256 |\n|---|---|\n| {} | `{hex}` |\n",
+        "# Transfer at the T2 set, pinned proof\n\nThe example transfer (`air8::shield::fixture`) proved at rate 2^-{}, {} queries, grinds {} (query), {} (commit) and {} (DEEP), final degree 2^{}, binary trees, from the entropy `t2 transfer`; 35-byte digests and transcript of two Keccak-256 calls each (`stark8::hash::Keccak35`), compact wire (version 2); DEEP draws a coefficient for every column at z and another at gz. `words.json` holds its {} public words, `kat.txt` every challenge its transcript draws, `shape.txt` the set and the counts its encoding depends on. Written by `emit_t2_transfer` of `t1lab`.\n\nSoundness: 141.4 summed bits (Johnson radius, BCIKS20, proximity m = 5), every grind one nonce and credited in full, and 280-bit digests and transcript state, so a collision costs about 2^140 Keccak calls; the sum is proved in Lean with no axioms (`lean/Shield/T2.lean`).\n\n| bytes | keccak256 |\n|---|---|\n| {} | `{hex}` |\n",
         T2.log_blowup,
         T2.queries,
         T2.query_grind,

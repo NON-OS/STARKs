@@ -81,13 +81,17 @@ def verify(air, pr, p, rec=lambda name, v: None):
         t.absorb_fp3(xs)
     if not t.check_grind(pr["deep_nonce"], p["deep_grind"]):
         return "grind"
-    # gamma for each column, shared by z and gz, gamma'' for each chunk, then
-    # delta (docs/01-protocol.md, section 1.4).
+    # gamma for each column at z, gamma'' for each chunk, delta, then, when
+    # the set pairs them, gamma' for each column at gz; else gz takes gamma
+    # (docs/01-protocol.md, section 1.4).
     gammas = [t.draw_fp3() for _ in range(w + d["chunks"])]
     for x in gammas:
         rec("gamma", x)
     delta = t.draw_fp3()
     rec("delta", delta)
+    at_gz = [t.draw_fp3() for _ in range(w)] if p.get("pair_gammas") else gammas[:w]
+    for x in at_gz if p.get("pair_gammas") else ():
+        rec("gamma", x)
     try:
         layer0 = fri.verify(pr, SHIFT, d["log_l"], d["folds"], p["queries"],
                             p["commit_grind"], p["query_grind"], p["log_arity"], t, rec,
@@ -106,7 +110,7 @@ def verify(air, pr, p, rec=lambda name, v: None):
         a = b = (0, 0, 0)
         for i in range(w):
             a = add3(a, mul3(gammas[i], sub3(base(tr[i]), pr["trace_z"][i])))
-            b = add3(b, mul3(gammas[i], sub3(base(tr[i]), pr["trace_gz"][i])))
+            b = add3(b, mul3(at_gz[i], sub3(base(tr[i]), pr["trace_gz"][i])))
         for j in range(d["chunks"]):
             hj = tuple(cr[3 * j:3 * j + 3])
             a = add3(a, mul3(gammas[w + j], sub3(hj, pr["comp_z"][j])))

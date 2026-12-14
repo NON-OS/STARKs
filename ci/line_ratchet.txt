@@ -1,7 +1,7 @@
 # .rs files over 125 lines, frozen at these counts; see ci/line_ratchet.py
 127 air8/src/bin/emit_attest8.rs
 133 air8/src/bin/emit_evm8/constants.rs
-157 air8/src/shield/air.rs
+154 air8/src/shield/air.rs
 204 air8/src/shield/expr.rs
 136 air8/src/shield/fill.rs
 139 air8/src/shield/layout.rs
@@ -125,8 +125,8 @@
 135 stark8/src/poseidon2/constants.rs
 243 stark8/src/simd.rs
 183 stark8/src/stark/compose.rs
-164 stark8/src/stark/deep.rs
-163 stark8/src/stark/mod.rs
+160 stark8/src/stark/deep.rs
+145 stark8/src/stark/mod.rs
 153 stark8/src/stark/verify.rs
 136 stark8/src/stark/zk.rs
 203 stark8/src/transcript.rs

@@ -2,6 +2,17 @@
 
 Format 8 and its verifiers. Git holds the detail.
 
+## 2026-12-14
+
+- T2 DEEP draws a second coefficient for each column at gz (`Params::pair_gammas`), 110
+  coefficients in all, so the batch is one affine space and BCIKS20 Theorem 1.6 applies as
+  stated; assumption D now bears on T1 and format 8 only. `spec/t2` is emitted again: 70,536
+  bytes. On a local anvil the honest proof passes at 3,466,782 gas; 300 forged, 0 accepted.
+- The wide Merkle part refuses a leaf salt at or above p, as the native decoder does.
+- The shielded transfer AIR refuses two equal nullifiers (`air8/tests/same_note.rs`).
+- `stark_params` prints the T1 and T2 rows (`tests/transfer_sets.rs`).
+- Wording: 141.4 is the sum of the protocol rounds; with the 280-bit hash, about 140.2.
+
 ## 2026-12-13
 
 - The T2 set: 140 proven bits. Rate 2^-9, 27 queries, every grind 24 bits, one fold to a last

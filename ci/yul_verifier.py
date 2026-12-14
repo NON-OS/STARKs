@@ -7,7 +7,8 @@ $r0 (alpha, z at $rz, gammas at $rg, then the betas and the positions), the
 leaf offsets at $r1, the DEEP values at $r2 and FRI's verdict at $r3; then
 the proof's buffer at $big, its bytes after the largest static head
 (DEEP's). The buffer serves those four parts only, before anything above it
-is written, and memory's quadratic cost is paid on its end. After them: tz
+is written, and memory's quadratic cost is paid on its end. After them only
+alpha and z are read from the outputs, and the rest may be overwritten: tz
 at 0x6000, tgz at 0x7400, the periodic columns at 0x8800, the lanes at
 0x8e00, acc and alpha^49 at 0x9400, the row sets' sums and power at 0x9500,
 the inverses at 0xa600, H(z) at 0xb700, and a call buffer at 0xc000."""

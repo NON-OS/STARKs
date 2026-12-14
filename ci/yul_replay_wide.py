@@ -2,8 +2,8 @@
 """The Solidity of ci/gen_yul_replay.py for the T2 set ($-substituted): the
 35-byte transcript of stark8/src/transcript_wide. The state is two words, s
 (its first 32 bytes) and s3 (its last three, at the top of a word). Buffer
-0x1c00 holds the state, the data from 0x1c23 and the tag after the data;
-0x1d00 the state, an 8-byte counter or nonce and the tag of a draw (2) or
+0x3000 holds the state, the data from 0x3023 and the tag after the data;
+0x3100 the state, an 8-byte counter or nonce and the tag of a draw (2) or
 a grind (3)."""
 
 from string import Template
@@ -22,15 +22,15 @@ contract T1Replay {
     function replay(bytes calldata proof, uint256[$nwords] calldata words) external view returns (uint256[$nout] memory out) {
         assembly ("memory-safe") {
             function absorb(s, s3, len) -> t, t3 {
-                // The data is already at 0x1c23; its tag goes after it.
-                mstore(0x1c00, s)
-                mstore8(0x1c20, byte(0, s3)) mstore8(0x1c21, byte(1, s3)) mstore8(0x1c22, byte(2, s3))
-                let e := add(0x1c23, len)
-                mstore8(e, 0) t := keccak256(0x1c00, add(36, len))
-                mstore8(e, 1) t3 := and(keccak256(0x1c00, add(36, len)), $hi)
+                // The data is already at 0x3023; its tag goes after it.
+                mstore(0x3000, s)
+                mstore8(0x3020, byte(0, s3)) mstore8(0x3021, byte(1, s3)) mstore8(0x3022, byte(2, s3))
+                let e := add(0x3023, len)
+                mstore8(e, 0) t := keccak256(0x3000, add(36, len))
+                mstore8(e, 1) t3 := and(keccak256(0x3000, add(36, len)), $hi)
             }
             function squeeze(s, s3, i) -> b {
-                mstore(0x1d00, s) mstore(0x1d20, or(s3, or(shl(168, i), $tag2))) b := keccak256(0x1d00, 44)
+                mstore(0x3100, s) mstore(0x3120, or(s3, or(shl(168, i), $tag2))) b := keccak256(0x3100, 44)
             }
             function draw3(s, s3, i0) -> x0, x1, x2, i {
                 i := i0
@@ -44,9 +44,9 @@ contract T1Replay {
             }
             function grind(s, s3, at, bits) -> t, t3 {
                 let n := shr(192, calldataload(at))
-                mstore(0x1d00, s) mstore(0x1d20, or(s3, or(shl(168, n), $tag3)))
-                if shr(sub(256, bits), keccak256(0x1d00, 44)) { revert(0, 0) }
-                mstore(0x1c23, shl(192, n))
+                mstore(0x3100, s) mstore(0x3120, or(s3, or(shl(168, n), $tag3)))
+                if shr(sub(256, bits), keccak256(0x3100, 44)) { revert(0, 0) }
+                mstore(0x3023, shl(192, n))
                 t, t3 := absorb(s, s3, 8)
             }
             function mul3(a0, a1, a2, b0, b1, b2) -> c0, c1, c2 {
@@ -63,17 +63,17 @@ contract T1Replay {
             let base := add(36, calldataload(4))
             if or(lt(calldataload(add(4, calldataload(4))), $head1), iszero(eq(shr(216, calldataload(base)), 0x4e4f583802))) { revert(0, 0) }
             // The statement: its label, then each word as 8 bytes.
-            mstore(0x1c23, 0x$label)
+            mstore(0x3023, 0x$label)
 $words
             let s, s3 := absorb($prefix, $prefix3, $slen)
             // The periodic columns' and row sets' digests, 32 bytes and three zero.
-            mstore(0x1c43, 0) mstore(0x1c23, $per) s, s3 := absorb(s, s3, 35)
-            mstore(0x1c43, 0) mstore(0x1c23, $rows) s, s3 := absorb(s, s3, 35)
-            calldatacopy(0x1c23, add(base, 5), 35) s, s3 := absorb(s, s3, 35)
+            mstore(0x3043, 0) mstore(0x3023, $per) s, s3 := absorb(s, s3, 35)
+            mstore(0x3043, 0) mstore(0x3023, $rows) s, s3 := absorb(s, s3, 35)
+            calldatacopy(0x3023, add(base, 5), 35) s, s3 := absorb(s, s3, 35)
             let i := 0
             let a0, a1, a2, _i := draw3(s, s3, 0)
             mstore(out, a0) mstore(add(out, 32), a1) mstore(add(out, 64), a2)
-            calldatacopy(0x1c23, add(base, 40), 35) s, s3 := absorb(s, s3, 35)
+            calldatacopy(0x3023, add(base, 40), 35) s, s3 := absorb(s, s3, 35)
             // z, off the trace domain and the evaluation coset.
             for {} 1 {} {
                 let z0, z1, z2, j := draw3(s, s3, i)
@@ -88,20 +88,20 @@ $words
                 if off { mstore(add(out, 96), z0) mstore(add(out, 128), z1) mstore(add(out, 160), z2) break }
                 if gt(i, 64) { revert(0, 0) }
             }
-            calldatacopy(0x1c23, add(base, $at_tz), $tw) s, s3 := absorb(s, s3, $tw)
-            calldatacopy(0x1c23, add(base, $at_tgz), $tw) s, s3 := absorb(s, s3, $tw)
-            calldatacopy(0x1c23, add(base, $at_cz), $cw) s, s3 := absorb(s, s3, $cw)
+            calldatacopy(0x3023, add(base, $at_tz), $tw) s, s3 := absorb(s, s3, $tw)
+            calldatacopy(0x3023, add(base, $at_tgz), $tw) s, s3 := absorb(s, s3, $tw)
+            calldatacopy(0x3023, add(base, $at_cz), $cw) s, s3 := absorb(s, s3, $cw)
             s, s3 := grind(s, s3, add(base, $at_dn), $deep_grind)
             // The DEEP coefficients: the state set once, the counter of each block
             // written in place; a block with a word at or above p is skipped,
             // as draw3 does.
-            mstore(0x1d00, s)
+            mstore(0x3100, s)
             {
                 let o := add(out, 192)
                 let end := add(o, $gbytes)
                 for { i := 0 } lt(o, end) { i := add(i, 1) } {
-                    mstore(0x1d20, or(s3, or(shl(168, i), $tag2)))
-                    let b := keccak256(0x1d00, 44)
+                    mstore(0x3120, or(s3, or(shl(168, i), $tag2)))
+                    let b := keccak256(0x3100, 44)
                     let g0 := shr(192, b)
                     let g1 := and(shr(128, b), 0xFFFFFFFFFFFFFFFF)
                     let g2 := and(shr(64, b), 0xFFFFFFFFFFFFFFFF)
@@ -112,17 +112,17 @@ $words
                 }
             }
             for { let l := 0 } lt(l, $folds) { l := add(l, 1) } {
-                calldatacopy(0x1c23, add(base, add($at_fr, mul(35, l))), 35) s, s3 := absorb(s, s3, 35)
+                calldatacopy(0x3023, add(base, add($at_fr, mul(35, l))), 35) s, s3 := absorb(s, s3, 35)
                 s, s3 := grind(s, s3, add(base, add($at_cn, shl(3, l))), $commit_grind)
                 let b0, b1, b2, j := draw3(s, s3, 0)
                 let o := add(out, add($at_betas, mul(96, l)))
                 mstore(o, b0) mstore(add(o, 32), b1) mstore(add(o, 64), b2)
             }
-            calldatacopy(0x1c23, add(base, $at_last), $lw) s, s3 := absorb(s, s3, $lw)
+            calldatacopy(0x3023, add(base, $at_last), $lw) s, s3 := absorb(s, s3, $lw)
             s, s3 := grind(s, s3, add(base, $at_qn), $query_grind)
             // The query positions, straight-line: the state set once, each
             // counter written in place.
-            mstore(0x1d00, s)
+            mstore(0x3100, s)
 $qpos
             // The ABI encoding of the static array is its words: return them as they
             // stand, not through a copy.

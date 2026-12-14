@@ -42,8 +42,10 @@ FIRST = Q * TREES
 # 32-byte read of a leaf's last values runs that far past it.
 REGION = [Q * w + 8 for w in WIDTHS]
 LAST_BYTES = 24 * LAST + 8
-# DEEP's coefficients: gamma a column, gamma'' a chunk, then delta.
-GAMMAS = W + K + 1
+# DEEP's coefficients: gamma a column, gamma'' a chunk, delta, then gamma' a
+# column when the set pairs them (T2).
+PAIRS = _S.get("pair_gammas", 0)
+GAMMAS = W + K + 1 + (W if PAIRS else 0)
 # A last layer longer than this is evaluated in two parts of its own
 # (ci/gen_yul_last.py): 256 coefficients written out pass the 24,576-byte
 # code limit in one contract, and a loop over them costs a third more.

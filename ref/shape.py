@@ -58,9 +58,10 @@ def start(air, p):
     dg = (lambda h: h + bytes(3)) if wide else (lambda h: h)
     keys = ("log_blowup", "queries", "query_grind", "commit_grind", "deep_grind",
             "final_log", "log_arity")
-    margin = p.get("zk_margin", FORMAT8_MARGIN)
+    margin, pairs = p.get("zk_margin", FORMAT8_MARGIN), p.get("pair_gammas", 0)
     t.absorb(b"".join(p[k].to_bytes(4, "big") for k in keys)
-             + (margin.to_bytes(4, "big") if margin != FORMAT8_MARGIN else b""))
+             + (margin.to_bytes(4, "big") if margin != FORMAT8_MARGIN or pairs else b"")
+             + ((1).to_bytes(4, "big") if pairs else b""))
     t.absorb(b"".join(be64(v) for v in (air.width, air.log_rows, air.max_degree,
                                         air.constraints)))
     t.absorb(air.statement())
