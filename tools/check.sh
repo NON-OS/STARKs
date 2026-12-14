@@ -20,6 +20,15 @@ echo "check: axioms"
 (cd lean && lake env lean Shield/Audit.lean) | python3 ci/check_axioms.py
 echo "check: Lean to Rust bindings"
 cargo test -q --release -p t1lab --test lean_set --test lean_lemma_u
+echo "check: AIR exported to Lean"
+# lean/Shield/Air/Generated.lean is the transfer AIR as data, emitted from
+# air8. Regenerate it and diff, so a change to the circuit that Lean does not
+# see breaks here, as the set bindings above do.
+cargo build -q --release -p t1lab --bin emit_lean_air
+gen=$(mktemp)
+target/release/emit_lean_air "$gen"
+diff lean/Shield/Air/Generated.lean "$gen"
+rm -f "$gen"
 echo "check: wipe scan"
 cargo test -q --release -p stark8 --test wipe_scan
 echo "check: verifier fuzz slice"

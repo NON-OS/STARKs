@@ -4,6 +4,7 @@
 //! engine, and its bytes and soundness reported (`t1lab/table.py`).
 
 pub mod fixture;
+pub mod lean_air;
 pub mod redteam;
 pub mod whir;
 
