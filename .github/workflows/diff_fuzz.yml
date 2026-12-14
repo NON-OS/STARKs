@@ -49,6 +49,8 @@ jobs:
         with:
           persist-credentials: false
           repository: NON-OS/shielded-pool
+          # The pool commit these transfers come from, moved on purpose only.
+          ref: ac2224634a66515ea0a28f7a414bc438bea4c746
           path: pool
       - working-directory: pool
         run: cargo run --release -p shielded-pool-core --example random_wallet -- ${{ github.run_number }} 15 "$RUNNER_TEMP/wallet"
