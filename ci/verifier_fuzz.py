@@ -30,7 +30,6 @@ import json
 import multiprocessing as mp
 import os
 import random
-import resource
 import subprocess
 import sys
 import tempfile
@@ -40,6 +39,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [HERE, os.path.join(ROOT, "ref"), os.path.join(ROOT, "evm", "tests")]
 from cross_verify import P, verdicts, write  # noqa: E402
+from fuzz_mem import INF, cap, check, guarded, peak_mib  # noqa: E402
 
 CLASSES = ["flip1", "flipk", "truncate", "extend", "swap_leaf", "swap_digest", "word", "word_plus_p"]
 
@@ -133,7 +133,8 @@ def init(a):
     global BASES, ENTRY
     # The soft limit only: node, which reserves wide address space for
     # wasm, lifts it again in its own process and exits after each batch.
-    resource.setrlimit(resource.RLIMIT_AS, (a.mem, resource.RLIM_INFINITY))
+    if not cap(a.mem):
+        print("no address space cap on this system", file=sys.stderr, flush=True)
     BASES = {}
     for base, spec in (("t1", "t1"), ("user", "t1-user")):
         proof, words = load(spec)
@@ -153,13 +154,14 @@ def init(a):
 
 def node_verdicts(wasm, d):
     def lift():
-        resource.setrlimit(resource.RLIMIT_AS, (resource.RLIM_INFINITY, resource.RLIM_INFINITY))
+        cap(INF)
     js = os.path.join(ROOT, "nox_verify_wasm", "js", "verify_dir.mjs")
     out = subprocess.run(["node", js, wasm, d], check=True, capture_output=True, text=True, preexec_fn=lift).stdout
     return dict(line.split() for line in out.splitlines() if line.strip())
 
 
 def run(job):
+    check()
     i, a = job
     cases = batch(i, a)
     with tempfile.TemporaryDirectory(dir=a.tmp) as d:
@@ -181,7 +183,7 @@ def run(job):
             except Exception:
                 other["vyper"] = "refuse"
         rows.append((name, cls, rust.get(name, "missing"), "accept" if ok else "refuse", proof, words, gas, other))
-    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024
+    peak = peak_mib()
     return i, rows, os.getpid(), peak
 
 
@@ -206,7 +208,7 @@ def main():
     tally, bad, gas, above, peaks = Counter(), 0, Counter(), Counter(), []
     pinned = None
     ctx = mp.get_context("fork")
-    with ctx.Pool(a.jobs, initializer=init, initargs=(a,), maxtasksperchild=a.recycle) as pool:
+    with ctx.Pool(a.jobs, initializer=guarded(init), initargs=(a,), maxtasksperchild=a.recycle) as pool:
         for i, rows, pid, peak in pool.imap_unordered(run, jobs):
             peaks.append(peak)
             for name, cls, rv, ev, proof, words, g, other in rows:
