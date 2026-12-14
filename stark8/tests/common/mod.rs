@@ -20,7 +20,7 @@ pub const P: Params = Params {
     final_log: 2,
     log_arity: 1,
     zk_margin: 2,
-    pair_gammas: false,
+    pair_gammas: true,
 };
 
 /// Two columns, (a, b) → (b, a + b), a power-of-x step in a third: x' = x^7 + a.

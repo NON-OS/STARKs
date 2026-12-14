@@ -19,8 +19,8 @@ library Replay {
     uint256 internal constant QN = LAST + 24 * K.LAST;
 
     /// The DEEP coefficients as drawn (docs/01-protocol.md, section 1.4): γ for each
-    /// column, γ'' for each chunk, then δ; laid out as γ for t(z), δ γ for
-    /// t(gz) and γ'' for the chunks, the weights the sums below read.
+    /// column, γ'' for each chunk, δ, then γ' for each column; laid out as γ for
+    /// t(z), δ γ' for t(gz) and γ'' for the chunks, the weights the sums below read.
     function gammas(uint256 t) internal pure returns (uint256[] memory g) {
         g = new uint256[](3 * (2 * W + K.CHUNKS));
         for (uint256 i = 0; i < W; i++) (g[3 * i], g[3 * i + 1], g[3 * i + 2]) = T.drawFp3(t);
@@ -31,7 +31,8 @@ library Replay {
         (uint256 d0, uint256 d1, uint256 d2) = T.drawFp3(t);
         for (uint256 i = 0; i < W; i++) {
             uint256 j = 3 * (W + i);
-            (g[j], g[j + 1], g[j + 2]) = Field.mul3(d0, d1, d2, g[3 * i], g[3 * i + 1], g[3 * i + 2]);
+            (uint256 e0, uint256 e1, uint256 e2) = T.drawFp3(t);
+            (g[j], g[j + 1], g[j + 2]) = Field.mul3(d0, d1, d2, e0, e1, e2);
         }
     }
 

@@ -41,6 +41,7 @@ import Shield.Gas
 import Shield.Grind
 import Shield.T1
 import Shield.T2
+import Shield.Format8
 import Shield.Hash
 import Shield.Header
 import Shield.Horner

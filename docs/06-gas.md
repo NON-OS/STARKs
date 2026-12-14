@@ -3,8 +3,15 @@
 The T2 verifier, the one the pool calls, is measured in section 6.11. Sections 6.1 to 6.10 are the
 T1 record and the studies made on it.
 
+Since 2026-12-14 T1 draws its own DEEP coefficient for each column at gz (docs/01 section 1.4):
+the pin `spec/t1` is 51,826 bytes, and one verify through `t1_entry.vy` on a local anvil (Foundry
+1.10.1, Osaka rules) costs 2,387,945 gas, `spec/t1-user` (52,501 bytes) 2,406,173; 1,000 forged
+transactions each, 0 accepted (`python3 evm/redteam_chain.py --forged 1000`, with `--spec
+spec/t1-user`). The figures below, up to section 6.7, were measured at the pin before, with one
+coefficient a column shared by z and gz, and are not measured again.
+
 One verify of the pinned transfer `spec/t1` (depth 26, 2q + 7 random rows) through `t1_entry.vy`,
-as a transaction on Osaka rules, costs 2,256,628 gas: 858,264 for the calldata (21,000, 4 a zero
+as a transaction on Osaka rules, cost 2,256,628 gas: 858,264 for the calldata (21,000, 4 a zero
 byte and 16 a nonzero byte, 2,596 zero and 51,680 nonzero) and 1,398,364 execution.
 `python3 evm/redteam_chain.py --forged 1000` measures it on anvil; CI runs it on every push (`ci.yml`, job "on-chain verifier on a
 local EVM"). The previous pin (2q + 2 rows, 52,226 bytes) cost 2,272,383
@@ -180,12 +187,16 @@ salts (zero knowledge). None is taken for 0.9.4; each is a change of the wire, t
 proof as a transaction, then 1,000 forged transactions (bit flips, byte replacements, truncations
 and swapped words), none equal to the proof; CI runs it on every push, on the pinned proof
 and on a user transfer (`--spec spec/t1-user`). At the previous pin (2q + 2 rows) each proof
-passed and its 1,000 forgeries all reverted. At 2q + 7, on Osaka rules (`evm/modexp_osaka.py`):
+passed and its 1,000 forgeries all reverted. At 2q + 7 with the DEEP coefficients drawn apart at
+gz, on Osaka rules, anvil 1.10.1:
 
 | proof | the proof itself | forged transactions |
 |---|---|---:|
-| `spec/t1`, 51,626 bytes | accepted, transaction gas 2,256,628 | the local run before the push |
-| `spec/t1-user`, 52,551 bytes | accepted, transaction gas 2,282,723 | the local run before the push |
+| `spec/t1`, 51,826 bytes | accepted, transaction gas 2,387,945 | 1,000, 0 accepted |
+| `spec/t1-user`, 52,501 bytes | accepted, transaction gas 2,406,173 | 1,000, 0 accepted |
+
+At 2q + 7 with one coefficient a column shared by z and gz they were 51,626 bytes at 2,256,628
+gas and 52,551 bytes at 2,282,723.
 
 ## 6.8 Levers, modeled
 

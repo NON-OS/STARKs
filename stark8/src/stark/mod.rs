@@ -50,7 +50,7 @@ pub struct Params {
     /// Random trace rows beyond 2q: 2 in format 8, 7 in T1 (`zk::rows`).
     pub zk_margin: u32,
     /// DEEP draws a coefficient of its own for each column at gz, so the
-    /// batch is one uniform point of an affine space (`deep`): T2.
+    /// batch is one uniform point of an affine space (`deep`): every named set.
     pub pair_gammas: bool,
 }
 

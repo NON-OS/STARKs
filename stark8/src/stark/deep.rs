@@ -6,10 +6,10 @@
 //!   D(x) = (Σ_c γ_c (t_c(x) - t_c(z)) + Σ_j γ''_j (H_j(x) - H_j(z))) / (x - z)
 //!        + δ Σ_c γ'_c (t_c(x) - t_c(gz)) / (x - gz).
 //!
-//! With γ' drawn on its own (T2, `Params::pair_gammas`) the coefficients
-//! (γ, γ'', δγ') are a uniform point of K^(2w+k) unless δ = 0, so the batch is
-//! one affine space (BCIKS20, Theorem 1.6); other sets take γ' = γ, a line in
-//! δ through two γ-batches (docs/03-soundness.md, section 3.4).
+//! With γ' drawn on its own (`Params::pair_gammas`, every named set) the
+//! coefficients (γ, γ'', δγ') are a uniform point of K^(2w+k) unless δ = 0, so
+//! the batch is one affine space (BCIKS20, Theorem 1.6); γ' = γ, a set without
+//! it, carries no soundness figure (docs/03-soundness.md, section 3.4).
 //!
 //! D is of degree below n exactly when every claimed value at z and gz is right,
 //! plus the committed mask G (`zk`), which is of degree below n itself and

@@ -76,11 +76,9 @@ pub fn text(air: &AttestAir, p: &Poseidon, prm: &Params) -> String {
     k(&mut c, "SHIFT_INV", w(stark8::stark::domain::SHIFT.inv()));
     k(&mut c, "ZK_ROWS", zk::rows(prm.queries, prm.zk_margin).to_string());
     k(&mut c, "T0", format!("0x{}", hex(&t0.state())));
-    k(
-        &mut c,
-        "PERIODIC_DIGEST",
-        format!("0x{}", hex(&periodic_digest(air))),
-    );
+    // The 32 bytes a Keccak transcript absorbs of the 35-byte digest.
+    let pd = periodic_digest(air);
+    k(&mut c, "PERIODIC_DIGEST", format!("0x{}", hex(&pd[..32])));
     let _ = writeln!(
         c,
         "    /// Nine periodic polynomials of 32 coefficients each, low first, 8-byte big-endian."

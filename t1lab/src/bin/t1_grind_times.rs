@@ -30,7 +30,7 @@ fn shape(path: &str) -> Params {
         final_log: get("final_log"),
         log_arity: get("log_arity"),
         zk_margin: get("zk_margin"),
-        pair_gammas: false,
+        pair_gammas: get("pair_gammas") == 1,
     }
 }
 

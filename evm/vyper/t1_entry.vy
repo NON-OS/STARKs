@@ -29,9 +29,9 @@
 #   13 T1Inverses2
 #   14 T1Rest
 PART_HASH: constant(bytes32[15]) = [
-    0xe6f3a904d29fdf215a511a634e3553dbc02fe42394b83ee502badfccfffbdc0f,
+    0xd761a05c7328e6d3a38d1cd3322399798f58851e382598b61776a258d5e35c34,
     0xd7774f150be2ebee9dec502cee0c916c5e19e68d95131e92c30aec96130a0f57,
-    0xe6f3a904d29fdf215a511a634e3553dbc02fe42394b83ee502badfccfffbdc0f,
+    0xd761a05c7328e6d3a38d1cd3322399798f58851e382598b61776a258d5e35c34,
     0xe15499f450340250ed95762d4bfa6fb5b505a329ba4e7777817ee9f8be7799df,
     0xd74ab077f95a9bc09ffc3bd32e40e13a83e703d6d322e3a7d4c0b92cfbdf6790,
     0x8ecd48dce0d372f4e18c2147f1f60094cd5ddd270555b392ca0b327f26cebeb3,
@@ -46,7 +46,7 @@ PART_HASH: constant(bytes32[15]) = [
     0xde257cb7c20c4eeea98ad1ace453324cb850486533ad8859e7ce9c26fe9c297a,
 ]
 # The verifier's runtime code hash with its 15 part addresses zeroed.
-VERIFIER_HASH: constant(bytes32) = 0xd7abb66bf0e928b2010e1b24d789de3335a062bc9b00c34524a9f0cc13fc7b28
+VERIFIER_HASH: constant(bytes32) = 0x1b4ca422dc52fd644748efb3af1ef8a51a9a717665d6ae3365d35db86431878a
 SIZE: constant(uint256) = 7267
 
 VERIFIER: public(immutable(address))

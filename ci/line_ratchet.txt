@@ -1,6 +1,6 @@
 # .rs files over 125 lines, frozen at these counts; see ci/line_ratchet.py
 127 air8/src/bin/emit_attest8.rs
-133 air8/src/bin/emit_evm8/constants.rs
+131 air8/src/bin/emit_evm8/constants.rs
 154 air8/src/shield/air.rs
 204 air8/src/shield/expr.rs
 136 air8/src/shield/fill.rs

@@ -7,7 +7,7 @@ import os
 
 import boa
 import pytest
-from t1shape import HEAD
+from t1shape import _C, HEAD
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SPEC = os.path.join(ROOT, "..", "spec", "t1")
@@ -23,8 +23,10 @@ def pinned():
 def draws(out):
     alpha, z, gammas, betas, pos = out
     got = [["alpha", *alpha], ["z", *z]]
-    got += [["gamma", *gammas[3 * k:3 * k + 3]] for k in range(len(gammas) // 3 - 1)]
-    got += [["delta", *gammas[-3:]]]
+    # gamma a column, gamma'' a chunk, delta, then gamma' a column (kat.txt names
+    # gamma' a gamma, as the engine records it).
+    at = _C["WIDTH"] + _C["CHUNKS"]
+    got += [["delta" if k == at else "gamma", *gammas[3 * k:3 * k + 3]] for k in range(len(gammas) // 3)]
     got += [["beta", *betas[3 * k:3 * k + 3]] for k in range(len(betas) // 3)]
     got += [["position", p] for p in pos]
     return [[n, *map(str, v)] for n, *v in got]

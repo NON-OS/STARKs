@@ -30,13 +30,13 @@ NL: constant(uint256) = 262144
 
 @external
 @view
-def deep(proof: Bytes[3545], pos: uint256[23], z: uint256[3], gammas: uint256[180], rows: uint256[207]) -> (uint256[69], uint256[153], uint256[153]):
+def deep(proof: Bytes[3545], pos: uint256[23], z: uint256[3], gammas: uint256[333], rows: uint256[207]) -> (uint256[69], uint256[153], uint256[153]):
     tbl: uint256[192] = TBL
     # Bound, here and below: every index below 2^16, every value below p;
     # a sum of at most 110 values below p, or a product of two, never
     # overflows unchecked.
     # The claims canonical; A = sum gamma_i tz_i + sum gamma_(w+j) cz_j and
-    # B = sum gamma_i tgz_i: z and gz share the columns' gammas (docs/01, section 1.4).
+    # B = sum gamma_(60+i) tgz_i (docs/01, section 1.4).
     a0: uint256 = 0
     a1: uint256 = 0
     a2: uint256 = 0
@@ -55,10 +55,12 @@ def deep(proof: Bytes[3545], pos: uint256[23], z: uint256[3], gammas: uint256[18
         c2: uint256 = (t >> 64) & M
         assert c0 < P and c1 < P and c2 < P, "canonical"
         j: uint256 = unsafe_mul(3, i)
-        # The claim's gamma: the column's at z and at gz, then the chunk's.
+        # The gamma of a claim: that of the column at z, its own at gz, then that of the chunk.
         g: uint256 = j
-        if i >= 51:
+        if i >= 102:
             g = unsafe_mul(3, unsafe_sub(i, 51))
+        elif i >= 51:
+            g = unsafe_mul(3, unsafe_add(unsafe_sub(i, 51), 60))
         # gamma times the claim, inline and unreduced: each coordinate below
         # 2^131, and the 110 of them below 2^138.
         g0: uint256 = gammas[g]

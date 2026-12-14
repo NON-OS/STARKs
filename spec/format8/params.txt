@@ -13,6 +13,7 @@ commit_grind = 20
 deep_grind = 20
 final_log = 3
 merkle_log_arity = 1
+pair_gammas = 1
 johnson_m = 64
 max_log_domain = 22
 max_log_rows = 19

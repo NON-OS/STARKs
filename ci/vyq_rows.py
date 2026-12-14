@@ -1,8 +1,11 @@
 # NONOS Operating System (AGPL-3.0-or-later)
-"""t1_rows.vy's body: per query, the trace row's sum against the gammas, which
-z and gz share, the composition chunks' against theirs, and its last column."""
+"""The body of t1_rows.vy: per query, the sums of the trace row against the gammas at z
+and at gz, the composition chunks' against theirs, and its last column."""
 
-from vyq import FIRST, GAMMAS, K, OFFS, Q, REGION, W
+from vyq import FIRST, GAMMAS, K, OFFS, PAIRS, Q, REGION, W
+
+# Where the gammas at gz start: after delta when the set pairs them.
+GZ = W + K + 1 if PAIRS else 0
 
 ROWS_HEAD = f'''
 
@@ -17,7 +20,7 @@ def body():
     """Per query: the trace row's sums against the gammas, the composition
     row's chunks, its last column."""
     out, pad = [], "        "
-    out += [f"{pad}x{c}: uint256 = 0" for c in range(3)]
+    out += [f"{pad}{a}{c}: uint256 = 0" for a in "xy" for c in range(3)]
     out.append(f"{pad}o: uint256 = unsafe_sub(offs[k], offs[{FIRST}])")
     out.append(f"{pad}r: uint256 = unsafe_mul(9, k)")
     out.append(f"{pad}# Bound: {W} products below 2^128 each: sums below 2^134.")
@@ -30,8 +33,11 @@ def body():
             out.append(f"{pad}v{i}: uint256 = (w{q} >> {192 - 64 * r}) & M")
             out.append(f"{pad}assert v{i} < P, \"canonical\"")
             out += [f"{pad}x{c} = unsafe_add(x{c}, unsafe_mul(gammas[{3 * i + c}], v{i}))" for c in range(3)]
-    # The row's sum serves both points (docs/01, section 1.4): y is x before the chunks.
-    out += [f"{pad}y{c}: uint256 = x{c}" for c in range(3)]
+            if GZ:
+                out += [f"{pad}y{c} = unsafe_add(y{c}, unsafe_mul(gammas[{3 * (GZ + i) + c}], v{i}))" for c in range(3)]
+    if not GZ:
+        # The sum of the row serves both points (docs/01, section 1.4): y is x before the chunks.
+        out += [f"{pad}y{c} = x{c}" for c in range(3)]
     out.append(f"{pad}o = unsafe_sub(offs[unsafe_add({Q}, k)], offs[{FIRST + 1}])")
     for q in range(7):
         out.append(f"{pad}h{q}: uint256 = convert(extract32(comp, unsafe_add(o, {16 + 32 * q})), uint256)")

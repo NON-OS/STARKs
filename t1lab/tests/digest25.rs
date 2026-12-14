@@ -17,7 +17,7 @@ const P: Params = Params {
     final_log: 3,
     log_arity: 1,
     zk_margin: 2,
-    pair_gammas: false,
+    pair_gammas: true,
 };
 
 #[test]

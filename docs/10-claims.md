@@ -32,7 +32,7 @@ flowchart LR
     E5 --> K5["the command of each row"]
     C6["6. A T2 proof is zero knowledge"] --> E6["Lemma U, 60 of 60 at T2, 52 of 52 at T1<br/>stark8/tests/zk_rank.rs, t1lab/tests/zk_leak"]
     E6 --> K6["cargo test --release -p stark8 --test zk_rank<br/>cargo test --release -p t1lab --test zk_leak"]
-    A["assumptions of 03-soundness.md 3.4,<br/>at T1 DEEP with δ the first item to audit"] -.-> C1
+    A["assumptions of 03-soundness.md 3.4,<br/>published bounds only: Keccak as a random oracle,<br/>BCIKS20 at the Johnson radius"] -.-> C1
     EN["the entropy of the caller, cleared after use"] -.-> C6
 ```
 
@@ -46,16 +46,16 @@ for the T2 transfer (100.24 for T1), rests on the assumptions of
 - Keccak-256 as a random oracle for Fiat-Shamir, the leaf salts and the grinds; at T2 every
   digest and the transcript state are 280 bits wide, so a collision takes about 2^140
   evaluations;
-- proximity gaps up to the Johnson radius (BCIKS20), with m = 5 at T2;
-- at T1 only, DEEP with its extra challenge δ, charged as two lines under BCIKS20 correlated
-  agreement: an argument written out in section 3.4, not a Lean theorem, and the first item to
-  audit; T2 draws a separate coefficient for each column at gz and needs no such argument;
+- proximity gaps up to the Johnson radius (BCIKS20), with m = 5 at T2; the DEEP round of every
+  set, format 8, T1 and T2, draws a separate coefficient for each column at gz, so its batch is
+  one affine space and BCIKS20 Theorem 1.6 applies as stated (assumption D, the argument for a
+  coefficient shared by z and gz, is no longer used by any set);
 - a grind credits its bits against a prover who draws again after it (`Shield.T1.Grind.credit`).
 
 Lean decides the arithmetic of the sum with no axiom; with the 280-bit hash counted, T2 gives
 about 140.2 bits (`Shield.T2.t2_clears_one_hundred_forty`, `Shield.T2.t2_summed_bits` in `lean/Shield/T2.lean`; `lean/Shield/Audit.lean` prints the axioms
 of each into the build log and `ci/check_axioms.py` refuses any beyond propext and Quot.sound).
-That the bound applies rests on the four items above. The capacity conjecture carries no bit.
+That the bound applies rests on the three items above. The capacity conjecture carries no bit.
 
     (cd lean && lake build)
     (cd lean && lake env lean Shield/Audit.lean) | python3 ci/check_axioms.py
@@ -135,7 +135,8 @@ the user or of a third party paid by its relay.
 | every single-bit flip of the pinned T2 proof, native | 560,928, 0 accepted (850 s on 4 threads, a 4-vCPU Xeon at 2.10 GHz) | `t1lab/src/bin/redteam_t2.rs` | `target/release/redteam_t2` |
 | forged T2 transactions on a local chain | 300, 0 accepted | `evm/redteam_chain.py` | `NONOS_SET=t2 python3 evm/redteam_chain.py --forged 300` |
 | one T2 verify through the entry, local anvil | 3,466,782 gas, one transaction | [06-gas.md](06-gas.md) section 6.11 | the same |
-| proven soundness of T1, the previous set | 100.24 summed bits | `lean/Shield/T1.lean`, `t1_summed_bits` | `(cd lean && lake build)` |
+| proven soundness of T1, the previous set, not deployed | 100.24 summed bits, no hash term counted; with its 200-bit digests the collision term may take it just under 100 (not computed) | `lean/Shield/T1.lean`, `t1_summed_bits` | `(cd lean && lake build)` |
+| proven soundness of format 8, every admitted trace length | above 100 summed bits, 100.3 to 100.4 at its caps | `lean/Shield/Format8.lean`, `format8_clears_one_hundred` | `(cd lean && lake build)` |
 | wasm against native on the T1 fuzz corpus | 387 cases, the same verdict on each | `nox_verify_wasm/README.md` | `python3 ci/corpus_cases.py DIR` |
 | deployed on a public chain | nothing | NON-OS/shielded-pool `docs/deployment.md` | |
 

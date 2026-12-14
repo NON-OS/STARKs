@@ -17,7 +17,7 @@ proximity parameter `m = 5`, so `√ρ (1 + 1/(2m)) = 11 / (160 √2)`:
 * query: `(11 / (160 √2))^n / 2^gq`, one draw of `n` positions (T2: 27), so at
   `n = 27` the term is `11^27 / (160^27 2^13 √2 2^gq)`;
 * a line: `ε = (m + 1/2)^7 N^2 / (3 ρ^(3/2) |K|) = 11^7 2^46 √2 / (3 p^3)`;
-* DEEP, two lines after its grind (z, and gz by `δ γ`): `2 ε / 2^gd`;
+* DEEP, two lines after its grind (z, and gz by `δ γ'`, `γ'` drawn apart): `2 ε / 2^gd`;
 * the one radix-8 fold, a degree-7 curve: `7 ε / 2^gc`;
 * composition, 301 constraints (49 transitions, 251 row rules, one
   boundary; `air8::shield`): `301 / p^3`; out of domain, degree

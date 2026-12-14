@@ -2,8 +2,8 @@
 
 //! The transfer sets the verifiers on chain check, as the calculator charges
 //! them: challenges in F_p³, 301 constraints of degree 8 on 2^11 rows, two
-//! DEEP lines (a bound that also covers T2, whose DEEP coefficients are drawn
-//! for each column at each point: one affine space, error ε + 1/|K| ≤ 2ε).
+//! DEEP lines (both sets draw a DEEP coefficient for each column at each
+//! point: one affine space, error ε + 1/|K| ≤ 2ε).
 
 use crate::points::GOLDILOCKS;
 use crate::Params;

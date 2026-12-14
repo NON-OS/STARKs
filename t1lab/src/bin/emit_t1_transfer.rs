@@ -34,7 +34,7 @@ fn main() {
     let shape = format!(
         "width {}\nchunks {}\nqueries {}\nlog_l {}\nfolds {}\nlast {}\nlog_arity {}\n\
          log_blowup {}\nzk_margin {}\nquery_grind {}\ncommit_grind {}\ndeep_grind {}\nfinal_log {}\n\
-         words {}\nsets {}\nrules {}\nfee_at {}\nasset_at {}\ndepth {}\n",
+         words {}\nsets {}\nrules {}\nfee_at {}\nasset_at {}\ndepth {}\npair_gammas {}\n",
         s.width,
         s.chunks,
         s.queries,
@@ -53,7 +53,8 @@ fn main() {
         air.row_constraints().len(),
         public::FEE,
         public::ASSET,
-        air8::shield::layout::DEPTH
+        air8::shield::layout::DEPTH,
+        u8::from(T1.pair_gammas)
     );
     let ws: Vec<String> = words.iter().map(u64::to_string).collect();
     let kat = checkpoints::<Keccak25, _>(&air, &proof, &T1).expect("a shape");
@@ -62,7 +63,7 @@ fn main() {
         .map(|b| format!("{b:02x}"))
         .collect();
     let manifest = format!(
-        "# Transfer at the T1 set, pinned proof\n\nThe example transfer (`air8::shield::fixture`) proved at rate 2^-{}, {} queries, grinds {} (query), {} (commit) and {} (DEEP), final degree 2^{}, binary trees, from the entropy `t1 transfer`; 25-byte Keccak digests (`stark8::hash::Keccak25`), compact wire (version 2). `words.json` holds its {} public words, `kat.txt` every challenge its transcript draws, `shape.txt` the set and the counts its encoding depends on. Written by `emit_t1_transfer` of `t1lab`.\n\nSoundness: 100.24 summed bits (Johnson radius, BCIKS20), every grind one nonce and credited in full, proved in Lean with no axioms: `Shield.T1.t1_summed_bits` (`lean/Shield/T1.lean`), between 2^-100.3 and 2^-100.2.\n\n| bytes | keccak256 |\n|---|---|\n| {} | `{hex}` |\n",
+        "# Transfer at the T1 set, pinned proof\n\nThe example transfer (`air8::shield::fixture`) proved at rate 2^-{}, {} queries, grinds {} (query), {} (commit) and {} (DEEP), final degree 2^{}, binary trees, from the entropy `t1 transfer`; 25-byte Keccak digests (`stark8::hash::Keccak25`), compact wire (version 2); DEEP draws a coefficient for every column at z and another at gz. `words.json` holds its {} public words, `kat.txt` every challenge its transcript draws, `shape.txt` the set and the counts its encoding depends on. Written by `emit_t1_transfer` of `t1lab`.\n\nSoundness: 100.24 summed bits (Johnson radius, BCIKS20), every grind one nonce and credited in full, proved in Lean with no axioms: `Shield.T1.t1_summed_bits` (`lean/Shield/T1.lean`), between 2^-100.3 and 2^-100.2.\n\n| bytes | keccak256 |\n|---|---|\n| {} | `{hex}` |\n",
         T1.log_blowup,
         T1.queries,
         T1.query_grind,

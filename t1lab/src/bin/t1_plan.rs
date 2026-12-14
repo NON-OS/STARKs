@@ -28,7 +28,7 @@ fn main() {
             final_log: n(4),
             log_arity: 1,
             zk_margin: T1.zk_margin,
-            pair_gammas: false,
+            pair_gammas: true,
         };
         let calc = if transfer {
             t1lab::calc_of(&t1lab::fixture::transfer().0, &p)

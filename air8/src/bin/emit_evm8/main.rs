@@ -24,7 +24,7 @@ pub const EVM8: Params = Params {
     final_log: 3,
     log_arity: 2,
     zk_margin: 2,
-    pair_gammas: false,
+    pair_gammas: true,
 };
 
 fn words(d: &[u8; 32]) -> [Fp; RATE] {

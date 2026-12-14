@@ -21,7 +21,7 @@ KEYS = {"log_blowup": "log_blowup", "queries": "queries", "query_grind": "query_
         "final_log": "final_log", "log_arity": "merkle_log_arity",
         "max_log_rows": "max_log_rows", "max_log_domain": "max_log_domain",
         "max_degree": "max_degree", "max_constraints": "max_constraints",
-        "max_row_set_rows": "max_row_set_rows"}
+        "max_row_set_rows": "max_row_set_rows", "pair_gammas": "pair_gammas"}
 
 
 def params(path=None):

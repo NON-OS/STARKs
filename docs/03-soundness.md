@@ -42,6 +42,7 @@ DEEP round and the query round, with no axioms (`lean/Shield/T1.lean`):
 | `Shield.T1.t1_summed_bits` | it lies between 2^-100.3 and 2^-100.2 |
 | `Shield.T1.the_query_round_binds` | the term of the query round alone is above 2^-100.3 |
 | `Shield.T1.delta_deep_round` | the two DEEP lines after 20 bits: above 124 bits |
+| `Shield.T1.affine_term_within_a_line` | 1/\|K\| ≤ ε, so the paired batch, ε + 1/\|K\|, is within its two lines |
 | `Shield.T1.t1_grinds_count_in_full` | each grind is one nonce, credited at its bits |
 | `Shield.T1.chained_in_eight_it_would_not` | a query grind chained in eight pieces would leave the set below 2^-100 |
 
@@ -51,20 +52,34 @@ DEEP round and the query round, with no axioms (`lean/Shield/T1.lean`):
 
 The attestation and the rate 2^-3 transfer (`spec/format8/params.txt`), at its caps (2^22 domain,
 degree 16, 1024 constraints): composition 182.0, out of domain 169.0, DEEP 122.0, each of six
-folds 120.2, queries (54 after 20 bits) 100.4; summed **100.39**. Every admitted trace length
-clears 100 summed bits (`stark_params/tests/format8.rs`). `cargo run -p stark_params --bin
-soundness` prints the rounds of every set.
+folds 120.2, queries (54 after 20 bits) 100.4; summed **100.39**. `cargo run -p stark_params --bin
+soundness` prints the rounds of every set. Lean decides the sum at every admitted trace length,
+with the constraints and degree at their caps (`lean/Shield/Format8.lean`, no axioms):
+
+| theorem | statement |
+|---|---|
+| `Shield.Format8.format8_clears_one_hundred` | at 2^l rows, 1 ≤ l ≤ 19, the summed error is below 2^-100 |
+| `Shield.Format8.format8_summed_bits` | at the caps it lies between 2^-100.4 and 2^-100.3 |
+| `Shield.Format8.the_query_round_binds` | the query round alone is above 2^-100.4 |
+| `Shield.Format8.affine_term_within_a_line` | 1/\|K\| ≤ ε, so the paired DEEP batch is within its two lines |
+| `Shield.Format8.evm8_clears_one_hundred` | the on-chain measurement set (`emit_evm8`, rate 2^-12, 13 queries after 28 bits) is below 2^-105 |
+
+`t1lab/tests/lean_set.rs` holds `stark8::stark::FORMAT8` and its caps to the Lean definitions.
 
 ## 3.4 Assumptions
 
-- **DEEP at T2, no assumption.** T2 draws a coefficient for each column at z (γ_c), one for each
-  quotient chunk (γ''_j), δ, and a separate coefficient for each column at gz (γ'_c), so
+- **DEEP, no assumption beyond BCIKS20, at every set.** Format 8, T1 and T2 each draw a
+  coefficient for each column at z (γ_c), one for each quotient chunk (γ''_j), δ, and a separate
+  coefficient for each column at gz (γ'_c) (`Params::pair_gammas`), so
   D = Σ γ_c (t_c - t_c(z))/(x - z) + Σ γ''_j (H_j - H_j(z))/(x - z) + δ Σ γ'_c (t_c - t_c(gz))/(x - gz).
   Unless δ = 0, the vector (γ, γ'', δγ') is uniform over K^(2w+k), so D is a uniform point of the
-  affine span of the quotients: BCIKS20 Theorem 1.6 applies as stated, error ε + 1/|K| ≤ 2ε. The
-  round keeps its charge of 2ε / 2^g. The Python reference (`ref/stark.py`) and the Yul verifier
-  draw the same 110 coefficients (`spec/t2/kat.txt`).
-- **D, DEEP with δ, at T1 and format 8 only** (check first). These sets reuse γ_c at gz. The
+  affine span of the quotients: BCIKS20 Theorem 1.6 applies as stated, error ε + 1/|K| ≤ 2ε
+  (`affine_term_within_a_line` in `Shield.T1` and `Shield.Format8`). The round keeps its charge of
+  2ε / 2^g, so no figure moved. The Python reference (`ref/stark.py`), the Yul and Vyper verifiers
+  and the format 8 Solidity verifier draw the same coefficients (`spec/*/kat.txt`).
+- **Assumption D, history; no set uses it.** Until 2026-12-14 T1 and format 8 reused γ_c at gz,
+  and their DEEP round rested on the argument below, which is not a published theorem. It is kept
+  as a record; no bit of any set rests on it. The
   correlated agreement of BCIKS20 for lines and affine spaces
   (their Theorem 1.6) is a count of bad challenges, so it holds for challenges drawn from any
   subset of the field of the code. f = A_γ + δ B_γ is a line in δ: unless A_γ and B_γ have
@@ -75,7 +90,7 @@ soundness` prints the rounds of every set.
   error ε. When both hold, every quotient agrees with a codeword on one common set and the DEEP
   argument proceeds as with independent coefficients. So DEEP charges two lines, 2ε / 2^g. The
   ε of K' is not the ε of K (|K'| = |K|^2, the list size grows with the interleaving); the
-  argument uses only the count over K, and an external check of that step comes first.
+  argument used only the count over K, a step that had no external check.
 - Keccak-256 is a random oracle for Fiat-Shamir, the leaf salts and the grinds; a 25-byte
   digest binds while no collision is found, about 2^100 evaluations. At T2 each digest and the
   transcript state are W(x) = K(x ‖ 0x00) ‖ K(x ‖ 0x01)[0..3]: the two inputs differ in their
@@ -89,7 +104,7 @@ soundness` prints the rounds of every set.
   searched as 2^c chained nonces would be credited at g - c (`Shield.T1.Grind.credit`).
 
 How the summed bound of sections 3.2 and 3.6 is put together, each round with its bits at T1 and
-T2 and the assumptions it rests on; the dashed node is the argument to check first, and it bears on T1 only:
+T2 and the assumptions it rests on; every one is a published bound:
 
 ```mermaid
 flowchart TD
@@ -104,7 +119,7 @@ flowchart TD
     DEEP --> SUM
     FOLD --> SUM
     QRY --> SUM
-    AD["assumption D, DEEP with δ, T1 only<br/>check first: an argument written out<br/>in this section, not a Lean theorem<br/>T2 draws γ' apart: Theorem 1.6 as stated"]
+    AD["DEEP as one affine space, every set<br/>γ at z, δ, γ' at gz drawn apart<br/>BCIKS20 Theorem 1.6 as stated, ε + 1/|K| ≤ 2ε"]
     AJ["proximity gaps up to the Johnson radius<br/>BCIKS20, m = 64 at T1, m = 5 at T2"]
     AG["a grind is one nonce,<br/>credited at its bits"]
     AH["Keccak-256 as a random oracle;<br/>at T2 W, 280 bits, a collision about 2^140"]
@@ -116,10 +131,8 @@ flowchart TD
     AG -.-> FOLD
     AG -.-> QRY
     AH -.-> SUM
-    LEAN["Lean, no axioms in the sum theorems<br/>Shield.T1.t1_summed_bits<br/>Shield.T2.t2_summed_bits"]
+    LEAN["Lean, no axioms in the sum theorems<br/>Shield.T1.t1_summed_bits<br/>Shield.T2.t2_summed_bits<br/>Shield.Format8.format8_clears_one_hundred"]
     SUM --- LEAN
-    classDef open stroke-dasharray: 6 4,stroke-width:2px
-    class AD open
 ```
 
 Row constraints add no term: C counts them with the transitions, a quotient by Z_S(x) is a

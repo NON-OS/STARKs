@@ -10,7 +10,8 @@ use super::Params;
 use crate::air::Air;
 use alloc::vec::Vec;
 
-/// Rate 2^-3, 54 queries, every grind 20 bits, a final layer of degree below 8.
+/// Rate 2^-3, 54 queries, every grind 20 bits, a final layer of degree below
+/// 8, a DEEP coefficient for every column at each point.
 pub const FORMAT8: Params = Params {
     log_blowup: 3,
     queries: 54,
@@ -20,11 +21,13 @@ pub const FORMAT8: Params = Params {
     final_log: 3,
     log_arity: 1,
     zk_margin: 2,
-    pair_gammas: false,
+    pair_gammas: true,
 };
 
 /// The T1 transfer set: rate 2^-7, 23 queries, every grind 20 bits, a final
-/// layer of degree below 64, 2q + 7 random trace rows (`zk`); 100.24 proven bits (`lean/Shield/T1.lean`).
+/// layer of degree below 64, 2q + 7 random trace rows (`zk`), a DEEP
+/// coefficient for every column at each point; 100.24 summed bits
+/// (`lean/Shield/T1.lean`).
 pub const T1: Params = Params {
     log_blowup: 7,
     queries: 23,
@@ -34,7 +37,7 @@ pub const T1: Params = Params {
     final_log: 6,
     log_arity: 1,
     zk_margin: 7,
-    pair_gammas: false,
+    pair_gammas: true,
 };
 
 /// The T2 transfer set, under Keccak35 (35-byte digests and transcript):
@@ -55,8 +58,9 @@ pub const T2: Params = Params {
 
 impl Params {
     /// The bytes that name this set in the transcript: seven big-endian
-    /// words, the random-row margin unless 2 (format 8), then the word 1 when
-    /// DEEP pairs its coefficients (T2): another set diverges at once.
+    /// words, the random-row margin when it is not 2 or DEEP pairs its
+    /// coefficients, then the word 1 when DEEP pairs them (every set named
+    /// here): another set diverges at once.
     pub fn identity(&self) -> Vec<u8> {
         let v = [
             self.log_blowup,

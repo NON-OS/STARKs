@@ -60,7 +60,7 @@ def acc3(acc, a, b):
             f"{acc[2]} := add({acc[2]}, add(add(mul({a0}, {b2}), mul({a1}, {b1})), mul({a2}, {b0})))")
 
 
-# Where the gammas at gz start: after delta when the set pairs them (T2), else
+# Where the gammas at gz start: after delta when the set pairs them (T1 and T2), else
 # the gammas at z serve both points.
 GZ = W + K + 1 if t1shape.PAIRS else 0
 

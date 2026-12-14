@@ -76,8 +76,8 @@ The T1 verifier checks, in order (the T2 verifier is the same generated code at 
    its distinct leaves, sorted by a generated network, with nothing left over. Each tree is one
    queue of nodes by heap index: the sibling of a node is the next queued node or the next
    digest on the wire, its parent goes to the back, and the walk ends at index 1.
-3. **DEEP** (`t1_rows.vy`, `t1_deep.vy`, `T1Deep`): every claim and opened value below p; the one
-   row sum of a query against the γ serves z and gz.
+3. **DEEP** (`t1_rows.vy`, `t1_deep.vy`, `T1Deep`): every claim and opened value below p; a
+   query takes two row sums, against the γ at z and against the γ' at gz.
 4. **FRI** (`t1_fri.vy`, `t1_last.vy`, `T1Fri`): each fold an inverse DFT of eight values and
    Horner in β / x, reduced lazily; the last fold equals the 32 coefficients of the last layer at
    its point.
@@ -90,7 +90,7 @@ flowchart TD
     IN["proof bytes and 80 public words"] --> ENTRY["t1_entry.vy or t2_entry.vy in front of the Yul verifier<br/>constructed only on the pinned code hashes"]
     ENTRY --> S1["1. the transcript, T1Replay<br/>every word below p, amounts and limbs in range,<br/>three grinds, α, z, DEEP coefficients, β, positions"]
     S1 --> S2["2. the multiproofs, T1Merkle<br/>each of the four trees reaches its root"]
-    S2 --> S3["3. DEEP, T1Deep<br/>one row sum a query serves z and gz"]
+    S2 --> S3["3. DEEP, T1Deep<br/>two row sums a query, γ at z and γ' at gz"]
     S3 --> S4["4. FRI, T1Fri<br/>each fold, the last fold against the last layer"]
     S4 --> S5["5. the composition identity at z<br/>H(z) against the chunks at z^(n - q - 1)"]
     S5 --> OK["one ABI bool"]

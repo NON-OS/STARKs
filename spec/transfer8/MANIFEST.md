@@ -4,4 +4,4 @@ The example transfer (`air8::shield::fixture`), proved at the format 8 set (`spe
 
 | bytes | keccak256 |
 |---|---|
-| 170653 | `84a25567f3ed27aa77fca0253d1ae2c1e0e1d0fb6dd3d457f7f8958807af32eb` |
+| 170653 | `95fb5b4d57d34c7f1127c2c87323f2b23eb8b7c3eaa4ad342e0a4e68ce60ca8d` |

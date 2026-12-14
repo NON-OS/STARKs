@@ -29,20 +29,24 @@ DEPLOYED AND CHECKED.
 | summed soundness, Johnson radius (BCIKS20), Lean | **141.4 bits** | 100.24 bits |
 | digest and transcript state | 280 bits (Keccak35) | 200 bits (Keccak25) |
 | rate, queries, grinds | 2^-9, 27, 24/24/24 | 2^-7, 23, 20/20/20 |
-| pinned proof | 70,536 bytes | 51,626 bytes |
-| one verify on chain, the whole transaction | 3,466,782 gas | 2,256,628 gas |
+| pinned proof | 70,536 bytes | 51,826 bytes |
+| one verify on chain, the whole transaction | 3,466,782 gas | 2,387,945 gas |
 | forged proofs on a local chain | 300 sent, 0 accepted | 1,000 sent, 0 accepted |
-| every single-bit forgery of the pinned proof | 560,928, 0 accepted | 417,808 at an earlier pin, 0 accepted |
+| every single-bit forgery of the pinned proof | 560,928, 0 accepted | 414,608, 0 accepted |
+
+The 100.24 bits of T1 count no hash term. Its 200-bit digests put a collision near 2^100 hash
+calls, so with that term T1 may fall just under 100 bits; this is not computed in Lean. T1 is
+not a deployment set: the pool verifies T2 only, whose figure counts the hash term (about 140.2).
 
 Plain 32-byte Keccak caps any STARK near 128 bits, the cost of a collision. T2 widens every digest
 and the transcript to 280 bits and moves the rate and the queries, and gains 41 summed bits for
-18,910 more bytes of proof:
+18,710 more bytes of proof:
 
 ```mermaid
 %%{init: {'theme':'neutral', 'themeVariables': {'xyChart': {'plotColorPalette': '#555555'}}}}%%
 xychart-beta
     title "Summed bits (Lean) against proof size"
-    x-axis ["T1: 51,626 bytes", "T2: 70,536 bytes"]
+    x-axis ["T1: 51,826 bytes", "T2: 70,536 bytes"]
     y-axis "summed bits" 0 --> 150
     bar [100.24, 141.4]
 ```
@@ -83,8 +87,8 @@ and that value is conserved, in 80 public words ([docs/02](docs/02-statements.md
 proves that a measured image is enrolled. Each statement is an AIR, proved by a hash-based STARK
 (format 8) and checked by a verifier that builds the AIR from the public words.
 
-Goldilocks with challenges in F_p^3; a composition in masked chunks; DEEP with one row sum a
-query; FRI to a last layer sent in the clear; Merkle trees with salted leaves. The engine,
+Goldilocks with challenges in F_p^3; a composition in masked chunks; DEEP with a coefficient
+for every column at each point; FRI to a last layer sent in the clear; Merkle trees with salted leaves. The engine,
 `stark8`, is `no_std`, has no dependencies, proves on every core, and writes the same bytes at
 any thread count.
 
@@ -157,17 +161,17 @@ What carries no bit: the up-to-capacity conjecture (disproved, ePrint 2025/2046,
 |---|---|---|
 | Keccak-256 as a random oracle: Fiat-Shamir, salts, grinds | the arithmetic of the sum, in Lean, with no axioms | trusted setup or ceremony |
 | proximity gaps up to the Johnson radius (BCIKS20), m = 5 | the Rust constants held to Lean (`t1lab/tests/lean_set.rs`) | pairing curve |
-| at T1 only, assumption D, DEEP with δ: argued in section 3.4; T2 draws γ' apart and needs none | the contract code hashes, pinned in the entry | admin, owner, upgrade or pause key |
+| DEEP as one affine space, BCIKS20 Theorem 1.6 as stated, at every set | the contract code hashes, pinned in the entry | admin, owner, upgrade or pause key |
 | a grind of g bits costs 2^g hashes | | operator or required relayer |
 
 Assumptions, to audit first ([docs/03](docs/03-soundness.md) section 3.4):
 
 1. Keccak-256 is a random oracle for Fiat-Shamir, the salts and the grinds.
-2. **D, DEEP with δ, T1 only.** At T1 the DEEP round reuses one coefficient a column at z and
-   gz, joined by one extra challenge δ, and charges two lines; the bound is derived from BCIKS20
-   Theorem 1.6 over the 2-interleaved code in section 3.4 and has had no external review. At T2,
-   the set the pool verifies, each column draws a second coefficient for gz, the coefficients
-   are uniform on an affine space, and Theorem 1.6 applies as stated.
+2. Proximity gaps up to the Johnson radius, as BCIKS20 proves them. The DEEP round of every set,
+   format 8, T1 and T2, draws a coefficient for each column at z and another at gz, so its
+   coefficients are uniform on an affine space and Theorem 1.6 applies as stated. Assumption D,
+   the argument for one coefficient a column shared by z and gz, is no longer used by any set
+   (section 3.4 keeps it as history).
 
 The absence of an admin key, an operator and a required relayer is a property of the pool and its
 contracts, each held by a test ([docs/10](docs/10-claims.md) sections 10.3 and 10.4).
@@ -363,7 +367,7 @@ proof system behind the Sepolia pools and the kernel gates, being retired; its r
 
 ## Open
 
-- External audit of the whole system, assumption D first.
+- External audit of the whole system.
 - A Vyper reference verifier at T2 (T1 has one; T2 is checked by the Yul verifier, the Rust
   verifier and the Python reference).
 - The wasm verifier and the browser prover at T2.

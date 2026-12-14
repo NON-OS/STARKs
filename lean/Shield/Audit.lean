@@ -42,6 +42,7 @@ import Shield.Gas
 import Shield.Grind
 import Shield.T1
 import Shield.T2
+import Shield.Format8
 import Shield.Outsourced
 import Shield.Hash
 import Shield.Header
@@ -220,6 +221,16 @@ being left to a reader to notice.
 #print axioms Shield.T2.keccak_alone_caps_at_128
 #print axioms Shield.T2.birthday
 #print axioms Shield.T2.the_constants_are_the_set
+#print axioms Shield.T1.affine_term_within_a_line
+#print axioms Shield.Format8.format8_clears_one_hundred
+#print axioms Shield.Format8.format8_summed_bits
+#print axioms Shield.Format8.the_query_round_binds
+#print axioms Shield.Format8.affine_term_within_a_line
+#print axioms Shield.Format8.grinds_count_in_full
+#print axioms Shield.Format8.the_query_constant
+#print axioms Shield.Format8.the_caps
+#print axioms Shield.Format8.evm8_clears_one_hundred
+#print axioms Shield.Format8.evm8_constants
 #print axioms Shield.LemmaU.cong_unique
 #print axioms Shield.LemmaU.onto_iff
 #print axioms Shield.LemmaU.onto_reduced

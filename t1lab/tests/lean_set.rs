@@ -1,19 +1,21 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
-//! Lean is the source of the T1 and T2 sets: `lean/Shield/T1.lean` and
-//! `lean/Shield/T2.lean` name the parameters their proven bits are summed
-//! for. The prover and every verifier read `stark8::stark::T1` and `T2` and
+//! Lean is the source of the T1, T2 and format 8 sets: `lean/Shield/T1.lean`,
+//! `lean/Shield/T2.lean` and `lean/Shield/Format8.lean` name the parameters
+//! their proven bits are summed for. The prover and every verifier read `stark8::stark::T1` and `T2` and
 //! the shape of the transfer, so each must equal what Lean names, or the
 //! proven bits are for another set.
 
 use air8::shield::{air::TransferAir, fixture::example};
 use stark8::air::Air;
 use stark8::hash::{Hash, Keccak35};
-use stark8::stark::{Params, T1, T2};
+use stark8::stark::caps::{MAX_CONSTRAINTS, MAX_DEGREE, MAX_LOG_ROWS};
+use stark8::stark::{Params, FORMAT8, T1, T2};
 use stark8::wire::Shape;
 
 const T1_LEAN: &str = include_str!("../../lean/Shield/T1.lean");
 const T2_LEAN: &str = include_str!("../../lean/Shield/T2.lean");
+const F8_LEAN: &str = include_str!("../../lean/Shield/Format8.lean");
 
 /// The value of `def name : Nat := v` in a Lean file.
 fn nat(lean: &str, name: &str) -> u64 {
@@ -66,6 +68,11 @@ fn shape_is_lean(lean: &str, p: &Params) {
 fn the_rust_set_is_the_lean_set() {
     set_is_lean(T1_LEAN, &T1);
     set_is_lean(T2_LEAN, &T2);
+    set_is_lean(F8_LEAN, &FORMAT8);
+    assert!(T1.pair_gammas && T2.pair_gammas && FORMAT8.pair_gammas);
+    assert_eq!(MAX_LOG_ROWS as u64, nat(F8_LEAN, "maxLogRows"));
+    assert_eq!(MAX_DEGREE as u64, nat(F8_LEAN, "maxDegree"));
+    assert_eq!(MAX_CONSTRAINTS as u64, nat(F8_LEAN, "maxConstraints"));
 }
 
 #[test]

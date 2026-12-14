@@ -10,11 +10,11 @@ generator at T1 and T2; each command below runs from the repository root.
 | pin | bytes | keccak256 | written by |
 |---|---:|---|---|
 | `spec/t2/proof.bin`, the transfer at T2, tree depth 26 | 70,536 | `2902338bff3c9d7ca9019374b2abfbf89a4dd11d2cc7e390a3e929689f339538` | `emit_t2_transfer` of `t1lab` |
-| `spec/t1/proof.bin`, the transfer at T1, tree depth 26 | 51,626 | `3206d96955764e3882da27d5cc33db7abec4ab84a3281f5b75672ab95e38ce03` | `emit_t1_transfer` of `t1lab` |
-| `spec/transfer8/proof.bin`, the transfer at the format 8 set | 170,653 | `84a25567f3ed27aa77fca0253d1ae2c1e0e1d0fb6dd3d457f7f8958807af32eb` | `emit_transfer8` of `air8` |
-| `spec/attest8/kernel/proof.bin` | 112,677 | `1117ae613050dacc1fca2bdb10363d5fa170c8a511c059a085d8a317f0060319` | `emit_attest8` of `air8` |
-| `spec/attest8/capsule/proof.bin` | 112,677 | `6321c437113e3ce383e00b62a617be37d9060f33794b816e5f55e3645a487d86` | the same |
-| `spec/attest8/bootloader/proof.bin` | 112,677 | `d8d05c4292ef3cc9c41e55b65f65c2c17cee53573a633cc32a7af8e85f992279` | the same |
+| `spec/t1/proof.bin`, the transfer at T1, tree depth 26 | 51,826 | `16f0ab0fde41d8a5a505ca7550bf1cbc071c50a948afcfca90e0db69fe1808da` | `emit_t1_transfer` of `t1lab` |
+| `spec/transfer8/proof.bin`, the transfer at the format 8 set | 170,653 | `95fb5b4d57d34c7f1127c2c87323f2b23eb8b7c3eaa4ad342e0a4e68ce60ca8d` | `emit_transfer8` of `air8` |
+| `spec/attest8/kernel/proof.bin` | 112,677 | `1d166f8e49f47a7b54c59d5dd5665742c1023f2dee330ce9a3e3ba6e3c499d55` | `emit_attest8` of `air8` |
+| `spec/attest8/capsule/proof.bin` | 112,677 | `bf9483a52aa08075483464485166745ab1919816196b122679be374d2bc02644` | the same |
+| `spec/attest8/bootloader/proof.bin` | 112,677 | `296b26ac4f8e13b39ca349702459c775cc0eb9c0f1cd111fe52918ace4d9cf67` | the same |
 
 Beside each proof: its words (`words.json`), every challenge its transcript draws (`kat.txt`) and
 a manifest with its set and hash. `spec/t2/shape.txt` and `spec/t1/shape.txt` hold the T2 and T1 sets and every count its
@@ -32,7 +32,7 @@ flowchart LR
     end
     subgraph PIN["pinned in spec/"]
         P2["spec/t2/proof.bin<br/>70,536 bytes"]
-        P1["spec/t1/proof.bin<br/>51,626 bytes"]
+        P1["spec/t1/proof.bin<br/>51,826 bytes"]
         P8["spec/transfer8/proof.bin<br/>170,653 bytes"]
         PA["spec/attest8/{kernel, capsule, bootloader}<br/>112,677 bytes each"]
     end
@@ -41,9 +41,9 @@ flowchart LR
     E8 --> P8
     EA --> PA
     P2 --> H2["keccak256 2902338b..."]
-    P1 --> H1["keccak256 3206d969..."]
-    P8 --> H8["keccak256 84a25567..."]
-    PA --> HA["keccak256 1117ae61...,<br/>6321c437..., d8d05c42..."]
+    P1 --> H1["keccak256 16f0ab0f..."]
+    P8 --> H8["keccak256 95fb5b4d..."]
+    PA --> HA["keccak256 1d166f8e...,<br/>bf9483a5..., 296b26ac..."]
     P2 --- B["beside each proof: words.json,<br/>kat.txt, a manifest with its set and hash"]
     RE["re-emit at NONOS_PROVER_THREADS 1 and 4,<br/>then diff -r against the pin"] -.-> P2
     RE -.-> P1

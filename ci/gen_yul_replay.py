@@ -22,16 +22,17 @@ OUT = os.path.join(ROOT, "evm", "src", "T1Replay.sol")
 LABEL = b"NONOS-TRANSFER-8-V4"
 # Where the data of an absorb starts: after the 32-byte state and the tag, or
 # after the 35-byte state of the T2 set (its tag follows the data).
-DATA = 0x3023 if WIDE else 0x1c21
-# Where the scratch starts: past the output array, which T2 makes longer.
-SCRATCH = 0x3000 if WIDE else 0x1c00
+DATA = 0x3023 if WIDE else 0x3021
+# Where the scratch starts: past the output array, which the gammas at gz
+# make longer.
+SCRATCH = 0x3000
 BODY = yul_replay_wide.BODY if WIDE else yul_replay.BODY
 HI = ((1 << 24) - 1) << 232
 
 
 def words():
     """The statement's words, straight-line: each below p, the four amounts
-    below 2^61, the asset's limbs below their widths, each written as 8
+    below 2^61, the limbs of the asset below their widths, each written as 8
     bytes in order after the label."""
     pad, out = " " * 12, [" " * 12 + "let bad := 0"]
     width = {FEE_AT + j: 61 for j in range(4)} | {ASSET_AT + j: b for j, b in enumerate(ASSET_BITS)}
@@ -52,8 +53,8 @@ def text():
         qpos = "\n".join(f"            mstore(0x3120, or(s3, {hex(k << 168 | 2 << 160)})) mstore(add(out, {at(k)}), "
                           f"and(shr(192, keccak256(0x3100, 44)), {(1 << LOG_L) - 1}))" for k in range(Q))
     else:
-        qpos = "\n".join(f"            mstore(0x1d21, {hex(k << 192)}) mstore(add(out, {at(k)}), "
-                          f"and(shr(192, keccak256(0x1d00, 41)), {(1 << LOG_L) - 1}))" for k in range(Q))
+        qpos = "\n".join(f"            mstore(0x3121, {hex(k << 192)}) mstore(add(out, {at(k)}), "
+                          f"and(shr(192, keccak256(0x3100, 41)), {(1 << LOG_L) - 1}))" for k in range(Q))
     wide = dict(prefix3=c["PREFIX3"], hi=hex(HI), tag2=hex(2 << 160), tag3=hex(3 << 160)) if WIDE else {}
     return BODY.substitute(**wide, logn=LOG_N, logl=LOG_L, nwords=WORDS, label=LABEL.ljust(32, b"\0").hex(), slen=len(LABEL) + 8 * WORDS, qpos=qpos, outb=32 * (6 + 3 * GAMMAS + 3 * FOLDS + Q), words=words(), prefix=c["PREFIX"], per=c["PERIODIC_DIGEST"], rows=c["ROWSETS_DIGEST"],
                            sinv=c["SHIFT_INV"], nout=6 + 3 * GAMMAS + 3 * FOLDS + Q, head1=HEAD + 1,

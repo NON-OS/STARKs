@@ -49,10 +49,11 @@ fn the_calculator_holds_the_constants_file() {
     for (k, v) in pairs {
         assert_eq!(get(k), v, "{k}");
     }
-    // modulus and the cubic's non-residue, the Merkle arity and the row-set
-    // rows are the engine's alone (stark8/tests/format8.rs): the rows bound
-    // the verifier's work, not any round's error. Everything else is here.
-    assert_eq!(constants().len(), pairs.len() + 4, "every key is checked");
+    // modulus and the non-residue of the cubic, the Merkle arity, the row-set
+    // rows and the pairing of the DEEP coefficients belong to the engine alone
+    // (stark8/tests/format8.rs): the rows bound the work of the verifier, and the
+    // two DEEP lines charged here cover the paired batch. Everything else is here.
+    assert_eq!(constants().len(), pairs.len() + 5, "every key is checked");
 }
 
 #[test]

@@ -4,6 +4,21 @@ Format 8 and its verifiers. Git holds the detail.
 
 ## 2026-12-14
 
+- Format 8, T1 and the on-chain measurement set draw a second DEEP coefficient for each column at
+  gz, as T2 does (`Params::pair_gammas` in every named set, `pair_gammas = 1` in
+  `spec/format8/params.txt`): the batch is one affine space and BCIKS20 Theorem 1.6 applies as
+  stated. Assumption D is no longer used by any set; docs/03 section 3.4 keeps it as history. No
+  figure moved: DEEP keeps its charge of two lines, as ε + 1/|K| ≤ 2ε.
+- Lean decides format 8 at every admitted trace length, above 100 summed bits and between 2^-100.4
+  and 2^-100.3 at its caps, and the measurement set below 2^-105 (`lean/Shield/Format8.lean`, no
+  axioms); `Shield.T1.affine_term_within_a_line`; `t1lab/tests/lean_set.rs` holds `FORMAT8` to it.
+- Emitted again, each set identity now naming its margin and the pairing: `spec/t1` 51,826 bytes,
+  `16f0ab0f…08da`; `spec/t1-user` 52,501 bytes; `spec/transfer8` `95fb5b4d…ca8d`; `spec/attest8`;
+  `spec/evm8`; `spec/nsk1`. The T1 Yul and Vyper verifiers and the format 8 Solidity verifier are
+  regenerated or redrawn; `spec/t2` and the T2 Yul are unchanged. `t2_consts.vy` gives the 111
+  coefficients T2 draws. On a local anvil the T1 pin passes at 2,387,945 gas and the user transfer
+  at 2,406,173; 1,000 forged each, 0 accepted.
+- `emit_evm8` writes the 32 bytes of the periodic digest the transcript absorbs.
 - T2 DEEP draws a second coefficient for each column at gz (`Params::pair_gammas`), 110
   coefficients in all, so the batch is one affine space and BCIKS20 Theorem 1.6 applies as
   stated; assumption D now bears on T1 and format 8 only. `spec/t2` is emitted again: 70,536

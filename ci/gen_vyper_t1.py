@@ -43,7 +43,7 @@ def text():
     s = shape()
     air = TransferAir([0] * s["words"])
     t = WideTranscript(b"NONOS-STARK8") if WIDE else Transcript(b"NONOS-STARK8")
-    margin = shape_margin()  # named only when it is not 2, the margin of format 8
+    margin = shape_margin()  # named when it is not 2, the margin of format 8, or DEEP pairs
     pairs = int(dict(ln.split() for ln in open(SPEC)).get("pair_gammas", 0))
     t.absorb(b"".join(PARAMS[k].to_bytes(4, "big") for k in KEYS) + (margin.to_bytes(4, "big") if margin != 2 or pairs else b"")
              + ((1).to_bytes(4, "big") if pairs else b""))
@@ -80,7 +80,8 @@ def text():
         # The last three bytes of the state, at the top of a word.
         lines.append(f"PREFIX3: constant(uint256) = {int.from_bytes(t.state[32:], 'big') << 232}")
     lines += [f"{key}_GRIND: constant(uint256) = {PARAMS[key.lower() + '_grind']}" for key in ("QUERY", "COMMIT", "DEEP")]
-    lines += [f"GAMMAS: constant(uint256) = {w + k + 1}"]
+    # gamma a column, gamma'' a chunk, delta, then gamma' a column when the set pairs them.
+    lines += [f"GAMMAS: constant(uint256) = {w + k + 1 + (w if pairs else 0)}"]
     # The composition's divisors (z^n - 1, z - 1, then each row set's) are
     # inverted in two halves, three coordinates each.
     half = (s["sets"] + 2) // 2

@@ -25,7 +25,10 @@ proximity parameter `m = 64`, so `√ρ (1 + 1/(2m)) = 129 / (1024 √2)`:
 * query: `(129 / (1024 √2))^n / 2^gq`, one draw of `n` positions (T1: 23), so at
   `n = 23` the term is `129^23 / (2^241 √2 2^gq)`;
 * a line: `ε = (m + 1/2)^7 N^2 / (3 ρ^(3/2) |K|) = 129^7 2^39 √2 / (3 p^3)`;
-* DEEP, two lines after its grind (z, and gz by `δ γ`, docs/03, section 3.4): `2 ε / 2^gd`;
+* DEEP, two lines after its grind: each column draws `γ` at z and its own `γ'`
+  at gz after `δ`, so `(γ, γ'', δγ')` is uniform on `K^(2w+k)` unless `δ = 0`
+  and BCIKS20 Theorem 1.6 applies to the batch as stated, error
+  `ε + 1/|K| ≤ 2ε` (`affine_term_within_a_line`, docs/03, section 3.4): `2 ε / 2^gd`;
 * each of the 2 radix-8 folds, a degree-7 curve: `7 ε / 2^gc`;
 * composition, 301 constraints (49 transitions, 251 row rules, one
   boundary; `air8::shield`): `301 / p^3`; out of domain, degree
@@ -107,6 +110,10 @@ theorem chained_in_eight_it_would_not :
     (⟨20, 3⟩ : Grind).credit = 17 ∧
       den sHi 17 commit.credit deep.credit < num sHi sLo 17 commit.credit deep.credit * 2 ^ 100 := by
   decide
+
+/-- The term DEEP adds for drawing `γ'` apart, `1/|K| = 1/p^3`, is within one
+line `ε = 129^7 2^39 √2 / (3 p^3)`, so the paired batch is charged `2ε`. -/
+theorem affine_term_within_a_line : 3 * S ≤ 129 ^ 7 * 2 ^ 39 * sLo := by decide
 
 /-- DEEP round alone, two lines after 20 bits: above 124 bits (docs/03, section 3.4). -/
 theorem delta_deep_round : (2 * 129 ^ 7 * 2 ^ 39 * sHi) * 2 ^ 124 < S * 3 * p ^ 3 * 2 ^ 20 := by

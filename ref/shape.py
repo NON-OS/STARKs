@@ -7,8 +7,9 @@ from keccak import keccak256
 from transcript import Transcript, be64
 from transcript_wide import WideTranscript
 
-# The random-row margin of format 8, which its identity leaves unnamed
-# (stark8 caps::FORMAT8); a set with another margin states it.
+# The random-row margin of format 8 (stark8 caps::FORMAT8); the identity
+# names a margin when it is not this one or when DEEP pairs its coefficients,
+# as every named set does.
 FORMAT8_MARGIN = 2
 
 

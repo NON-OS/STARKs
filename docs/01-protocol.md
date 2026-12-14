@@ -81,12 +81,12 @@ The DEEP polynomial batches the trace quotients at z and gz and the quotients of
 
     f = Σ_i γ_i q_i^z + δ Σ_i γ'_i q_i^gz + Σ_j γ''_j h_j
 
-T2 draws W + K + 1 + W coefficients for W columns and K chunks, in the order γ, γ'', δ, γ'
-(`Params::pair_gammas`); a query takes two row sums, `Σ_i γ_i v_i` and `Σ_i γ'_i v_i`. The
-coefficients are then uniform on an affine space and BCIKS20 Theorem 1.6 applies as stated.
-T1 and format 8 set γ' = γ, W + K + 1 coefficients and one row sum a query; their soundness,
-the error of two lines under one named assumption, is in [03-soundness.md](03-soundness.md)
-section 3.4.
+Every set, format 8, T1 and T2, draws W + K + 1 + W coefficients for W columns and K chunks,
+in the order γ, γ'', δ, γ' (`Params::pair_gammas`); a query takes two row sums, `Σ_i γ_i v_i`
+and `Σ_i γ'_i v_i`. The coefficients are then uniform on an affine space and BCIKS20 Theorem 1.6
+applies as stated, error ε + 1/|K| ≤ 2ε, charged as two lines
+([03-soundness.md](03-soundness.md) section 3.4). Before 2026-12-14 T1 and format 8 set γ' = γ,
+with one row sum a query, under an argument no published theorem covers; no set does so now.
 
 ## 1.5 Grinds
 

@@ -4,8 +4,8 @@ The kernel, capsule and bootloader slots of format 7's fixture tree, at the form
 
 | slot | kind | index | bytes | keccak256 |
 |---|---|---|---|---|
-| kernel | 0 | 3 | 112677 | `1117ae613050dacc1fca2bdb10363d5fa170c8a511c059a085d8a317f0060319` |
-| capsule | 1 | 77 | 112677 | `6321c437113e3ce383e00b62a617be37d9060f33794b816e5f55e3645a487d86` |
-| bootloader | 3 | 200 | 112677 | `d8d05c4292ef3cc9c41e55b65f65c2c17cee53573a633cc32a7af8e85f992279` |
+| kernel | 0 | 3 | 112677 | `1d166f8e49f47a7b54c59d5dd5665742c1023f2dee330ce9a3e3ba6e3c499d55` |
+| capsule | 1 | 77 | 112677 | `bf9483a52aa08075483464485166745ab1919816196b122679be374d2bc02644` |
+| bootloader | 3 | 200 | 112677 | `296b26ac4f8e13b39ca349702459c775cc0eb9c0f1cd111fe52918ace4d9cf67` |
 
 Beside each proof, `kat.txt` lists every challenge its transcript draws, in order: α, z, the DEEP coefficients γ, the folding challenges β and the query positions. `poseidon.txt` holds the attestation AIR's matrix and round constants. Tests hold both files to the engine, and the reference verifier (`ref/`) must reproduce both.
