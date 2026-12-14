@@ -8,6 +8,7 @@ import subprocess
 import sys
 
 import solcx
+import solc_pin
 
 from evm import ROOT, SOLC
 
@@ -46,7 +47,7 @@ def opcodes(code, trailer):
 
 
 def runtimes():
-    solcx.install_solc(SOLC)
+    solc_pin.pinned()
     out = solcx.compile_files(
         [os.path.join(ROOT, "src", "Attest8Verifier.sol")], output_values=["bin-runtime"],
         solc_version=SOLC, optimize=True, optimize_runs=200, via_ir=True,

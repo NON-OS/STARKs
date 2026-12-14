@@ -8,7 +8,7 @@ every forgery, and so agree on every case.
 
 RUST_BIN is target/release/t1_verify_dir; WASM the nox_verify_wasm module.
 The Vyper and Yul verifiers run on titanoboa (pip install -r
-evm/requirements.txt). Exit 0 when all agree as required, 1 otherwise."""
+evm/requirements.lock). Exit 0 when all agree as required, 1 otherwise."""
 import argparse
 import json
 import os

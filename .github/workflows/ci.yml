@@ -10,6 +10,9 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 # Every commit on main gets a full verdict; a pull request's newer push
 # replaces its older run.
 concurrency:
@@ -27,7 +30,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       # Counted by constant name and never by value: several quantities in this
       # tree are equal to seven, and a tool that grouped by value would invite
       # someone to merge them.
@@ -49,9 +54,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       # nox_verify builds no test target of its own (`test = false`): its wire
       # code is shared with stark_proofs, whose tests cover it there.
       - run: cargo build --release --workspace --features parallel
@@ -63,9 +72,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       # A bare-metal target has no std at all, so anything that reaches for it
       # fails here rather than in the kernel that links the prove path.
       - run: rustup target add x86_64-unknown-none
@@ -83,9 +96,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - run: cargo test --release -p nonos-stark --features parallel
 
   verifier:
@@ -94,12 +111,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       # rust-toolchain.toml pins the compiler; the wasm target goes on that one.
       - run: rustup target add wasm32-unknown-unknown
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
       # No 64-bit value cast to usize in a decoder crate (a usize is 32 bits
@@ -121,10 +142,10 @@ jobs:
       # Malformed NPW1 at the guards of np_prove_witness, under wasmtime with a
       # capped memory: each refused with the buffer zeroed, and parsed as the
       # native parser parses it (a count past 2^32 is not cut to 32 bits).
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.13"
-      - run: pip install wasmtime==51.0.0 && cargo build --release -p t1lab --bin npw_parse
+      - run: pip install --require-hashes -r ci/wasmtime.lock && cargo build --release -p t1lab --bin npw_parse
       - run: python3 ci/npw_redteam.py target/wasm32-unknown-unknown/wallet/nox_prove_wasm.wasm target/release/npw_parse
       # The same with SIMD128: stark8::keccak_wasm checked lane for lane
       # against the scalar keccak-f inside the module, and the pinned bytes.
@@ -137,13 +158,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@master
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
         with:
           toolchain: nightly-2026-01-16
           components: rust-src
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       # Natively the threads feature is stark8 on std threads: the proof
       # must still be spec/t1/proof.bin byte for byte.
       - run: cargo test --release -p nox_prove_wasm --features threads
@@ -156,8 +181,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: mlugg/setup-zig@v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: mlugg/setup-zig@53fc45b17fe98b52f92ee5ea08ff48a85a3e7eb7 # v1.2.2
         with:
           version: 0.14.0
       - run: zig build test --summary all
@@ -169,13 +196,22 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       # elan reads lean/lean-toolchain and fetches the pinned compiler. The
       # package has no dependencies, so lake needs no manifest and no cache.
+      # elan-init.sh at elan v4.2.4, checked by hash before it runs.
       - name: install elan
+        env:
+          ELAN_COMMIT: 227caca133724d5516bee25c2aeb3e609478f2d8
+          ELAN_INIT_SHA256: a620ff1641616222c8d37c54845492004bb84d6877cdbc944dd65c1aa685bf53
         run: |
-          curl -sSfL https://github.com/leanprover/elan/releases/latest/download/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz
-          ./elan-init -y --default-toolchain none
+          set -euo pipefail
+          curl -sSfL -o "$RUNNER_TEMP/elan-init.sh" \
+            "https://raw.githubusercontent.com/leanprover/elan/$ELAN_COMMIT/elan-init.sh"
+          echo "$ELAN_INIT_SHA256  $RUNNER_TEMP/elan-init.sh" | sha256sum -c -
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: build
         working-directory: lean
@@ -198,8 +234,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: stable
       - run: rustup target add x86_64-unknown-none
       # The published figures, reproduced; the calculator itself without std.
       - run: cargo test -p stark_params
@@ -212,9 +252,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - run: rustup target add x86_64-unknown-none
       # Field, transform, Keccak and FRI against their references; the
       # protocol end to end with honest, broken and tampered proofs.
@@ -239,9 +283,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       # The Python reference (standard library only) and the gate's Rust
       # check must accept the pinned proofs and agree on every mutant.
       - run: cargo build --release -p nox_verify --bin verify8_cases
@@ -272,8 +320,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: stable
       # The prover and verifier binaries, built clean twice from two source
       # trees, byte for byte the same, each build within two minutes.
       - run: python3 ci/reproduce8.py --limit 120
@@ -284,8 +336,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.13"
       - run: rustup target add wasm32-unknown-unknown
@@ -318,7 +372,7 @@ jobs:
           grep -q "lie in: \['ct_probe::stages::trace_stage'\]" plant.out
       # The same paths in the wasm the browser runs: fuel per export under
       # wasmtime, the same for four transfers.
-      - run: pip install wasmtime==51.0.0
+      - run: pip install --require-hashes -r ci/wasmtime.lock
       - run: python3 ci/ct_wasm.py ct_probe/target/wasm32-unknown-unknown/release/ct_probe.wasm ct_probe/target/release/ops_paths --seeds 4 --branches
 
   fuzz8:
@@ -327,9 +381,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@nightly
-      - run: cargo install cargo-fuzz --locked
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: nightly
+      - run: cargo install cargo-fuzz --version 0.13.2 --locked
       # From the committed seeds (fuzz/corpus): arbitrary bytes into both
       # decoders, and flips of an honest proof. No panic, one encoding per
       # proof, and only the honest bytes verify. Then the NPW1 parser, the
@@ -349,7 +407,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - run: cargo build --release -p t1lab --features parallel --bin redteam
       # Every bit of spec/t1/proof.bin flipped alone, then each forgery
       # family; the job fails on any forgery the verifier accepts. Every
@@ -363,15 +423,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.13"
       - run: rustup target add wasm32-unknown-unknown
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: "22"
-      - run: pip install -r evm/requirements.txt
+      - run: pip install --require-hashes -r evm/requirements.lock
       # Lean is the source of the set: T1 and the transfer shape must equal
       # what lean/Shield/T1.lean sums its proven bits for.
       - run: cargo test --release -p t1lab --test lean_set
@@ -405,13 +467,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.13"
       # titanoboa's local EVM and the pinned solc; nothing is deployed to a
       # chain and no transaction is sent.
-      - run: pip install -r evm/requirements.txt
+      - run: pip install --require-hashes -r evm/requirements.lock
       # The straight-line contracts must be their generators' output.
       - run: python3 ci/gen_vyper_rules.py --check && python3 ci/gen_vyper_periodic.py --check && python3 ci/gen_vyper_divisors.py --check && python3 ci/gen_vyper_transitions.py --check && python3 ci/gen_vyper_t1.py --check && python3 ci/gen_vyper_sort.py --check && python3 ci/gen_vyper_queries.py --check && python3 ci/gen_yul_fri.py --check && python3 ci/gen_yul_deep.py --check && python3 ci/gen_yul_replay.py --check && python3 ci/gen_yul_rules.py --check && python3 ci/gen_yul_transitions.py --check && python3 ci/gen_yul_periodic.py --check && python3 ci/gen_yul_divisors.py --check && python3 ci/gen_yul_verifier.py --check && python3 ci/gen_yul_merkle.py --check && python3 ci/gen_yul_poseidon2.py --check && python3 ci/gen_vyper_entry.py --check
       - working-directory: evm/tests
@@ -420,9 +484,9 @@ jobs:
       # anvil chain, the pinned proof sent as a transaction, then forged
       # transfers, each of which must revert. Prints the counts; fails if any
       # forgery is accepted. Nothing reaches any other chain.
-      - uses: foundry-rs/foundry-toolchain@v1
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1
         with:
-          version: stable
+          version: v1.10.1
       - run: python3 evm/redteam_chain.py --forged 1000
       - run: python3 evm/redteam_chain.py --forged 1000 --spec spec/t1-user
 
@@ -432,11 +496,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.13"
-      - run: pip install -r evm/requirements.txt
+      - run: pip install --require-hashes -r evm/requirements.lock
       # Every T2 contract is the output of its generator (the Vyper divisors,
       # queries and sort are T1 only: T2 has no Vyper reference).
       - run: |
@@ -448,10 +514,10 @@ jobs:
       - run: for n in 1 4; do NONOS_PROVER_THREADS=$n target/release/emit_t2_transfer t2-$n && diff -r spec/t2 t2-$n; done
       - run: NONOS_SET=t2 python3 ref/t1.py
       - working-directory: evm/tests
-        run: NONOS_SET=t2 python -m pytest -q test_t1_yul_verifier.py test_t1_entry.py test_cold_calls.py test_gas_opcode.py
-      - uses: foundry-rs/foundry-toolchain@v1
+        run: NONOS_SET=t2 python -m pytest -q test_t1_yul_verifier.py test_t1_entry.py test_cold_calls.py test_gas_opcode.py test_t2_comp_diff.py
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1
         with:
-          version: stable
+          version: v1.10.1
       - run: NONOS_SET=t2 python3 evm/redteam_chain.py --forged 300
       # Every one of the 560,928 bits of spec/t2/proof.bin flipped alone and
       # verified: the job fails on any forgery accepted.

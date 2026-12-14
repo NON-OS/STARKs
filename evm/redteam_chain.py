@@ -20,6 +20,7 @@ import urllib.request
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tests"))
 import solcx  # noqa: E402
+import solc_pin  # noqa: E402
 from eth_abi import encode  # noqa: E402
 from eth_utils import keccak  # noqa: E402
 from evm import RUNS, SHARED, SOLC, X, YUL_PARTS  # noqa: E402
@@ -86,7 +87,7 @@ def main():
         chain = int(rpc("eth_chainId"), 16)
         sender = rpc("eth_accounts")[0]
         print(f"local anvil at {URL}, chain id {chain}")
-        solcx.install_solc(SOLC)
+        solc_pin.pinned()
         made = {n: deploy(sender, creation(f"src/{n}.sol", n, ir, opt)) for n, ir, opt in YUL_PARTS if n not in SHARED}
         parts = [made[SHARED.get(n, n)] for n, _, _ in YUL_PARTS]
         vcode = creation(f"src/{X}VerifierYul.sol", f"{X}VerifierYul", True, True)

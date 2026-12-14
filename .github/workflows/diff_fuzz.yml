@@ -13,6 +13,9 @@ on:
     - cron: "29 4 * * *"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 env:
   CARGO_TERM_COLOR: always
   RUST_BACKTRACE: 1
@@ -24,15 +27,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 300
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.13"
       - run: rustup target add wasm32-unknown-unknown
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: "22"
-      - run: pip install -r evm/requirements.txt
+      - run: pip install --require-hashes -r evm/requirements.lock
       - run: cargo build --release -p t1lab --bin t1_verify_dir --bin random_user
       - run: cargo build --profile wallet -p nox_verify_wasm --target wasm32-unknown-unknown
       - run: cargo build --release -p t1lab --bin prove_npw
@@ -40,8 +45,9 @@ jobs:
       # The same on transfers the pool wallet core builds (Built::npw):
       # random wallets, payments in ETH or a token, fast sends, inserts,
       # sends and withdrawals, each proved here from its NPW1 bytes.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           repository: NON-OS/shielded-pool
           path: pool
       - working-directory: pool

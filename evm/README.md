@@ -24,7 +24,7 @@ answering true to any call is refused in place of the verifier or of any part
 (`tests/test_t1_entry.py`). The entry adds 66,066 gas to a verify at the depth 26 pin, every account
 cold (1,402,099 against 1,336,033).
 
-    pip install -r evm/requirements.txt
+    pip install --require-hashes -r evm/requirements.lock
     cd evm && python -m pytest -q
     python3 evm/measure_t1.py target/release/emit_t1_transfer
     python3 evm/gas_profile.py

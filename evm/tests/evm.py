@@ -7,6 +7,7 @@ import os
 
 import boa
 import solcx
+import solc_pin
 
 SOLC = "0.8.28"
 # The optimizer tuned for the gas of a call rather than the size of the code: every
@@ -24,7 +25,7 @@ def deploy(path, name, via_ir=True, optimize=True):
     to memory and double its cost. optimize=False leaves a long generated
     block to the assembler alone: the optimizer adds nothing to it and needs
     more memory than a runner has."""
-    solcx.install_solc(SOLC)
+    solc_pin.pinned()
     extra = {"optimize": True, "optimize_runs": RUNS} if optimize else {}
     out = solcx.compile_files(
         [os.path.join(ROOT, path)], output_values=["abi", "bin"], solc_version=SOLC,
@@ -44,7 +45,7 @@ def gas(contract):
 def deploy_args(path, name, args):
     """deploy, with constructor arguments, by the IR pipeline."""
     from eth_abi import encode
-    solcx.install_solc(SOLC)
+    solc_pin.pinned()
     out = solcx.compile_files(
         [os.path.join(ROOT, path)], output_values=["abi", "bin"], solc_version=SOLC,
         optimize=True, optimize_runs=RUNS, via_ir=True, base_path=ROOT, allow_paths=[ROOT],

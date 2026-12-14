@@ -27,6 +27,7 @@ from vygen import ROOT, WIDE, emit
 
 sys.path.insert(0, os.path.join(ROOT, "evm", "tests"))
 from evm import RUNS, SHARED, SOLC, X, YUL_PARTS  # noqa: E402
+import solc_pin  # noqa: E402
 
 EVM = os.path.join(ROOT, "evm")
 OUT = os.path.join(EVM, "vyper", "t1_entry.vy")
@@ -38,7 +39,7 @@ MAX_PROOF = 100000 if WIDE else 70000
 def runtime(name, via_ir, optimize):
     """The contract's runtime code and its immutables' offsets, by the
     pinned solc with evm.deploy's settings."""
-    solcx.install_solc(SOLC)
+    solc_pin.pinned()
     settings = {"viaIR": via_ir, "optimizer": {"enabled": optimize, "runs": RUNS},
                 "outputSelection": {"*": {"*": ["evm.deployedBytecode"]}}}
     if not optimize:
