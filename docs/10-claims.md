@@ -3,8 +3,8 @@
 Six claims made of this work in public, each with a verdict, the file and test that carry it, and
 the command that checks it. Files of NON-OS/STARKs are cited as they are in the commit that holds
 this page, files of NON-OS/shielded-pool as they are on its main branch; a test is named by its
-function, which a line number would not survive. Nothing here is deployed on a public chain
-(claim 5).
+function, which a line number would not survive. The T2 verifier, generated from `875988c`, is
+deployed on Ethereum mainnet with the pool (claim 5).
 
 | claim | verdict |
 |---|---|
@@ -139,10 +139,10 @@ the user or of a third party paid by its relay.
 | proven soundness of T1, the previous set, not deployed | 100.24 summed bits, no hash term counted; with its 200-bit digests the collision term may take it just under 100 (not computed) | `lean/Shield/T1.lean`, `t1_summed_bits` | `(cd lean && lake build)` |
 | proven soundness of format 8, every admitted trace length | above 100 summed bits, 100.3 to 100.4 at its caps | `lean/Shield/Format8.lean`, `format8_clears_one_hundred` | `(cd lean && lake build)` |
 | wasm against native on the T1 fuzz corpus | 387 cases, the same verdict on each | `nox_verify_wasm/README.md` | `python3 ci/corpus_cases.py DIR` |
-| deployed on a public chain | nothing | NON-OS/shielded-pool `docs/deployment.md` | |
+| deployed on a public chain | the T2 verifier from `875988c` and the pool, Ethereum mainnet, blocks 26,627,829 to 26,627,896 | NON-OS/shielded-pool `docs/mainnet.md` | `python3 contracts/deploy/deploy.py --rpc <node> --state contracts/deploy/mainnet.json --verify --no-stake` |
 
-Every script of both repositories runs against a local node; none signs or sends to a public
-network.
+Every test of both repositories runs against a local node. Only `contracts/deploy/deploy.py` of
+NON-OS/shielded-pool, run by hand, sends to a public network.
 
 ## 10.6 A T2 proof is zero knowledge
 
